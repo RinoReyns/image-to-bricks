@@ -13,4 +13,4 @@ reportlab==5.0.0
 rtree==1.4.1  # trimesh nearest-point queries
 scipy==1.18.1
 tqdm==4.69.0
-trimesh==5.2.1
+trimesh==5.2.2
