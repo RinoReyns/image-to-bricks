@@ -68,7 +68,7 @@ scipy==1.18.1
     #   pyrender
 six==1.17.0
     # via pyrender
-tqdm==4.69.0
+tqdm==4.70.1
     # via -r requirements.in
 trimesh==5.2.2
     # via
