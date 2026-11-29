@@ -11,6 +11,6 @@ pillow==12.3.0
 pyrender==0.1.45  # tools/colorize_mesh.py
 reportlab==5.0.0
 rtree==1.4.1  # trimesh nearest-point queries
-scipy==1.15.3
+scipy==1.18.1
 tqdm==4.69.0
 trimesh==5.2.1

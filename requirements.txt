@@ -62,7 +62,7 @@ reportlab==5.0.0
     # via -r requirements.in
 rtree==1.4.1
     # via -r requirements.in
-scipy==1.15.3
+scipy==1.18.1
     # via
     #   -r requirements.in
     #   pyrender

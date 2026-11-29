@@ -84,7 +84,7 @@ ruff==0.17.6
     # via -r requirements-dev.in
 scikit-image==0.26.0
     # via -r requirements-dev.in
-scipy==1.15.3
+scipy==1.18.1
     # via
     #   -c requirements.txt
     #   scikit-image
