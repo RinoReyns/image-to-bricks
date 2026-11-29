@@ -14,7 +14,9 @@
 # Needs, once, by hand (no sudo inside this script):
 #   - sudo apt install -y build-essential git curl libgl1 libglib2.0-0
 #   - uv:  curl -LsSf https://astral.sh/uv/install.sh | sh
-#   - CUDA toolkit 12.8 (nvcc) and an NVIDIA driver >= 570 (WSL2: the Windows driver; install only the toolkit)
+#   - CUDA toolkit 12.8 (nvcc), also when a newer one is installed (they live side by side: sudo apt-get install -y
+#     cuda-toolkit-12-8; found automatically in /usr/local/cuda-12.8), and an NVIDIA driver >= 570 (WSL2: the Windows
+#     driver; install only the toolkit)
 #   - a Hugging Face account with the DINOv3 licence accepted (gated), logged in on this machine (checked first;
 #     the script prints the steps when access is missing)
 # Downloads (skipped for files already in ~/.cache/huggingface, which are hard-linked): ~5 GB packages, ~18 GB models.
@@ -73,12 +75,22 @@ MSG
 
 echo "== 1/8 prerequisites"
 for tool in uv git c++ curl nvidia-smi; do command -v "$tool" >/dev/null || fail "missing $tool (see the top of this script)"; done
-NVCC="${CUDA_HOME:-/usr/local/cuda}/bin/nvcc"; [ -x "$NVCC" ] || NVCC="$(command -v nvcc || true)"
-[ -n "$NVCC" ] || fail "nvcc not found: install CUDA toolkit $(expected cuda-toolkit)"
+# Which nvcc: CUDA_HOME if set, else the side-by-side install of the locked version (/usr/local/cuda-12.8), else
+# /usr/local/cuda, else the one on PATH. Several toolkits can be installed next to each other.
+WANTED_CUDA="$(expected cuda-toolkit)"
+NVCC=""
+for candidate in "${CUDA_HOME:+$CUDA_HOME/bin/nvcc}" "/usr/local/cuda-$WANTED_CUDA/bin/nvcc" /usr/local/cuda/bin/nvcc "$(command -v nvcc || true)"; do
+  if [ -n "$candidate" ] && [ -x "$candidate" ]; then NVCC="$candidate"; break; fi
+done
+[ -n "$NVCC" ] || fail "nvcc not found: install CUDA toolkit $WANTED_CUDA (sudo apt-get install -y cuda-toolkit-${WANTED_CUDA/./-})"
 NVCC_VERSION="$("$NVCC" --version | sed -n 's/.*release \([0-9]*\.[0-9]*\).*/\1/p')"
-if [ "$NVCC_VERSION" != "$(expected cuda-toolkit)" ]; then
-  [ "${ALLOW_OTHER_CUDA:-0}" = 1 ] || fail "nvcc $NVCC_VERSION, lock says $(expected cuda-toolkit) (ALLOW_OTHER_CUDA=1 to try anyway)"
-  echo "WARNING: nvcc $NVCC_VERSION instead of $(expected cuda-toolkit)"
+if [ "$NVCC_VERSION" != "$WANTED_CUDA" ]; then
+  [ "${ALLOW_OTHER_CUDA:-0}" = 1 ] || fail "nvcc $NVCC_VERSION ($NVCC), but torch and the extensions here are built for CUDA $WANTED_CUDA.
+Install it next to the other one (it does not replace it; WSL2: toolkit only, no driver):
+  sudo apt-get install -y cuda-toolkit-${WANTED_CUDA/./-}
+then run this script again (it finds /usr/local/cuda-$WANTED_CUDA by itself), or set CUDA_HOME=/usr/local/cuda-$WANTED_CUDA.
+(ALLOW_OTHER_CUDA=1 tries $NVCC_VERSION anyway; CUDA 13 does not work with torch 2.7.1.)"
+  echo "WARNING: nvcc $NVCC_VERSION instead of $WANTED_CUDA"
 fi
 CUDA_HOME="$(dirname "$(dirname "$(readlink -f "$NVCC")")")"
 export CUDA_HOME

@@ -64,7 +64,12 @@ sudo apt install -y build-essential git curl libgl1 libglib2.0-0
 curl -LsSf https://astral.sh/uv/install.sh | sh
 # CUDA toolkit 12.8 (nvcc): https://developer.nvidia.com/cuda-12-8-0-download-archive
 #   (on WSL2 choose "WSL-Ubuntu": the toolkit only, the driver is the Windows one)
+sudo apt-get install -y cuda-toolkit-12-8   # when NVIDIA's apt repository is set up
 ```
+
+The toolkit must be 12.8 even when a newer one (13.x) is installed: torch 2.7.1 and the three CUDA extensions are
+built for 12.8. Toolkits live side by side; the setup finds `/usr/local/cuda-12.8` by itself (or set
+`CUDA_HOME=/usr/local/cuda-12.8`) and stops with these steps when only another version is found.
 
 TRELLIS.2 uses Meta's DINOv3 image encoder, which is gated on Hugging Face. Once per person: create an account
 (https://huggingface.co/join), accept the licence on https://huggingface.co/facebook/dinov3-vitl16-pretrain-lvd1689m
