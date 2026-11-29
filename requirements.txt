@@ -58,7 +58,7 @@ pyrender==0.1.45
     # via -r requirements.in
 python-dateutil==4.0.0
     # via matplotlib
-reportlab==5.0.0
+reportlab==5.1.0
     # via -r requirements.in
 rtree==1.4.1
     # via -r requirements.in
