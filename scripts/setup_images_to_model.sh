@@ -75,15 +75,19 @@ MSG
 
 echo "== 1/8 prerequisites"
 for tool in uv git c++ curl nvidia-smi; do command -v "$tool" >/dev/null || fail "missing $tool (see the top of this script)"; done
-# Which nvcc: CUDA_HOME if set, else the side-by-side install of the locked version (/usr/local/cuda-12.8), else
-# /usr/local/cuda, else the one on PATH. Several toolkits can be installed next to each other.
+# Which nvcc: the first candidate that is the locked version wins (CUDA_HOME, the side-by-side install
+# /usr/local/cuda-12.8, /usr/local/cuda, PATH); several toolkits can be installed next to each other and CUDA_HOME
+# often points at a newer one. When none is the locked version, the first one found is used for the error message.
 WANTED_CUDA="$(expected cuda-toolkit)"
+cuda_release_of() { "$1" --version | sed -n 's/.*release \([0-9]*\.[0-9]*\).*/\1/p'; }
 NVCC=""
 for candidate in "${CUDA_HOME:+$CUDA_HOME/bin/nvcc}" "/usr/local/cuda-$WANTED_CUDA/bin/nvcc" /usr/local/cuda/bin/nvcc "$(command -v nvcc || true)"; do
-  if [ -n "$candidate" ] && [ -x "$candidate" ]; then NVCC="$candidate"; break; fi
+  [ -n "$candidate" ] && [ -x "$candidate" ] || continue
+  [ -n "$NVCC" ] || NVCC="$candidate"
+  if [ "$(cuda_release_of "$candidate")" = "$WANTED_CUDA" ]; then NVCC="$candidate"; break; fi
 done
 [ -n "$NVCC" ] || fail "nvcc not found: install CUDA toolkit $WANTED_CUDA (sudo apt-get install -y cuda-toolkit-${WANTED_CUDA/./-})"
-NVCC_VERSION="$("$NVCC" --version | sed -n 's/.*release \([0-9]*\.[0-9]*\).*/\1/p')"
+NVCC_VERSION="$(cuda_release_of "$NVCC")"
 if [ "$NVCC_VERSION" != "$WANTED_CUDA" ]; then
   [ "${ALLOW_OTHER_CUDA:-0}" = 1 ] || fail "nvcc $NVCC_VERSION ($NVCC), but torch and the extensions here are built for CUDA $WANTED_CUDA.
 Install it next to the other one (it does not replace it; WSL2: toolkit only, no driver):
