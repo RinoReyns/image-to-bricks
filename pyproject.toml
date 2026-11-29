@@ -1,5 +1,6 @@
 [project]
 name = "image-to-bricks"
+version = "0.1.0"  # uv needs a version here when it builds the CUDA extensions in .deps/ (it reads this parent file)
 description = "Turn pictures of a character, or a coloured 3D model (GLB), into a LEGO build with step-by-step instructions."
 requires-python = ">=3.12"
 license = "GPL-3.0-or-later"
