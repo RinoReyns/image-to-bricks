@@ -62,3 +62,9 @@ repos:
         types: [ python ]
         pass_filenames: false
         require_serial: true
+      - id: requirements-compiled
+        name: requirements*.txt match requirements*.in (pip-compile; Linux + Python 3.12 only, needs network)
+        entry: python tools/check_requirements_compiled.py
+        language: system
+        files: ^requirements(-dev)?\.(in|txt)$
+        pass_filenames: false
