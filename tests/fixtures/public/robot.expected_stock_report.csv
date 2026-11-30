@@ -3,11 +3,10 @@ Brick,4,2,3,Black,4,0,0,4,unused
 Brick,2,2,3,Black,6,0,0,6,unused
 Brick,2,1,3,Black,10,8,0,2,ok
 Brick,1,1,3,Black,0,2,2,0,not owned
-Plate,8,1,1,Black,0,1,1,0,not owned
 Plate,4,2,1,Black,6,2,0,4,ok
 Plate,4,1,1,Black,8,3,0,5,ok
 Plate,2,2,1,Black,8,5,0,3,ok
-Plate,3,1,1,Black,0,10,10,0,not owned
+Plate,3,1,1,Black,0,11,11,0,not owned
 Plate,2,1,1,Black,20,17,0,3,ok
 Plate,1,1,1,Black,10,9,0,1,ok
 Brick,4,2,3,Bright Green,4,0,0,4,unused
@@ -17,17 +16,17 @@ Plate,4,2,1,Bright Green,6,0,0,6,unused
 Plate,4,1,1,Bright Green,8,0,0,8,unused
 Plate,2,2,1,Bright Green,8,1,0,7,ok
 Plate,2,1,1,Bright Green,20,1,0,19,ok
-Plate,1,1,1,Bright Green,10,1,0,9,ok
+Plate,1,1,1,Bright Green,10,2,0,8,ok
 Brick,4,2,3,Chrome Silver,4,1,0,3,ok
-Brick,2,2,3,Chrome Silver,6,4,0,2,ok
-Brick,3,1,3,Chrome Silver,0,3,3,0,not owned
-Brick,2,1,3,Chrome Silver,10,5,0,5,ok
+Brick,2,2,3,Chrome Silver,6,3,0,3,ok
+Brick,3,1,3,Chrome Silver,0,2,2,0,not owned
+Brick,2,1,3,Chrome Silver,10,4,0,6,ok
 Brick,1,1,3,Chrome Silver,0,3,3,0,not owned
-Plate,4,2,1,Chrome Silver,6,1,0,5,ok
+Plate,4,2,1,Chrome Silver,6,4,0,2,ok
 Plate,4,1,1,Chrome Silver,8,4,0,4,ok
 Plate,2,2,1,Chrome Silver,8,4,0,4,ok
-Plate,3,1,1,Chrome Silver,0,4,4,0,not owned
-Plate,2,1,1,Chrome Silver,20,17,0,3,ok
+Plate,3,1,1,Chrome Silver,0,2,2,0,not owned
+Plate,2,1,1,Chrome Silver,20,18,0,2,ok
 Plate,1,1,1,Chrome Silver,10,9,0,1,ok
 Brick,4,2,3,Dark Azure,4,0,0,4,unused
 Brick,2,2,3,Dark Azure,6,0,0,6,unused
@@ -60,27 +59,28 @@ Brick,3,2,3,Medium Azure,0,5,5,0,not owned
 Brick,4,1,3,Medium Azure,0,8,8,0,not owned
 Brick,2,2,3,Medium Azure,6,8,2,0,short
 Brick,3,1,3,Medium Azure,0,12,12,0,not owned
-Brick,2,1,3,Medium Azure,10,22,12,0,short
-Brick,1,1,3,Medium Azure,0,6,6,0,not owned
+Brick,2,1,3,Medium Azure,10,21,11,0,short
+Brick,1,1,3,Medium Azure,0,7,7,0,not owned
 Plate,4,4,1,Medium Azure,0,1,1,0,not owned
 Plate,6,2,1,Medium Azure,0,1,1,0,not owned
 Plate,4,2,1,Medium Azure,6,9,3,0,short
+Plate,6,1,1,Medium Azure,0,1,1,0,not owned
 Plate,3,2,1,Medium Azure,0,9,9,0,not owned
-Plate,4,1,1,Medium Azure,8,16,8,0,short
+Plate,4,1,1,Medium Azure,8,17,9,0,short
 Plate,2,2,1,Medium Azure,8,6,0,2,ok
 Corner plate (L),2,2,1,Medium Azure,4,4,0,0,ok
 Plate,3,1,1,Medium Azure,0,9,9,0,not owned
 Plate,2,1,1,Medium Azure,20,24,4,0,short
-Plate,1,1,1,Medium Azure,10,10,0,0,ok
+Plate,1,1,1,Medium Azure,10,11,1,0,short
 Brick,4,2,3,Nougat,4,0,0,4,unused
 Brick,2,2,3,Nougat,6,0,0,6,unused
 Brick,2,1,3,Nougat,10,0,0,10,unused
 Plate,4,2,1,Nougat,6,0,0,6,unused
 Plate,4,1,1,Nougat,8,0,0,8,unused
 Plate,2,2,1,Nougat,8,0,0,8,unused
-Corner plate (L),2,2,1,Nougat,4,0,0,4,unused
+Corner plate (L),2,2,1,Nougat,4,1,0,3,ok
 Plate,2,1,1,Nougat,20,0,0,20,unused
-Plate,1,1,1,Nougat,10,0,0,10,unused
+Plate,1,1,1,Nougat,10,1,0,9,ok
 Brick,4,2,3,Orange,4,0,0,4,unused
 Brick,2,2,3,Orange,6,0,0,6,unused
 Brick,2,1,3,Orange,10,0,0,10,unused
@@ -96,7 +96,7 @@ Plate,4,2,1,Red,6,0,0,6,unused
 Plate,4,1,1,Red,8,0,0,8,unused
 Plate,2,2,1,Red,8,0,0,8,unused
 Plate,2,1,1,Red,20,0,0,20,unused
-Plate,1,1,1,Red,10,1,0,9,ok
+Plate,1,1,1,Red,10,0,0,10,unused
 Plate,3,2,1,Sand Green,0,1,1,0,not owned
 Brick,4,2,3,Tan,4,0,0,4,unused
 Brick,2,2,3,Tan,6,0,0,6,unused
@@ -113,6 +113,6 @@ Plate,4,2,1,White,6,0,0,6,unused
 Plate,4,1,1,White,8,0,0,8,unused
 Plate,2,2,1,White,8,0,0,8,unused
 Plate,2,1,1,White,20,0,0,20,unused
-Plate,1,1,1,White,10,1,0,9,ok
+Plate,1,1,1,White,10,0,0,10,unused
 
-TOTAL PIECES,,,,,876,312,108,672,
+TOTAL PIECES,,,,,876,315,108,669,

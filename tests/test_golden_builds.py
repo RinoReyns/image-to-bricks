@@ -10,8 +10,9 @@ tests/fixtures/local/golden_cases.json (third-party reference models, never comm
 
 Results depend slightly on the numeric libraries (numpy / scipy / OpenCV versions change k-means colour groups on big
 models), so every case also freezes the library versions it was built with. A case frozen with other versions of
-RESULT_DEFINING_PACKAGES is SKIPPED with a message. The Python version is recorded but not compared: with the same
-pinned libraries, CI checks the goldens on every Python version it runs.
+RESULT_DEFINING_PACKAGES FAILS with a message (never skipped, so a version bump can't pass unchecked): re-freeze with
+--update-golden and review the diff. Only a local case whose model is missing is skipped. The Python version is
+recorded but not compared: with the same pinned libraries, CI checks the goldens on every Python version it runs.
 
 Needs the real trimesh.
 """
@@ -130,9 +131,9 @@ def describe_first_difference(file_label: str, expected_lines: list[str], actual
     return f"{file_label}: {len(expected_lines)} expected lines, {len(actual_lines)} actual lines"
 
 
-def skip_if_frozen_elsewhere(case: dict, fixtures_dir: str) -> None:
-    """Skip (with the version difference) when the case was frozen with other versions of the result-defining
-    libraries than these (the Python version may differ)."""
+def fail_if_frozen_elsewhere(case: dict, fixtures_dir: str) -> None:
+    """Fail (with the version difference) when the case was frozen with other versions of the result-defining
+    libraries than these (the Python version may differ). Not a skip: a skipped check would hide a changed result."""
     frozen = frozen_environment(fixtures_dir, case)
     if not frozen:
         raise AssertionError(f"no frozen result for {case['name']}: run with {UPDATE_GOLDEN_FLAG} once")
@@ -143,9 +144,9 @@ def skip_if_frozen_elsewhere(case: dict, fixtures_dir: str) -> None:
         if frozen.get(name) != current.get(name)
     ]
     if differences:
-        raise support.SkipTest(
+        raise AssertionError(
             f"frozen in another environment ({', '.join(differences)}); "
-            f"freeze on this machine with {UPDATE_GOLDEN_FLAG}"
+            f"re-freeze with {UPDATE_GOLDEN_FLAG} and review the diff of the expected files"
         )
 
 
@@ -157,7 +158,7 @@ def make_case_test(case: dict, fixtures_dir: str, is_local: bool) -> Callable[[]
             raise support.SkipTest(f"local model {case['model']} not in {fixtures_dir}")
         updating = UPDATE_GOLDEN_FLAG in sys.argv
         if not updating:
-            skip_if_frozen_elsewhere(case, fixtures_dir)
+            fail_if_frozen_elsewhere(case, fixtures_dir)
         outdir = run_case(case, fixtures_dir)
         if updating:
             freeze_case(case, fixtures_dir, outdir)
