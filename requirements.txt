@@ -37,7 +37,7 @@ numpy==2.2.6
     #   pyrender
     #   scipy
     #   trimesh
-opencv-python==5.0.0.93
+opencv-python==5.1.0.95
     # via -r requirements.in
 packaging==26.3
     # via matplotlib
