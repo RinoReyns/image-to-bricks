@@ -142,8 +142,8 @@ def cluster_to_lego(
     k = int(min(k, len(np.unique(lab, axis=0))))
     cv2.setRNGSeed(0)
     criteria = (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 50, 0.2)
-    # bestLabels None is valid at run time (not with KMEANS_USE_INITIAL_LABELS); the opencv stubs lack it
-    _, labels, _ = cv2.kmeans(feat, k, None, criteria, 5, cv2.KMEANS_PP_CENTERS)  # type: ignore[call-overload]
+    # bestLabels None is valid at run time (not with KMEANS_USE_INITIAL_LABELS)
+    _, labels, _ = cv2.kmeans(feat, k, None, criteria, 5, cv2.KMEANS_PP_CENTERS)
     labels = labels.ravel()
     ids = np.zeros(len(lab), np.uint8)
     rgb_masked = colors[mask]
