@@ -9,7 +9,7 @@ namespace itb {
 namespace {
 
 /// Screen colour of Black (see render_hex_colour).
-constexpr Rgb BLACK_RENDER_RGB{0x15, 0x15, 0x15};
+constexpr Rgb BLACK_RENDER_RGB{.red = 0x15, .green = 0x15, .blue = 0x15};
 
 }  // namespace
 

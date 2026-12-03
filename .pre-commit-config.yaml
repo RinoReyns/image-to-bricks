@@ -62,6 +62,23 @@ repos:
         types: [ python ]
         pass_filenames: false
         require_serial: true
+      - id: clang-format
+        name: clang-format C++ (settings in cpp/.clang-format)
+        entry: clang-format -i --style=file
+        language: system
+        files: ^cpp/
+        types_or: [c++, c]
+      - id: gersemi
+        name: gersemi CMake format (settings in cpp/.gersemirc)
+        entry: gersemi --in-place
+        language: system
+        files: ^cpp/(.*/)?(CMakeLists\.txt|[^/]+\.cmake)$
+      - id: cpp-source-rules
+        name: C++ source rules (cpp/tools/check_source_rules.py)
+        entry: python cpp/tools/check_source_rules.py
+        language: system
+        files: ^cpp/
+        pass_filenames: false
       - id: requirements-compiled
         name: requirements*.txt match requirements*.in (pip-compile; Linux + Python 3.12 only, needs network)
         entry: python tools/check_requirements_compiled.py

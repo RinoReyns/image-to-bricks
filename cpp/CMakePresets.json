@@ -94,6 +94,15 @@
       }
     },
     {
+      "name": "linux-tidy",
+      "displayName": "Linux, Clang, clang-tidy (every finding is an error)",
+      "inherits": "linux-clang",
+      "cacheVariables": {
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "ITB_ENABLE_CLANG_TIDY": "ON"
+      }
+    },
+    {
       "name": "macos",
       "displayName": "macOS, universal binary (arm64 + x86_64)",
       "inherits": "base",
@@ -152,6 +161,10 @@
       "configurePreset": "linux-clang-debug"
     },
     {
+      "name": "linux-tidy",
+      "configurePreset": "linux-tidy"
+    },
+    {
       "name": "macos",
       "configurePreset": "macos"
     },
@@ -202,6 +215,11 @@
       "name": "linux-clang-debug",
       "inherits": "base",
       "configurePreset": "linux-clang-debug"
+    },
+    {
+      "name": "linux-tidy",
+      "inherits": "base",
+      "configurePreset": "linux-tidy"
     },
     {
       "name": "macos",

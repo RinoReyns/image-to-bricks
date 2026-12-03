@@ -1,9 +1,10 @@
 # itb_add_module(name SOURCES ... [DEPENDS ...]): one static library module, target itb_<name> / itb::<name>,
-# with the public headers of cpp/include, our warning flags and our floating-point rules.
+# with the public headers of cpp/include, our warning flags, floating-point rules and static analysis.
 include_guard(GLOBAL)
 
 include(ItbCompilerWarnings)
 include(ItbFloatingPoint)
+include(ItbStaticAnalysis)
 
 function(itb_add_module name)
     cmake_parse_arguments(PARSE_ARGV 1 ARG "" "" "SOURCES;DEPENDS")
@@ -22,4 +23,5 @@ function(itb_add_module name)
     target_link_libraries(${target} PUBLIC ${ARG_DEPENDS})
     itb_set_warnings(${target})
     itb_set_float_rules(${target})
+    itb_enable_static_analysis(${target})
 endfunction()

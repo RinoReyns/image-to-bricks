@@ -8,7 +8,7 @@ license = "GPL-3.0-or-later"
 [tool.ruff]
 line-length = 120
 target-version = "py312"
-extend-exclude = ["notes", "private", "tests/fixtures/local", ".deps", ".models"]
+extend-exclude = ["notes", "private", "tests/fixtures/local", ".deps", ".models", "cpp/third_party"]
 
 [tool.ruff.format]
 quote-style = "double"
@@ -117,9 +117,9 @@ max-complexity = 10
 python_version = "3.12"
 strict = true
 explicit_package_bases = true
-mypy_path = ["tests", "tests/fixtures/public"]
+mypy_path = ["tests", "tests/fixtures/public", "cpp/tools"]
 files = [
-    "image_to_bricks", "tools", "tests", "my_bricks_catalog", "model_to_bricks.py", "images_to_model.py",
+    "image_to_bricks", "tools", "cpp/tools", "tests", "my_bricks_catalog", "model_to_bricks.py", "images_to_model.py",
     "images_to_bricks.py",
 ]
 exclude = ["^notes/", "^private/", "^tests/fixtures/local/", "^\\.deps/", "^\\.models/"]
@@ -230,7 +230,7 @@ ignore_errors = true
 # dead code: run `vulture` (no arguments) in the project folder; pre-commit runs it on the whole project, because a
 # name used in another file is not dead. Tests are included, so helpers only tests use are not reported.
 paths = [
-    "image_to_bricks", "tools", "tests", "my_bricks_catalog", "model_to_bricks.py", "images_to_model.py",
+    "image_to_bricks", "tools", "cpp/tools", "tests", "my_bricks_catalog", "model_to_bricks.py", "images_to_model.py",
     "images_to_bricks.py",
 ]
 min_confidence = 60

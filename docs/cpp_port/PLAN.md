@@ -9,6 +9,7 @@ in the same commit as the step.
 | Step | State | Commit | Model | Notes |
 |---|---|---|---|---|
 | P0.1 | done | branch `cpp/p0-1-skeleton` | Sonnet (Sonnet 5.5) | linux-gcc and linux-clang (Release + Debug) 10/10 tests in the cloud; windows-msvc and the Linux GPU machine: user; macos not built yet |
+| P0.2 | done | branch `cpp/p0-2-format-lint` | Sonnet (Sonnet 5.5) | cloud: linux-tidy (clang-tidy 18.1.3, not the pinned 23.1.4) and linux-gcc / linux-clang (Release + Debug) 10/10, checker tests 12/12; Windows: pre-commit with the pinned tools, windows-msvc (Release + Debug) 10/10, run_all 69/69; the first run of the pinned clang-tidy 23.1.4 found `#pragma once` and a missing trailing comma: fixed with include guards (user's choice) |
 | M0.1 | not started | | Opus | Part B, tracked in MODEL_PLAN.md |
 
 Allowed states: `not started`, `in progress`, `done`, `blocked (see Notes)`. Model: the model that did the step
@@ -87,7 +88,8 @@ code is allowed only under `cpp/tools/` (parity tools) and must pass the project
   `git commit -m "..."` per step, plus the commands to run first.
 - **Claude Code on the PC**: build and test Windows locally, commit on the step branch; the user pushes.
 - The device tools **cannot write `.github/*` or `.pre-commit-config.yaml`**. Write those files to
-  `notes/cpp_port/` with the same relative path and ask the user to copy them.
+  `notes/cpp_port/` with the same relative path (the pre-commit file without its leading dot: the tools block that
+  name in every folder) and ask the user to copy them.
 - The cloud has no Windows, macOS, Android or iOS toolchain: those builds are checked by CI after the user pushes,
   or by the user on their machines. Say which platforms you could not check yourself.
 
@@ -404,7 +406,8 @@ All replicas live in `src/numeric/random/` with tests against Python fixtures. N
 - **Tests:** every function gets a unit test (synthetic data) and, when it is a port, a parity test. Test names say
   the behaviour: `TEST(LayerPacker, HiddenCellsTakeAnyOwnedColour)`. One concept per test, no order dependence.
 - **No dead code**, no commented-out code, no `// step 17` history in code.
-- `#pragma once`, no `using namespace` in headers, includes sorted by clang-format, `misc-include-cleaner` clean.
+- Include guards in every header, not `#pragma once` (user's choice 2026-12-03: standard C++), named after the path:
+  `itb/core/consts.hpp` -> `ITB_CORE_CONSTS_HPP`. No `using namespace` in headers, includes sorted by clang-format, `misc-include-cleaner` clean.
 
 ### 5.2 Warnings are errors (`cmake/ItbCompilerWarnings.cmake`)
 Applied to every own target with `itb_set_warnings(target)`; third-party targets are `SYSTEM` and get no flags.
@@ -465,8 +468,8 @@ Each step below is one PR. Platforms join CI one at a time, so every PR is green
   reusable `cpp_desktop.yml` (windows-msvc, linux-gcc, linux-clang, macos on `macos-latest` and `macos-15-intel`).
   Dependabot: `gitsubmodule` ecosystem.
 - **P0.4 quality CI** `cpp_quality.yml`: `linux-tidy`, `linux-sanitize`, `linux-coverage` (gcovr thresholds of 3.4),
-  format check, Doxygen with warnings as errors, `check_source_rules`. Presets and `ItbSanitizers` / `ItbCoverage` /
-  `ItbStaticAnalysis` cmake files in the same PR.
+  format check, Doxygen with warnings as errors, `check_source_rules`. Presets and `ItbSanitizers` / `ItbCoverage`
+  cmake files in the same PR (`ItbStaticAnalysis` and `linux-tidy` came with P0.2).
 - **P0.5 Android** presets `android-arm64` / `android-x86_64`, `cpp_android.yml`: NDK setup, both ABIs, emulator
   runner (KVM), `adb push` the GoogleTest binaries + test data, run them with `adb shell`. Dependabot: `gradle` comes
   later with the Gradle project (P9.2).

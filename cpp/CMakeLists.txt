@@ -15,6 +15,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 include(ItbCompilerWarnings)
 include(ItbFloatingPoint)
+include(ItbStaticAnalysis)
 include(ItbModule)
 
 add_subdirectory(src)

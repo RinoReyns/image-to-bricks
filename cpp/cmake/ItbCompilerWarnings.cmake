@@ -49,12 +49,7 @@ set(ITB_GNU_CLANG_WARNINGS
     -Wmisleading-indentation
 )
 
-set(ITB_GCC_ONLY_WARNINGS
-    -Wduplicated-cond
-    -Wduplicated-branches
-    -Wlogical-op
-    -Wuseless-cast
-)
+set(ITB_GCC_ONLY_WARNINGS -Wduplicated-cond -Wduplicated-branches -Wlogical-op -Wuseless-cast)
 
 function(itb_set_warnings target)
     if(MSVC)

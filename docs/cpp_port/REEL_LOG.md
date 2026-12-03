@@ -46,4 +46,6 @@ what happened, the numbers, and what to record.
 Short entries (3 lines + the raw log path) for anything worth telling: a parity mismatch and its cause, a
 platform-only failure, a check that found a real bug.
 
-(none yet)
+- 2026-12-03 P0.2: clang-tidy 23.1.4 failed code that passed 18.1.3 (`#pragma once`, which the plan then required;
+  a missing trailing comma). Fix: include guards, plan rule changed, comma added; no check switched off.
+  Raw log: `private/reel_material/R2/p02_tidy.log` (Linux GPU machine).

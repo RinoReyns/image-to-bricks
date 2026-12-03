@@ -2,6 +2,9 @@
 # requirements-dev.txt is generated from this file:
 #     pip-compile requirements-dev.in
 -c requirements.txt  # shared dependencies keep the versions of the runtime pins
+clang-format==23.1.5  # C++ formatter (cpp/.clang-format)
+clang-tidy==23.1.4  # C++ static analysis (cpp/.clang-tidy, preset linux-tidy)
+gersemi==0.29.2  # CMake formatter (cpp/.gersemirc)
 mypy==2.4.1
 pip-tools==7.7.0
 pre-commit==4.7.0

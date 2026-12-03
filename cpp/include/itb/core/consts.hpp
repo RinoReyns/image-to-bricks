@@ -1,4 +1,5 @@
-#pragma once
+#ifndef ITB_CORE_CONSTS_HPP
+#define ITB_CORE_CONSTS_HPP
 
 /// @file
 /// Units and the colour palette: the single source of truth for colour ids, names, RGB and LDraw codes.
@@ -46,36 +47,36 @@ struct PaletteColour {
 inline constexpr std::size_t PALETTE_SIZE = 28;
 
 /// Every colour, ordered by id.
-inline constexpr std::array<PaletteColour, PALETTE_SIZE> PALETTE{{
-    {1, "White", {242, 243, 242}, 15},
-    {2, "Red", {201, 26, 9}, 4},
-    {3, "Green", {35, 120, 65}, 2},
-    {4, "Blue", {0, 85, 191}, 1},
-    {5, "Yellow", {242, 205, 55}, 14},
-    {6, "Black", {27, 42, 52}, 0},
-    {7, "Light Bluish Gray", {160, 165, 169}, 71},
-    {8, "Dark Bluish Gray", {108, 110, 104}, 72},
-    {9, "Orange", {254, 138, 24}, 25},
-    {10, "Tan", {228, 205, 158}, 19},
-    {11, "Reddish Brown", {88, 42, 18}, 70},
-    {12, "Dark Brown", {53, 33, 0}, 308},
-    {13, "Dark Tan", {149, 138, 115}, 28},
-    {14, "Medium Nougat", {170, 125, 85}, 84},
-    {15, "Nougat", {208, 145, 104}, 92},
-    {16, "Bright Light Orange", {248, 187, 61}, 191},
-    {17, "Dark Red", {114, 14, 15}, 320},
-    {18, "Pearl Gold", {170, 127, 46}, 297},
-    {19, "Dark Orange", {169, 85, 0}, 484},
-    {20, "Medium Azure", {54, 174, 191}, 322},
-    {21, "Dark Azure", {7, 139, 201}, 321},
-    {22, "Olive Green", {119, 119, 78}, 330},
-    {23, "Bright Green", {75, 159, 74}, 10},
-    {24, "Light Nougat", {246, 215, 179}, 78},
-    {25, "Chrome Silver", {224, 224, 224}, 383},
-    {26, "Dark Pink", {223, 102, 149}, 47},
-    {27, "Bright Pink", {228, 173, 200}, 29},
-    {28, "Sand Green", {160, 188, 172}, 378},
-}};
+inline constexpr std::array<PaletteColour, PALETTE_SIZE> PALETTE = std::to_array<PaletteColour>({
+    {.id = 1, .name = "White", .rgb = {.red = 242, .green = 243, .blue = 242}, .ldraw_code = 15},
+    {.id = 2, .name = "Red", .rgb = {.red = 201, .green = 26, .blue = 9}, .ldraw_code = 4},
+    {.id = 3, .name = "Green", .rgb = {.red = 35, .green = 120, .blue = 65}, .ldraw_code = 2},
+    {.id = 4, .name = "Blue", .rgb = {.red = 0, .green = 85, .blue = 191}, .ldraw_code = 1},
+    {.id = 5, .name = "Yellow", .rgb = {.red = 242, .green = 205, .blue = 55}, .ldraw_code = 14},
+    {.id = 6, .name = "Black", .rgb = {.red = 27, .green = 42, .blue = 52}, .ldraw_code = 0},
+    {.id = 7, .name = "Light Bluish Gray", .rgb = {.red = 160, .green = 165, .blue = 169}, .ldraw_code = 71},
+    {.id = 8, .name = "Dark Bluish Gray", .rgb = {.red = 108, .green = 110, .blue = 104}, .ldraw_code = 72},
+    {.id = 9, .name = "Orange", .rgb = {.red = 254, .green = 138, .blue = 24}, .ldraw_code = 25},
+    {.id = 10, .name = "Tan", .rgb = {.red = 228, .green = 205, .blue = 158}, .ldraw_code = 19},
+    {.id = 11, .name = "Reddish Brown", .rgb = {.red = 88, .green = 42, .blue = 18}, .ldraw_code = 70},
+    {.id = 12, .name = "Dark Brown", .rgb = {.red = 53, .green = 33, .blue = 0}, .ldraw_code = 308},
+    {.id = 13, .name = "Dark Tan", .rgb = {.red = 149, .green = 138, .blue = 115}, .ldraw_code = 28},
+    {.id = 14, .name = "Medium Nougat", .rgb = {.red = 170, .green = 125, .blue = 85}, .ldraw_code = 84},
+    {.id = 15, .name = "Nougat", .rgb = {.red = 208, .green = 145, .blue = 104}, .ldraw_code = 92},
+    {.id = 16, .name = "Bright Light Orange", .rgb = {.red = 248, .green = 187, .blue = 61}, .ldraw_code = 191},
+    {.id = 17, .name = "Dark Red", .rgb = {.red = 114, .green = 14, .blue = 15}, .ldraw_code = 320},
+    {.id = 18, .name = "Pearl Gold", .rgb = {.red = 170, .green = 127, .blue = 46}, .ldraw_code = 297},
+    {.id = 19, .name = "Dark Orange", .rgb = {.red = 169, .green = 85, .blue = 0}, .ldraw_code = 484},
+    {.id = 20, .name = "Medium Azure", .rgb = {.red = 54, .green = 174, .blue = 191}, .ldraw_code = 322},
+    {.id = 21, .name = "Dark Azure", .rgb = {.red = 7, .green = 139, .blue = 201}, .ldraw_code = 321},
+    {.id = 22, .name = "Olive Green", .rgb = {.red = 119, .green = 119, .blue = 78}, .ldraw_code = 330},
+    {.id = 23, .name = "Bright Green", .rgb = {.red = 75, .green = 159, .blue = 74}, .ldraw_code = 10},
+    {.id = 24, .name = "Light Nougat", .rgb = {.red = 246, .green = 215, .blue = 179}, .ldraw_code = 78},
+    {.id = 25, .name = "Chrome Silver", .rgb = {.red = 224, .green = 224, .blue = 224}, .ldraw_code = 383},
+    {.id = 26, .name = "Dark Pink", .rgb = {.red = 223, .green = 102, .blue = 149}, .ldraw_code = 47},
+    {.id = 27, .name = "Bright Pink", .rgb = {.red = 228, .green = 173, .blue = 200}, .ldraw_code = 29},
+    {.id = 28, .name = "Sand Green", .rgb = {.red = 160, .green = 188, .blue = 172}, .ldraw_code = 378},
+});
 
 /// Looks a colour up by id.
 /// @param colour_id palette id.
@@ -94,3 +95,5 @@ inline constexpr std::array<PaletteColour, PALETTE_SIZE> PALETTE{{
 [[nodiscard]] std::optional<std::string> render_hex_colour(int colour_id);
 
 }  // namespace itb
+
+#endif  // ITB_CORE_CONSTS_HPP

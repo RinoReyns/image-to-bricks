@@ -12,5 +12,9 @@ set(BUILD_GMOCK OFF CACHE BOOL "GoogleMock is not used" FORCE)
 set(INSTALL_GTEST OFF CACHE BOOL "GoogleTest is not installed with our targets" FORCE)
 set(gtest_force_shared_crt ON CACHE BOOL "Same MSVC runtime as our targets" FORCE)
 
-add_subdirectory("${ITB_THIRD_PARTY_DIR}/googletest" "${PROJECT_BINARY_DIR}/third_party/googletest"
-                 EXCLUDE_FROM_ALL SYSTEM)
+add_subdirectory(
+    "${ITB_THIRD_PARTY_DIR}/googletest"
+    "${PROJECT_BINARY_DIR}/third_party/googletest"
+    EXCLUDE_FROM_ALL
+    SYSTEM
+)
