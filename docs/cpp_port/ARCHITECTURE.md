@@ -31,6 +31,26 @@ cmake --build --preset linux-gcc
 ctest --preset linux-gcc
 ```
 
+## CI
+
+`.github/workflows/cpp_ci.yml` runs on pushes to `main` and on pull requests that change `cpp/`, `docs/cpp_port/`,
+`.gitmodules`, a `cpp_*.yml` workflow or `requirements-dev.in` / `.txt` (the C++ tool pins). It calls one reusable
+workflow per platform. `cpp_desktop.yml` configures, builds and tests Release and Debug:
+
+| Runner | Preset |
+|---|---|
+| `windows-2022` | `windows-msvc` |
+| `ubuntu-24.04` | `linux-gcc` |
+| `ubuntu-24.04` | `linux-clang` |
+| `macos-latest` (arm64) | `macos` (universal binary, tests run the arm64 half) |
+| `macos-15-intel` (x86_64) | `macos` (universal binary, tests run the x86_64 half) |
+
+- The Windows runner is not `windows-latest`: that image has Visual Studio 2026, and the `windows-msvc` preset uses
+  the Visual Studio 2022 generator. Moving to 2026 means changing the preset and the development PC together.
+- GitHub supports `macos-15-intel` until August 2027; it is the planned end of the Intel macOS job.
+- Dependabot (`gitsubmodule`) proposes updates of `cpp/third_party`. Check that a proposed commit is a release tag
+  before merging it.
+
 ## Format and lint
 
 | Check | Settings | Runs |
@@ -75,7 +95,7 @@ The tools come from `requirements-dev.txt`. `requirements-dev.txt` is compiled o
 
 | Platform | State |
 |---|---|
-| Linux (GCC, Clang) | built and tested |
-| Windows (MSVC) | preset added, built by the user |
-| macOS | preset added, not built yet (CI in P0.3) |
+| Linux (GCC, Clang) | built and tested, in CI |
+| Windows (MSVC) | built and tested by the user, in CI |
+| macOS (arm64, x86_64) | in CI |
 | Android, iOS | not added yet (P0.5, P0.6) |

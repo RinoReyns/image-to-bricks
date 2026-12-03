@@ -16,3 +16,7 @@ updates:
     directory: /
     schedule:
       interval: weekly
+  - package-ecosystem: gitsubmodule  # C++ third-party libraries (cpp/third_party), pinned to release tags
+    directory: /
+    schedule:
+      interval: weekly
