@@ -99,7 +99,7 @@ The tools come from `requirements-dev.txt`. `requirements-dev.txt` is compiled o
 | Linux | tested with GCC 13.3.0, Clang 18.1.3, Ninja 1.11.1 |
 | googletest | v1.18.0 (submodule) |
 | clang-format (PyPI wheel) | 23.1.5 (`requirements-dev.in`) |
-| clang-tidy (PyPI wheel) | 23.1.4 (`requirements-dev.in`) |
+| clang-tidy (PyPI wheel) | 23.1.6 (`requirements-dev.in`) |
 | gersemi | 0.29.2 (`requirements-dev.in`) |
 | gcovr, Doxygen | the Ubuntu 24.04 packages (CI only, not pinned here) |
 
