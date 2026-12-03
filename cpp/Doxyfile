@@ -8,6 +8,8 @@ OUTPUT_DIRECTORY       = build
 HTML_OUTPUT            = doxygen
 GENERATE_HTML          = YES
 GENERATE_LATEX         = NO
+# No diagrams: they need Graphviz, which is not part of Doxygen and not needed for the documentation checks.
+HAVE_DOT               = NO
 QUIET                  = YES
 WARN_IF_UNDOCUMENTED   = YES
 WARN_IF_DOC_ERROR      = YES
