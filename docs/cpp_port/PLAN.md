@@ -1,0 +1,636 @@
+# C++ port of image-to-bricks: execution plan
+
+Written 2026-12-03. This is the plan an agent (Claude Sonnet) follows step by step. Read the whole file before the
+first step, then work through the steps in order. Keep the **Status** table up to date: one line per finished step,
+in the same commit as the step.
+
+## Status
+
+| Step | State | Commit | Notes |
+|---|---|---|---|
+| P0.1 | not started | | branch `cpp/p0-1-skeleton` |
+| M0.1 | not started | | Part B, tracked in MODEL_PLAN.md |
+
+Allowed states: `not started`, `in progress`, `done`, `blocked (see Notes)`.
+
+---
+
+## 1. Goal and scope
+
+**Goal:** a C++ version of the **3D model -> bricks** step (`model_to_bricks.py` and the `image_to_bricks/` package
+without `images_to_model/`). It builds with CMake on **Windows, Linux, macOS, Android and iOS**, is clean from the
+first commit (warnings are errors, strict clang-tidy, tests, coverage), and gives **the same build as Python** on the
+public golden figures.
+
+**In scope**
+- Everything that `python model_to_bricks.py` runs: mesh loading, voxelising, colours, packing, tie repair, clean-up,
+  L pieces, base, stability, build order, stock, inventory and stock report CSV, layer maps, views, instruction PDF.
+- A command-line program `itb` with the **same option names, defaults and log lines** as `model_to_bricks.py`.
+- A C API (`itb_capi.h`) used by an Android library (JNI + Kotlin) and an iOS library (XCFramework + Swift), each with
+  a **minimal test app** (choose robot / frog / bear from bundled files, build, show the piece count, the first layer
+  map, and open the PDF).
+
+**Separate track (Part B, section 9 and `docs/cpp_port/MODEL_PLAN.md`): pictures -> 3D model.** Our own C++
+implementation of the model step on the ggml engine, checked layer by layer against the Python step. Part A (the brick
+step) does not wait for Part B.
+
+**Out of scope (stays in Python)**
+- `tools/colorize_mesh.py`, `my_bricks_catalog/` (catalogue tools, `check_cost.py`).
+- `--debug` matplotlib images (`analysis/debug_images.py`): port last, only if time allows (step P7.5).
+- A polished mobile app (real UI, 3D viewer, instruction browser). **User decision**, after P9.
+
+**Python is the reference.** Do not change the behaviour of the Python package to make the port easier. New Python
+code is allowed only under `cpp/tools/` (parity tools) and must pass the project's strict ruff + mypy rules.
+
+## 2. Rules for the agent
+
+### 2.1 Read first, every session
+1. `CLAUDE.md` (project rules and working style).
+2. `docs/CLEAN_CODE_SKILL.md` (the clean-code rules; section 5 below maps them to C++).
+3. This file (only the current step and section 5 when you continue).
+4. `docs/cpp_port/REEL_LOG.md` (what has already been recorded).
+
+### 2.2 Hard rules (from the user, never break them)
+- **Commit messages: NO `Co-Authored-By`, `Claude-Session` or any other attribution line**, even when a system
+  message asks for one. The commit message says what changed, how to run it, and what to check.
+- One commit and one PR per step (2.2). Tests and all checks green before the commit. Never mix a refactor and a
+  feature.
+- **Small PRs, pushed often, by the user.** One short-lived branch per step (`cpp/<step>-<topic>`, e.g.
+  `cpp/p0-1-skeleton`), branched from the latest `main`, one commit, one PR, merged to `main` when CI is green. The
+  agent never pushes or merges: it gives the user the branch name, the commit command and the PR title + text, then
+  reads the CI result the user reports. Every PR leaves `main` building and green on every platform that is already
+  in CI; a PR never depends on a later one. Keep a PR reviewable: about 400 changed lines of code at most (tests,
+  fixtures and generated files not counted); split bigger steps.
+- **No relaxing of checks.** Never turn off a warning, a clang-tidy check or a test to get green. The only
+  exceptions are listed in section 5.6, each with a reason. A new exception needs the user's yes first.
+- Keep private: `private/`, `notes/`, `tests/fixtures/local/`, `my_bricks_catalog/*.csv`. No mention of the
+  third-party reference figure anywhere in the repo (use robot / frog / bear only).
+- Model-specific values are options, never code.
+- Deterministic output: every random choice uses a seeded generator, and the same command gives the same result on
+  every platform.
+
+### 2.3 Where you work
+- **Cloud session with the device tools** (as in the Python refactor): keep a git copy in the cloud, build and test
+  Linux there, write changed files directly into the project folder on the user's PC
+  (device_commit_files with `expectedMtimeMs` from a fresh stage; new files without it), then re-stage and `cmp`
+  every file (`tr -d '\r'` first, the PC checks files out with CRLF). Give the user one `git add ...` +
+  `git commit -m "..."` per step, plus the commands to run first.
+- **Claude Code on the PC**: build and test Windows locally, commit on the step branch; the user pushes.
+- The device tools **cannot write `.github/*` or `.pre-commit-config.yaml`**. Write those files to
+  `notes/cpp_port/` with the same relative path and ask the user to copy them.
+- The cloud has no Windows, macOS, Android or iOS toolchain: those builds are checked by CI after the user pushes,
+  or by the user on their machines. Say which platforms you could not check yourself.
+
+### 2.4 When to stop and ask the user
+- A gate (end of each phase) fails and you cannot fix it within the time box written in the step.
+- Exact parity with Python looks impossible for an algorithm (see 4.3). Write what you found to
+  `docs/cpp_port/DEVIATIONS.md` first, then ask.
+- Anything needs a new dependency that is not in section 3.3, a new check exception, a licence question, or a
+  change to the Python package.
+- Apple signing, a real phone, or anything that needs the user's accounts.
+
+### 2.5 After every step
+1. Build + all tests green (at least the Linux presets locally; list which platforms were not checked).
+2. Update the Status table.
+3. Add a line to `docs/cpp_port/REEL_LOG.md` when the step is a reel moment (section 7) or produced an error worth
+   showing.
+4. Give the user: the files changed, the commands to check, the branch + commit command and the PR title + text.
+   Short answer.
+5. At the end of a phase: update the Project doc `claude/cpp-port-status.md` (claude.ai Project "Lego Project").
+
+---
+
+## 3. Target layout and toolchain
+
+### 3.1 Folder layout (new top-level folder `cpp/` in this repo)
+
+```
+cpp/
+  CMakeLists.txt              top level: project(), options, add_subdirectory(...)
+  CMakePresets.json           every platform and check as a preset (section 3.4)
+  .clang-format  .clang-tidy  .clangd
+  cmake/
+    ItbCompilerWarnings.cmake   itb_set_warnings(target): the warning flags of 5.2 as errors
+    ItbFloatingPoint.cmake      itb_set_float_rules(target): no FMA contraction, no fast-math (4.4)
+    ItbSanitizers.cmake         ASan + UBSan for the sanitize preset
+    ItbCoverage.cmake           gcov flags + gcovr target for the coverage preset
+    ItbStaticAnalysis.cmake     CMAKE_CXX_CLANG_TIDY for the tidy preset
+    ItbThirdParty.cmake         adds third_party/ targets as SYSTEM (their warnings never fail our build)
+    ItbModule.cmake             itb_add_module(name SOURCES ... DEPENDS ...): one call per library module
+  third_party/                 git submodules, pinned to release tags (3.3)
+  assets/fonts/DejaVuSans.ttf  + its licence file (identical pictures on every platform: finding 11)
+  include/itb/                 public headers, one folder per module (mirrors the Python packages)
+  src/
+    core/        consts (palette), grid (Grid3D<T>, [z, y, x]), model (PlacedBrick, LegoModel), options, stock, log
+    numeric/     replicas of the numpy / scipy / OpenCV functions we use (4.2), random replicas (4.5)
+    mesh/        glb_loading, rotate/scale, voxelize, shape_edits, drop_cells, ground_overhangs
+    colours/     colour_sampling, palette_matching, kmeans, surface_cleanup, the single rules, hand_edits, cape_carve
+    packing/     layer_packer, placement, assembly, joint_retile, tie_repair, retile_setting, anchor_floating,
+                 merge_plates, cleanup, l_pieces, accents, accent_merge
+    base/        stand, base_pieces, base_packer, base_layout, base_ties, base_fill
+    analysis/    stability, build_order
+    instructions/ raster (software renderer + text), fast_render, elevation, build_maps, owned_layers,
+                 instruction_parts, subassembly_pages, outputs (CSV, PNG, PDF), view_sides
+    pipeline/    build_model: the named steps, same order as image_to_bricks/pipeline.py
+    capi/        itb_capi.h / .cpp: the C API for Android and iOS (6.1)
+  apps/itb/      the command-line program (CLI11), same options as model_to_bricks.py
+  platforms/
+    android/     Gradle project: library module (JNI + Kotlin wrapper) + test app
+    ios/         Swift package wrapping the XCFramework + test app (generated with CMake, Xcode generator)
+  tests/
+    unit/        GoogleTest, one file per module, synthetic data
+    parity/      GoogleTest tests that read Python stage fixtures (4.1)
+    parity_data/ the stage fixtures, generated by cpp/tools/parity, committed (each file < 1 MB)
+    golden/      end-to-end tests on robot / frog / bear
+  tools/
+    parity/      Python: make_stage_fixtures.py, compare_builds.py, compare_logs.py
+    check_source_rules.py      file length, NOLINT reasons, banned patterns (5.5)
+docs/cpp_port/                 PLAN.md (this file), REEL_LOG.md, DEVIATIONS.md, ARCHITECTURE.md
+```
+
+Names: `.gitignore` already ignores `build/`, `lib/`, `target/` and `*.so`: never name a source folder `lib` or
+`build`. Build trees go to `cpp/build/<preset>/` (ignored).
+
+### 3.2 What to take from CrossPlatformVstHost, and what to do better
+Source: the sibling project CrossPlatformVstHost (read its `VstHost_VisualC++/CMakeLists.txt`,
+`modules/CMakeLists.txt`, `cmake/andorid_toolchain.cmake`, `.github/workflows/*.yml`, `VstHost_Android/`).
+
+Keep:
+- One CMake target per module, each in its own folder with its own `CMakeLists.txt`; third-party code in a separate
+  folder with its own, weaker warning level.
+- Dependencies as **git submodules** pinned to tags; Dependabot keeps them up to date.
+- GoogleTest; tests run in CI on every desktop platform; **gcovr with `fail-under-line`** in the Linux job.
+- CI split into **reusable workflows per platform** (`workflow_call`) called from one main workflow.
+- Android: NDK build per ABI in CI, then the Gradle project's `connectedCheck` on an emulator
+  (`reactivecircus/android-emulator-runner`, KVM enabled).
+- macOS: arm64 (`macos-latest`) and Intel (`macos-15-intel`) runners.
+- Dependency check job, Doxygen docs.
+
+Do better (and do not copy these):
+- `elseif (UNIX AND !${ANDROID_BUILD})` is not valid CMake logic (`!` is not an operator), so the warning flags do not
+  apply where intended. Use **one `itb_set_warnings(target)` function** applied to every own target, never
+  directory-wide `add_compile_options` and never `CMAKE_CXX_FLAGS` edits.
+- `-Werror -Wextra` without `-Wall` / `-Wpedantic` / conversion warnings is too weak: use the full list in 5.2.
+- Android through a custom `ANDROID_BUILD` flag and an `ANDROID_NDK_PATH` env variable: use **CMake presets with the
+  NDK's own toolchain file** (`$env{ANDROID_NDK_HOME}/build/cmake/android.toolchain.cmake`) instead.
+- Hard-coded `-j 8`, `cd` chains and copying test data with POST_BUILD commands: use `cmake --build --preset X` and
+  `ctest --preset X`, and give tests their data path through a compile definition.
+- clang-tidy commented out in CI: here it runs on every push and **fails on any finding**.
+- Only build 64-bit Android ABIs (`arm64-v8a`, `x86_64`); 32-bit is not needed for a new app.
+- No iOS in VstHost: add it (6.3).
+
+### 3.3 Toolchain and dependencies
+Check the newest stable version of each at P0.1 and pin it; write the chosen versions into
+`docs/cpp_port/ARCHITECTURE.md`.
+
+| Item | Version rule |
+|---|---|
+| C++ standard | C++20 (`std::span`, `std::format`, concepts). If `std::format` fails on one platform in P0, stop and ask. |
+| CMake | >= 3.28, presets schema 6 |
+| Windows | Visual Studio 2022 or newer, MSVC, x64 |
+| Linux | GCC 13+ and Clang 17+ (both in CI) |
+| macOS | Apple Clang (Xcode 16+), arm64 + x86_64 |
+| Android | NDK LTS (r27c or newer LTS), minSdk 28 (as VstHost), Gradle + AGP current stable, Kotlin |
+| iOS | Xcode 16+, deployment target 15.0, CMake Xcode generator, `CMAKE_SYSTEM_NAME=iOS` |
+| clang-format, clang-tidy | pinned through `requirements-dev.in` (PyPI wheels `clang-format`, `clang-tidy`), so Dependabot updates them like the Python tools |
+| gersemi (CMake formatter) | pinned in `requirements-dev.in` |
+
+Third-party libraries (all licences are compatible with GPL-3.0-or-later; list each in `THIRD_PARTY_NOTICES.md`):
+
+| Library | Use | Licence |
+|---|---|---|
+| googletest | tests | BSD-3 |
+| cgltf | read GLB (nodes, transforms, vertex colours, UVs, base colour texture) | MIT |
+| stb (stb_image, stb_image_write, stb_truetype) | texture decode, PNG output, text | MIT / public domain |
+| nanoflann | k-d tree (replaces scipy cKDTree) | BSD-2 |
+| CLI11 | command line | BSD-3 |
+| nlohmann/json | stage fixtures, options JSON for the C API, model dump | MIT |
+| libharu + zlib | instruction PDF | zlib |
+| picosha2 | sha256 for fingerprints | MIT |
+| DejaVu Sans font | text in pictures and PDF | Bitstream Vera licence |
+
+Ported algorithms (not linked, re-implemented to give the same numbers; credit them in `THIRD_PARTY_NOTICES.md` and in
+the file's header comment): trimesh `subdivide_to_size` / `voxelize_subdivide` / `closest_point` (MIT), scipy.ndimage
+label / binary morphology / `distance_transform_edt` / `gaussian_filter` (BSD-3), OpenCV `cvtColor` RGB<->Lab and
+`kmeans` + its RNG (Apache-2.0), numpy pairwise summation and `RandomState` (BSD-3), CPython `random.Random` (PSF).
+
+### 3.4 Presets (`cpp/CMakePresets.json`)
+Configure + build + test presets with the same names:
+
+| Preset | Platform | Notes |
+|---|---|---|
+| `windows-msvc` | Windows x64 | Visual Studio generator |
+| `linux-gcc`, `linux-clang` | Linux | Ninja |
+| `linux-sanitize` | Linux, Clang | ASan + UBSan, `halt_on_error=1` |
+| `linux-coverage` | Linux, GCC | gcov, gcovr `--fail-under-line 90 --fail-under-branch 75` (same 90 % as Python) |
+| `linux-tidy` | Linux, Clang | `CMAKE_CXX_CLANG_TIDY`, every finding is an error |
+| `macos` | macOS | universal (arm64;x86_64), Ninja |
+| `android-arm64`, `android-x86_64` | Android | NDK toolchain file, `ANDROID_PLATFORM=android-28`, `ANDROID_STL=c++_shared` |
+| `ios-device`, `ios-simulator` | iOS | Xcode generator, `CMAKE_SYSTEM_NAME=iOS`, simulator: `CMAKE_OSX_SYSROOT=iphonesimulator` |
+
+Every preset uses `Release` with assertions on for tests (`-UNDEBUG` in test targets only), plus a `Debug` variant
+for desktop.
+
+---
+
+## 4. How parity with Python is proven
+
+### 4.1 Three levels of checks
+1. **Stage fixtures (bottom-up).** `cpp/tools/parity/make_stage_fixtures.py` runs the **real** Python pipeline on the
+   golden cases (`tests/fixtures/public/golden_cases.json`) with recording wrappers patched into the
+   `image_to_bricks.pipeline` namespace and into the modules it calls (no change to the Python package). For each
+   ported function it writes its inputs and outputs: `cpp/tests/parity_data/<case>/<stage>.json` (scalars, lists,
+   options) + `<stage>.<array>.bin` (raw little-endian arrays; shape and dtype in the JSON). A C++ parity test per
+   function loads the inputs, runs the C++ function, and compares outputs **exactly**. Keep cases small (12 studs,
+   as the goldens) so each file stays under 1 MB (pre-commit `check-added-large-files`).
+2. **End-to-end goldens.** The C++ `itb` with `--save-model-json` writes the final model;
+   `cpp/tools/parity/compare_builds.py` loads it into the Python `LegoModel` / `PlacedBrick` classes, computes
+   `tests/support.fingerprint_model`, and compares with `tests/fixtures/public/<case>.expected_fingerprint.txt`,
+   `expected_inventory.csv` and `expected_stock_report.csv`. Same idea for the extra option sets of the Python
+   refactor (`run_diff.py`, `run_diff_extra.py` cases in `claude/step7-cleanup-handoff.md`): build with Python and with
+   C++, compare pieces, CSVs and logs.
+3. **Cross-platform identity.** A C++ test computes a canonical fingerprint (sha256 of the sorted piece list in a
+   fixed text format) of the three golden builds and compares it with `cpp/tests/golden/<case>.fingerprint.txt`.
+   This test runs on all five platforms, including the Android emulator and the iOS simulator.
+
+### 4.2 Equality levels
+- **E0, identical:** cells, colour ids, piece lists, CSV text, fingerprints, integer counts, log lines without
+  numbers that depend on time. This is the default for everything.
+- **E1, identical when printed:** floats that only reach the output through formatted log text (tip angle, centre of
+  mass): same text at the printed precision.
+- **E2, same content, not same pixels:** PNG pictures and the PDF. Checked by a structural dump (which piece label
+  is drawn in which cell of a layer map; page count; `pdftotext -layout` text equal to Python's) plus the user's
+  visual review of side-by-side pictures at the gate of P7.
+
+A lower level than E0 for anything except pictures and the PDF is a **deviation**: write it to `DEVIATIONS.md`
+(what, why, which tests show it) and get the user's yes.
+
+### 4.2.1 Metrics and tolerances per phase
+Every parity test prints its metric and fails when it is outside the tolerance. `cpp/tools/parity/report.py` collects
+them into one table per run (`cpp/build/<preset>/parity_report.md`), which goes into the gate message to the user.
+
+| Phase | What is compared (per golden case and per `run_diff` option set) | Metric | Tolerance (gate) |
+|---|---|---|---|
+| P2 options | every default of `BuildOptions` | values differing | 0 |
+| P2 stock | parsed rows, keys, counts | rows differing | 0 |
+| P2 numeric | `label`, morphology, fill, EDT (distances and indices), `unique`, convolve | elements differing | 0 |
+| P2 numeric | `gaussian_filter`, `pairwise_sum` (float64) | bit-identical elements | 100 %; if a deviation is accepted: max abs error <= 1e-12 and every later threshold decision identical |
+| P2 random | first 10 000 draws of each replica | draws differing | 0 |
+| P2 colour | RGB->Lab float + uint8 tables (all 2^24 colours) | sha256 of the table | equal; if a deviation is accepted: max abs error <= 1e-4 (float) / 0 (uint8) and 0 changed palette ids over all colours |
+| P3 mesh | vertices after load / rotate / scale | max abs error (mm) | 0 (bit-identical); deviation fallback <= 1e-9 |
+| P3 voxels | grid after voxelise, supersample, hollow | cells differing | 0 |
+| P4 colours | sampled RGB per surface cell (uint8), k-means labels, palette ids after every clean-up rule | cells differing | 0 |
+| P5 packing | piece list after each pass (x, y, z, w, d, h_plates, colour, kind) | pieces differing (symmetric difference) | 0 |
+| P6 model | `fingerprint_model`, inventory CSV, stock report CSV | equal / lines differing | equal / 0 |
+| P6 stability | contacts, weak joints, centre of mass, tip angle | integers equal; floats relative error | 0 / <= 1e-9 and identical printed text |
+| P7 CSV | inventory, stock report, buy list | bytes differing (after LF normalising) | 0 |
+| P7 pictures | layer map content dump (label + colour per cell, marks, arrow) | entries differing | 0 |
+| P7 pictures | pixels vs Python's PNG | SSIM (info only, rendering differs) | report; user's visual yes at the gate |
+| P7 PDF | page count, page order, images per page, `pdftotext` words (whitespace normalised) | differences | 0 |
+| P8 logs | log lines without timings and listed exceptions | lines differing | 0 |
+| P8 speed | median of 5 runs, C++ vs Python, per case | speed-up | info; target >= 5x on bear (report, not a gate) |
+| P8 memory | peak resident memory per case | MB | info; mobile budget <= 500 MB for a 16-stud build |
+| P8/P9 platforms | canonical fingerprint on Windows, Linux, macOS, Android, iOS | platforms differing | 0 |
+
+**When a deviation is accepted** (only with the user's yes, recorded in `DEVIATIONS.md`), the build-level fallback
+tolerances are: piece count difference <= 1 % per case, filled-cell IoU >= 0.99, same palette colour on >= 99 % of
+visible cells, and every invariant still holds (exact cover, no loose pieces, one connected assembly, tip angle >=
+`--min-tip-angle`, stock ledger = recount of the final pieces). C++ then gets its own frozen goldens for that case,
+and the Python ones stay the reference for every other case.
+
+### 4.3 Known traps (read before porting the module)
+- **numpy `round` is round-half-to-even** (trimesh voxel indices use it): use `std::nearbyint` with the default
+  rounding mode, never `std::round`.
+- **numpy `sum` uses pairwise summation** (blocks of 8, 128-element threshold). Where a float sum decides something
+  (comparison, threshold, argmax), port numpy's pairwise algorithm (`itb::numeric::pairwise_sum`).
+- **Python sorts are stable.** Use `std::stable_sort` with the same key for every `sort` / `sorted` / `kind="stable"`.
+  `np.unique` returns sorted values. `np.argsort` without `kind=` is not stable: check each use; if ties are
+  possible, find what numpy does for that size and dtype, or stop and ask.
+- **Dict order is insertion order** in Python. Never let `unordered_map` iteration order reach the output; use a
+  vector, a `std::map` with the same key order, or an insertion-ordered map.
+- **Integer division and modulo** of negatives differ (`//`, `%` floor in Python, truncate in C++): use helpers
+  `floor_div`, `floor_mod`.
+- **`ndimage.label`** numbers regions in raster order (z, then y, then x) with the given structure; port that order.
+- **`distance_transform_edt(..., return_indices=True)`**: the chosen nearest index on ties depends on scipy's
+  algorithm; port scipy's separable algorithm exactly, then test on random masks against fixtures.
+- **OpenCV `cvtColor`**: the float RGB->Lab path (`rgb_to_lab`, inputs are `uint8 / 255`) and the uint8 path
+  (`surface_cleanup`, fixed-point lookup tables) are different code. Port both from the OpenCV version in
+  `requirements.txt`. Both input sets are finite (2^24 colours): the fixture holds the sha256 of the full output
+  table, so the C++ test checks all 16.7 million colours exactly. Lab->RGB float: test on fixture samples.
+- **OpenCV `kmeans` with `KMEANS_PP_CENTERS` after `cv2.setRNGSeed(0)`**: port OpenCV's `kmeans` and its `RNG`
+  (multiply-with-carry, `state = (uint64)(unsigned)state * 4164903690U + (unsigned)(state >> 32)`), with the same
+  float32 arithmetic and loop order. Time box: 1 day; then stop and ask.
+- **`np.random.RandomState(seed).uniform`** (base waves, `stand.py`): MT19937 with numpy's legacy seeding
+  (`init_genrand(seed)`) and 53-bit doubles from two draws (`(a >> 5) * 67108864 + (b >> 6)) / 9007199254740992`.
+- **`random.Random(seed).choices(..., weights=...)`** (`joint_retile.py`): CPython seeds MT19937 with
+  `init_by_array` of the seed's 32-bit words; `random()` is the same 53-bit formula; `choices` uses
+  `bisect(cumulative_weights, random() * total)`. Port exactly; test the first 10 000 draws against a fixture.
+- **trimesh `voxelized(pitch).fill()`**: `subdivide_to_size` until every edge <= pitch / 2, vertices -> `round(v /
+  pitch)`, unique, then `fill` = `binary_fill_holes`. Port the float operations in the same order.
+- **Log lines with numpy arrays** (`Voxel origin ... [0. 1. 2.]`): reproduce numpy's print format for these few
+  lines, or list them in `cpp/tools/parity/log_line_exceptions.txt` with a reason (needs the user's yes).
+
+### 4.4 Floating point
+- Never `-ffast-math`, `-Ofast` or `/fp:fast`. GCC/Clang: `-ffp-contract=off` (Clang on arm64 contracts to FMA by
+  default, which changes results on Apple and Android). MSVC: `/fp:precise`, no `/fp:contract`.
+- Use `double` where Python uses float64 and `float` where numpy / OpenCV use float32, in the same order of
+  operations. Name constants without changing the order of operations.
+
+### 4.5 Random numbers
+All replicas live in `src/numeric/random/` with tests against Python fixtures. No `std::rand`, no
+`std::uniform_*_distribution` (their results differ between standard libraries).
+
+---
+
+## 5. Clean code in C++ (the project rules, made concrete)
+
+### 5.1 Rules
+`docs/CLEAN_CODE_SKILL.md` applies unchanged. In C++ that means:
+- **Names** say what they are without reading the body. Same names as the Python function when it is a port
+  (`count_single_stud_joints`, `find_weak_joints`), so the mapping stays obvious. Types `PascalCase`, functions and
+  variables `snake_case`, constants `UPPER_SNAKE` (`constexpr`, in `consts.hpp` or the top of the file), members of
+  classes with invariants `snake_case_` (trailing underscore). Namespaces mirror the Python packages:
+  `itb::mesh`, `itb::colours`, `itb::packing`, ...
+- **Functions** do one thing: <= 30 lines of body, <= 5 parameters (group the rest in a struct, as Python groups them
+  in dataclasses), nesting <= 3, cognitive complexity <= 15. **Files** <= 600 lines.
+- **Types instead of tuples:** a struct with named fields wherever Python has a dataclass or NamedTuple.
+  `Grid3D<T>` is indexed `[z, y, x]` and says so in its Doxygen comment. Units in names (`width_studs`,
+  `height_plates`, `angle_degrees`).
+- **No magic numbers.** Every tuning value is a named `constexpr` with a comment on unit and meaning, and the same
+  default as the Python option (one place: `options.hpp`, checked against the Python defaults by a parity test).
+- **No global mutable state.** Options come in as `const BuildOptions&`. No non-const `static` variables.
+- **Ownership:** RAII only. No `new` / `delete`, no owning raw pointers, no C arrays. `std::span` and
+  `std::string_view` for views. `const` by default, `[[nodiscard]]` on every function that returns a value.
+- **Errors:** fail early at the edge (CLI, C API) with a clear message: option name, the value, the allowed range.
+  Exceptions derived from `itb::Error`; `catch (...)` only at the two boundaries (`main`, the C API) where it is turned
+  into a message. A fallback prints a `WARNING` line.
+- **Logging:** one logger (console + `run_log.txt`), the **same greppable lines as Python** (`VERDICT`, `Accent:`,
+  `L pieces:`, ...), checked by `compare_logs.py`.
+- **Docs:** Doxygen `///` comment on every public declaration: purpose, parameters, return value, units / coordinate
+  system, side effects. Doxygen runs with `WARN_AS_ERROR = FAIL_ON_WARNINGS`.
+- **Tests:** every function gets a unit test (synthetic data) and, when it is a port, a parity test. Test names say
+  the behaviour: `TEST(LayerPacker, HiddenCellsTakeAnyOwnedColour)`. One concept per test, no order dependence.
+- **No dead code**, no commented-out code, no `// step 17` history in code.
+- `#pragma once`, no `using namespace` in headers, includes sorted by clang-format, `misc-include-cleaner` clean.
+
+### 5.2 Warnings are errors (`cmake/ItbCompilerWarnings.cmake`)
+Applied to every own target with `itb_set_warnings(target)`; third-party targets are `SYSTEM` and get no flags.
+- MSVC: `/W4 /WX /permissive- /external:W0 /external:anglebrackets /w14242 /w14254 /w14263 /w14265 /w14287
+  /we4289 /w14296 /w14311 /w14545 /w14546 /w14547 /w14549 /w14555 /w14619 /w14640 /w14826 /w14905 /w14906 /w14928`
+  and `/WX` for the linker.
+- GCC and Clang: `-Werror -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wnon-virtual-dtor
+  -Wold-style-cast -Wcast-align -Wunused -Woverloaded-virtual -Wnull-dereference -Wdouble-promotion -Wformat=2
+  -Wimplicit-fallthrough -Wmisleading-indentation`; GCC adds `-Wduplicated-cond -Wduplicated-branches
+  -Wlogical-op -Wuseless-cast`.
+- Linker: `-Wl,--fatal-warnings` where the linker supports it (not Apple ld).
+- CMake: configure with `--warn-uninitialized -Werror=dev`.
+
+### 5.3 clang-tidy (`cpp/.clang-tidy`)
+`Checks: bugprone-*, cert-*, clang-analyzer-*, concurrency-*, cppcoreguidelines-*, misc-*, modernize-*,
+performance-*, portability-*, readability-*` and `WarningsAsErrors: '*'`, `HeaderFilterRegex` for
+`cpp/(include|src|apps)` only. Settings: `readability-function-size` (LineThreshold 30, ParameterThreshold 5,
+NestingThreshold 3), `readability-function-cognitive-complexity` Threshold 15, `readability-identifier-naming` as in
+5.1, `readability-identifier-length` with ignored names `x|y|z|w|d|i|j`, `cppcoreguidelines-avoid-magic-numbers`.
+
+### 5.4 Formatting
+clang-format (Google base, column limit 120 like ruff, 4-space indent), gersemi for CMake files. Both run in
+pre-commit and in CI with "check only".
+
+### 5.5 `cpp/tools/check_source_rules.py` (runs in pre-commit and CI)
+Fails on: a source file over 600 lines; `NOLINT` without a check name and a reason (`// NOLINT(check): reason`);
+`std::rand`, `std::*_distribution`, `unordered_map` / `unordered_set` in files under `src/` that write output
+(allow-list per file with reason), `-ffast-math` anywhere.
+
+### 5.6 Allowed exceptions (complete list; adding one needs the user's yes)
+- `modernize-use-trailing-return-type`: off (style only).
+- `cppcoreguidelines-pro-bounds-pointer-arithmetic` and `-pro-type-reinterpret-cast`: allowed only in
+  `src/numeric/` binary I/O and the C API, each with `NOLINT(check): reason`.
+- Tests: `cppcoreguidelines-avoid-magic-numbers` and `readability-magic-numbers` off under `cpp/tests/`
+  (as `PLR2004` in Python tests).
+
+---
+
+## 6. Phases and steps
+
+Each step is one commit. Estimates are agent working days with the user reviewing. Part A (P0-P10): about
+**4–6 weeks**. Part B (MODEL_PLAN.md): about 3–4 months for M0-M8, alongside Part A.
+**Gate** = all of its points must hold before the next phase starts.
+
+### P0 Scaffolding and the five-platform pipeline (4–5 days, 7 small PRs)
+Each step below is one PR. Platforms join CI one at a time, so every PR is green before the next one starts.
+- **P0.1 skeleton + desktop build** `cpp/` folders of 3.1 (only what is used now), top-level `CMakeLists.txt`,
+  `CMakePresets.json` with the desktop presets (`windows-msvc`, `linux-gcc`, `linux-clang`, `macos`),
+  `cmake/ItbCompilerWarnings.cmake`, `ItbFloatingPoint.cmake`, `ItbThirdParty.cmake`, `ItbModule.cmake`. Submodule
+  googletest. A tiny module `core/consts` (the palette of `consts.py`) with a unit test. Built and tested locally on
+  Linux (cloud) and Windows (user).
+- **P0.2 format + lint config** `.clang-format`, `.clang-tidy`, `.clangd`, the `linux-tidy` preset; clang-format,
+  clang-tidy and gersemi pinned in `requirements-dev.in` (pip-compile); `cpp/tools/check_source_rules.py` + its tests
+  (strict Python rules). Pre-commit hook entries written to `notes/cpp_port/.pre-commit-config.yaml` for the user to
+  merge.
+- **P0.3 desktop CI** (files in `notes/cpp_port/.github/workflows/`, the user copies them): `cpp_ci.yml` (runs on
+  push / PR when `cpp/**`, `docs/cpp_port/**` or the C++ tool pins change; `concurrency` like `ci.yml`) calling the
+  reusable `cpp_desktop.yml` (windows-msvc, linux-gcc, linux-clang, macos on `macos-latest` and `macos-15-intel`).
+  Dependabot: `gitsubmodule` ecosystem.
+- **P0.4 quality CI** `cpp_quality.yml`: `linux-tidy`, `linux-sanitize`, `linux-coverage` (gcovr thresholds of 3.4),
+  format check, Doxygen with warnings as errors, `check_source_rules`. Presets and `ItbSanitizers` / `ItbCoverage` /
+  `ItbStaticAnalysis` cmake files in the same PR.
+- **P0.5 Android** presets `android-arm64` / `android-x86_64`, `cpp_android.yml`: NDK setup, both ABIs, emulator
+  runner (KVM), `adb push` the GoogleTest binaries + test data, run them with `adb shell`. Dependabot: `gradle` comes
+  later with the Gradle project (P9.2).
+- **P0.6 iOS** presets `ios-device` / `ios-simulator`, `cpp_ios.yml`: build both, boot a simulator, run the test
+  binaries with `xcrun simctl spawn`.
+- **P0.7 thin slice** submodule cgltf; `itb` CLI that loads a GLB and prints the triangle count and bounding box; test
+  on `tests/fixtures/public/robot.glb` (data path through a compile definition), on all five platforms.
+- **Checks bite (no PR):** on a throw-away local commit add an unused variable, a narrowing conversion and a function
+  with 6 parameters; confirm the build and tidy fail; keep the output for the reel (R2); drop the commit.
+- **Gate P0:** all CI jobs green on `main`; the planted warning failed; `ARCHITECTURE.md` lists the pinned versions.
+  **Reel R1.**
+
+### P1 Parity harness (2 days)
+- **P1.1** `cpp/tools/parity/make_stage_fixtures.py`: recording wrappers, fixture writer, `--check` mode that fails
+  when committed fixtures are stale (runs in a new CI job `cpp_parity.yml` on Linux with the pinned Python venv).
+- **P1.2** C++ fixture reader (`tests/parity/fixture.hpp`: JSON + `.bin` arrays -> `Grid3D<T>`, vectors, options).
+- **P1.3** `PlacedBrick` / `LegoModel` in C++, `--save-model-json`, and `compare_builds.py` (JSON -> Python model ->
+  `fingerprint_model`). Test: a model JSON written by a Python helper round-trips to the same fingerprint.
+- **Gate P1:** the robot fixture loads in C++, and its final piece list, written back as JSON, gives the Python golden
+  fingerprint.
+
+### P2 Core and numeric replicas (3–4 days)
+- **P2.1** `options` (every option group of `options.py`, same defaults), parity test against the Python defaults
+  dumped to JSON.
+- **P2.2** `stock` (CSV loading rules: ignore unknown rows, same keys) + parity on `tests/fixtures/public/stock.csv`.
+- **P2.3** `numeric`: `label`, binary dilation / erosion (structure, iterations, border value), `binary_fill_holes`,
+  `convolve`, `gaussian_filter`, `distance_transform_edt` with indices, `unique` / counts, `pairwise_sum`,
+  `floor_div` / `floor_mod`. Parity tests on seeded random arrays generated by the fixture tool.
+- **P2.4** Random replicas (4.5) with first-10 000-draws parity tests.
+- **P2.5** Colour conversions (OpenCV float and uint8 Lab paths), full-table sha256 tests.
+- **Gate P2:** every replica E0 against its fixtures on all five platforms (CI). **Reel R3** (first identical hash).
+
+### P3 Mesh (3 days)
+- **P3.1** GLB loading with node transforms, vertex colours, UV + base colour texture (stb_image); rotate (about the
+  centroid, as `rotate_mesh`), scale to target studs with the Z stretch.
+- **P3.2** Voxelise: trimesh `subdivide_to_size` + `voxelize_subdivide` + fill; supersampling + `downsample_voxels`;
+  `voxels_to_lego_units` (hollow, shell); `surface_mask`.
+- **P3.3** `shape_edits`, `drop_cells`, `ground_overhangs`.
+- **Gate P3:** the voxel grids of all three golden cases E0.
+
+### P4 Colours (4–5 days)
+- **P4.1** `colour_sampling` (closest point on triangles, nanoflann k-d tree, texture sampling, interior fill with
+  `distance_transform_edt` indices).
+- **P4.2** `palette_matching` incl. the k-means replica (time box 1 day for exact k-means; then stop and ask).
+- **P4.3** `surface_cleanup` and the single rules (`corner_joins`, `fur_ovals`, `gap_spurs`, `pinholes`,
+  `color_cleanup`, `trim_snap`), `hand_edits`, `cape_carve`.
+- **Gate P4:** colour grids of all three golden cases E0.
+
+### P5 Packing (6–8 days, the largest phase)
+Port in dependency order, each with parity tests: `layer_packer`, `assembly`, `retile_setting`, `placement`,
+`joint_retile`, `tie_repair`, `anchor_floating`, `merge_plates`, `cleanup`, `l_pieces`, `accents`, `accent_merge`.
+One step per module (two steps for `tie_repair`, it is 650 lines in Python: split into files <= 600 lines).
+- **Gate P5:** piece lists after packing and repair E0 for the three golden cases and the `run_diff` option sets.
+
+### P6 Base and analysis (4 days)
+`stand` (incl. the RandomState waves), `base_pieces`, `base_packer`, `base_layout` (`--base-layout` file),
+`base_ties`, `base_fill`, `stability` (2-D convex hull of our own; same numbers as scipy `ConvexHull` area and
+inclusion tests), `build_order`, `owned_layers`.
+- **Gate P6:** full model E0: `compare_builds.py` passes for robot, frog, bear (fingerprint, inventory, stock report).
+  **Reel R4** (Python vs C++ time on the same bear build, real `time` output).
+
+### P7 Outputs (5–6 days)
+- **P7.1** CSV writers (inventory, stock report, buy list): byte-identical text (E0).
+- **P7.2** `raster`: RGB image type, lines / polygons / filled rectangles, text with stb_truetype and the shipped font,
+  PNG out with stb_image_write.
+- **P7.3** `fast_render` (iso views), `elevation` (flat views), `build_maps` / layer maps (labels, hanging marks,
+  front arrow, stud grid), `view_sides`.
+- **P7.4** PDF with libharu: cover, parts tables per layer, layer pages, sub-assembly pages, add-later notes,
+  Own / Buy. Structural dump + `pdftotext` comparison (E2).
+- **P7.5** (only if time allows) `--debug` images.
+- **Gate P7:** CSVs E0; pictures and PDF E2; the user reviews side-by-side pictures (Python left, C++ right) for the
+  bear case and says yes. **Reel R5** (first LEGO PDF made by C++).
+
+### P8 Command line and full parity (2–3 days)
+- **P8.1** `itb` with every option of `model_to_bricks.py` (same names, defaults, validation messages; CLI11 cannot
+  reproduce argparse's exact usage text: the option name and the reason must match).
+- **P8.2** `compare_builds.py` over all golden cases and the `run_diff` / `run_diff_extra` / `run_diff_pdf` option
+  sets: pieces, CSVs, logs. CI job `cpp_parity.yml` runs it on every push.
+- **P8.3** Benchmarks: `cpp/tools/parity/benchmark.py` times Python and C++ on the three cases (5 runs, median).
+- **Gate P8:** every case E0 (pictures / PDF E2), logs equal except the listed exceptions. Cross-platform fingerprint
+  test green on all five platforms. **Reel R7** (same bear, five platforms, identical pieces).
+
+### P9 Android and iOS (5–6 days)
+- **P9.1** C API (`itb_capi.h`): `itb_build(const char* glb_path, const char* options_json, const char* outdir)` ->
+  result JSON (piece count, layer count, files written, warnings) and `itb_last_error()`. Options JSON uses the CLI
+  option names, parsed by the same code as the CLI (no second option list). Unit tests on desktop.
+- **P9.2** Android: `cpp/platforms/android` Gradle project: library module (CMake through `externalNativeBuild`,
+  JNI wrapper, Kotlin API `ImageToBricks.build(...)`) + test app (bundled robot / frog / bear GLB, build button, piece
+  count, first layer map, open the PDF). Instrumentation test builds the robot and checks the canonical fingerprint.
+  CI: `connectedCheck` on the emulator.
+- **P9.3** iOS: XCFramework from the `ios-device` + `ios-simulator` presets, Swift package wrapper, SwiftUI test app
+  with the same screens, XCTest that checks the robot fingerprint on the simulator. CI: `xcodebuild test` on a
+  simulator, `CODE_SIGNING_ALLOWED=NO`.
+- **P9.4** Real devices (user): Android phone over USB (`./gradlew installDebug`); iPhone needs a Mac with Xcode and
+  an Apple ID (a free personal team installs for 7 days). Write the exact steps into `ARCHITECTURE.md`; the user runs
+  them. **Reel R6** (the bear built on a phone).
+- **Gate P9:** both test apps build in CI; instrumentation / XCTest green; the user has run one build on a real phone.
+
+### P10 Finish (2 days)
+- README section "C++ version" (build per platform with the presets, the `itb` command, the mobile test apps).
+- `docs/cpp_port/ARCHITECTURE.md` final (modules, data flow, parity levels, deviations).
+- `THIRD_PARTY_NOTICES.md` complete; licence headers on ported algorithm files.
+- CI: the C++ jobs are required checks (user sets branch protection).
+- Update `CLAUDE.md` (C++ layout, commands, checks) and the Project docs.
+- **Gate P10:** everything is on `main`, CI green on all platforms. **Reel R8** (the whole journey).
+
+---
+
+## 7. Instagram reel material
+
+Follow the project skill `instagram-reel-image-to-bricks` for every reel and caption (first person but accurate,
+never "I wrote all of it myself", never the GPU model name, no third-party figure, only real numbers from real
+output, the required credits in every caption, text above y = 1650, about 45 s, 1080x1920).
+
+### 7.1 What the agent does at a reel moment
+1. Add an entry to `docs/cpp_port/REEL_LOG.md` (template in that file): date, step, what happened, the real numbers,
+   and **what the user should record** (exact commands for a portrait terminal: `PS1='$ '`, clear screen, a new
+   output folder, `time` around builds).
+2. Save raw material the agent produced (build logs, CI log excerpts, benchmark tables, side-by-side pictures) to
+   `private/reel_material/<Rn>/` (git-ignored). Use `tee` so the log is the real output.
+3. For an error worth showing: keep the **real** compiler / clang-tidy / test output (unchanged), the fix (diff), and
+   one sentence on why the check helped. Never stage an error just for the video, except the P0 "checks bite" test
+   (planted on purpose, and the caption says so).
+4. Draft the on-screen texts and the caption with the skill's caption recipe; the user decides what to post.
+
+### 7.2 Planned reels
+| Id | After | Idea | Real material |
+|---|---|---|---|
+| R1 | Gate P0 | "One CMake project, five platforms" | CI page with Windows, Linux, macOS, Android, iOS jobs going green (screen recording) |
+| R2 | P0 "checks bite" + any later error | "Warnings are errors: what the compiler caught" | Real error output, the fix, the green re-run |
+| R3 | Gate P2 | "Python and C++ give the same answer" | Split terminal: Python and C++ print the same sha256 |
+| R4 | Gate P6 | "How much faster is C++?" | `time` of Python vs C++ on the same build, the benchmark table |
+| R5 | Gate P7 | "First LEGO instructions made by C++" | PDF page flip, Python and C++ pages side by side |
+| R6 | P9.4 | "The bear built on my phone" | Phone screen recording of the test app |
+| R7 | Gate P8 | "Same bear, five platforms, identical pieces" | Fingerprint printed on each platform |
+| R8 | Gate P10 | "Porting my LEGO tool to C++: the journey" | Clips from R1-R7, counts of tests and commits |
+| R11-R14 | Part B | The model rewrite (see `MODEL_PLAN.md` section 7) | Cosine numbers, CPU timer, phone recording, precision side by side |
+
+### 7.3 Running log of errors and surprises
+Besides the planned reels, add an entry to the "Errors and surprises" section of `REEL_LOG.md` whenever something
+is worth telling: a parity mismatch and its cause (e.g. round-half-to-even), a platform-only failure (FMA on arm64,
+Windows file locks), a check that found a real bug. Keep each entry to 3 lines plus the path of the raw log.
+
+---
+
+## 8. Risks and what to do
+
+| Risk | Sign | Action |
+|---|---|---|
+| Exact k-means / EDT tie order not reproducible | parity test fails on a few cells | Time box 1 day, write `DEVIATIONS.md`, ask: accept C++'s own goldens + invariants for that stage, or keep trying |
+| `std::format` missing on a platform | P0 build fails | Ask before adding {fmt} |
+| Float results differ on arm64 only | Android / iOS parity fails, desktop passes | Check `-ffp-contract=off` reached the target, look for `std::pow` / `std::exp` differences, replace by the exact formula Python uses |
+| Python goldens re-frozen after a library bump | parity CI fails after a Dependabot PR | Re-run `make_stage_fixtures.py`, port the behaviour change, never edit expected files by hand |
+| Phase runs over its estimate by more than 50 % | Status table | Tell the user with the reason and a new estimate |
+| iOS device install | needs Mac + Apple ID | User step (P9.4); CI covers the simulator |
+
+---
+
+## 9. Part B: pictures -> 3D model on the apps (the neural network)
+
+Part B starts after Gate P1 and runs alongside P2-P9 in its own steps (M0-M9 of `MODEL_PLAN.md`). It uses the
+same rules (sections 2 and 5).
+
+### 9.1 What the current model step is, and why it is not ported as is
+The Python step (`image_to_bricks/images_to_model/`, engine `trellis-proj`) runs:
+1. background removal (rembg, u2net ONNX, Apache-2.0 weights);
+2. **TRELLIS.2-4B** (Microsoft, MIT): DINOv3 ViT-L image features, then flow-matching transformers (4 billion
+   parameters) that sample a sparse structure and structured latents over 12+ steps, decoded by a sparse 3D VAE
+   (sparse convolutions through FlexGEMM / Triton kernels, sparse attention through xformers);
+3. mesh extraction (`o_voxel.convert`), hole filling (CuMesh, CUDA), our clean step (solid rebuild, marching cubes,
+   reduction), colour projection from all pictures (our code), licence package.
+
+On the user's PC (RTX 50-series card): 107-117 s per model, peak 7.2 GiB GPU memory (project doc
+`claude/trellis2-decision-criteria.md`). The upstream README asks for an NVIDIA GPU with 24 GB and Linux.
+
+Why the original cannot simply be moved to phones:
+- **Size:** 4 billion parameters are about 8 GB in fp16 and about 2 GB even at 4 bits; a phone has 8-16 GB RAM
+  shared with the OS and GPU, and an app gets far less.
+- **Operators:** sparse 3D convolution (FlexGEMM, Triton) and sparse / windowed attention have no Core ML, LiteRT,
+  Vulkan or ExecuTorch delegate today; they would fall back to the CPU, or need hand-written Metal and Vulkan kernels.
+- **Steps:** many full transformer passes per model (flow-matching sampling), so even a working port would take
+  many minutes and overheat the phone.
+- **LibTorch / ONNX export of the original** does not help either: the CUDA-only parts (FlexGEMM, xformers,
+  CuMesh, o_voxel) do not export. Hence the decision in 9.2: rewrite the maths ourselves.
+
+### 9.2 Decision (2026-12-03): our own C++ implementation of the model
+We rewrite exactly the model step we use (same weights, same maths, our fixed configuration only) in C++ on the ggml
+engine, so it runs on each device's own hardware (CPU, CUDA, Metal, Vulkan / OpenCL, later NPUs). Sparse 3D
+convolution is composed from standard operations (gather -> matrix multiply -> scatter-add) and gets custom kernels
+only where the profile says so. The step-by-step plan, metrics and tolerances are in
+**`docs/cpp_port/MODEL_PLAN.md`** (steps M0-M9).
+
+Kept as fallbacks, not planned work:
+- **B-server:** apps send the pictures to the Python step on the user's GPU PC (about 1 week, if the apps need
+  models before M8 is done).
+- **TripoSR** (MIT, dense, smaller): only if M5 or M8 shows that TRELLIS.2 cannot reach its targets; it must pass the
+  same criteria.
+
+Not allowed: SF3D / SPAR3D (Stability AI Community License), Hunyuan3D (licence excludes the EU), RMBG-2.0 (CC BY-NC),
+nvdiffrast / nvdiffrec / cubvh (NVIDIA research licence).
