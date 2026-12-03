@@ -12,6 +12,7 @@
 #include <string>
 #include <string_view>
 
+/// The C++ port of image-to-bricks.
 namespace itb {
 
 /// Stud pitch in millimetres: one cell sideways.
@@ -28,19 +29,23 @@ inline constexpr int BLACK_COLOUR_ID = 6;
 
 /// An 8-bit sRGB colour.
 struct Rgb {
-    std::uint8_t red;
-    std::uint8_t green;
-    std::uint8_t blue;
+    std::uint8_t red;    ///< Red channel, 0 to 255.
+    std::uint8_t green;  ///< Green channel, 0 to 255.
+    std::uint8_t blue;   ///< Blue channel, 0 to 255.
 
-    friend bool operator==(const Rgb&, const Rgb&) = default;
+    /// Compares two colours channel by channel.
+    /// @param left first colour.
+    /// @param right second colour.
+    /// @return true when all three channels are equal.
+    friend bool operator==(const Rgb& left, const Rgb& right) = default;
 };
 
 /// One palette entry. RGB values follow LDraw LDConfig.
 struct PaletteColour {
-    int id;
-    std::string_view name;
-    Rgb rgb;
-    int ldraw_code;
+    int id;                 ///< Palette id, from 1.
+    std::string_view name;  ///< Colour name, as in the reports.
+    Rgb rgb;                ///< sRGB value.
+    int ldraw_code;         ///< LDraw colour code.
 };
 
 /// Number of colours in the palette.

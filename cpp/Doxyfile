@@ -1,0 +1,15 @@
+# API documentation of the C++ port; every warning is an error (PLAN.md 5.1). Run from cpp/:  doxygen Doxyfile
+# Output: build/doxygen/index.html. Settings not listed here keep Doxygen's default.
+PROJECT_NAME           = itb
+INPUT                  = include src
+RECURSIVE              = YES
+FILE_PATTERNS          = *.h *.hpp *.cpp
+OUTPUT_DIRECTORY       = build
+HTML_OUTPUT            = doxygen
+GENERATE_HTML          = YES
+GENERATE_LATEX         = NO
+QUIET                  = YES
+WARN_IF_UNDOCUMENTED   = YES
+WARN_IF_DOC_ERROR      = YES
+WARN_NO_PARAMDOC       = YES
+WARN_AS_ERROR          = FAIL_ON_WARNINGS

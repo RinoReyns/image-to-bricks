@@ -11,6 +11,7 @@ in the same commit as the step.
 | P0.1 | done | branch `cpp/p0-1-skeleton` | Sonnet (Sonnet 5.5) | linux-gcc and linux-clang (Release + Debug) 10/10 tests in the cloud; windows-msvc and the Linux GPU machine: user; macos not built yet |
 | P0.2 | done | branch `cpp/p0-2-format-lint` | Sonnet (Sonnet 5.5) | cloud: linux-tidy (clang-tidy 18.1.3, not the pinned 23.1.4) and linux-gcc / linux-clang (Release + Debug) 10/10, checker tests 12/12; Windows: pre-commit with the pinned tools, windows-msvc (Release + Debug) 10/10, run_all 69/69; the first run of the pinned clang-tidy 23.1.4 found `#pragma once` and a missing trailing comma: fixed with include guards (user's choice) |
 | P0.3 | done | branch `cpp/p0-3-desktop-ci` | Sonnet (Sonnet 5.5) | `cpp_ci.yml` + `cpp_desktop.yml`, Dependabot `gitsubmodule`; Windows job on `windows-2022` (`windows-latest` has Visual Studio 2026, the preset needs 2022); cloud: the steps of the linux-gcc and linux-clang jobs, Release + Debug, 10/10; windows-msvc: user; the first macOS run failed on a CMake 4.5 diagnostic in googletest, ignored for that folder only (5.6, user's yes); Linux GPU machine skipped (user's choice: GitHub CI covers Linux) |
+| P0.4 | done | branch `cpp/p0-4-quality-ci` | Sonnet (Sonnet 5.5) | `cpp_quality.yml` (format and source rules, linux-tidy, linux-sanitize, linux-coverage, Doxygen), `cpp-passed` job, C++ CI on every PR, Linux testing rule (2.3, 2.5), Dependabot ignores googletest; cloud: linux-gcc / linux-clang (Release + Debug) and linux-tidy (clang-tidy 18.1.3) 11/11, linux-sanitize with GCC instead of Clang 11/11, coverage counted from raw gcov data: lines 100 %, branches 80 %; not run in the cloud (tools missing): gcovr, Doxygen, gersemi, the pinned clang tools; windows-msvc: user; the same PR also drops macOS from the Python CI (`ci.yml`, CLAUDE.md, README.md; user's choice: one PR) |
 | M0.1 | not started | | Opus | Part B, tracked in MODEL_PLAN.md |
 
 Allowed states: `not started`, `in progress`, `done`, `blocked (see Notes)`. Model: the model that did the step
@@ -78,10 +79,11 @@ code is allowed only under `cpp/tools/` (parity tools) and must pass the project
 - **The user's machines:**
   - **Windows PC: main development.** The user builds (`windows-msvc` preset), runs the tests and commits here.
     Every step must build and pass on Windows before the user commits.
-  - **Linux machine with an NVIDIA GPU: test after every step.** When a step is finished on Windows, the user pulls
-    the step branch on the Linux machine and runs the Linux presets (`linux-gcc`, `linux-clang`, and from P0.4 on
-    `linux-sanitize` / `linux-coverage`), plus every GPU job (CUDA, Vulkan on the desktop, the Python model step and
-    its recorder for MODEL_PLAN). The PR is opened only after both machines are green.
+  - **Linux: GitHub CI** (user's decision 2026-12-03). CI runs `linux-gcc`, `linux-clang`, and from P0.4 on
+    `linux-tidy`, `linux-sanitize` and `linux-coverage`. A step needs no run on the user's Linux machine.
+  - **Linux machine with an NVIDIA GPU: only for what CI cannot do:** GPU jobs (CUDA, Vulkan on the desktop, the
+    Python model step and its recorder for MODEL_PLAN), speed measurements, and failures specific to that machine.
+    When a step needs it, say why and give its commands separately, in the order to run them.
 - **Cloud session with the device tools** (as in the Python refactor): keep a git copy in the cloud, build and test
   Linux there, write changed files directly into the project folder on the user's PC
   (device_commit_files with `expectedMtimeMs` from a fresh stage; new files without it), then re-stage and `cmp`
@@ -89,8 +91,9 @@ code is allowed only under `cpp/tools/` (parity tools) and must pass the project
   `git commit -m "..."` per step, plus the commands to run first.
 - **Claude Code on the PC**: build and test Windows locally, commit on the step branch; the user pushes.
 - The device tools **cannot write `.github/*` or `.pre-commit-config.yaml`**. Write those files to
-  `notes/cpp_port/` with the same relative path (the pre-commit file without its leading dot: the tools block that
-  name in every folder) and ask the user to copy them.
+  `notes/cpp_port/` with the same relative path but without the leading dot (`notes/cpp_port/github/`,
+  `notes/cpp_port/pre-commit-config.yaml`: the tools block those names in every folder) and ask the user to copy
+  them.
 - The cloud has no Windows, macOS, Android or iOS toolchain: those builds are checked by CI after the user pushes,
   or by the user on their machines. Say which platforms you could not check yourself.
 
@@ -103,14 +106,14 @@ code is allowed only under `cpp/tools/` (parity tools) and must pass the project
 - Apple signing, a real phone, or anything that needs the user's accounts.
 
 ### 2.5 After every step
-1. Build + all tests green (at least the Linux presets locally; list which platforms were not checked).
+1. Build + all tests green (at least the Linux presets in the cloud; list which presets and platforms were not
+   checked).
 2. Update the Status table.
 3. Add a line to `docs/cpp_port/REEL_LOG.md` when the step is a reel moment (section 7) or produced an error worth
    showing.
 4. Give the user: the files changed, the commands to check **on Windows** (build + tests, before the commit), the
-   branch + commit command, the commands to check **on the Linux GPU machine** (pull the branch, configure, build,
-   test; GPU jobs when the step has any), the PR title + text, and the next step with its required model (2.6).
-   Short answer.
+   branch + commit command, the PR title + text (Linux is checked by CI on that PR), commands for the Linux GPU
+   machine only when the step needs it (2.3), and the next step with its required model (2.6). Short answer.
 5. At the end of a phase: update the Project doc `claude/cpp-port-status.md` (claude.ai Project "Lego Project").
 
 ### 2.6 Which model does which step (HARD REQUIREMENT)
@@ -256,16 +259,15 @@ Configure + build + test presets with the same names:
 | `windows-msvc` | Windows x64 | Visual Studio generator |
 | `linux-gcc`, `linux-clang` | Linux | Ninja |
 | `linux-sanitize` | Linux, Clang | ASan + UBSan, `halt_on_error=1` |
-| `linux-coverage` | Linux, GCC | gcov, gcovr `--fail-under-line 90 --fail-under-branch 75` (same 90 % as Python) |
+| `linux-coverage` | Linux, GCC, Debug | gcov, target `coverage`: gcovr `--fail-under-line 90 --fail-under-branch 75` (same 90 % as Python) |
 | `linux-tidy` | Linux, Clang | `CMAKE_CXX_CLANG_TIDY`, every finding is an error |
 | `macos` | macOS | universal (arm64;x86_64), Ninja |
 | `android-arm64`, `android-x86_64` | Android | NDK toolchain file, `ANDROID_PLATFORM=android-28`, `ANDROID_STL=c++_shared` |
 | `ios-device`, `ios-simulator` | iOS | Xcode generator, `CMAKE_SYSTEM_NAME=iOS`, simulator: `CMAKE_OSX_SYSROOT=iphonesimulator` |
 
-Every preset uses `Release` with assertions on for tests (`NDEBUG` is removed from the
-flags of `cpp/tests/` only: the one allowed `CMAKE_CXX_FLAGS_*` edit, user's yes 2026-12-03, because `/UNDEBUG` makes
-MSVC warn D9025), plus a `Debug` variant
-for desktop.
+Every preset except `linux-coverage` (Debug: optimised code gives misleading line counts) uses `Release` with
+assertions on for tests (`NDEBUG` is removed from the flags of `cpp/tests/` only: the one allowed `CMAKE_CXX_FLAGS_*`
+edit, user's yes 2026-12-03, because `/UNDEBUG` makes MSVC warn D9025), plus a `Debug` variant for desktop.
 
 ---
 
@@ -472,7 +474,10 @@ Each step below is one PR. Platforms join CI one at a time, so every PR is green
   Dependabot: `gitsubmodule` ecosystem.
 - **P0.4 quality CI** `cpp_quality.yml`: `linux-tidy`, `linux-sanitize`, `linux-coverage` (gcovr thresholds of 3.4),
   format check, Doxygen with warnings as errors, `check_source_rules`. Presets and `ItbSanitizers` / `ItbCoverage`
-  cmake files in the same PR (`ItbStaticAnalysis` and `linux-tidy` came with P0.2).
+  cmake files in the same PR (`ItbStaticAnalysis` and `linux-tidy` came with P0.2). `cpp_ci.yml` gets the job
+  `cpp-passed` (`if: always()`, fails unless every workflow in its `needs` succeeded) and runs on every pull request;
+  it is the C++ check that branch protection requires (user adds it after the merge).
+  Every later platform workflow (P0.5, P0.6, `cpp_parity.yml`) is added to the `needs` of `cpp-passed`.
 - **P0.5 Android** presets `android-arm64` / `android-x86_64`, `cpp_android.yml`: NDK setup, both ABIs, emulator
   runner (KVM), `adb push` the GoogleTest binaries + test data, run them with `adb shell`. Dependabot: `gradle` comes
   later with the Gradle project (P9.2).
@@ -575,7 +580,7 @@ inclusion tests), `build_order`, `owned_layers`.
 - README section "C++ version" (build per platform with the presets, the `itb` command, the mobile test apps).
 - `docs/cpp_port/ARCHITECTURE.md` final (modules, data flow, parity levels, deviations).
 - `THIRD_PARTY_NOTICES.md` complete; licence headers on ported algorithm files.
-- CI: the C++ jobs are required checks (user sets branch protection).
+- CI: every C++ workflow is in the `needs` of `cpp-passed`, which is a required check (since P0.4).
 - Update `CLAUDE.md` (C++ layout, commands, checks) and the Project docs.
 - **Gate P10:** everything is on `main`, CI green on all platforms. **Reel R8** (the whole journey).
 

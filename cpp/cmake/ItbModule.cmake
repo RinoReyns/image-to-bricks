@@ -1,10 +1,22 @@
 # itb_add_module(name SOURCES ... [DEPENDS ...]): one static library module, target itb_<name> / itb::<name>,
-# with the public headers of cpp/include, our warning flags, floating-point rules and static analysis.
+# with the public headers of cpp/include and our target rules.
 include_guard(GLOBAL)
 
 include(ItbCompilerWarnings)
+include(ItbCoverage)
 include(ItbFloatingPoint)
+include(ItbSanitizers)
 include(ItbStaticAnalysis)
+
+# itb_apply_target_rules(target): everything each of our own targets gets (warnings as errors, floating-point rules,
+# and the checks the preset switches on).
+function(itb_apply_target_rules target)
+    itb_set_warnings(${target})
+    itb_set_float_rules(${target})
+    itb_enable_static_analysis(${target})
+    itb_enable_sanitizers(${target})
+    itb_enable_coverage(${target})
+endfunction()
 
 function(itb_add_module name)
     cmake_parse_arguments(PARSE_ARGV 1 ARG "" "" "SOURCES;DEPENDS")
@@ -21,7 +33,5 @@ function(itb_add_module name)
     target_include_directories(${target} PUBLIC "${PROJECT_SOURCE_DIR}/include")
     target_compile_features(${target} PUBLIC cxx_std_20)
     target_link_libraries(${target} PUBLIC ${ARG_DEPENDS})
-    itb_set_warnings(${target})
-    itb_set_float_rules(${target})
-    itb_enable_static_analysis(${target})
+    itb_apply_target_rules(${target})
 endfunction()

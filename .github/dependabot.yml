@@ -20,3 +20,7 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # googletest tags its releases (v1.15 and later) off its default branch, so Dependabot proposes the older v1.14.0:
+      # a downgrade. It is updated by hand (docs/cpp_port/ARCHITECTURE.md).
+      - dependency-name: cpp/third_party/googletest

@@ -103,6 +103,22 @@
       }
     },
     {
+      "name": "linux-sanitize",
+      "displayName": "Linux, Clang, AddressSanitizer + UndefinedBehaviorSanitizer",
+      "inherits": "linux-clang",
+      "cacheVariables": {
+        "ITB_ENABLE_SANITIZERS": "ON"
+      }
+    },
+    {
+      "name": "linux-coverage",
+      "displayName": "Linux, GCC, coverage (Debug)",
+      "inherits": "linux-gcc-debug",
+      "cacheVariables": {
+        "ITB_ENABLE_COVERAGE": "ON"
+      }
+    },
+    {
       "name": "macos",
       "displayName": "macOS, universal binary (arm64 + x86_64)",
       "inherits": "base",
@@ -165,6 +181,14 @@
       "configurePreset": "linux-tidy"
     },
     {
+      "name": "linux-sanitize",
+      "configurePreset": "linux-sanitize"
+    },
+    {
+      "name": "linux-coverage",
+      "configurePreset": "linux-coverage"
+    },
+    {
       "name": "macos",
       "configurePreset": "macos"
     },
@@ -220,6 +244,20 @@
       "name": "linux-tidy",
       "inherits": "base",
       "configurePreset": "linux-tidy"
+    },
+    {
+      "name": "linux-sanitize",
+      "inherits": "base",
+      "configurePreset": "linux-sanitize",
+      "environment": {
+        "ASAN_OPTIONS": "halt_on_error=1",
+        "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1"
+      }
+    },
+    {
+      "name": "linux-coverage",
+      "inherits": "base",
+      "configurePreset": "linux-coverage"
     },
     {
       "name": "macos",

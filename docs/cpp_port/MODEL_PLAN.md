@@ -107,7 +107,7 @@ docs/cpp_port/model/           INVENTORY.md, NOISE_FLOOR.md, DECISIONS.md
 ## 5. Steps
 
 Estimates are agent working days with the user running the GPU and phone parts. Development is on the user's Windows PC;
-every step is then tested on the Linux GPU machine (PLAN.md 2.3), which also runs all GPU work. Total for M0-M8 about
+GitHub CI covers Linux, and the Linux GPU machine runs all GPU work (PLAN.md 2.3). Total for M0-M8 about
 **3-4 months**; M9 is optional. One commit and one PR per step.
 
 ### M0 Read and inventory, no code (3 days)
