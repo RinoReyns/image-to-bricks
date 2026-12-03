@@ -1,0 +1,27 @@
+# CI of the C++ port (cpp/, plan: docs/cpp_port/PLAN.md). Each platform is a reusable workflow, called from here.
+name: C++ CI
+
+on:
+  push:
+    branches: [main]
+    paths: &cpp_paths
+      - cpp/**
+      - docs/cpp_port/**
+      - .gitmodules
+      - .github/workflows/cpp_*.yml
+      - requirements-dev.in  # pins of clang-format, clang-tidy and gersemi
+      - requirements-dev.txt
+  pull_request:
+    paths: *cpp_paths
+  workflow_dispatch:  # run by hand from the Actions tab (any branch)
+
+permissions:
+  contents: read
+
+concurrency:  # a new push to the same branch cancels the run still going for the old one
+  group: cpp-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  desktop:
+    uses: ./.github/workflows/cpp_desktop.yml

@@ -10,6 +10,7 @@ in the same commit as the step.
 |---|---|---|---|---|
 | P0.1 | done | branch `cpp/p0-1-skeleton` | Sonnet (Sonnet 5.5) | linux-gcc and linux-clang (Release + Debug) 10/10 tests in the cloud; windows-msvc and the Linux GPU machine: user; macos not built yet |
 | P0.2 | done | branch `cpp/p0-2-format-lint` | Sonnet (Sonnet 5.5) | cloud: linux-tidy (clang-tidy 18.1.3, not the pinned 23.1.4) and linux-gcc / linux-clang (Release + Debug) 10/10, checker tests 12/12; Windows: pre-commit with the pinned tools, windows-msvc (Release + Debug) 10/10, run_all 69/69; the first run of the pinned clang-tidy 23.1.4 found `#pragma once` and a missing trailing comma: fixed with include guards (user's choice) |
+| P0.3 | done | branch `cpp/p0-3-desktop-ci` | Sonnet (Sonnet 5.5) | `cpp_ci.yml` + `cpp_desktop.yml`, Dependabot `gitsubmodule`; Windows job on `windows-2022` (`windows-latest` has Visual Studio 2026, the preset needs 2022); cloud: the steps of the linux-gcc and linux-clang jobs, Release + Debug, 10/10; windows-msvc: user; the first macOS run failed on a CMake 4.5 diagnostic in googletest, ignored for that folder only (5.6, user's yes); Linux GPU machine skipped (user's choice: GitHub CI covers Linux) |
 | M0.1 | not started | | Opus | Part B, tracked in MODEL_PLAN.md |
 
 Allowed states: `not started`, `in progress`, `done`, `blocked (see Notes)`. Model: the model that did the step
@@ -443,6 +444,8 @@ Fails on: a source file over 600 lines; `NOLINT` without a check name and a reas
   `src/numeric/` binary I/O and the C API, each with `NOLINT(check): reason`.
 - Tests: `cppcoreguidelines-avoid-magic-numbers` and `readability-magic-numbers` off under `cpp/tests/`
   (as `PLR2004` in Python tests).
+- CMake >= 4.5: `CMD_NON_TARGET_DIRECTIVE` ignored while the googletest submodule is added
+  (`ItbThirdParty.cmake`): its own CMake files use `include_directories()`.
 
 ---
 
