@@ -41,7 +41,7 @@ opencv-python==5.1.0.95
     # via -r requirements.in
 packaging==26.3
     # via matplotlib
-pillow==12.3.0
+pillow==13.0.0
     # via
     #   -r requirements.in
     #   imageio
