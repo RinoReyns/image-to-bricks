@@ -6,12 +6,13 @@ in the same commit as the step.
 
 ## Status
 
-| Step | State | Commit | Notes |
-|---|---|---|---|
-| P0.1 | not started | | branch `cpp/p0-1-skeleton` |
-| M0.1 | not started | | Part B, tracked in MODEL_PLAN.md |
+| Step | State | Commit | Model | Notes |
+|---|---|---|---|---|
+| P0.1 | not started | | Sonnet | branch `cpp/p0-1-skeleton` |
+| M0.1 | not started | | Opus | Part B, tracked in MODEL_PLAN.md |
 
-Allowed states: `not started`, `in progress`, `done`, `blocked (see Notes)`.
+Allowed states: `not started`, `in progress`, `done`, `blocked (see Notes)`. Model: the model that did the step
+(see 2.6).
 
 ---
 
@@ -43,6 +44,8 @@ step) does not wait for Part B.
 code is allowed only under `cpp/tools/` (parity tools) and must pass the project's strict ruff + mypy rules.
 
 ## 2. Rules for the agent
+
+**First: check the model rule in 2.6.**
 
 ### 2.1 Read first, every session
 1. `CLAUDE.md` (project rules and working style).
@@ -94,9 +97,28 @@ code is allowed only under `cpp/tools/` (parity tools) and must pass the project
 2. Update the Status table.
 3. Add a line to `docs/cpp_port/REEL_LOG.md` when the step is a reel moment (section 7) or produced an error worth
    showing.
-4. Give the user: the files changed, the commands to check, the branch + commit command and the PR title + text.
-   Short answer.
+4. Give the user: the files changed, the commands to check, the branch + commit command and the PR title + text,
+   and the next step with its required model (2.6). Short answer.
 5. At the end of a phase: update the Project doc `claude/cpp-port-status.md` (claude.ai Project "Lego Project").
+
+### 2.6 Which model does which step (HARD REQUIREMENT)
+Some steps need exact replicas of numeric libraries or careful design; others are setup work. Each step has one
+required model:
+
+| Model | Steps |
+|---|---|
+| **Sonnet** | P0.1-P0.7, P1.1-P1.3, P2.1, P2.2, P3.1, P3.3, P6 (except stability), P7.1-P7.3, P7.5, P8.1, P8.3, P9.1-P9.4, P10; MODEL_PLAN M3, M8 |
+| **Opus** | P2.3-P2.5 (SciPy, random and OpenCV replicas), P3.2 (voxelising), P4.1-P4.3 (colours, k-means), P5 (all packing steps), P6 stability, P7.4 (PDF), P8.2 (full parity), every gate review (end of each phase), every entry in `DEVIATIONS.md`; MODEL_PLAN M0-M2, M4-M7, M9 |
+
+Rules:
+1. **Before any other action in a step,** compare your own model (the model name your system information gives you)
+   with the table. If it is not the required model, **stop**: do not read further, change no file, and answer only:
+   "Step <id> needs <model>; this conversation runs <your model>. Start a new conversation with <model>."
+2. If you cannot tell which model you are, stop the same way and ask.
+3. A step missing from the table: stop and ask which model it needs, then add it to the table in that step's commit.
+4. Only the user can override, in the chat, for one step ("use <model> for <step> anyway"). Record the override in
+   the Status table's Notes.
+5. At the end of every step, name the next step and its required model in the answer to the user.
 
 ---
 
@@ -629,6 +651,9 @@ only where the profile says so. The step-by-step plan, metrics and tolerances ar
 Kept as fallbacks, not planned work:
 - **B-server:** apps send the pictures to the Python step on the user's GPU PC (about 1 week, if the apps need
   models before M8 is done).
+  Optional for this route: quantise the TRELLIS.2 transformer weights (int8, then 4-bit; the sparse 3D layers stay as
+  they are) to cut GPU memory and time. Keep it only if the must-pass shape criteria still pass, the LEGO-grid IoU vs
+  today's models is >= 0.95 and peak GPU memory drops by >= 30 %.
 - **TripoSR** (MIT, dense, smaller): only if M5 or M8 shows that TRELLIS.2 cannot reach its targets; it must pass the
   same criteria.
 

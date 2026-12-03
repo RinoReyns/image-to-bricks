@@ -4,13 +4,14 @@ Written 2026-12-03. Read `docs/cpp_port/PLAN.md` sections 2 (rules), 5 (clean co
 ported as is) first: they apply here unchanged. This plan is deliberately slow: every layer is rewritten, checked
 against the original, and only then built on. Keep the Status table up to date, one line per step. Same branch and PR
 rules as PLAN.md 2.2: one small PR per step, pushed by the user, merged to `main` when CI is green.
+**The model rule of PLAN.md 2.6 is a hard requirement here too** (Opus: M0-M2, M4-M7, M9; Sonnet: M3, M8).
 
 ## Status
 
-| Step | State | Commit | Notes |
-|---|---|---|---|
-| M0.1 | not started | | starts after Gate P1 of PLAN.md |
-| M0.4 | not started | | Hexagon probe, user runs it on the phones |
+| Step | State | Commit | Model | Notes |
+|---|---|---|---|---|
+| M0.1 | not started | | Opus | starts after Gate P1 of PLAN.md |
+| M0.4 | not started | | Opus | Hexagon probe, user runs it on the phones |
 
 ## 1. Goal
 
@@ -44,6 +45,19 @@ It is never changed for this work.
   with DINOv3"). Before any weights go into an app or a download: confirm in M0.3 that the DINOv3 licence allows
   shipping them; if unclear, stop and ask. Nothing from nvdiffrast, nvdiffrec, cubvh or RMBG-2.0, ever.
 - Clean-code rules of `PLAN.md` section 5 apply to the C++ code and to every new Python file (strict ruff + mypy).
+
+### 2.1 Android emulator vs real phone
+| Part | Android emulator (CI and PC) | Real phone |
+|---|---|---|
+| CPU backend, whole chain | yes: x86_64 image in CI; arm64 image on an ARM host (Apple Silicon Mac) | yes |
+| Vulkan backend | yes, for correctness only: host GPU on the PC, SwiftShader (software) in CI; its speed means nothing | yes |
+| Adreno OpenCL, Hexagon NPU | no (Snapdragon only) | Nothing Phone (3) / (2) |
+| Speed, heat, battery | no | only here |
+
+- CI (from M3 on): the emulator runs the CPU and Vulkan tests with the tiny model on every PR.
+- Memory check: one emulator set up like a small phone (8 GB RAM like the Phone (2), the app's heap limit, the same
+  Android version) runs the real-size memory plan of each stage, to catch out-of-memory crashes before M8.
+- The real phones are only for what the emulator cannot show: speed, heat, OpenCL, Hexagon, real weights.
 
 ## 3. Metrics and tolerances
 
@@ -163,7 +177,8 @@ clean, projection, GLB + licence package. Plus the C API `itb_model_from_picture
 In this order, each with the "GPU backend" row of section 3 and the end-to-end rows:
 - **M6.1** CUDA (Windows / Linux, the user's NVIDIA card): also the speed comparison with the Python step.
 - **M6.2** Metal (macOS, then iOS on the simulator for correctness only).
-- **M6.3** Vulkan (Android; also run on the desktop to compare with CUDA).
+- **M6.3** Vulkan (Android; also run on the desktop to compare with CUDA). Correctness on the emulator in CI
+  (SwiftShader, tiny model, section 2.1); speed only on the Phone (3).
 - **M6.4** OpenCL with the Adreno kernels (Snapdragon phones), only if Vulkan is slow on the Phone (3).
 - Ops a backend lacks: profile first; write a custom kernel only for the ones that take real time, one per step,
   each with its own parity test.
@@ -179,7 +194,8 @@ In this order, each with the "GPU backend" row of section 3 and the end-to-end r
 - **M8.1** Android test app (from PLAN.md P9.2) gets "pictures -> model -> bricks": the Nothing Phone (3) first, then
   the Phone (2). Weights download on first use with sha256 check; stages loaded one at a time; progress shown.
 - **M8.2** iPhone (Metal) through the iOS test app (needs the user's Mac and Apple ID, as in PLAN.md P9.4).
-- **M8.3** Speed, memory and heat: 3 runs per device, numbers into `DECISIONS.md`.
+- **M8.3** Speed, memory and heat: 3 runs per device, numbers into `DECISIONS.md`. Before the first real-phone run,
+  the memory-limited emulator of section 2.1 must pass with the real-size memory plan.
 - **Gate M8:** the "Speed, memory" row passes on the Phone (3), or the user decides what is acceptable. **Reel R13**
   ("pictures to LEGO instructions on my phone, no server").
 
@@ -187,6 +203,10 @@ In this order, each with the "GPU backend" row of section 3 and the end-to-end r
 Only if M8 misses its target and M0.4 showed a working `HTP0` session: move the heaviest dense blocks (DINOv3, flow
 transformer blocks) to the Hexagon NPU (ggml's Hexagon backend) or Core ML / the Neural Engine on iPhone, with the same
 parity rows. User decision after M8.
+Known limits (check again at M9): ggml's Hexagon backend is experimental and mainly covers transformer operations
+(matrix multiply, add, normalisation, RoPE, softmax), so the sparse 3D layers stay on the GPU; one NPU session maps
+only about 3.5 GB, so bigger weights are split over several sessions (ggml's multi-device split); some phones refuse
+unsigned process domains (M0.4 tells whether ours do).
 
 ## 6. When to stop and ask (in addition to PLAN.md 2.4)
 - A module misses its tolerance after 2 days of looking: write what was found to `DECISIONS.md`, then ask.
