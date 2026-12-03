@@ -5,7 +5,7 @@
 fast-simplification==0.2.0  # trimesh mesh decimation (tools/colorize_mesh.py)
 matplotlib==3.11.2
 networkx==3.7  # trimesh graph functions
-numpy==2.2.6
+numpy==2.5.5
 opencv-python==5.1.0.95
 pillow==12.3.0
 pyrender==0.1.45  # tools/colorize_mesh.py
