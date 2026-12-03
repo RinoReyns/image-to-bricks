@@ -45,7 +45,7 @@ README), `build_optimization/` (hand-built bases of local models).
 
 ## Checks (pre-commit, CI)
 - `pre-commit run --all-files` runs ruff (lint + format), mypy and basic file checks; CI (`.github/workflows/ci.yml`)
-  runs the same plus `tests/run_all.py` on Linux, Windows and macOS. Settings live in `pyproject.toml`.
+  runs the same plus `tests/run_all.py` on Linux and Windows. Settings live in `pyproject.toml`.
 - Strict rules everywhere; files that do not meet them yet are in the "not clean yet" lists in `pyproject.toml` (ruff
   per-file codes, mypy `ignore_errors` modules). When you clean a file, delete its entry in the same commit
   (`tests/test_lint_ratchet.py` fails on stale entries). Never add a new entry: new code is clean.
@@ -55,5 +55,5 @@ README), `build_optimization/` (hand-built bases of local models).
   pip yet. Annotate arrays as `NDArray[...]`, never bare `np.ndarray` (fails mypy with the pinned numpy 2.2).
 
 ## Environment
-- Windows, run from the project folder inside `.venv` (Python 3.12, see `.python-version`; CI also runs 3.13, on Linux, Windows and macOS).
+- Windows, run from the project folder inside `.venv` (Python 3.12, see `.python-version`; CI also runs 3.13, on Linux and Windows).
 - Windows locks open images: never reuse an `--outdir`.

@@ -18,11 +18,8 @@ jobs:
     strategy:
       fail-fast: false  # one OS or Python version failing still shows the result of the others
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest]  # no macOS: its runners were too often not available
         python-version: ["3.12", "3.13"]  # lowest supported (.python-version) and newest
-        exclude:
-          - os: macos-latest
-            python-version: "3.13"
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     name: checks (${{ matrix.os }}, Python ${{ matrix.python-version }})

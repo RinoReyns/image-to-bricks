@@ -1,18 +1,20 @@
-# CI of the C++ port (cpp/, plan: docs/cpp_port/PLAN.md). Each platform is a reusable workflow, called from here.
+# CI of the C++ port (cpp/, plan: docs/cpp_port/PLAN.md). Each group of jobs is a reusable workflow, called from here.
+# `cpp-passed` is the one C++ check that branch protection requires. It runs on every pull request, because a required
+# check of a workflow skipped by a path filter stays pending.
 name: C++ CI
 
 on:
   push:
     branches: [main]
-    paths: &cpp_paths
+    paths:
       - cpp/**
       - docs/cpp_port/**
       - .gitmodules
+      - .pre-commit-config.yaml  # the format checks run its hooks
       - .github/workflows/cpp_*.yml
       - requirements-dev.in  # pins of clang-format, clang-tidy and gersemi
       - requirements-dev.txt
   pull_request:
-    paths: *cpp_paths
   workflow_dispatch:  # run by hand from the Actions tab (any branch)
 
 permissions:
@@ -25,3 +27,21 @@ concurrency:  # a new push to the same branch cancels the run still going for th
 jobs:
   desktop:
     uses: ./.github/workflows/cpp_desktop.yml
+  quality:
+    uses: ./.github/workflows/cpp_quality.yml
+
+  cpp-passed:
+    needs: [desktop, quality]  # every reusable workflow above belongs in this list
+    if: always()  # without it a failed `needs` would skip this job, and a skipped required check counts as passed
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    name: cpp-passed
+    steps:
+      - name: Every C++ workflow succeeded
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "results: $RESULTS"
+          for result in $RESULTS; do
+            [ "$result" = success ] || exit 1
+          done

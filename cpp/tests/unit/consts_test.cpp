@@ -33,6 +33,13 @@ TEST(Consts, PaletteNamesAndLdrawCodesAreUnique) {
     EXPECT_EQ(ldraw_codes.size(), itb::PALETTE.size());
 }
 
+TEST(Consts, ColoursDifferingInOneChannelAreNotEqual) {
+    const itb::Rgb colour{.red = 10, .green = 20, .blue = 30};
+    EXPECT_NE(colour, (itb::Rgb{.red = 11, .green = 20, .blue = 30}));
+    EXPECT_NE(colour, (itb::Rgb{.red = 10, .green = 21, .blue = 30}));
+    EXPECT_NE(colour, (itb::Rgb{.red = 10, .green = 20, .blue = 31}));
+}
+
 TEST(Consts, FindsAColourById) {
     const itb::PaletteColour* const red = itb::find_palette_colour(2);
     ASSERT_NE(red, nullptr);

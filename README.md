@@ -185,7 +185,7 @@ clean-up, colour projection and licence package); `tests/test_images_to_bricks_g
 until the GPU setup is done. See `tests/README.txt`.
 
 Development checks (`pip install -r requirements-dev.txt`): `pre-commit run --all-files` runs ruff, mypy, vulture and
-basic file checks; CI runs the same plus the tests on Linux, Windows and macOS (Python 3.12 and 3.13).
+basic file checks; CI runs the same plus the tests on Linux and Windows (Python 3.12 and 3.13).
 
 ## License
 

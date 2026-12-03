@@ -1,0 +1,121 @@
+# Quality checks of the C++ port: format and source rules, clang-tidy, sanitizers, coverage and API documentation.
+# The presets are in cpp/CMakePresets.json. Called by cpp_ci.yml.
+name: C++ quality
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  format:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    name: format and source rules
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Install the pinned formatters
+        run: python -m pip install -c requirements-dev.txt pre-commit clang-format gersemi
+      # The hooks of .pre-commit-config.yaml, so the commands are written in one place.
+      - name: clang-format
+        run: pre-commit run clang-format --all-files --show-diff-on-failure
+      - name: gersemi
+        run: pre-commit run gersemi --all-files --show-diff-on-failure
+      - name: Source rules
+        run: pre-commit run cpp-source-rules --all-files
+
+  tidy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    name: linux-tidy
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive  # cpp/third_party
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Install the pinned clang-tidy
+        run: python -m pip install -c requirements-dev.txt clang-tidy
+      - name: Configure
+        run: cmake --preset linux-tidy
+        working-directory: cpp
+      - name: Build with clang-tidy (all findings, not only the first file)
+        run: cmake --build --preset linux-tidy -- -k 0
+        working-directory: cpp
+      - name: Test
+        run: ctest --preset linux-tidy
+        working-directory: cpp
+
+  sanitize:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    name: linux-sanitize
+    defaults:
+      run:
+        working-directory: cpp
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - name: Configure
+        run: cmake --preset linux-sanitize
+      - name: Build
+        run: cmake --build --preset linux-sanitize
+      - name: Test
+        run: ctest --preset linux-sanitize
+
+  coverage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    name: linux-coverage
+    defaults:
+      run:
+        working-directory: cpp
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - name: Install gcovr (the version of the runner's Ubuntu)
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends gcovr
+          gcovr --version
+      - name: Configure
+        run: cmake --preset linux-coverage
+      - name: Build
+        run: cmake --build --preset linux-coverage
+      - name: Test
+        run: ctest --preset linux-coverage
+      - name: Coverage report and minimum
+        run: cmake --build --preset linux-coverage --target coverage
+
+  docs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    name: doxygen
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install Doxygen (the version of the runner's Ubuntu)
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends doxygen
+          doxygen --version
+      - name: API documentation, warnings are errors
+        run: doxygen Doxyfile
+        working-directory: cpp

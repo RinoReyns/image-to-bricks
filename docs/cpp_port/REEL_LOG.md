@@ -41,6 +41,31 @@ what happened, the numbers, and what to record.
 
 (none yet)
 
+## Potential reel subjects
+
+Ideas that are not scheduled yet. Pick one up on its own or as part of a planned reel.
+
+### 2026-12-03 R2 (second beat) A newer checker rejected my own rule
+- Step: P0.2 | Commit before the fix: `36efae1` (replaced by a force-push; local history of the Linux GPU machine)
+- What happened: code that passed clang-tidy 18.1.3 failed the pinned 23.1.4, partly because the plan itself required
+  `#pragma once`. The rule changed to include guards; no check was switched off.
+- Real numbers: 2 findings (`portability-avoid-pragma-once`, `readability-trailing-comma`), 4 error lines (both
+  reported while checking 2 files); after the fix 0 errors and 10/10 tests.
+- Raw material: `private/reel_material/R2/p02_tidy.log` and `p02_tidy_fixed.log` (not confirmed saved; `/tmp` may be
+  cleared). To recreate the failing log, on the Linux machine from the repo root with `.venv` active:
+  ```
+  git branch reel/p02-before 36efae1
+  mkdir -p private/reel_material/R2
+  git worktree add /tmp/p02_before reel/p02-before
+  git -C /tmp/p02_before submodule update --init
+  cd /tmp/p02_before/cpp
+  cmake --preset linux-tidy
+  cmake --build --preset linux-tidy -- -k 0 2>&1 | tee ~/Repos/image-to-bricks/private/reel_material/R2/p02_tidy.log
+  ```
+- To record (user): portrait terminal, `PS1='$ '`, `clear`, then the last command above (the build is meant to fail).
+  Afterwards: `cd ~/Repos/image-to-bricks && git worktree remove --force /tmp/p02_before`
+- On-screen text idea: "I upgraded the checker. It disagreed with my own rule."
+
 ## Errors and surprises
 
 Short entries (3 lines + the raw log path) for anything worth telling: a parity mismatch and its cause, a
@@ -49,3 +74,6 @@ platform-only failure, a check that found a real bug.
 - 2026-12-03 P0.2: clang-tidy 23.1.4 failed code that passed 18.1.3 (`#pragma once`, which the plan then required;
   a missing trailing comma). Fix: include guards, plan rule changed, comma added; no check switched off.
   Raw log: `private/reel_material/R2/p02_tidy.log` (Linux GPU machine).
+- 2026-12-03 P0.4: Dependabot proposed a googletest "bump" from v1.18.0 back to v1.14.0: googletest tags newer releases
+  off its default branch, where Dependabot does not look. Fix: googletest ignored in `dependabot.yml`, updated by hand.
+  Raw material: the branch `dependabot/submodules/cpp/third_party/googletest-f8d7d77` (screenshot before closing it).
