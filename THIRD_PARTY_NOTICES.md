@@ -38,3 +38,9 @@ permissive licences: MIT, BSD, Apache-2.0, PSF, MPL-2.0 for certifi), and NVIDIA
 Not installed and not used: nvdiffrast, nvdiffrec (NVIDIA Source Code License, research/evaluation only);
 briaai/RMBG-2.0 (CC BY-NC, replaced by the project's u2net cut-out). CuMesh ships cubvh code that contains NVIDIA
 instant-ngp parts; it is built but never loaded (checked at every run and recorded in each NOTICE.md).
+
+# Third-party components of the C++ port (`cpp/`)
+
+| Component | Role | Licence | Link |
+|---|---|---|---|
+| googletest v1.18.0 | unit tests only (git submodule, not shipped) | BSD-3-Clause | https://github.com/google/googletest |

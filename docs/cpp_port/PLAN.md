@@ -8,7 +8,7 @@ in the same commit as the step.
 
 | Step | State | Commit | Model | Notes |
 |---|---|---|---|---|
-| P0.1 | not started | | Sonnet | branch `cpp/p0-1-skeleton` |
+| P0.1 | done | branch `cpp/p0-1-skeleton` | Sonnet (Sonnet 5.5) | linux-gcc and linux-clang (Release + Debug) 10/10 tests in the cloud; windows-msvc and the Linux GPU machine: user; macos not built yet |
 | M0.1 | not started | | Opus | Part B, tracked in MODEL_PLAN.md |
 
 Allowed states: `not started`, `in progress`, `done`, `blocked (see Notes)`. Model: the model that did the step
@@ -73,6 +73,13 @@ code is allowed only under `cpp/tools/` (parity tools) and must pass the project
   every platform.
 
 ### 2.3 Where you work
+- **The user's machines:**
+  - **Windows PC: main development.** The user builds (`windows-msvc` preset), runs the tests and commits here.
+    Every step must build and pass on Windows before the user commits.
+  - **Linux machine with an NVIDIA GPU: test after every step.** When a step is finished on Windows, the user pulls
+    the step branch on the Linux machine and runs the Linux presets (`linux-gcc`, `linux-clang`, and from P0.4 on
+    `linux-sanitize` / `linux-coverage`), plus every GPU job (CUDA, Vulkan on the desktop, the Python model step and
+    its recorder for MODEL_PLAN). The PR is opened only after both machines are green.
 - **Cloud session with the device tools** (as in the Python refactor): keep a git copy in the cloud, build and test
   Linux there, write changed files directly into the project folder on the user's PC
   (device_commit_files with `expectedMtimeMs` from a fresh stage; new files without it), then re-stage and `cmp`
@@ -97,8 +104,10 @@ code is allowed only under `cpp/tools/` (parity tools) and must pass the project
 2. Update the Status table.
 3. Add a line to `docs/cpp_port/REEL_LOG.md` when the step is a reel moment (section 7) or produced an error worth
    showing.
-4. Give the user: the files changed, the commands to check, the branch + commit command and the PR title + text,
-   and the next step with its required model (2.6). Short answer.
+4. Give the user: the files changed, the commands to check **on Windows** (build + tests, before the commit), the
+   branch + commit command, the commands to check **on the Linux GPU machine** (pull the branch, configure, build,
+   test; GPU jobs when the step has any), the PR title + text, and the next step with its required model (2.6).
+   Short answer.
 5. At the end of a phase: update the Project doc `claude/cpp-port-status.md` (claude.ai Project "Lego Project").
 
 ### 2.6 Which model does which step (HARD REQUIREMENT)
@@ -250,7 +259,9 @@ Configure + build + test presets with the same names:
 | `android-arm64`, `android-x86_64` | Android | NDK toolchain file, `ANDROID_PLATFORM=android-28`, `ANDROID_STL=c++_shared` |
 | `ios-device`, `ios-simulator` | iOS | Xcode generator, `CMAKE_SYSTEM_NAME=iOS`, simulator: `CMAKE_OSX_SYSROOT=iphonesimulator` |
 
-Every preset uses `Release` with assertions on for tests (`-UNDEBUG` in test targets only), plus a `Debug` variant
+Every preset uses `Release` with assertions on for tests (`NDEBUG` is removed from the
+flags of `cpp/tests/` only: the one allowed `CMAKE_CXX_FLAGS_*` edit, user's yes 2026-12-03, because `/UNDEBUG` makes
+MSVC warn D9025), plus a `Debug` variant
 for desktop.
 
 ---
@@ -649,11 +660,10 @@ only where the profile says so. The step-by-step plan, metrics and tolerances ar
 **`docs/cpp_port/MODEL_PLAN.md`** (steps M0-M9).
 
 Kept as fallbacks, not planned work:
-- **B-server:** apps send the pictures to the Python step on the user's GPU PC (about 1 week, if the apps need
-  models before M8 is done).
-  Optional for this route: quantise the TRELLIS.2 transformer weights (int8, then 4-bit; the sparse 3D layers stay as
-  they are) to cut GPU memory and time. Keep it only if the must-pass shape criteria still pass, the LEGO-grid IoU vs
-  today's models is >= 0.95 and peak GPU memory drops by >= 30 %.
+- **B-server:** apps send the pictures to the Python step on the user's Linux GPU machine (about 1 week, if the apps
+  need models before M8 is done). Optional for this route: quantise the TRELLIS.2 transformer weights (int8, then
+  4-bit; the sparse 3D layers stay as they are) to cut GPU memory and time. Keep it only if the must-pass shape
+  criteria still pass, the LEGO-grid IoU vs today's models is >= 0.95 and peak GPU memory drops by >= 30 %.
 - **TripoSR** (MIT, dense, smaller): only if M5 or M8 shows that TRELLIS.2 cannot reach its targets; it must pass the
   same criteria.
 

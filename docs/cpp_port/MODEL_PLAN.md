@@ -37,10 +37,10 @@ It is never changed for this work.
   The recorder (M1) saves the initial noise tensors, the tests feed them in, and the product uses our own seeded
   generator (written once, used by the clean reference and the C++ code alike).
 - **Big fixtures stay private:** real activations are hundreds of MB. They live in `private/model_reference/`
-  (git-ignored), made on the GPU PC. Only summaries (shapes, sha256, statistics) are committed.
+  (git-ignored), made on the user's Linux GPU machine. Only summaries (shapes, sha256, statistics) are committed.
 - **CI uses a tiny model:** the clean reference (M2) can build the same architecture with small widths and random
   weights; its fixtures are small and committed, so every CI platform tests every layer type. Real weights are only
-  used on the PC and on the test phones.
+  used on the Linux GPU machine and on the test phones.
 - **Licences first:** TRELLIS.2 code + weights MIT, u2net weights Apache-2.0, DINOv3 under its own licence ("Built
   with DINOv3"). Before any weights go into an app or a download: confirm in M0.3 that the DINOv3 licence allows
   shipping them; if unclear, stop and ask. Nothing from nvdiffrast, nvdiffrec, cubvh or RMBG-2.0, ever.
@@ -106,7 +106,8 @@ docs/cpp_port/model/           INVENTORY.md, NOISE_FLOOR.md, DECISIONS.md
 
 ## 5. Steps
 
-Estimates are agent working days with the user running the GPU and phone parts. Total for M0-M8 about
+Estimates are agent working days with the user running the GPU and phone parts. Development is on the user's Windows PC;
+every step is then tested on the Linux GPU machine (PLAN.md 2.3), which also runs all GPU work. Total for M0-M8 about
 **3-4 months**; M9 is optional. One commit and one PR per step.
 
 ### M0 Read and inventory, no code (3 days)
@@ -130,7 +131,7 @@ Estimates are agent working days with the user running the GPU and phone parts. 
   No code of ours yet, this is only a check of the phones. Result decides whether M9 can use the Hexagon NPU.
 - **Gate M0:** the user reads INVENTORY.md and agrees on the scope and the order of modules.
 
-### M1 Reference recorder (3 days, GPU PC)
+### M1 Reference recorder (3 days, Linux GPU machine)
 - **M1.1** `recorder.py`: forward hooks on every module of the original pipeline; saves inputs, outputs and the
   initial noise of every sampler stage for robot / frog / bear into `private/model_reference/<case>/`, plus a
   committed `summary.json` (shapes, dtypes, sha256, min / max / mean / std).
@@ -162,10 +163,10 @@ original weights through the name map.
 - **Gate M3:** every layer type passes on all five platforms' CPU (CI with the tiny model).
 
 ### M4 C++ modules on CPU, fp32 (3-4 weeks)
-Same order as M2.2 / M2.3, one step per module, each against the clean reference fixtures (tiny in CI, real on the
-PC): background, preprocessing, DINOv3, flow blocks + sampler, structure decoder, shape stages, shape decoder, mesh,
-clean, projection, GLB + licence package. Plus the C API `itb_model_from_pictures(...)`.
-- **Gate M4 (= M5 below on the PC).**
+Same order as M2.2 / M2.3, one step per module, each against the clean reference fixtures (tiny in CI, real on the Linux
+GPU machine): background, preprocessing, DINOv3, flow blocks + sampler, structure decoder, shape stages, shape decoder,
+mesh, clean, projection, GLB + licence package. Plus the C API `itb_model_from_pictures(...)`.
+- **Gate M4 (= M5 below, on the Linux GPU machine).**
 
 ### M5 End to end on the desktop CPU (2-3 days)
 - `itb model --views DIR --output X.glb` (same options as `images_to_model.py` that we use), then the brick step.
