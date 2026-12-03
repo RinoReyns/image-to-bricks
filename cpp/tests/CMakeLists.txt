@@ -11,6 +11,7 @@ function(itb_add_test name)
     target_link_libraries(${name} PRIVATE ${ARG_DEPENDS} GTest::gtest_main)
     itb_set_warnings(${name})
     itb_set_float_rules(${name})
+    itb_enable_static_analysis(${name})
     gtest_discover_tests(${name})
 endfunction()
 

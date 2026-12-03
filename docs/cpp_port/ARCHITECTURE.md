@@ -17,6 +17,8 @@ Plan and rules: `PLAN.md`. This file records what exists and which versions are 
   errors and the floating-point rules of 4.4.
 - `itb_add_test` (`cpp/tests/CMakeLists.txt`) creates a GoogleTest program with assertions on (`NDEBUG` removed from the flags of
   `cpp/tests/` only).
+- `itb_enable_static_analysis` (`cpp/cmake/ItbStaticAnalysis.cmake`) runs clang-tidy on the same targets when the
+  preset `linux-tidy` switches it on.
 - Third-party code lives in `cpp/third_party` (git submodules) and is added as `SYSTEM`.
 - Presets (`cpp/CMakePresets.json`): `windows-msvc`, `linux-gcc`, `linux-clang`, `macos`, each also as `-debug`.
   Build trees: `cpp/build/<preset>/`.
@@ -29,6 +31,17 @@ cmake --build --preset linux-gcc
 ctest --preset linux-gcc
 ```
 
+## Format and lint
+
+| Check | Settings | Runs |
+|---|---|---|
+| clang-format | `cpp/.clang-format` | pre-commit, every platform |
+| gersemi (CMake) | `cpp/.gersemirc` | pre-commit, every platform |
+| source rules (PLAN.md 5.5) | `cpp/tools/check_source_rules.py` | pre-commit, every platform; tests in `tests/` |
+| clang-tidy | `cpp/.clang-tidy`, `cpp/tests/.clang-tidy` | preset `linux-tidy` (venv active), CI from P0.4 |
+
+The tools come from `requirements-dev.txt`. `requirements-dev.txt` is compiled on Linux with Python 3.12.
+
 ## Pinned versions (in use)
 
 | Item | Version |
@@ -38,14 +51,14 @@ ctest --preset linux-gcc
 | Windows | Visual Studio 2022 generator, x64 |
 | Linux | tested with GCC 13.3.0, Clang 18.1.3, Ninja 1.11.1 |
 | googletest | v1.18.0 (submodule) |
+| clang-format (PyPI wheel) | 23.1.5 (`requirements-dev.in`) |
+| clang-tidy (PyPI wheel) | 23.1.4 (`requirements-dev.in`) |
+| gersemi | 0.29.2 (`requirements-dev.in`) |
 
 ## Versions checked on 2026-12-03, pinned by the step that adds them
 
 | Item | Newest found | Step |
 |---|---|---|
-| gersemi | 0.29.2 | P0.2 |
-| clang-format (PyPI wheel) | 23.1.5 (tag of the wheel repository) | P0.2 |
-| clang-tidy (PyPI wheel) | not checked | P0.2 |
 | cgltf | v1.15 | P0.7 |
 | stb | commit 6b5799bae8a1 (no tags) | P3.1 |
 | nanoflann | v1.10.0 | P4.1 |

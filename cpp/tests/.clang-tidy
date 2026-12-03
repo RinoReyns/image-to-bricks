@@ -1,0 +1,6 @@
+# Tests only: asserted numbers are the expected values (PLAN.md 5.6, as PLR2004 in the Python tests).
+---
+InheritParentConfig: true
+Checks: >
+  -cppcoreguidelines-avoid-magic-numbers,
+  -readability-magic-numbers

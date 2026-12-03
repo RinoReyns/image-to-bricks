@@ -37,7 +37,7 @@ TEST(Consts, FindsAColourById) {
     const itb::PaletteColour* const red = itb::find_palette_colour(2);
     ASSERT_NE(red, nullptr);
     EXPECT_EQ(red->name, "Red");
-    EXPECT_EQ(red->rgb, (itb::Rgb{201, 26, 9}));
+    EXPECT_EQ(red->rgb, (itb::Rgb{.red = 201, .green = 26, .blue = 9}));
     EXPECT_EQ(red->ldraw_code, 4);
 }
 

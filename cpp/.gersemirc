@@ -1,0 +1,7 @@
+# gersemi, the CMake formatter (PLAN.md 5.4): same line length and indent as the C++ code. `definitions` tells it the
+# arguments of our own commands.
+definitions:
+  - ./cmake
+  - ./tests/CMakeLists.txt
+line_length: 120
+indent: 4

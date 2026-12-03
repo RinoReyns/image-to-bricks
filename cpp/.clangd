@@ -1,0 +1,7 @@
+# Editor support (clangd). The compilation database comes from the clang-tidy preset: `cmake --preset linux-tidy`.
+# The checks themselves are read from .clang-tidy.
+CompileFlags:
+  CompilationDatabase: build/linux-tidy
+Diagnostics:
+  UnusedIncludes: Strict
+  MissingIncludes: Strict

@@ -50,6 +50,8 @@ FUNCTION-STYLE TESTS (need the real trimesh; helpers in tests/support.py)
                                             same command -> same build, no stock -> no stock files, --debug writes
                                             the placement check (and nothing without it)
   python tests/test_golden_builds.py        see GOLDEN BUILDS above
+  python tests/test_cpp_source_rules.py     cpp/tools/check_source_rules.py: file length, NOLINT reasons, standard random
+                                            numbers, unordered containers, fast-math flags; the project's cpp/ is clean
 
 MODEL STEP (images_to_model: pictures -> 3D model; fakes instead of the GPU models, helpers in
 images_to_model_helpers.py / images_to_model_fakes.py)
