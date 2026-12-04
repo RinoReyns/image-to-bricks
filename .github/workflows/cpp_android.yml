@@ -1,0 +1,59 @@
+# Builds the C++ port for Android with the presets of cpp/CMakePresets.json and runs the x86_64 tests on an emulator.
+# The arm64 build is compiled only: the x86_64 runners cannot run an arm64 emulator. Called by cpp_ci.yml.
+name: C++ Android
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  NDK_VERSION: "30.0.16248370"  # r30, the LTS release (docs/cpp_port/ARCHITECTURE.md)
+  EMULATOR_API_LEVEL: "28"  # the oldest Android we support: ANDROID_PLATFORM of the presets
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - preset: android-arm64
+            run_on_emulator: false
+          - preset: android-x86_64
+            run_on_emulator: true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    name: ${{ matrix.preset }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive  # cpp/third_party
+          persist-credentials: false
+      # The runner image has this NDK already; sdkmanager downloads it if a later image drops it.
+      - name: NDK
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK_VERSION" > /dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+      - name: CMake version
+        run: cmake --version
+      - name: Configure
+        run: cmake --preset ${{ matrix.preset }}
+        working-directory: cpp
+      - name: Build
+        run: cmake --build --preset ${{ matrix.preset }}
+        working-directory: cpp
+      - name: Enable KVM (hardware acceleration of the emulator)
+        if: matrix.run_on_emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Test on the emulator
+        if: matrix.run_on_emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ env.EMULATOR_API_LEVEL }}
+          arch: x86_64
+          script: python3 cpp/tools/run_android_tests.py --preset ${{ matrix.preset }}

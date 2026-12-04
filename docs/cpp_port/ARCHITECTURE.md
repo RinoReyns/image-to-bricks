@@ -23,7 +23,8 @@ Plan and rules: `PLAN.md`. This file records what exists and which versions are 
 - `itb_apply_target_rules` (`cpp/cmake/ItbModule.cmake`) gives modules and tests the same rules, including the
   sanitizers (`ItbSanitizers.cmake`) and the coverage instrumentation (`ItbCoverage.cmake`) a preset switches on.
 - Presets (`cpp/CMakePresets.json`): `windows-msvc`, `linux-gcc`, `linux-clang`, `macos`, each also as `-debug`;
-  the Linux checks `linux-tidy`, `linux-sanitize` and `linux-coverage`. Build trees: `cpp/build/<preset>/`.
+  the Linux checks `linux-tidy`, `linux-sanitize` and `linux-coverage`; `android-arm64` and `android-x86_64`. Build
+  trees: `cpp/build/<preset>/`, test programs in `cpp/build/<preset>/test_programs/`.
 
 First checkout: `git submodule update --init --recursive`. Then, in `cpp/`:
 
@@ -37,7 +38,7 @@ ctest --preset linux-gcc
 
 `.github/workflows/cpp_ci.yml` runs on every pull request, and on pushes to `main` that change `cpp/`,
 `docs/cpp_port/`, `.gitmodules`, `.pre-commit-config.yaml`, a `cpp_*.yml` workflow or `requirements-dev.in` / `.txt`
-(the C++ tool pins). It calls the reusable workflows `cpp_desktop.yml` and `cpp_quality.yml`.
+(the C++ tool pins). It calls the reusable workflows `cpp_desktop.yml`, `cpp_quality.yml` and `cpp_android.yml`.
 
 `cpp-passed` is the one C++ job that branch protection requires: it always runs and fails unless every workflow in
 its `needs` succeeded. A new C++ workflow must be added to that list. Pull requests are not filtered by path, because
@@ -77,6 +78,27 @@ a required check of a skipped workflow stays pending.
 gcovr and Doxygen come from the runner's Ubuntu packages (apt), so their versions change only with the runner image.
 Coverage counts `cpp/src` and `cpp/include`; branches include the ones the compiler adds for exceptions.
 
+`cpp_android.yml` (on `ubuntu-24.04`, NDK r30 from the runner image, installed with `sdkmanager` if missing):
+
+| Job | What it runs |
+|---|---|
+| `android-arm64` | configure and build (no tests: the x86_64 runner cannot run an arm64 emulator) |
+| `android-x86_64` | configure, build, then `cpp/tools/run_android_tests.py` on an API 28 emulator with KVM (`reactivecircus/android-emulator-runner`) |
+
+## Android
+
+The presets use the NDK's own toolchain file from `ANDROID_NDK_HOME`, `ANDROID_PLATFORM=android-28`,
+`ANDROID_STL=c++_shared`, Release (assertions on in the tests). There are no Android test presets: CTest runs on the
+build machine. With the NDK, Ninja and one device or emulator in `adb devices`, from the repo root:
+
+```
+cmake -S cpp --preset android-arm64
+cmake --build cpp/build/android-arm64
+python cpp/tools/run_android_tests.py --preset android-arm64
+```
+
+The script copies the test programs and `libc++_shared.so` to `/data/local/tmp/itb_tests` and runs them there.
+
 ## Format and lint
 
 | Check | Settings | Runs |
@@ -97,6 +119,8 @@ The tools come from `requirements-dev.txt`. `requirements-dev.txt` is compiled o
 | CMake | >= 3.28, presets schema 6 |
 | Windows | Visual Studio 2022 generator, x64 |
 | Linux | tested with GCC 13.3.0, Clang 18.1.3, Ninja 1.11.1 |
+| Android NDK (LTS) | r30 (30.0.16248370), pinned in `cpp_android.yml` |
+| Android minimum | API 28 (`ANDROID_PLATFORM` of the presets; the CI emulator runs this level) |
 | googletest | v1.18.0 (submodule) |
 | clang-format (PyPI wheel) | 23.1.5 (`requirements-dev.in`) |
 | clang-tidy (PyPI wheel) | 23.1.6 (`requirements-dev.in`) |
@@ -115,7 +139,6 @@ The tools come from `requirements-dev.txt`. `requirements-dev.txt` is compiled o
 | libharu | v2.4.6 | P7.4 |
 | zlib | v1.3.2 or v1.4 (check which is stable) | P7.4 |
 | picosha2 | v1.0.1 | P2.5 |
-| Android NDK (LTS) | r30 (30.0.16248370) | P0.5 |
 | Android Gradle plugin / Gradle / Kotlin | 9.5.0 / 9.9.3 / check at P9.2 | P9.2 |
 | Xcode | 27.2 | P0.6 |
 
@@ -126,4 +149,5 @@ The tools come from `requirements-dev.txt`. `requirements-dev.txt` is compiled o
 | Linux (GCC, Clang) | built and tested, in CI with clang-tidy, sanitizers and coverage |
 | Windows (MSVC) | built and tested by the user, in CI |
 | macOS (arm64, x86_64) | in CI |
-| Android, iOS | not added yet (P0.5, P0.6) |
+| Android (arm64-v8a, x86_64) | in CI; tests run on the x86_64 emulator only, no real phone yet (P9.4) |
+| iOS | not added yet (P0.6) |

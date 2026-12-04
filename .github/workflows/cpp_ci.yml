@@ -29,9 +29,11 @@ jobs:
     uses: ./.github/workflows/cpp_desktop.yml
   quality:
     uses: ./.github/workflows/cpp_quality.yml
+  android:
+    uses: ./.github/workflows/cpp_android.yml
 
   cpp-passed:
-    needs: [desktop, quality]  # every reusable workflow above belongs in this list
+    needs: [desktop, quality, android]  # every reusable workflow above belongs in this list
     if: always()  # without it a failed `needs` would skip this job, and a skipped required check counts as passed
     runs-on: ubuntu-24.04
     timeout-minutes: 5

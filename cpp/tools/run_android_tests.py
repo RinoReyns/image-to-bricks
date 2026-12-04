@@ -1,0 +1,129 @@
+"""Run the C++ test programs of an Android build on the connected device or emulator, with adb.
+
+Pushes every program of cpp/build/<preset>/test_programs and the NDK's libc++_shared.so to a folder on the device and
+runs the programs there one after another. CTest cannot do this: it runs on the build machine.
+
+Usage, from the project folder, after building the preset (ANDROID_NDK_HOME set, one device or emulator in
+`adb devices`):
+    python cpp/tools/run_android_tests.py --preset android-x86_64
+Exit code: 0 when every test program passed, 1 when one failed. A missing file or a failed adb command ends the run
+with an error message.
+"""
+
+import argparse
+import os
+import subprocess
+import sys
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
+from pathlib import Path
+
+DEFAULT_CPP_DIR = Path(__file__).resolve().parent.parent
+TEST_PROGRAM_FOLDER = "test_programs"  # ITB_TEST_PROGRAM_DIR of cpp/tests/CMakeLists.txt
+CXX_RUNTIME_NAME = "libc++_shared.so"  # the presets use ANDROID_STL=c++_shared
+DEVICE_TEST_DIR = "/data/local/tmp/itb_tests"  # a folder the adb shell may write to and run programs from
+NDK_ENVIRONMENT_VARIABLE = "ANDROID_NDK_HOME"  # the presets read the same variable
+# preset -> the NDK's name of its target architecture (the folder of libc++_shared.so)
+NDK_TRIPLE_BY_PRESET: Mapping[str, str] = {
+    "android-arm64": "aarch64-linux-android",
+    "android-x86_64": "x86_64-linux-android",
+}
+
+CommandRunner = Callable[[Sequence[str]], int]
+"""Runs one command and returns its exit code."""
+
+
+class AndroidTestError(Exception):
+    """The tests could not be run (as opposed to a test that ran and failed)."""
+
+
+@dataclass(frozen=True)
+class TestFiles:
+    """The files of one build that go to the device."""
+
+    cxx_runtime: Path
+    test_programs: tuple[Path, ...]
+
+
+def find_cxx_runtime(ndk_dir: Path, preset: str) -> Path:
+    """The libc++_shared.so of the NDK in ndk_dir for the architecture of the preset."""
+    triple = NDK_TRIPLE_BY_PRESET[preset]
+    # The folder after prebuilt/ is named after the build machine (linux-x86_64, windows-x86_64, ...).
+    pattern = f"toolchains/llvm/prebuilt/*/sysroot/usr/lib/{triple}/{CXX_RUNTIME_NAME}"
+    matches = sorted(ndk_dir.glob(pattern))
+    if not matches:
+        raise AndroidTestError(f"{ndk_dir}: no {pattern}; is {NDK_ENVIRONMENT_VARIABLE} an Android NDK?")
+    return matches[0]
+
+
+def find_test_programs(build_dir: Path) -> tuple[Path, ...]:
+    """The test programs of the build tree build_dir, sorted by name; never empty."""
+    program_dir = build_dir / TEST_PROGRAM_FOLDER
+    programs = tuple(sorted(path for path in program_dir.glob("*") if path.is_file()))
+    if not programs:
+        raise AndroidTestError(f"{program_dir}: no test programs; build the preset first")
+    return programs
+
+
+def run_adb(run_command: CommandRunner, *adb_arguments: str) -> None:
+    """Run one adb command that has to succeed."""
+    command = ["adb", *adb_arguments]
+    exit_code = run_command(command)
+    if exit_code != 0:
+        raise AndroidTestError(f"'{' '.join(command)}' failed with exit code {exit_code}")
+
+
+def push_test_files(files: TestFiles, run_command: CommandRunner) -> None:
+    """Replace the test folder on the device with the files of this build."""
+    run_adb(run_command, "shell", f"rm -rf {DEVICE_TEST_DIR} && mkdir -p {DEVICE_TEST_DIR}")
+    for file_path in (files.cxx_runtime, *files.test_programs):
+        run_adb(run_command, "push", str(file_path), f"{DEVICE_TEST_DIR}/{file_path.name}")
+
+
+def run_test_programs(program_names: Sequence[str], run_command: CommandRunner) -> list[str]:
+    """Run each pushed program on the device; returns the names of the programs that failed."""
+    failed_names: list[str] = []
+    for name in program_names:
+        # A file pushed from Windows arrives without the right to execute it.
+        script = f"cd {DEVICE_TEST_DIR} && chmod 755 {name} && LD_LIBRARY_PATH={DEVICE_TEST_DIR} ./{name}"
+        # adb shell returns the exit code of the program (Android 7 and later).
+        if run_command(["adb", "shell", script]) != 0:
+            failed_names.append(name)
+    return failed_names
+
+
+def run_command_in_console(command: Sequence[str]) -> int:
+    """Run a command with its output on the console; returns its exit code."""
+    sys.stdout.flush()  # keeps our lines and the command's lines in order in a CI log
+    try:
+        return subprocess.run(command, check=False).returncode
+    except FileNotFoundError as error:
+        raise AndroidTestError(f"'{command[0]}' not found: put the Android platform-tools on PATH") from error
+
+
+def main(arguments: Sequence[str] | None = None, run_command: CommandRunner = run_command_in_console) -> int:
+    """Run the tests of one Android build on the device; returns the exit code (0 passed, 1 failed)."""
+    parser = argparse.ArgumentParser(description="Run the C++ tests of an Android build with adb.")
+    parser.add_argument("--preset", required=True, choices=sorted(NDK_TRIPLE_BY_PRESET), help="the preset built")
+    parser.add_argument("--cpp-dir", type=Path, default=DEFAULT_CPP_DIR, help="C++ folder (default: cpp/)")
+    options = parser.parse_args(arguments)
+    ndk_text = os.environ.get(NDK_ENVIRONMENT_VARIABLE, "")
+    if not ndk_text:
+        parser.error(f"set the environment variable {NDK_ENVIRONMENT_VARIABLE} to the folder of the Android NDK")
+    try:
+        files = TestFiles(
+            cxx_runtime=find_cxx_runtime(Path(ndk_text), options.preset),
+            test_programs=find_test_programs(options.cpp_dir / "build" / options.preset),
+        )
+        push_test_files(files, run_command)
+        failed_names = run_test_programs([path.name for path in files.test_programs], run_command)
+    except AndroidTestError as error:
+        parser.exit(1, f"error: {error}\n")
+    print(f"android tests: {len(files.test_programs)} program(s) run, {len(failed_names)} failed")
+    for name in failed_names:
+        print(f"FAILED {name}")
+    return 1 if failed_names else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
