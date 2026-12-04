@@ -25,9 +25,13 @@ jobs:
           - runner: ubuntu-24.04
             preset: linux-clang
             debug_configure_preset: linux-clang-debug
-          - runner: macos-latest  # arm64
-            preset: macos
-            debug_configure_preset: macos-debug
+          - runner: ubuntu-24.04-arm  # arm64: the tests keep running on arm64 while macos-latest is off
+            preset: linux-clang
+            debug_configure_preset: linux-clang-debug
+          # Off while GitHub has too few macOS arm64 runners (user's decision 2026-12-04). Uncomment to run it again.
+          # - runner: macos-latest  # arm64
+          #   preset: macos
+          #   debug_configure_preset: macos-debug
           - runner: macos-15-intel  # x86_64
             preset: macos
             debug_configure_preset: macos-debug

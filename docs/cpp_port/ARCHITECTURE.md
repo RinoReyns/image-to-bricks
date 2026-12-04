@@ -51,9 +51,13 @@ a required check of a skipped workflow stays pending.
 | `windows-2022` | `windows-msvc` |
 | `ubuntu-24.04` | `linux-gcc` |
 | `ubuntu-24.04` | `linux-clang` |
-| `macos-latest` (arm64) | `macos` (universal binary, tests run the arm64 half) |
+| `ubuntu-24.04-arm` (arm64) | `linux-clang` |
 | `macos-15-intel` (x86_64) | `macos` (universal binary, tests run the x86_64 half) |
 
+- `macos-latest` (arm64) is commented out in the matrix since 2026-12-04: GitHub had too few of these runners (user's
+  decision). `ubuntu-24.04-arm` runs the tests on arm64 meanwhile; Apple's compiler and libraries are tested on Intel
+  only, and the universal build there still compiles the arm64 half. Uncomment the entry to run it again, at the latest
+  for gate P8.
 - The Windows runner is not `windows-latest`: that image has Visual Studio 2026, and the `windows-msvc` preset uses
   the Visual Studio 2022 generator. Moving to 2026 means changing the preset and the development PC together.
 - GitHub supports `macos-15-intel` until August 2027; it is the planned end of the Intel macOS job.
