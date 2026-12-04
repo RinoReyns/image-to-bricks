@@ -12,6 +12,7 @@ in the same commit as the step.
 | P0.2 | done | branch `cpp/p0-2-format-lint` | Sonnet (Sonnet 5.5) | cloud: linux-tidy (clang-tidy 18.1.3, not the pinned 23.1.4) and linux-gcc / linux-clang (Release + Debug) 10/10, checker tests 12/12; Windows: pre-commit with the pinned tools, windows-msvc (Release + Debug) 10/10, run_all 69/69; the first run of the pinned clang-tidy 23.1.4 found `#pragma once` and a missing trailing comma: fixed with include guards (user's choice) |
 | P0.3 | done | branch `cpp/p0-3-desktop-ci` | Sonnet (Sonnet 5.5) | `cpp_ci.yml` + `cpp_desktop.yml`, Dependabot `gitsubmodule`; Windows job on `windows-2022` (`windows-latest` has Visual Studio 2026, the preset needs 2022); cloud: the steps of the linux-gcc and linux-clang jobs, Release + Debug, 10/10; windows-msvc: user; the first macOS run failed on a CMake 4.5 diagnostic in googletest, ignored for that folder only (5.6, user's yes); Linux GPU machine skipped (user's choice: GitHub CI covers Linux) |
 | P0.4 | done | branch `cpp/p0-4-quality-ci` | Sonnet (Sonnet 5.5) | `cpp_quality.yml` (format and source rules, linux-tidy, linux-sanitize, linux-coverage, Doxygen), `cpp-passed` job, C++ CI on every PR, Linux testing rule (2.3, 2.5), Dependabot ignores googletest; cloud: linux-gcc / linux-clang (Release + Debug) and linux-tidy (clang-tidy 18.1.3) 11/11, linux-sanitize with GCC instead of Clang 11/11, coverage counted from raw gcov data: lines 100 %, branches 80 %; not run in the cloud (tools missing): gcovr, Doxygen, gersemi, the pinned clang tools; Windows (user): windows-msvc (Release + Debug) 11/11, run_all 69/69 (2 cases skipped: no GPU setup, no symlink right); the same PR also drops macOS from the Python CI (`ci.yml`, CLAUDE.md, README.md; user's choice: one PR); the first Doxygen run in CI failed without Graphviz: diagrams off (`HAVE_DOT = NO`) |
+| P0.5 | done | branch `cpp/p0-5-android` | Sonnet (Sonnet 5.5) | `android-arm64` / `android-x86_64` presets (NDK r30), `cpp_android.yml` in the `needs` of `cpp-passed`, `cpp/tools/run_android_tests.py` + tests; no test data to push yet (comes with P0.7); cloud: linux-gcc / linux-clang (Release + Debug) and linux-tidy (clang-tidy 18.1.3) 11/11, linux-sanitize with GCC 11/11, the new Python tests 7/7, source rules, the Android presets and the runner rehearsed with a stand-in toolchain and adb; not run in the cloud: any NDK build or emulator (no download), gcovr, Doxygen, gersemi, vulture, the pinned clang tools, the full Python suite (no trimesh): Android first builds in CI; Windows (user): windows-msvc (Release + Debug) 11/11, run_all 70/70 (2 cases skipped: no GPU setup, no symlink right); the same PR also comments out the `macos-latest` C++ job and adds `ubuntu-24.04-arm` (user's choice: one PR) |
 | M0.1 | not started | | Opus | Part B, tracked in MODEL_PLAN.md |
 
 Allowed states: `not started`, `in progress`, `done`, `blocked (see Notes)`. Model: the model that did the step
@@ -200,7 +201,8 @@ Keep:
 - CI split into **reusable workflows per platform** (`workflow_call`) called from one main workflow.
 - Android: NDK build per ABI in CI, then the Gradle project's `connectedCheck` on an emulator
   (`reactivecircus/android-emulator-runner`, KVM enabled).
-- macOS: arm64 (`macos-latest`) and Intel (`macos-15-intel`) runners.
+- macOS: arm64 (`macos-latest`) and Intel (`macos-15-intel`) runners. Since 2026-12-04 the arm64 job is commented out
+  (too few runners, user's decision) and `ubuntu-24.04-arm` runs the tests on arm64; turn it on again by gate P8.
 - Dependency check job, Doxygen docs.
 
 Do better (and do not copy these):
@@ -252,7 +254,8 @@ label / binary morphology / `distance_transform_edt` / `gaussian_filter` (BSD-3)
 `kmeans` + its RNG (Apache-2.0), numpy pairwise summation and `RandomState` (BSD-3), CPython `random.Random` (PSF).
 
 ### 3.4 Presets (`cpp/CMakePresets.json`)
-Configure + build + test presets with the same names:
+Configure + build + test presets with the same names (Android has no test preset: CTest runs on the build machine, so
+`cpp/tools/run_android_tests.py` runs the test programs on the device):
 
 | Preset | Platform | Notes |
 |---|---|---|
