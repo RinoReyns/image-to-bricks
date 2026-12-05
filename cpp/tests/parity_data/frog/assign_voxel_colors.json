@@ -1,0 +1,232 @@
+{
+ "function": "image_to_bricks.colours.colour_sampling.assign_voxel_colors",
+ "inputs": {
+  "grid": {
+   "array": "voxelize_mesh.out.0.bin",
+   "dtype": "bool",
+   "shape": [
+    45,
+    11,
+    13
+   ]
+  },
+  "texture_mesh": {
+   "vertices": {
+    "array": "scale_mesh.out.vertices.bin",
+    "dtype": "float64",
+    "shape": [
+     14535,
+     3
+    ]
+   },
+   "faces": {
+    "array": "load_mesh.out.faces.bin",
+    "dtype": "int64",
+    "shape": [
+     29088,
+     3
+    ]
+   },
+   "vertex_colours": {
+    "array": "load_mesh.out.vertex_colours.bin",
+    "dtype": "uint8",
+    "shape": [
+     14535,
+     4
+    ]
+   }
+  },
+  "frame": {
+   "origin": {
+    "array": "downsample_voxels.in.fine_origin.bin",
+    "dtype": "float64",
+    "shape": [
+     3
+    ]
+   },
+   "pitch": {
+    "array": "voxelize_mesh.out.2.bin",
+    "dtype": "float64",
+    "shape": [
+     3
+    ]
+   }
+  },
+  "debug": {
+   "directory": "{outdir}",
+   "model_name": "frog"
+  },
+  "options": {
+   "voxel": {
+    "supersample": 3,
+    "threshold": 0.4,
+    "thin_threshold": 0.2,
+    "box": null,
+    "box_threshold": null
+   },
+   "colour": {
+    "allowed_colour_ids": [
+     23,
+     10,
+     2,
+     6,
+     1
+    ],
+    "colour_alias": {
+     "pairs": [
+      [
+       23,
+       3
+      ]
+     ]
+    },
+    "max_colours": 8,
+    "colour_groups": 16,
+    "smooth_iterations": 2,
+    "absorb_min_region": 3,
+    "missing_rgb": null,
+    "trim_colour_ids": [],
+    "trim_min_fraction": 0.15,
+    "trim_snap_layers": 0,
+    "trim_snap_min_area_ratio": 0.65,
+    "despeckle_max_cells": 2,
+    "neutral_enclaves": true,
+    "dark_enclave_max_cells": 0,
+    "front_ovals": [],
+    "paints": [],
+    "accents": [],
+    "carve_gap": false,
+    "carve_colour_id": 6,
+    "carve_from_height": 0.22,
+    "carve_to_height": 0.48
+   },
+   "shape": {
+    "front": "-y",
+    "shell_thickness_studs": 1,
+    "thicken_thin": false,
+    "thicken_box": null,
+    "thicken_sheet_boxes": [],
+    "sheet_direction": 1,
+    "prop_box": null,
+    "prop_size_studs": 2,
+    "prop_colour_id": null,
+    "drop_boxes": [],
+    "fill_pinholes_max_cells": 0,
+    "open_gaps": false,
+    "join_corners_max_cells": 0,
+    "ground_overhangs_max_plates": 0,
+    "ground_min_column_plates": 3
+   },
+   "packing": {
+    "hidden_any_colour": true,
+    "prefer_bricks": false,
+    "harmonize_bricks": false,
+    "merge_plates": false,
+    "anchor_floating": 0
+   },
+   "repair": {
+    "tie_repair": true,
+    "tie_max_recoloured_cells": 4,
+    "tie_min_hanging_pieces": 5,
+    "tie_drop_max_pieces": 6,
+    "retile": true,
+    "retile_box": null,
+    "retile_reach_studs": 3,
+    "retile_drop_max_pieces": 1,
+    "cleanup_small": true,
+    "cleanup_extra_stacks": 0,
+    "cleanup_extra_seams": 0,
+    "use_l_pieces": false,
+    "l_skip_boxes": []
+   },
+   "base": {
+    "plates": 3,
+    "brick_bands": 0,
+    "margin_studs": 3,
+    "is_margin_auto": true,
+    "min_tip_angle_degrees": 15.0,
+    "shape": "rect",
+    "corner_radius_studs": 3,
+    "colour_id": 3,
+    "footprint_layers": 3,
+    "zones": [],
+    "zone_seed": 1,
+    "hidden_any_colour": true,
+    "layered": {
+     "hidden_layers": 2,
+     "sparse_layers": 0,
+     "tie_every": 4,
+     "max_plate": [
+      6,
+      6
+     ],
+     "buy_sizes": [
+      [
+       8,
+       2
+      ],
+      [
+       4,
+       4
+      ],
+      [
+       6,
+       1
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       3,
+       2
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       2,
+       2
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       2,
+       1
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "min_bridged": 0.75
+    },
+    "layout": [],
+    "layout_path": "",
+    "fill_colour_ids": [
+     3,
+     6
+    ]
+   },
+   "output": {
+    "write_views": false,
+    "debug": false,
+    "make_pdf": false,
+    "show_layer_below": true
+   }
+  }
+ },
+ "inputs_after": {},
+ "output": {
+  "array": "assign_voxel_colors.out.bin",
+  "dtype": "uint8",
+  "shape": [
+   45,
+   11,
+   13
+  ]
+ }
+}

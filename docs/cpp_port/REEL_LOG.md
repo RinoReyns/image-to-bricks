@@ -11,8 +11,8 @@ what happened, the numbers, and what to record.
 
 | Id | Trigger | State | Recorded | Posted |
 |---|---|---|---|---|
-| R1 | Gate P0: five platforms green | waiting | | |
-| R2 | Warnings-as-errors catches something | waiting | | |
+| R1 | Gate P0: five platforms green | skipped | | |
+| R2 | Warnings-as-errors catches something | skipped | | |
 | R3 | Gate P2: Python and C++ print the same hash | waiting | | |
 | R4 | Gate P6: speed, Python vs C++ | waiting | | |
 | R5 | Gate P7: first PDF made by C++ | waiting | | |
@@ -23,6 +23,9 @@ what happened, the numbers, and what to record.
 | R12 | Gate M5: the model in our C++ on a plain CPU | waiting | | |
 | R13 | Gate M8: pictures to instructions on the phone, no server | waiting | | |
 | R14 | M6 / M7: fp32 to 4 bits, what the model loses | waiting | | |
+
+R1 and R2 skipped (user's decision 2026-12-05): they only show that the setup works, no value for viewers. Their
+material stays here and can be reused in a later reel (R7, R8).
 
 ## Entry template (copy for each reel moment)
 
@@ -47,7 +50,7 @@ what happened, the numbers, and what to record.
   only (`readability-function-size`, threshold 5). g++ 13.3.0, clang++ and clang-tidy 18.1.3 (not the pinned 23.1.6);
   no MSVC run.
 - Raw material: `private/reel_material/R2/p0_checks_bite.log`
-- To record (user): not recorded yet.
+- To record (user): nothing (R2 skipped).
 - On-screen text idea: "I broke my own code on purpose. Would the checks notice?"
 - Caption draft: say that the errors were planted on purpose (PLAN.md 7.1); follow the skill's caption recipe.
 

@@ -1,0 +1,41 @@
+{
+ "function": "image_to_bricks.base.stand.choose_base_margin",
+ "inputs": {
+  "grid": {
+   "array": "voxels_to_lego_units.out.bin",
+   "dtype": "bool",
+   "shape": [
+    54,
+    11,
+    13
+   ]
+  },
+  "base": {
+   "plates": 2,
+   "brick_bands": 0,
+   "margin_studs": 3,
+   "is_margin_auto": true,
+   "min_tip_angle_degrees": 15.0,
+   "shape": "rounded",
+   "corner_radius_studs": 3,
+   "colour_id": 3,
+   "footprint_layers": 3,
+   "zones": [
+    {
+     "colour_id": 21,
+     "kind": "pond",
+     "side": "right",
+     "size": 18.0
+    }
+   ],
+   "zone_seed": 1,
+   "hidden_any_colour": true,
+   "layered": null,
+   "layout": [],
+   "layout_path": "",
+   "fill_colour_ids": []
+  }
+ },
+ "inputs_after": {},
+ "output": 2
+}

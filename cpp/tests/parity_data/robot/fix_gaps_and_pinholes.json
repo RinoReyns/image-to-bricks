@@ -1,0 +1,61 @@
+{
+ "function": "image_to_bricks.mesh.shape_edits.fix_gaps_and_pinholes",
+ "inputs": {
+  "grid": {
+   "array": "voxelize_mesh.out.0.bin",
+   "dtype": "bool",
+   "shape": [
+    46,
+    8,
+    13
+   ]
+  },
+  "lego": {
+   "array": "assign_voxel_colors.out.bin",
+   "dtype": "uint8",
+   "shape": [
+    46,
+    8,
+    13
+   ]
+  },
+  "shape": {
+   "front": "-y",
+   "shell_thickness_studs": 2,
+   "thicken_thin": false,
+   "thicken_box": null,
+   "thicken_sheet_boxes": [],
+   "sheet_direction": 1,
+   "prop_box": null,
+   "prop_size_studs": 2,
+   "prop_colour_id": null,
+   "drop_boxes": [],
+   "fill_pinholes_max_cells": 3,
+   "open_gaps": true,
+   "join_corners_max_cells": 3,
+   "ground_overhangs_max_plates": 2,
+   "ground_min_column_plates": 3
+  }
+ },
+ "inputs_after": {},
+ "output": [
+  {
+   "array": "fix_gaps_and_pinholes.out.0.bin",
+   "dtype": "bool",
+   "shape": [
+    46,
+    8,
+    13
+   ]
+  },
+  {
+   "array": "fix_gaps_and_pinholes.out.1.bin",
+   "dtype": "uint8",
+   "shape": [
+    46,
+    8,
+    13
+   ]
+  }
+ ]
+}

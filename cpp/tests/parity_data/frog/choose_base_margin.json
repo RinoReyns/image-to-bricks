@@ -1,0 +1,88 @@
+{
+ "function": "image_to_bricks.base.stand.choose_base_margin",
+ "inputs": {
+  "grid": {
+   "array": "surface_mask.out.bin",
+   "dtype": "bool",
+   "shape": [
+    45,
+    11,
+    13
+   ]
+  },
+  "base": {
+   "plates": 3,
+   "brick_bands": 0,
+   "margin_studs": 3,
+   "is_margin_auto": true,
+   "min_tip_angle_degrees": 15.0,
+   "shape": "rect",
+   "corner_radius_studs": 3,
+   "colour_id": 3,
+   "footprint_layers": 3,
+   "zones": [],
+   "zone_seed": 1,
+   "hidden_any_colour": true,
+   "layered": {
+    "hidden_layers": 2,
+    "sparse_layers": 0,
+    "tie_every": 4,
+    "max_plate": [
+     6,
+     6
+    ],
+    "buy_sizes": [
+     [
+      8,
+      2
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      6,
+      1
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "min_bridged": 0.75
+   },
+   "layout": [],
+   "layout_path": "",
+   "fill_colour_ids": [
+    3,
+    6
+   ]
+  }
+ },
+ "inputs_after": {},
+ "output": 2
+}

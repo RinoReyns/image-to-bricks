@@ -1,0 +1,59 @@
+{
+ "function": "image_to_bricks.mesh.loading.scale_mesh",
+ "inputs": {
+  "mesh": {
+   "vertices": {
+    "array": "rotate_mesh.out.vertices.bin",
+    "dtype": "float64",
+    "shape": [
+     14535,
+     3
+    ]
+   },
+   "faces": {
+    "array": "load_mesh.out.faces.bin",
+    "dtype": "int64",
+    "shape": [
+     29088,
+     3
+    ]
+   },
+   "vertex_colours": {
+    "array": "load_mesh.out.vertex_colours.bin",
+    "dtype": "uint8",
+    "shape": [
+     14535,
+     4
+    ]
+   }
+  },
+  "target_studs_xy": 12
+ },
+ "inputs_after": {},
+ "output": {
+  "vertices": {
+   "array": "scale_mesh.out.vertices.bin",
+   "dtype": "float64",
+   "shape": [
+    14535,
+    3
+   ]
+  },
+  "faces": {
+   "array": "load_mesh.out.faces.bin",
+   "dtype": "int64",
+   "shape": [
+    29088,
+    3
+   ]
+  },
+  "vertex_colours": {
+   "array": "load_mesh.out.vertex_colours.bin",
+   "dtype": "uint8",
+   "shape": [
+    14535,
+    4
+   ]
+  }
+ }
+}

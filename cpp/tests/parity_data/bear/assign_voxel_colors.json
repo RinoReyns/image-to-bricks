@@ -1,0 +1,182 @@
+{
+ "function": "image_to_bricks.colours.colour_sampling.assign_voxel_colors",
+ "inputs": {
+  "grid": {
+   "array": "voxelize_mesh.out.0.bin",
+   "dtype": "bool",
+   "shape": [
+    54,
+    11,
+    13
+   ]
+  },
+  "texture_mesh": {
+   "vertices": {
+    "array": "scale_mesh.out.vertices.bin",
+    "dtype": "float64",
+    "shape": [
+     15470,
+     3
+    ]
+   },
+   "faces": {
+    "array": "load_mesh.out.faces.bin",
+    "dtype": "int64",
+    "shape": [
+     30936,
+     3
+    ]
+   },
+   "vertex_colours": {
+    "array": "load_mesh.out.vertex_colours.bin",
+    "dtype": "uint8",
+    "shape": [
+     15470,
+     4
+    ]
+   }
+  },
+  "frame": {
+   "origin": {
+    "array": "downsample_voxels.in.fine_origin.bin",
+    "dtype": "float64",
+    "shape": [
+     3
+    ]
+   },
+   "pitch": {
+    "array": "voxelize_mesh.out.2.bin",
+    "dtype": "float64",
+    "shape": [
+     3
+    ]
+   }
+  },
+  "debug": {
+   "directory": "{outdir}",
+   "model_name": "bear"
+  },
+  "options": {
+   "voxel": {
+    "supersample": 3,
+    "threshold": 0.4,
+    "thin_threshold": 0.2,
+    "box": null,
+    "box_threshold": null
+   },
+   "colour": {
+    "allowed_colour_ids": [
+     15,
+     24,
+     21,
+     6,
+     1
+    ],
+    "colour_alias": {
+     "pairs": []
+    },
+    "max_colours": 8,
+    "colour_groups": 16,
+    "smooth_iterations": 2,
+    "absorb_min_region": 3,
+    "missing_rgb": null,
+    "trim_colour_ids": [
+     21
+    ],
+    "trim_min_fraction": 0.15,
+    "trim_snap_layers": 12,
+    "trim_snap_min_area_ratio": 0.65,
+    "despeckle_max_cells": 0,
+    "neutral_enclaves": false,
+    "dark_enclave_max_cells": 0,
+    "front_ovals": [],
+    "paints": [],
+    "accents": [],
+    "carve_gap": false,
+    "carve_colour_id": 6,
+    "carve_from_height": 0.22,
+    "carve_to_height": 0.48
+   },
+   "shape": {
+    "front": "-y",
+    "shell_thickness_studs": 2,
+    "thicken_thin": false,
+    "thicken_box": null,
+    "thicken_sheet_boxes": [],
+    "sheet_direction": 1,
+    "prop_box": null,
+    "prop_size_studs": 2,
+    "prop_colour_id": null,
+    "drop_boxes": [],
+    "fill_pinholes_max_cells": 3,
+    "open_gaps": false,
+    "join_corners_max_cells": 0,
+    "ground_overhangs_max_plates": 0,
+    "ground_min_column_plates": 3
+   },
+   "packing": {
+    "hidden_any_colour": true,
+    "prefer_bricks": false,
+    "harmonize_bricks": false,
+    "merge_plates": true,
+    "anchor_floating": 2
+   },
+   "repair": {
+    "tie_repair": true,
+    "tie_max_recoloured_cells": 10,
+    "tie_min_hanging_pieces": 5,
+    "tie_drop_max_pieces": 6,
+    "retile": true,
+    "retile_box": null,
+    "retile_reach_studs": 3,
+    "retile_drop_max_pieces": 1,
+    "cleanup_small": true,
+    "cleanup_extra_stacks": 0,
+    "cleanup_extra_seams": 0,
+    "use_l_pieces": false,
+    "l_skip_boxes": []
+   },
+   "base": {
+    "plates": 2,
+    "brick_bands": 0,
+    "margin_studs": 3,
+    "is_margin_auto": true,
+    "min_tip_angle_degrees": 15.0,
+    "shape": "rounded",
+    "corner_radius_studs": 3,
+    "colour_id": 3,
+    "footprint_layers": 3,
+    "zones": [
+     {
+      "colour_id": 21,
+      "kind": "pond",
+      "side": "right",
+      "size": 18.0
+     }
+    ],
+    "zone_seed": 1,
+    "hidden_any_colour": true,
+    "layered": null,
+    "layout": [],
+    "layout_path": "",
+    "fill_colour_ids": []
+   },
+   "output": {
+    "write_views": true,
+    "debug": false,
+    "make_pdf": true,
+    "show_layer_below": true
+   }
+  }
+ },
+ "inputs_after": {},
+ "output": {
+  "array": "assign_voxel_colors.out.bin",
+  "dtype": "uint8",
+  "shape": [
+   54,
+   11,
+   13
+  ]
+ }
+}

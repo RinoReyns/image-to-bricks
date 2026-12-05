@@ -9,6 +9,11 @@ on:
     paths:
       - cpp/**
       - docs/cpp_port/**
+      - image_to_bricks/**  # the parity fixtures are recorded from the Python pipeline...
+      - tests/fixtures/public/**  # ...on these cases...
+      - tests/support.py
+      - tests/test_golden_builds.py  # ...which these two load and check
+      - requirements.txt  # ...with these library versions
       - .gitmodules
       - .pre-commit-config.yaml  # the format checks run its hooks
       - .github/workflows/cpp_*.yml
@@ -33,9 +38,11 @@ jobs:
     uses: ./.github/workflows/cpp_android.yml
   ios:
     uses: ./.github/workflows/cpp_ios.yml
+  parity:
+    uses: ./.github/workflows/cpp_parity.yml
 
   cpp-passed:
-    needs: [desktop, quality, android, ios]  # every reusable workflow above belongs in this list
+    needs: [desktop, quality, android, ios, parity]  # every reusable workflow above belongs in this list
     if: always()  # without it a failed `needs` would skip this job, and a skipped required check counts as passed
     runs-on: ubuntu-24.04
     timeout-minutes: 5

@@ -1,0 +1,65 @@
+{
+ "function": "image_to_bricks.mesh.voxelize.voxelize_mesh",
+ "inputs": {
+  "mesh": {
+   "vertices": {
+    "array": "scale_mesh.out.vertices.bin",
+    "dtype": "float64",
+    "shape": [
+     16272,
+     3
+    ]
+   },
+   "faces": {
+    "array": "load_mesh.out.faces.bin",
+    "dtype": "int64",
+    "shape": [
+     33404,
+     3
+    ]
+   },
+   "vertex_colours": {
+    "array": "load_mesh.out.vertex_colours.bin",
+    "dtype": "uint8",
+    "shape": [
+     16272,
+     4
+    ]
+   }
+  },
+  "pitch": 8.0,
+  "voxel": {
+   "supersample": 3,
+   "threshold": 0.4,
+   "thin_threshold": 0.05,
+   "box": null,
+   "box_threshold": null
+  }
+ },
+ "inputs_after": {},
+ "output": [
+  {
+   "array": "voxelize_mesh.out.0.bin",
+   "dtype": "bool",
+   "shape": [
+    46,
+    8,
+    13
+   ]
+  },
+  {
+   "array": "downsample_voxels.in.fine_origin.bin",
+   "dtype": "float64",
+   "shape": [
+    3
+   ]
+  },
+  {
+   "array": "voxelize_mesh.out.2.bin",
+   "dtype": "float64",
+   "shape": [
+    3
+   ]
+  }
+ ]
+}

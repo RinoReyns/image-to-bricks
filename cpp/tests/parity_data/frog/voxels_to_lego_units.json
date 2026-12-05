@@ -1,0 +1,26 @@
+{
+ "function": "image_to_bricks.mesh.voxelize.voxels_to_lego_units",
+ "inputs": {
+  "grid": {
+   "array": "voxelize_mesh.out.0.bin",
+   "dtype": "bool",
+   "shape": [
+    45,
+    11,
+    13
+   ]
+  },
+  "hollow": true,
+  "shell_thickness_studs": 1
+ },
+ "inputs_after": {},
+ "output": {
+  "array": "surface_mask.out.bin",
+  "dtype": "bool",
+  "shape": [
+   45,
+   11,
+   13
+  ]
+ }
+}
