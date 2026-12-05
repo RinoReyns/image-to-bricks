@@ -12,13 +12,13 @@ repos:
         entry: trailing-whitespace-fixer
         language: system
         types: [text]
-        exclude: ^tests/fixtures/  # expected outputs are compared byte for byte
+        exclude: &recorded_files ^(tests/fixtures/|cpp/tests/parity_data/.*\.bin$)  # compared byte for byte
       - id: end-of-file-fixer
         name: one newline at the end of each file
         entry: end-of-file-fixer
         language: system
         types: [text]
-        exclude: ^tests/fixtures/
+        exclude: *recorded_files
       - id: check-merge-conflict
         name: no merge conflict markers
         entry: check-merge-conflict

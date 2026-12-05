@@ -17,6 +17,7 @@ in the same commit as the step.
 | P0.7 | done | branch `cpp/p0-7-thin-slice` | Sonnet (Sonnet 5.5) | submodule cgltf v1.15, modules `mesh` and `cli`, program `itb` (triangle count and bounding box); cgltf 1.15 has published CVEs: its affected functions are not called, own bounds checks instead, sparse accessors rejected (user's yes 2026-12-05); test data path = `ITB_TEST_DATA_DIR`, copied to the device by `run_android_tests.py`; cloud: linux-gcc / linux-clang (Release + Debug) and linux-tidy (clang-tidy 18.1.3) 43/43, linux-sanitize with GCC 43/43, coverage counted from raw gcov data: lines 99 %, branches 77 %, the Python tests of the C++ tools 29/29, source rules, ruff 0.16.9, mypy on the changed files; not run in the cloud: any Windows, macOS, Android or iOS build, gcovr, Doxygen, gersemi, vulture, the pinned clang tools, the full Python suite (no trimesh); Windows (user): windows-msvc (Release + Debug) 43/43, `itb` and trimesh give the same triangle count and bounding box for robot.glb, the Android script tests 9/9, run_all 71/71 (2 cases skipped: no GPU setup, no symlink right) |
 | P0 checks bite | done | no commit (throw-away) | Sonnet (Sonnet 5.5) | user's pick; unused variable and narrowing fail linux-gcc, linux-clang, linux-tidy; 6 parameters fail linux-tidy only (`readability-function-size`); clang-tidy 18.1.3 locally, not the pinned 23.1.6; no MSVC run |
 | Gate P0 | done | `main` `8825762` | Opus (Opus 5.5) | CI green on `main` (user); checks bite sufficient; `ARCHITECTURE.md` pins match the repo (submodules = tags v1.18.0 / v1.15) |
+| P1.1 | done | branch `cpp/p1-1-stage-fixtures` | Sonnet (Sonnet 5.5) | `cpp/tools/parity/` (recording wrappers, fixture writer, `--check`), `cpp_parity.yml` in the `needs` of `cpp-passed`; recorded so far: stock loading, the whole build and the functions `pipeline.py` calls, plus `downsample_voxels` (later steps add their inner functions); cloud: the new tests 14/14, ruff, mypy (one finding in `palette_matching.py` from the cloud's newer OpenCV, also without this change), source rules, the recorder rehearsed on the three cases with stand-ins for the mesh and colour functions; not run in the cloud (no trimesh): the real recording, vulture, the full Python suite; Windows (user): fixtures recorded, `--check` up to date, the new tests 14/14, run_all 72/72 (2 cases skipped: no GPU setup, no symlink right), pre-commit passed except `end-of-file-fixer`, which took raw `.bin` arrays for text and appended a newline: excluded for `cpp/tests/parity_data/*.bin` (5.6, user's yes) |
 | M0.1 | not started | | Opus | Part B, tracked in MODEL_PLAN.md |
 
 Allowed states: `not started`, `in progress`, `done`, `blocked (see Notes)`. Model: the model that did the step
@@ -463,6 +464,8 @@ Fails on: a source file over 600 lines; `NOLINT` without a check name and a reas
   (as `PLR2004` in Python tests).
 - CMake >= 4.5: `CMD_NON_TARGET_DIRECTIVE` ignored while the googletest submodule is added
   (`ItbThirdParty.cmake`): its own CMake files use `include_directories()`.
+- pre-commit `trailing-whitespace` and `end-of-file-fixer`: off for `cpp/tests/parity_data/*.bin` (raw arrays,
+  compared byte for byte; the JSON files stay checked).
 
 ---
 

@@ -38,6 +38,30 @@ Tests find their files through the compile definition `ITB_TEST_DATA_DIR` (a CMa
 
 A test that reads a new file needs its name in `TEST_DATA_FILE_NAMES`.
 
+## Parity fixtures
+
+`cpp/tools/parity/make_stage_fixtures.py` builds the public golden cases through the command line of the Python
+package, with recording wrappers around the functions in its list `RECORDED_FUNCTIONS`, and writes
+`cpp/tests/parity_data/<case>/` (committed). The build must give the golden fingerprint, so recording changes nothing.
+No instructions are written.
+
+| File | Contents |
+|---|---|
+| `<function>.json` (`<function>_2.json` for a second call) | `function`, `inputs` (every parameter, defaults included, before the call), `inputs_after` (only those the call changed in place), `output` |
+| `<function>.<path>.bin` | one numpy array, raw, little-endian, C order; the JSON entry `{"array", "dtype", "shape"}` names it |
+
+An array equal to an earlier one of the same case is stored once, under the earlier name. The JSON forms of dicts,
+slices, meshes and the stock are listed at the top of `cpp/tools/parity/stage_encoding.py`. Folders of the recording
+computer are written as `{fixtures}` and `{outdir}`. No file may exceed 1 MB.
+
+After a change of the Python pipeline, of a golden case or of a pinned library, record again from the repo root
+(`.venv` active) and commit the result:
+
+```
+python cpp/tools/parity/make_stage_fixtures.py
+python cpp/tools/parity/make_stage_fixtures.py --check
+```
+
 ## Build
 
 - `itb_add_module` (`cpp/cmake/ItbModule.cmake`) creates every library module with the warnings of PLAN.md 5.2 as
@@ -65,13 +89,17 @@ ctest --preset linux-gcc
 ## CI
 
 `.github/workflows/cpp_ci.yml` runs on every pull request, and on pushes to `main` that change `cpp/`,
-`docs/cpp_port/`, `.gitmodules`, `.pre-commit-config.yaml`, a `cpp_*.yml` workflow or `requirements-dev.in` / `.txt`
-(the C++ tool pins). It calls the reusable workflows `cpp_desktop.yml`, `cpp_quality.yml`, `cpp_android.yml` and
-`cpp_ios.yml`.
+`docs/cpp_port/`, the Python
+pipeline and its public fixtures, `requirements.txt`, `.gitmodules`, `.pre-commit-config.yaml`, a `cpp_*.yml` workflow or `requirements-dev.in` / `.txt`
+(the C++ tool pins). It calls the reusable workflows `cpp_desktop.yml`, `cpp_quality.yml`, `cpp_android.yml`,
+`cpp_ios.yml` and `cpp_parity.yml`.
 
 `cpp-passed` is the one C++ job that branch protection requires: it always runs and fails unless every workflow in
 its `needs` succeeded. A new C++ workflow must be added to that list. Pull requests are not filtered by path, because
 a required check of a skipped workflow stays pending.
+
+`cpp_parity.yml` (on `ubuntu-24.04`, Python 3.12, `requirements.txt`) runs `make_stage_fixtures.py --check`. When it
+fails, the fixtures recorded on the runner are attached to the run as the artifact `parity_data`.
 
 `cpp_desktop.yml` configures, builds and tests Release and Debug:
 
