@@ -213,6 +213,6 @@ The tools come from `requirements-dev.txt`. `requirements-dev.txt` is compiled o
 |---|---|
 | Linux (GCC, Clang) | built and tested, in CI with clang-tidy, sanitizers and coverage |
 | Windows (MSVC) | built and tested by the user, in CI |
-| macOS (arm64, x86_64) | in CI |
+| macOS (arm64, x86_64) | in CI; arm64 is compiled only (universal build), tests run on x86_64; arm64 tests come back with `macos-latest` (at the latest gate P8) |
 | Android (arm64-v8a, x86_64) | in CI; tests run on the x86_64 emulator only, no real phone yet (P9.4) |
 | iOS (device arm64, simulator) | in CI; tests run on the x86_64 simulator only; no real iOS device (PLAN.md section 1) |
