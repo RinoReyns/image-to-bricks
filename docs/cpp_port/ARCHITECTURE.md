@@ -23,8 +23,9 @@ Plan and rules: `PLAN.md`. This file records what exists and which versions are 
 - `itb_apply_target_rules` (`cpp/cmake/ItbModule.cmake`) gives modules and tests the same rules, including the
   sanitizers (`ItbSanitizers.cmake`) and the coverage instrumentation (`ItbCoverage.cmake`) a preset switches on.
 - Presets (`cpp/CMakePresets.json`): `windows-msvc`, `linux-gcc`, `linux-clang`, `macos`, each also as `-debug`;
-  the Linux checks `linux-tidy`, `linux-sanitize` and `linux-coverage`; `android-arm64` and `android-x86_64`. Build
-  trees: `cpp/build/<preset>/`, test programs in `cpp/build/<preset>/test_programs/`.
+  the Linux checks `linux-tidy`, `linux-sanitize` and `linux-coverage`; `android-arm64` and `android-x86_64`;
+  `ios-device` and `ios-simulator`. Build trees: `cpp/build/<preset>/`, test programs in
+  `cpp/build/<preset>/test_programs/` (iOS: in its subfolder `Release/`).
 
 First checkout: `git submodule update --init --recursive`. Then, in `cpp/`:
 
@@ -38,7 +39,8 @@ ctest --preset linux-gcc
 
 `.github/workflows/cpp_ci.yml` runs on every pull request, and on pushes to `main` that change `cpp/`,
 `docs/cpp_port/`, `.gitmodules`, `.pre-commit-config.yaml`, a `cpp_*.yml` workflow or `requirements-dev.in` / `.txt`
-(the C++ tool pins). It calls the reusable workflows `cpp_desktop.yml`, `cpp_quality.yml` and `cpp_android.yml`.
+(the C++ tool pins). It calls the reusable workflows `cpp_desktop.yml`, `cpp_quality.yml`, `cpp_android.yml` and
+`cpp_ios.yml`.
 
 `cpp-passed` is the one C++ job that branch protection requires: it always runs and fails unless every workflow in
 its `needs` succeeded. A new C++ workflow must be added to that list. Pull requests are not filtered by path, because
@@ -89,6 +91,18 @@ Coverage counts `cpp/src` and `cpp/include`; branches include the ones the compi
 | `android-arm64` | configure and build (no tests: the x86_64 runner cannot run an arm64 emulator) |
 | `android-x86_64` | configure, build, then `cpp/tools/run_android_tests.py` on an API 28 emulator with KVM (`reactivecircus/android-emulator-runner`) |
 
+`cpp_ios.yml` (on `macos-26-intel`, Xcode 26.6 chosen with `DEVELOPER_DIR`):
+
+| Job | What it runs |
+|---|---|
+| `ios-device` | configure and build, arm64, unsigned (no tests: the runner has no iPhone) |
+| `ios-simulator` | configure, build, then `cpp/tools/run_ios_simulator_tests.py` on an iPhone simulator of the newest installed iOS (x86_64 half of the universal build) |
+
+- Intel, because GitHub has too few macOS arm64 runners (user's decision 2026-12-05). Xcode 27 is offered on arm64
+  runners only (preview image). Apple's arm64 simulator is therefore not tested in CI.
+- A newer runner image may drop Xcode 26.6: the job's step "Tool versions" lists what it has. Change `DEVELOPER_DIR`
+  and the version below together.
+
 ## Android
 
 The presets use the NDK's own toolchain file from `ANDROID_NDK_HOME`, `ANDROID_PLATFORM=android-28`,
@@ -102,6 +116,24 @@ python cpp/tools/run_android_tests.py --preset android-arm64
 ```
 
 The script copies the test programs and `libc++_shared.so` to `/data/local/tmp/itb_tests` and runs them there.
+
+## iOS
+
+The presets use CMake's Xcode generator with `CMAKE_SYSTEM_NAME=iOS`, Release (assertions on in the tests), plain
+command-line test programs instead of app bundles, and no code signing. The deployment target is 16.3, not lower:
+`std::format` formats floating point through `std::to_chars`, which Apple's libc++ has from iOS 16.3 (user's yes
+2026-12-05). There are no iOS test presets: CTest runs on the build machine. On a Mac with Xcode and CMake, from the
+repo root:
+
+```
+cmake -S cpp --preset ios-simulator
+cmake --build cpp/build/ios-simulator --config Release
+python3 cpp/tools/run_ios_simulator_tests.py
+```
+
+The script picks an iPhone of the newest installed iOS, boots it and runs the test programs with `xcrun simctl spawn`;
+the simulator shares the Mac's file system and stays booted. On an Apple silicon Mac it runs the arm64 half of the
+build.
 
 ## Format and lint
 
@@ -125,6 +157,8 @@ The tools come from `requirements-dev.txt`. `requirements-dev.txt` is compiled o
 | Linux | tested with GCC 13.3.0, Clang 18.1.3, Ninja 1.11.1 |
 | Android NDK (LTS) | r30 (30.0.16248370), pinned in `cpp_android.yml` |
 | Android minimum | API 28 (`ANDROID_PLATFORM` of the presets; the CI emulator runs this level) |
+| Xcode (iOS) | 26.6, from the `macos-26-intel` runner image, pinned in `cpp_ios.yml` |
+| iOS deployment target | 16.3 (`CMAKE_OSX_DEPLOYMENT_TARGET` of the presets) |
 | googletest | v1.18.0 (submodule) |
 | clang-format (PyPI wheel) | 23.1.5 (`requirements-dev.in`) |
 | clang-tidy (PyPI wheel) | 23.1.6 (`requirements-dev.in`) |
@@ -144,7 +178,6 @@ The tools come from `requirements-dev.txt`. `requirements-dev.txt` is compiled o
 | zlib | v1.3.2 or v1.4 (check which is stable) | P7.4 |
 | picosha2 | v1.0.1 | P2.5 |
 | Android Gradle plugin / Gradle / Kotlin | 9.5.0 / 9.9.3 / check at P9.2 | P9.2 |
-| Xcode | 27.2 | P0.6 |
 
 ## Platforms
 
@@ -154,4 +187,4 @@ The tools come from `requirements-dev.txt`. `requirements-dev.txt` is compiled o
 | Windows (MSVC) | built and tested by the user, in CI |
 | macOS (arm64, x86_64) | in CI |
 | Android (arm64-v8a, x86_64) | in CI; tests run on the x86_64 emulator only, no real phone yet (P9.4) |
-| iOS | not added yet (P0.6) |
+| iOS (device arm64, simulator) | in CI; tests run on the x86_64 simulator only, no real iPhone yet (P9.4) |

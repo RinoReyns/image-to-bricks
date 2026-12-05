@@ -77,3 +77,6 @@ platform-only failure, a check that found a real bug.
 - 2026-12-03 P0.4: Dependabot proposed a googletest "bump" from v1.18.0 back to v1.14.0: googletest tags newer releases
   off its default branch, where Dependabot does not look. Fix: googletest ignored in `dependabot.yml`, updated by hand.
   Raw material: the branch `dependabot/submodules/cpp/third_party/googletest-f8d7d77` (screenshot before closing it).
+- 2026-12-05 P0.6: the planned iOS 15.0 target could not take `std::format`: Apple's libc++ has floating-point
+  `std::to_chars` only from iOS 16.3. Found in the libc++ headers before the first build; target raised to 16.3.
+  No raw log (nothing was built for 15.0): do not show it as a build error.

@@ -13,6 +13,7 @@ in the same commit as the step.
 | P0.3 | done | branch `cpp/p0-3-desktop-ci` | Sonnet (Sonnet 5.5) | `cpp_ci.yml` + `cpp_desktop.yml`, Dependabot `gitsubmodule`; Windows job on `windows-2022` (`windows-latest` has Visual Studio 2026, the preset needs 2022); cloud: the steps of the linux-gcc and linux-clang jobs, Release + Debug, 10/10; windows-msvc: user; the first macOS run failed on a CMake 4.5 diagnostic in googletest, ignored for that folder only (5.6, user's yes); Linux GPU machine skipped (user's choice: GitHub CI covers Linux) |
 | P0.4 | done | branch `cpp/p0-4-quality-ci` | Sonnet (Sonnet 5.5) | `cpp_quality.yml` (format and source rules, linux-tidy, linux-sanitize, linux-coverage, Doxygen), `cpp-passed` job, C++ CI on every PR, Linux testing rule (2.3, 2.5), Dependabot ignores googletest; cloud: linux-gcc / linux-clang (Release + Debug) and linux-tidy (clang-tidy 18.1.3) 11/11, linux-sanitize with GCC instead of Clang 11/11, coverage counted from raw gcov data: lines 100 %, branches 80 %; not run in the cloud (tools missing): gcovr, Doxygen, gersemi, the pinned clang tools; Windows (user): windows-msvc (Release + Debug) 11/11, run_all 69/69 (2 cases skipped: no GPU setup, no symlink right); the same PR also drops macOS from the Python CI (`ci.yml`, CLAUDE.md, README.md; user's choice: one PR); the first Doxygen run in CI failed without Graphviz: diagrams off (`HAVE_DOT = NO`) |
 | P0.5 | done | branch `cpp/p0-5-android` | Sonnet (Sonnet 5.5) | `android-arm64` / `android-x86_64` presets (NDK r30), `cpp_android.yml` in the `needs` of `cpp-passed`, `cpp/tools/run_android_tests.py` + tests; no test data to push yet (comes with P0.7); cloud: linux-gcc / linux-clang (Release + Debug) and linux-tidy (clang-tidy 18.1.3) 11/11, linux-sanitize with GCC 11/11, the new Python tests 7/7, source rules, the Android presets and the runner rehearsed with a stand-in toolchain and adb; not run in the cloud: any NDK build or emulator (no download), gcovr, Doxygen, gersemi, vulture, the pinned clang tools, the full Python suite (no trimesh): Android first builds in CI; Windows (user): windows-msvc (Release + Debug) 11/11, run_all 70/70 (2 cases skipped: no GPU setup, no symlink right); the same PR also comments out the `macos-latest` C++ job and adds `ubuntu-24.04-arm` (user's choice: one PR) |
+| P0.6 | done | branch `cpp/p0-6-ios` | Sonnet (Sonnet 5.5) | `ios-device` / `ios-simulator` presets, `cpp_ios.yml` (`macos-26-intel`, Xcode 26.6) in the `needs` of `cpp-passed`, `cpp/tools/run_ios_simulator_tests.py` + tests; iOS deployment target raised from 15.0 to 16.3 for `std::format` (user's yes 2026-12-05, 3.3); cloud: linux-gcc / linux-clang (Release + Debug) and linux-tidy (clang-tidy 18.1.3) 11/11, linux-sanitize with GCC 11/11, the new Python tests 8/8, source rules, ruff 0.16.9 and mypy on the new files, the runner rehearsed with a multi-config Linux build and a stand-in xcrun; not run in the cloud: any iOS build or simulator (no macOS), gcovr, Doxygen, gersemi, vulture, the full Python suite (no trimesh): iOS first builds in CI; Windows (user): windows-msvc (Release + Debug) 11/11, the iOS script tests 8/8, run_all 71/71 (2 cases skipped: no GPU setup, no symlink right), every pre-commit hook passed (requirements check is Linux only) |
 | M0.1 | not started | | Opus | Part B, tracked in MODEL_PLAN.md |
 
 Allowed states: `not started`, `in progress`, `done`, `blocked (see Notes)`. Model: the model that did the step
@@ -230,7 +231,7 @@ Check the newest stable version of each at P0.1 and pin it; write the chosen ver
 | Linux | GCC 13+ and Clang 17+ (both in CI) |
 | macOS | Apple Clang (Xcode 16+), arm64 + x86_64 |
 | Android | NDK LTS (r27c or newer LTS), minSdk 28 (as VstHost), Gradle + AGP current stable, Kotlin |
-| iOS | Xcode 16+, deployment target 15.0, CMake Xcode generator, `CMAKE_SYSTEM_NAME=iOS` |
+| iOS | Xcode 16+, deployment target 16.3 (`std::format` formats floating point through `std::to_chars`, which Apple's libc++ has from iOS 16.3; user's yes 2026-12-05), CMake Xcode generator, `CMAKE_SYSTEM_NAME=iOS` |
 | clang-format, clang-tidy | pinned through `requirements-dev.in` (PyPI wheels `clang-format`, `clang-tidy`), so Dependabot updates them like the Python tools |
 | gersemi (CMake formatter) | pinned in `requirements-dev.in` |
 
@@ -254,8 +255,9 @@ label / binary morphology / `distance_transform_edt` / `gaussian_filter` (BSD-3)
 `kmeans` + its RNG (Apache-2.0), numpy pairwise summation and `RandomState` (BSD-3), CPython `random.Random` (PSF).
 
 ### 3.4 Presets (`cpp/CMakePresets.json`)
-Configure + build + test presets with the same names (Android has no test preset: CTest runs on the build machine, so
-`cpp/tools/run_android_tests.py` runs the test programs on the device):
+Configure + build + test presets with the same names. Android and iOS have no test presets: CTest runs on the build
+machine, so `cpp/tools/run_android_tests.py` and `cpp/tools/run_ios_simulator_tests.py` run the test programs on the
+device or simulator:
 
 | Preset | Platform | Notes |
 |---|---|---|
@@ -266,7 +268,7 @@ Configure + build + test presets with the same names (Android has no test preset
 | `linux-tidy` | Linux, Clang | `CMAKE_CXX_CLANG_TIDY`, every finding is an error |
 | `macos` | macOS | universal (arm64;x86_64), Ninja |
 | `android-arm64`, `android-x86_64` | Android | NDK toolchain file, `ANDROID_PLATFORM=android-28`, `ANDROID_STL=c++_shared` |
-| `ios-device`, `ios-simulator` | iOS | Xcode generator, `CMAKE_SYSTEM_NAME=iOS`, simulator: `CMAKE_OSX_SYSROOT=iphonesimulator` |
+| `ios-device`, `ios-simulator` | iOS | Xcode generator, `CMAKE_SYSTEM_NAME=iOS`, deployment target 16.3, no signing; device: arm64, simulator: arm64 + x86_64 (`CMAKE_OSX_SYSROOT=iphonesimulator`) |
 
 Every preset except `linux-coverage` (Debug: optimised code gives misleading line counts) uses `Release` with
 assertions on for tests (`NDEBUG` is removed from the flags of `cpp/tests/` only: the one allowed `CMAKE_CXX_FLAGS_*`
@@ -484,8 +486,8 @@ Each step below is one PR. Platforms join CI one at a time, so every PR is green
 - **P0.5 Android** presets `android-arm64` / `android-x86_64`, `cpp_android.yml`: NDK setup, both ABIs, emulator
   runner (KVM), `adb push` the GoogleTest binaries + test data, run them with `adb shell`. Dependabot: `gradle` comes
   later with the Gradle project (P9.2).
-- **P0.6 iOS** presets `ios-device` / `ios-simulator`, `cpp_ios.yml`: build both, boot a simulator, run the test
-  binaries with `xcrun simctl spawn`.
+- **P0.6 iOS** presets `ios-device` / `ios-simulator`, `cpp_ios.yml` (`macos-26-intel`): build both, boot a simulator,
+  run the test binaries with `xcrun simctl spawn` (`cpp/tools/run_ios_simulator_tests.py`).
 - **P0.7 thin slice** submodule cgltf; `itb` CLI that loads a GLB and prints the triangle count and bounding box; test
   on `tests/fixtures/public/robot.glb` (data path through a compile definition), on all five platforms.
 - **Checks bite (no PR):** on a throw-away local commit add an unused variable, a narrowing conversion and a function
