@@ -80,3 +80,6 @@ platform-only failure, a check that found a real bug.
 - 2026-12-05 P0.6: the planned iOS 15.0 target could not take `std::format`: Apple's libc++ has floating-point
   `std::to_chars` only from iOS 16.3. Found in the libc++ headers before the first build; target raised to 16.3.
   No raw log (nothing was built for 15.0): do not show it as a build error.
+- 2026-12-05 P0.7: the GLB reader the plan chose, cgltf 1.15 (newest release), has published CVEs and no fixed release.
+  Fix: its affected functions are not called, our own bounds checks instead, with a test for an overflowing vertex
+  count. No raw log (found by a web search before the code was written).

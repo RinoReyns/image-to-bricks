@@ -4,9 +4,25 @@ include_guard(GLOBAL)
 
 set(ITB_THIRD_PARTY_DIR "${PROJECT_SOURCE_DIR}/third_party")
 
-if(NOT EXISTS "${ITB_THIRD_PARTY_DIR}/googletest/CMakeLists.txt")
-    message(FATAL_ERROR "cpp/third_party/googletest is empty: run 'git submodule update --init --recursive'")
+# itb_require_submodule(file): stops with the command to run when a submodule was not checked out.
+function(itb_require_submodule file)
+    if(NOT EXISTS "${ITB_THIRD_PARTY_DIR}/${file}")
+        message(FATAL_ERROR "cpp/third_party/${file} is missing: run 'git submodule update --init --recursive'")
+    endif()
+endfunction()
+
+# cgltf is header-only: one source of ours compiles it, into its own target.
+itb_require_submodule(cgltf/cgltf.h)
+add_library(itb_cgltf STATIC "${ITB_THIRD_PARTY_DIR}/cgltf_implementation.cpp")
+add_library(itb::cgltf ALIAS itb_cgltf)
+target_include_directories(itb_cgltf SYSTEM PUBLIC "${ITB_THIRD_PARTY_DIR}/cgltf")
+target_compile_features(itb_cgltf PRIVATE cxx_std_20)
+
+if(NOT ITB_BUILD_TESTS)
+    return()
 endif()
+
+itb_require_submodule(googletest/CMakeLists.txt)
 
 set(BUILD_GMOCK OFF CACHE BOOL "GoogleMock is not used" FORCE)
 set(INSTALL_GTEST OFF CACHE BOOL "GoogleTest is not installed with our targets" FORCE)

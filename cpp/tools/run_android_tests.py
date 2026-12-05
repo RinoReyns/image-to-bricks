@@ -1,7 +1,8 @@
 """Run the C++ test programs of an Android build on the connected device or emulator, with adb.
 
-Pushes every program of cpp/build/<preset>/test_programs and the NDK's libc++_shared.so to a folder on the device and
-runs the programs there one after another. CTest cannot do this: it runs on the build machine.
+Pushes every program of cpp/build/<preset>/test_programs, the NDK's libc++_shared.so and the files the tests read (from
+tests/fixtures/public) to a folder on the device and runs the programs there one after another. CTest cannot do this:
+it runs on the build machine.
 
 Usage, from the project folder, after building the preset (ANDROID_NDK_HOME set, one device or emulator in
 `adb devices`):
@@ -19,9 +20,12 @@ from dataclasses import dataclass
 from pathlib import Path
 
 DEFAULT_CPP_DIR = Path(__file__).resolve().parent.parent
+DEFAULT_DATA_DIR = DEFAULT_CPP_DIR.parent / "tests" / "fixtures" / "public"
+TEST_DATA_FILE_NAMES = ("robot.glb",)  # the files of DEFAULT_DATA_DIR that the C++ tests read
 TEST_PROGRAM_FOLDER = "test_programs"  # ITB_TEST_PROGRAM_DIR of cpp/tests/CMakeLists.txt
 CXX_RUNTIME_NAME = "libc++_shared.so"  # the presets use ANDROID_STL=c++_shared
 DEVICE_TEST_DIR = "/data/local/tmp/itb_tests"  # a folder the adb shell may write to and run programs from
+DEVICE_DATA_DIR = f"{DEVICE_TEST_DIR}/data"  # ITB_TEST_DATA_DIR of the android presets
 NDK_ENVIRONMENT_VARIABLE = "ANDROID_NDK_HOME"  # the presets read the same variable
 # preset -> the NDK's name of its target architecture (the folder of libc++_shared.so)
 NDK_TRIPLE_BY_PRESET: Mapping[str, str] = {
@@ -43,6 +47,7 @@ class TestFiles:
 
     cxx_runtime: Path
     test_programs: tuple[Path, ...]
+    test_data: tuple[Path, ...]
 
 
 def find_cxx_runtime(ndk_dir: Path, preset: str) -> Path:
@@ -65,6 +70,15 @@ def find_test_programs(build_dir: Path) -> tuple[Path, ...]:
     return programs
 
 
+def find_test_data(data_dir: Path) -> tuple[Path, ...]:
+    """The files of data_dir that the tests read; every one of them has to be there."""
+    data_files = tuple(data_dir / name for name in TEST_DATA_FILE_NAMES)
+    for file_path in data_files:
+        if not file_path.is_file():
+            raise AndroidTestError(f"{file_path}: test data file not found")
+    return data_files
+
+
 def run_adb(run_command: CommandRunner, *adb_arguments: str) -> None:
     """Run one adb command that has to succeed."""
     command = ["adb", *adb_arguments]
@@ -75,9 +89,11 @@ def run_adb(run_command: CommandRunner, *adb_arguments: str) -> None:
 
 def push_test_files(files: TestFiles, run_command: CommandRunner) -> None:
     """Replace the test folder on the device with the files of this build."""
-    run_adb(run_command, "shell", f"rm -rf {DEVICE_TEST_DIR} && mkdir -p {DEVICE_TEST_DIR}")
+    run_adb(run_command, "shell", f"rm -rf {DEVICE_TEST_DIR} && mkdir -p {DEVICE_DATA_DIR}")
     for file_path in (files.cxx_runtime, *files.test_programs):
         run_adb(run_command, "push", str(file_path), f"{DEVICE_TEST_DIR}/{file_path.name}")
+    for file_path in files.test_data:
+        run_adb(run_command, "push", str(file_path), f"{DEVICE_DATA_DIR}/{file_path.name}")
 
 
 def run_test_programs(program_names: Sequence[str], run_command: CommandRunner) -> list[str]:
@@ -106,6 +122,9 @@ def main(arguments: Sequence[str] | None = None, run_command: CommandRunner = ru
     parser = argparse.ArgumentParser(description="Run the C++ tests of an Android build with adb.")
     parser.add_argument("--preset", required=True, choices=sorted(NDK_TRIPLE_BY_PRESET), help="the preset built")
     parser.add_argument("--cpp-dir", type=Path, default=DEFAULT_CPP_DIR, help="C++ folder (default: cpp/)")
+    parser.add_argument(
+        "--data-dir", type=Path, default=DEFAULT_DATA_DIR, help="test data (default: tests/fixtures/public)"
+    )
     options = parser.parse_args(arguments)
     ndk_text = os.environ.get(NDK_ENVIRONMENT_VARIABLE, "")
     if not ndk_text:
@@ -114,6 +133,7 @@ def main(arguments: Sequence[str] | None = None, run_command: CommandRunner = ru
         files = TestFiles(
             cxx_runtime=find_cxx_runtime(Path(ndk_text), options.preset),
             test_programs=find_test_programs(options.cpp_dir / "build" / options.preset),
+            test_data=find_test_data(options.data_dir),
         )
         push_test_files(files, run_command)
         failed_names = run_test_programs([path.name for path in files.test_programs], run_command)

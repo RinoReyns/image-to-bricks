@@ -158,7 +158,8 @@
         "ANDROID_PLATFORM": "android-28",
         "ANDROID_STL": "c++_shared",
         "CMAKE_BUILD_TYPE": "Release",
-        "CMAKE_GTEST_DISCOVER_TESTS_DISCOVERY_MODE": "PRE_TEST"
+        "CMAKE_GTEST_DISCOVER_TESTS_DISCOVERY_MODE": "PRE_TEST",
+        "ITB_TEST_DATA_DIR": "/data/local/tmp/itb_tests/data"
       }
     },
     {
