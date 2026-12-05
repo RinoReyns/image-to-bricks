@@ -57,9 +57,11 @@ struct ArrayEntry {
 
 ArrayEntry parse_entry(const nlohmann::json& entry, const std::filesystem::path& json_path) {
     try {
-        return {.file_name = entry.at("array").get<std::string>(),
-                .dtype = entry.at("dtype").get<std::string>(),
-                .shape = entry.at("shape").get<std::vector<std::size_t>>()};
+        return {
+            .file_name = entry.at("array").get<std::string>(),
+            .dtype = entry.at("dtype").get<std::string>(),
+            .shape = entry.at("shape").get<std::vector<std::size_t>>(),
+        };
     } catch (const nlohmann::json::exception& error) {
         reject(json_path, std::format("not an array entry: {}", error.what()));
     }
