@@ -7,14 +7,26 @@ string(REGEX REPLACE "[/-]DNDEBUG" "" CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS
 # Every test program lands in this one folder: cpp/tools/run_android_tests.py runs all it finds there.
 set(ITB_TEST_PROGRAM_DIR "${PROJECT_BINARY_DIR}/test_programs")
 
+# The public test files of the Python tests. Android builds name the folder on the device instead (CMakePresets.json),
+# where cpp/tools/run_android_tests.py copies them. The iOS simulator reads the Mac's own folder.
+cmake_path(GET PROJECT_SOURCE_DIR PARENT_PATH ITB_REPOSITORY_DIR)
+set(ITB_TEST_DATA_DIR "${ITB_REPOSITORY_DIR}/tests/fixtures/public" CACHE PATH "Folder the tests read their files from")
+
 # itb_add_test(name SOURCES ... DEPENDS ...): one GoogleTest program, with assertions on even in Release builds.
 function(itb_add_test name)
     cmake_parse_arguments(PARSE_ARGV 1 ARG "" "" "SOURCES;DEPENDS")
     add_executable(${name} ${ARG_SOURCES})
     set_target_properties(${name} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${ITB_TEST_PROGRAM_DIR}")
     target_link_libraries(${name} PRIVATE ${ARG_DEPENDS} GTest::gtest_main)
+    target_compile_definitions(${name} PRIVATE "ITB_TEST_DATA_DIR=\"${ITB_TEST_DATA_DIR}\"")
     itb_apply_target_rules(${name})
     gtest_discover_tests(${name})
 endfunction()
 
 add_subdirectory(unit)
+
+# The program itself, where it can run on the build machine; the other platforms test its code in the unit tests.
+if(NOT CMAKE_CROSSCOMPILING)
+    add_test(NAME itb_program.PrintsTheTrianglesOfTheRobot COMMAND itb "${ITB_TEST_DATA_DIR}/robot.glb")
+    set_tests_properties(itb_program.PrintsTheTrianglesOfTheRobot PROPERTIES PASS_REGULAR_EXPRESSION "Triangles: 33404")
+endif()

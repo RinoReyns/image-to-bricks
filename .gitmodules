@@ -1,3 +1,6 @@
 [submodule "cpp/third_party/googletest"]
 	path = cpp/third_party/googletest
 	url = https://github.com/google/googletest.git
+[submodule "cpp/third_party/cgltf"]
+	path = cpp/third_party/cgltf
+	url = https://github.com/jkuhlmann/cgltf.git

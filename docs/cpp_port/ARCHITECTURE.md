@@ -6,10 +6,37 @@ Plan and rules: `PLAN.md`. This file records what exists and which versions are 
 
 | Module (target) | Folder | Python source | Contents |
 |---|---|---|---|
-| `itb::core` | `cpp/src/core`, `cpp/include/itb/core` | `consts.py` | units and the colour palette |
+| `itb::core` | `cpp/src/core`, `cpp/include/itb/core` | `consts.py` | units and the colour palette, `itb::Error` |
+| `itb::mesh` | `cpp/src/mesh`, `cpp/include/itb/mesh` | `mesh/loading.py` (part) | GLB loading, bounding box |
+| `itb::cli` | `cpp/apps/itb`, `cpp/include/itb/cli` | `cli.py` (part) | the code of the program `itb` |
 
 `core` is a folder, not a namespace: its content mirrors modules at the top of the Python package, so it lives in
 `itb`. Sub-packages of Python get their own namespace (`itb::mesh`, `itb::colours`, ...).
+
+The program `itb` (`cpp/apps/itb/main.cpp`) only prints what `itb::cli::run_command_line` returns, so the unit tests
+run the program's code on every platform. So far: `itb MODEL.glb` prints the triangle count and the bounding box.
+
+## GLB loading and cgltf
+
+cgltf is header-only; `cpp/third_party/cgltf_implementation.cpp` compiles it into the third-party target
+`itb::cgltf`, without our warnings and checks. v1.15, the newest release on 2026-12-05, has published CVEs (integer
+overflows in `cgltf_validate()`, out-of-bounds accesses in `cgltf_accessor_unpack_floats()`) and no fixed release.
+Neither function is called: `cpp/src/mesh/glb_loading.cpp` makes its own overflow-safe checks of every accessor it
+reads, checks the node parents for loops and rejects sparse and compressed accessors (user's yes 2026-12-05). Look for a
+newer release before reading more data with it. Dependabot may propose untagged commits of cgltf's default branch:
+merge only a release tag.
+
+## Test data
+
+Tests find their files through the compile definition `ITB_TEST_DATA_DIR` (a CMake cache path).
+
+| Platform | The tests read | How the files get there |
+|---|---|---|
+| Windows, Linux, macOS | `tests/fixtures/public` of the checkout | already there |
+| Android | `/data/local/tmp/itb_tests/data` (set by the presets) | `run_android_tests.py` copies the files of `TEST_DATA_FILE_NAMES` with `adb push` |
+| iOS simulator | `tests/fixtures/public` of the checkout | nothing to copy: the simulator shares the Mac's file system |
+
+A test that reads a new file needs its name in `TEST_DATA_FILE_NAMES`.
 
 ## Build
 
@@ -115,7 +142,8 @@ cmake --build cpp/build/android-arm64
 python cpp/tools/run_android_tests.py --preset android-arm64
 ```
 
-The script copies the test programs and `libc++_shared.so` to `/data/local/tmp/itb_tests` and runs them there.
+The script copies the test programs, `libc++_shared.so` and the test data to `/data/local/tmp/itb_tests` and runs the
+programs there.
 
 ## iOS
 
@@ -160,6 +188,7 @@ The tools come from `requirements-dev.txt`. `requirements-dev.txt` is compiled o
 | Xcode (iOS) | 26.6, from the `macos-26-intel` runner image, pinned in `cpp_ios.yml` |
 | iOS deployment target | 16.3 (`CMAKE_OSX_DEPLOYMENT_TARGET` of the presets) |
 | googletest | v1.18.0 (submodule) |
+| cgltf | v1.15 (submodule) |
 | clang-format (PyPI wheel) | 23.1.5 (`requirements-dev.in`) |
 | clang-tidy (PyPI wheel) | 23.1.6 (`requirements-dev.in`) |
 | gersemi | 0.29.2 (`requirements-dev.in`) |
@@ -169,11 +198,10 @@ The tools come from `requirements-dev.txt`. `requirements-dev.txt` is compiled o
 
 | Item | Newest found | Step |
 |---|---|---|
-| cgltf | v1.15 | P0.7 |
 | stb | commit 6b5799bae8a1 (no tags) | P3.1 |
 | nanoflann | v1.10.0 | P4.1 |
 | nlohmann/json | v3.12.0 | P1.2 |
-| CLI11 | v2.7.2 | P0.7 / P8.1 |
+| CLI11 | v2.7.2 | P8.1 |
 | libharu | v2.4.6 | P7.4 |
 | zlib | v1.3.2 or v1.4 (check which is stable) | P7.4 |
 | picosha2 | v1.0.1 | P2.5 |

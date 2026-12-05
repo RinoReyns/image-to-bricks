@@ -14,12 +14,13 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 include(ItbModule)
+include(ItbThirdParty)
 
 add_subdirectory(src)
+add_subdirectory(apps/itb)
 
 if(ITB_BUILD_TESTS)
     include(CTest)
-    include(ItbThirdParty)
     add_subdirectory(tests)
     itb_add_coverage_report()
 endif()

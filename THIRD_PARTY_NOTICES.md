@@ -44,3 +44,5 @@ instant-ngp parts; it is built but never loaded (checked at every run and record
 | Component | Role | Licence | Link |
 |---|---|---|---|
 | googletest v1.18.0 | unit tests only (git submodule, not shipped) | BSD-3-Clause | https://github.com/google/googletest |
+| cgltf v1.15, Copyright (c) 2018-2021 Johannes Kuhlmann | reads GLB / glTF files (git submodule, compiled in) | MIT | https://github.com/jkuhlmann/cgltf |
+| jsmn (inside cgltf), Copyright (c) 2010 Serge A. Zaitsev | JSON parser of cgltf | MIT | https://github.com/zserge/jsmn |

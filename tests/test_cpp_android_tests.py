@@ -3,6 +3,7 @@ build tree, with a fake adb."""
 
 import contextlib
 import io
+import json
 import os
 import sys
 from collections.abc import Sequence
@@ -48,14 +49,17 @@ def make_android_tree(program_names: Sequence[str]) -> tuple[Path, Path]:
     return ndk_dir, cpp_dir
 
 
-def run_main(ndk_text: str, cpp_dir: Path, adb: FakeAdb) -> tuple[int, str]:
+def run_main(ndk_text: str, cpp_dir: Path, adb: FakeAdb, data_dir: Path | None = None) -> tuple[int, str]:
     """Exit code and printed text (stdout and stderr) of one run with ANDROID_NDK_HOME = ndk_text."""
     previous_ndk_text = os.environ.get("ANDROID_NDK_HOME")
     os.environ["ANDROID_NDK_HOME"] = ndk_text
     printed = io.StringIO()
     try:
         with contextlib.redirect_stdout(printed), contextlib.redirect_stderr(printed):
-            exit_code = run_android_tests.main(["--preset", PRESET, "--cpp-dir", str(cpp_dir)], adb)
+            arguments = ["--preset", PRESET, "--cpp-dir", str(cpp_dir)]
+            if data_dir is not None:
+                arguments += ["--data-dir", str(data_dir)]
+            exit_code = run_android_tests.main(arguments, adb)
     except SystemExit as exit_request:
         exit_code = int(str(exit_request.code))
     finally:
@@ -66,13 +70,14 @@ def run_main(ndk_text: str, cpp_dir: Path, adb: FakeAdb) -> tuple[int, str]:
     return exit_code, printed.getvalue()
 
 
-def test_the_runtime_of_the_presets_architecture_and_every_program_are_pushed_then_run() -> None:
+def test_the_runtime_every_program_and_the_test_data_are_pushed_then_the_programs_run() -> None:
     ndk_dir, cpp_dir = make_android_tree(["itb_b_tests", "itb_a_tests"])
     adb = FakeAdb()
     exit_code, printed = run_main(str(ndk_dir), cpp_dir, adb)
     assert exit_code == 0, printed
     pushed = [Path(command[2]) for command in adb.commands if command[1] == "push"]
-    assert [path.name for path in pushed] == ["libc++_shared.so", "itb_a_tests", "itb_b_tests"], pushed
+    assert [path.name for path in pushed] == ["libc++_shared.so", "itb_a_tests", "itb_b_tests", "robot.glb"], pushed
+    assert adb.commands[-3][3] == f"{run_android_tests.DEVICE_DATA_DIR}/robot.glb", adb.commands[-3]
     assert pushed[0].parent.name == "x86_64-linux-android", pushed[0]
     run_scripts = [command[2] for command in adb.commands[-2:]]
     assert run_scripts[0].endswith("./itb_a_tests") and run_scripts[1].endswith("./itb_b_tests"), run_scripts
@@ -102,6 +107,20 @@ def test_a_build_without_test_programs_is_rejected_instead_of_passing() -> None:
     exit_code, printed = run_main(str(ndk_dir), cpp_dir, adb)
     assert exit_code == 1 and "no test programs" in printed, printed
     assert not adb.commands, adb.commands
+
+
+def test_missing_test_data_stops_the_run_before_anything_is_pushed() -> None:
+    ndk_dir, cpp_dir = make_android_tree(["itb_a_tests"])
+    adb = FakeAdb()
+    exit_code, printed = run_main(str(ndk_dir), cpp_dir, adb, data_dir=cpp_dir)
+    assert exit_code == 1 and "robot.glb: test data file not found" in printed, printed
+    assert not adb.commands, adb.commands
+
+
+def test_the_android_presets_read_their_test_data_where_the_runner_puts_it() -> None:
+    presets_text = Path(support.PROJECT_DIR, "cpp", "CMakePresets.json").read_text(encoding="utf-8")
+    presets = {preset["name"]: preset for preset in json.loads(presets_text)["configurePresets"]}
+    assert presets["android-base"]["cacheVariables"]["ITB_TEST_DATA_DIR"] == run_android_tests.DEVICE_DATA_DIR
 
 
 def test_a_folder_that_is_not_an_ndk_is_rejected() -> None:
