@@ -4,3 +4,7 @@
 [submodule "cpp/third_party/cgltf"]
 	path = cpp/third_party/cgltf
 	url = https://github.com/jkuhlmann/cgltf.git
+[submodule "cpp/third_party/json"]
+	path = cpp/third_party/json
+	url = https://github.com/nlohmann/json.git
+	shallow = true
