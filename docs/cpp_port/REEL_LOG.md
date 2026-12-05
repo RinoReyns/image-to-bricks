@@ -39,7 +39,17 @@ what happened, the numbers, and what to record.
 
 ## Entries
 
-(none yet)
+### 2026-12-05 R2 The P0 "checks bite" test: three mistakes planted on purpose
+- Step: P0 checks bite | Commit: none (throw-away clone of `main` `8825762`)
+- What happened: an unused variable, a `double` -> `int` narrowing and a function with 6 parameters were planted in
+  `cpp/src/core/consts.cpp`. The first two failed both compilers and clang-tidy, the third only clang-tidy.
+- Real numbers: unused variable and narrowing fail linux-gcc, linux-clang and linux-tidy; 6 parameters fail linux-tidy
+  only (`readability-function-size`, threshold 5). g++ 13.3.0, clang++ and clang-tidy 18.1.3 (not the pinned 23.1.6);
+  no MSVC run.
+- Raw material: `private/reel_material/R2/p0_checks_bite.log`
+- To record (user): not recorded yet.
+- On-screen text idea: "I broke my own code on purpose. Would the checks notice?"
+- Caption draft: say that the errors were planted on purpose (PLAN.md 7.1); follow the skill's caption recipe.
 
 ## Potential reel subjects
 
