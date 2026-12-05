@@ -5,6 +5,7 @@ import contextlib
 import io
 import json
 import os
+import shutil
 import sys
 from collections.abc import Sequence
 from pathlib import Path
@@ -43,7 +44,7 @@ def make_android_tree(program_names: Sequence[str]) -> tuple[Path, Path]:
     sysroot_lib = ndk_dir / "toolchains/llvm/prebuilt/windows-x86_64/sysroot/usr/lib"
     write_file(sysroot_lib / "x86_64-linux-android" / "libc++_shared.so")
     write_file(sysroot_lib / "aarch64-linux-android" / "libc++_shared.so")
-    cpp_dir.mkdir()
+    write_file(cpp_dir / "tests" / "parity_data" / "robot" / "add_base.json")
     for name in program_names:
         write_file(cpp_dir / "build" / PRESET / "test_programs" / name)
     return ndk_dir, cpp_dir
@@ -76,8 +77,10 @@ def test_the_runtime_every_program_and_the_test_data_are_pushed_then_the_program
     exit_code, printed = run_main(str(ndk_dir), cpp_dir, adb)
     assert exit_code == 0, printed
     pushed = [Path(command[2]) for command in adb.commands if command[1] == "push"]
-    assert [path.name for path in pushed] == ["libc++_shared.so", "itb_a_tests", "itb_b_tests", "robot.glb"], pushed
-    assert adb.commands[-3][3] == f"{run_android_tests.DEVICE_DATA_DIR}/robot.glb", adb.commands[-3]
+    expected_names = ["libc++_shared.so", "itb_a_tests", "itb_b_tests", "robot.glb", "parity_data"]
+    assert [path.name for path in pushed] == expected_names, pushed
+    assert adb.commands[-4][3] == f"{run_android_tests.DEVICE_DATA_DIR}/robot.glb", adb.commands[-4]
+    assert adb.commands[-3][2:] == [str(cpp_dir / "tests" / "parity_data"), run_android_tests.DEVICE_TEST_DIR]
     assert pushed[0].parent.name == "x86_64-linux-android", pushed[0]
     run_scripts = [command[2] for command in adb.commands[-2:]]
     assert run_scripts[0].endswith("./itb_a_tests") and run_scripts[1].endswith("./itb_b_tests"), run_scripts
@@ -117,10 +120,21 @@ def test_missing_test_data_stops_the_run_before_anything_is_pushed() -> None:
     assert not adb.commands, adb.commands
 
 
+def test_a_missing_parity_folder_stops_the_run_before_anything_is_pushed() -> None:
+    ndk_dir, cpp_dir = make_android_tree(["itb_a_tests"])
+    shutil.rmtree(cpp_dir / "tests" / "parity_data")
+    adb = FakeAdb()
+    exit_code, printed = run_main(str(ndk_dir), cpp_dir, adb)
+    assert exit_code == 1 and "no parity fixtures found" in printed, printed
+    assert not adb.commands, adb.commands
+
+
 def test_the_android_presets_read_their_test_data_where_the_runner_puts_it() -> None:
     presets_text = Path(support.PROJECT_DIR, "cpp", "CMakePresets.json").read_text(encoding="utf-8")
     presets = {preset["name"]: preset for preset in json.loads(presets_text)["configurePresets"]}
-    assert presets["android-base"]["cacheVariables"]["ITB_TEST_DATA_DIR"] == run_android_tests.DEVICE_DATA_DIR
+    cache_variables = presets["android-base"]["cacheVariables"]
+    assert cache_variables["ITB_TEST_DATA_DIR"] == run_android_tests.DEVICE_DATA_DIR
+    assert cache_variables["ITB_PARITY_DATA_DIR"] == run_android_tests.DEVICE_PARITY_DATA_DIR
 
 
 def test_a_folder_that_is_not_an_ndk_is_rejected() -> None:

@@ -12,18 +12,25 @@ set(ITB_TEST_PROGRAM_DIR "${PROJECT_BINARY_DIR}/test_programs")
 cmake_path(GET PROJECT_SOURCE_DIR PARENT_PATH ITB_REPOSITORY_DIR)
 set(ITB_TEST_DATA_DIR "${ITB_REPOSITORY_DIR}/tests/fixtures/public" CACHE PATH "Folder the tests read their files from")
 
+# The stage fixtures of the parity tests, found the same way (ARCHITECTURE.md "Test data").
+set(ITB_PARITY_DATA_DIR "${CMAKE_CURRENT_SOURCE_DIR}/parity_data" CACHE PATH "Folder of the parity fixtures")
+
 # itb_add_test(name SOURCES ... DEPENDS ...): one GoogleTest program, with assertions on even in Release builds.
 function(itb_add_test name)
     cmake_parse_arguments(PARSE_ARGV 1 ARG "" "" "SOURCES;DEPENDS")
     add_executable(${name} ${ARG_SOURCES})
     set_target_properties(${name} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${ITB_TEST_PROGRAM_DIR}")
     target_link_libraries(${name} PRIVATE ${ARG_DEPENDS} GTest::gtest_main)
-    target_compile_definitions(${name} PRIVATE "ITB_TEST_DATA_DIR=\"${ITB_TEST_DATA_DIR}\"")
+    target_compile_definitions(
+        ${name}
+        PRIVATE "ITB_TEST_DATA_DIR=\"${ITB_TEST_DATA_DIR}\"" "ITB_PARITY_DATA_DIR=\"${ITB_PARITY_DATA_DIR}\""
+    )
     itb_apply_target_rules(${name})
     gtest_discover_tests(${name})
 endfunction()
 
 add_subdirectory(unit)
+add_subdirectory(parity)
 
 # The program itself, where it can run on the build machine; the other platforms test its code in the unit tests.
 if(NOT CMAKE_CROSSCOMPILING)

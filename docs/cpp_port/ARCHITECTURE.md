@@ -6,7 +6,7 @@ Plan and rules: `PLAN.md`. This file records what exists and which versions are 
 
 | Module (target) | Folder | Python source | Contents |
 |---|---|---|---|
-| `itb::core` | `cpp/src/core`, `cpp/include/itb/core` | `consts.py` | units and the colour palette, `itb::Error` |
+| `itb::core` | `cpp/src/core`, `cpp/include/itb/core` | `consts.py` | units and the colour palette, `Grid3D<T>` (indexed [z, y, x]), `itb::Error` |
 | `itb::mesh` | `cpp/src/mesh`, `cpp/include/itb/mesh` | `mesh/loading.py` (part) | GLB loading, bounding box |
 | `itb::cli` | `cpp/apps/itb`, `cpp/include/itb/cli` | `cli.py` (part) | the code of the program `itb` |
 
@@ -28,15 +28,16 @@ merge only a release tag.
 
 ## Test data
 
-Tests find their files through the compile definition `ITB_TEST_DATA_DIR` (a CMake cache path).
+Tests find their files through two compile definitions (CMake cache paths): `ITB_TEST_DATA_DIR` (the public files of
+the Python tests) and `ITB_PARITY_DATA_DIR` (the parity fixtures).
 
 | Platform | The tests read | How the files get there |
 |---|---|---|
-| Windows, Linux, macOS | `tests/fixtures/public` of the checkout | already there |
-| Android | `/data/local/tmp/itb_tests/data` (set by the presets) | `run_android_tests.py` copies the files of `TEST_DATA_FILE_NAMES` with `adb push` |
-| iOS simulator | `tests/fixtures/public` of the checkout | nothing to copy: the simulator shares the Mac's file system |
+| Windows, Linux, macOS | `tests/fixtures/public` and `cpp/tests/parity_data` of the checkout | already there |
+| Android | `/data/local/tmp/itb_tests/data` and `.../itb_tests/parity_data` (set by the presets) | `run_android_tests.py` copies the files of `TEST_DATA_FILE_NAMES` and the whole folder `parity_data` with `adb push` |
+| iOS simulator | the folders of the checkout | nothing to copy: the simulator shares the Mac's file system |
 
-A test that reads a new file needs its name in `TEST_DATA_FILE_NAMES`.
+A test that reads a new file of `tests/fixtures/public` needs its name in `TEST_DATA_FILE_NAMES`.
 
 ## Parity fixtures
 
@@ -62,6 +63,12 @@ python cpp/tools/parity/make_stage_fixtures.py
 python cpp/tools/parity/make_stage_fixtures.py --check
 ```
 
+The C++ parity tests (program `itb_parity_tests`, `cpp/tests/parity/`) read them with `itb::parity::Fixture`
+(`fixture.hpp`): scalars, lists and options as nlohmann/json values from `inputs()`, `inputs_after()` and `output()`;
+arrays with `read_grid` (3 dimensions, `Grid3D<T>`), `read_vector`, `read_rows` (N x width) or `read_array` (any
+shape). Element types: `std::uint8_t` (dtypes `uint8` and `bool`), `std::int64_t`, `double`. A dtype, shape or file
+size that does not fit is an `itb::Error` that starts with the path.
+
 ## Build
 
 - `itb_add_module` (`cpp/cmake/ItbModule.cmake`) creates every library module with the warnings of PLAN.md 5.2 as
@@ -78,7 +85,7 @@ python cpp/tools/parity/make_stage_fixtures.py --check
   `ios-device` and `ios-simulator`. Build trees: `cpp/build/<preset>/`, test programs in
   `cpp/build/<preset>/test_programs/` (iOS: in its subfolder `Release/`).
 
-First checkout: `git submodule update --init --recursive`. Then, in `cpp/`:
+First checkout: `git submodule update --init --recursive` (nlohmann/json is marked `shallow`: its history is large). Then, in `cpp/`:
 
 ```
 cmake --preset linux-gcc
@@ -170,8 +177,8 @@ cmake --build cpp/build/android-arm64
 python cpp/tools/run_android_tests.py --preset android-arm64
 ```
 
-The script copies the test programs, `libc++_shared.so` and the test data to `/data/local/tmp/itb_tests` and runs the
-programs there.
+The script copies the test programs, `libc++_shared.so`, the test data and the parity fixtures to
+`/data/local/tmp/itb_tests` and runs the programs there.
 
 ## iOS
 
@@ -217,6 +224,7 @@ The tools come from `requirements-dev.txt`. `requirements-dev.txt` is compiled o
 | iOS deployment target | 16.3 (`CMAKE_OSX_DEPLOYMENT_TARGET` of the presets) |
 | googletest | v1.18.0 (submodule) |
 | cgltf | v1.15 (submodule) |
+| nlohmann/json | v3.12.0 (submodule, shallow; single header; so far used by the tests only) |
 | clang-format (PyPI wheel) | 23.1.5 (`requirements-dev.in`) |
 | clang-tidy (PyPI wheel) | 23.1.6 (`requirements-dev.in`) |
 | gersemi | 0.29.2 (`requirements-dev.in`) |
@@ -228,7 +236,6 @@ The tools come from `requirements-dev.txt`. `requirements-dev.txt` is compiled o
 |---|---|---|
 | stb | commit 6b5799bae8a1 (no tags) | P3.1 |
 | nanoflann | v1.10.0 | P4.1 |
-| nlohmann/json | v3.12.0 | P1.2 |
 | CLI11 | v2.7.2 | P8.1 |
 | libharu | v2.4.6 | P7.4 |
 | zlib | v1.3.2 or v1.4 (check which is stable) | P7.4 |

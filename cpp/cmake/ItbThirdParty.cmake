@@ -22,6 +22,12 @@ if(NOT ITB_BUILD_TESTS)
     return()
 endif()
 
+# nlohmann/json is header-only: the single header, without its CMake files. Only the tests read JSON so far.
+itb_require_submodule(json/single_include/nlohmann/json.hpp)
+add_library(itb_json INTERFACE)
+add_library(itb::json ALIAS itb_json)
+target_include_directories(itb_json SYSTEM INTERFACE "${ITB_THIRD_PARTY_DIR}/json/single_include")
+
 itb_require_submodule(googletest/CMakeLists.txt)
 
 set(BUILD_GMOCK OFF CACHE BOOL "GoogleMock is not used" FORCE)
