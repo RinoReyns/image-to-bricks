@@ -1,0 +1,24 @@
+{
+ "function": "image_to_bricks.mesh.voxelize.surface_mask",
+ "inputs": {
+  "grid": {
+   "array": "voxelize_mesh.out.0.bin",
+   "dtype": "bool",
+   "shape": [
+    54,
+    11,
+    13
+   ]
+  }
+ },
+ "inputs_after": {},
+ "output": {
+  "array": "surface_mask.out.bin",
+  "dtype": "bool",
+  "shape": [
+   54,
+   11,
+   13
+  ]
+ }
+}

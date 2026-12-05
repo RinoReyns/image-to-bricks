@@ -6,3 +6,4 @@
 *.jpg binary
 *.pdf binary
 *.pkl binary
+*.bin binary

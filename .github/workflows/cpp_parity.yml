@@ -1,0 +1,35 @@
+# Parity of the C++ port (docs/cpp_port/PLAN.md section 4): the committed stage fixtures (cpp/tests/parity_data) must be
+# what the Python pipeline records today, with the pinned packages. Called by cpp_ci.yml.
+name: C++ parity
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  fixtures:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    name: parity fixtures
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install the pinned packages
+        run: python -m pip install -r requirements.txt
+      - name: Committed fixtures are up to date
+        run: python cpp/tools/parity/make_stage_fixtures.py --check --keep-fresh "$RUNNER_TEMP/parity_data"
+      - name: Keep the fixtures recorded here, to compare with the committed ones
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: parity_data
+          path: ${{ runner.temp }}/parity_data
+          if-no-files-found: ignore
