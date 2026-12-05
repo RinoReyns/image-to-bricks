@@ -1,0 +1,49 @@
+# Builds the C++ port for iOS with the presets of cpp/CMakePresets.json and runs the tests on a simulated iPhone. The
+# device build is compiled only, without signing: the runners have no iPhone. Called by cpp_ci.yml.
+name: C++ iOS
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  # The Xcode of both jobs (docs/cpp_port/ARCHITECTURE.md). xcodebuild, xcrun and CMake read DEVELOPER_DIR.
+  DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - preset: ios-device
+            run_on_simulator: false
+          - preset: ios-simulator
+            run_on_simulator: true
+    # Intel: GitHub has too few macOS arm64 runners (user's decision 2026-12-05).
+    runs-on: macos-26-intel
+    timeout-minutes: 45
+    name: ${{ matrix.preset }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive  # cpp/third_party
+          persist-credentials: false
+      # A later runner image may drop this Xcode or its simulators: these lists then show what it has instead.
+      - name: Tool versions
+        run: |
+          ls -d /Applications/Xcode*.app
+          xcodebuild -version
+          cmake --version
+          xcrun simctl list runtimes
+      - name: Configure
+        run: cmake --preset ${{ matrix.preset }}
+        working-directory: cpp
+      - name: Build
+        run: cmake --build --preset ${{ matrix.preset }}
+        working-directory: cpp
+      - name: Test on the simulator
+        if: matrix.run_on_simulator
+        run: python3 cpp/tools/run_ios_simulator_tests.py
