@@ -187,4 +187,4 @@ The tools come from `requirements-dev.txt`. `requirements-dev.txt` is compiled o
 | Windows (MSVC) | built and tested by the user, in CI |
 | macOS (arm64, x86_64) | in CI |
 | Android (arm64-v8a, x86_64) | in CI; tests run on the x86_64 emulator only, no real phone yet (P9.4) |
-| iOS (device arm64, simulator) | in CI; tests run on the x86_64 simulator only, no real iPhone yet (P9.4) |
+| iOS (device arm64, simulator) | in CI; tests run on the x86_64 simulator only; no real iOS device (PLAN.md section 1) |

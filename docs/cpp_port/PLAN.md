@@ -44,6 +44,8 @@ step) does not wait for Part B.
 - `tools/colorize_mesh.py`, `my_bricks_catalog/` (catalogue tools, `check_cost.py`).
 - `--debug` matplotlib images (`analysis/debug_images.py`): port last, only if time allows (step P7.5).
 - A polished mobile app (real UI, 3D viewer, instruction browser). **User decision**, after P9.
+- Running on a real iOS device (decision 2026-12-05): iOS is compiled for device and tested in the simulator only
+  (CI, optionally a local Mac), without app signing. Nothing is claimed about real iOS hardware, speed or memory.
 
 **Python is the reference.** Do not change the behaviour of the Python package to make the port easier. New Python
 code is allowed only under `cpp/tools/` (parity tools) and must pass the project's strict ruff + mypy rules.
@@ -576,10 +578,11 @@ inclusion tests), `build_order`, `owned_layers`.
 - **P9.3** iOS: XCFramework from the `ios-device` + `ios-simulator` presets, Swift package wrapper, SwiftUI test app
   with the same screens, XCTest that checks the robot fingerprint on the simulator. CI: `xcodebuild test` on a
   simulator, `CODE_SIGNING_ALLOWED=NO`.
-- **P9.4** Real devices (user): Android phone over USB (`./gradlew installDebug`); iPhone needs a Mac with Xcode and
-  an Apple ID (a free personal team installs for 7 days). Write the exact steps into `ARCHITECTURE.md`; the user runs
-  them. **Reel R6** (the bear built on a phone).
-- **Gate P9:** both test apps build in CI; instrumentation / XCTest green; the user has run one build on a real phone.
+- **P9.4** Real device (user): Android phone over USB (`./gradlew installDebug`). iOS stays in the simulator
+  (section 1). Write the exact steps into `ARCHITECTURE.md`; the user runs them. **Reel R6** (the bear built on an
+  Android phone).
+- **Gate P9:** both test apps build in CI; instrumentation / XCTest green; the user has run one build on a real
+  Android phone.
 
 ### P10 Finish (2 days)
 - README section "C++ version" (build per platform with the presets, the `itb` command, the mobile test apps).
@@ -616,7 +619,7 @@ output, the required credits in every caption, text above y = 1650, about 45 s, 
 | R3 | Gate P2 | "Python and C++ give the same answer" | Split terminal: Python and C++ print the same sha256 |
 | R4 | Gate P6 | "How much faster is C++?" | `time` of Python vs C++ on the same build, the benchmark table |
 | R5 | Gate P7 | "First LEGO instructions made by C++" | PDF page flip, Python and C++ pages side by side |
-| R6 | P9.4 | "The bear built on my phone" | Phone screen recording of the test app |
+| R6 | P9.4 | "The bear built on my phone" (Android) | Phone screen recording of the test app |
 | R7 | Gate P8 | "Same bear, five platforms, identical pieces" | Fingerprint printed on each platform |
 | R8 | Gate P10 | "Porting my LEGO tool to C++: the journey" | Clips from R1-R7, counts of tests and commits |
 | R11-R14 | Part B | The model rewrite (see `MODEL_PLAN.md` section 7) | Cosine numbers, CPU timer, phone recording, precision side by side |
@@ -637,7 +640,7 @@ Windows file locks), a check that found a real bug. Keep each entry to 3 lines p
 | Float results differ on arm64 only | Android / iOS parity fails, desktop passes | Check `-ffp-contract=off` reached the target, look for `std::pow` / `std::exp` differences, replace by the exact formula Python uses |
 | Python goldens re-frozen after a library bump | parity CI fails after a Dependabot PR | Re-run `make_stage_fixtures.py`, port the behaviour change, never edit expected files by hand |
 | Phase runs over its estimate by more than 50 % | Status table | Tell the user with the reason and a new estimate |
-| iOS device install | needs Mac + Apple ID | User step (P9.4); CI covers the simulator |
+| No real iOS device | iOS runs only in the simulator | Say "iOS simulator" in README texts and reels; no iOS speed or memory numbers |
 
 ---
 

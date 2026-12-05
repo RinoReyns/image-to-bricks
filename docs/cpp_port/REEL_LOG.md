@@ -16,7 +16,7 @@ what happened, the numbers, and what to record.
 | R3 | Gate P2: Python and C++ print the same hash | waiting | | |
 | R4 | Gate P6: speed, Python vs C++ | waiting | | |
 | R5 | Gate P7: first PDF made by C++ | waiting | | |
-| R6 | P9.4: bear built on a phone | waiting | | |
+| R6 | P9.4: bear built on an Android phone | waiting | | |
 | R7 | Gate P8: same bear, five platforms, identical pieces | waiting | | |
 | R8 | Gate P10: the whole journey | waiting | | |
 | R11 | Gate M2: rewritten model matches the original | waiting | | |

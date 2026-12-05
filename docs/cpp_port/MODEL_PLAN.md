@@ -79,7 +79,7 @@ itself can hold, nor looser than the table below without the user's yes.
 | GPU backend (M6) | each module on CUDA / Metal / Vulkan / OpenCL vs C++ CPU fp32 | cosine | >= 0.999; end-to-end rows above still pass |
 | Precision (M7) | fp16 / q8_0 / q4 module vs fp32 | cosine per module | fp16 >= 0.999; q8 >= 0.995; q4 >= 0.98; end-to-end rows above still pass, else the module keeps the higher precision |
 | Determinism | same input, same device, same backend, twice | bytes of the GLB | identical |
-| Speed, memory (M8) | pictures -> GLB on the test phones | seconds; peak memory | Nothing Phone (3): <= 3 min (first target), <= 60 s (stretch); <= 3 GB; no thermal shutdown. Nothing Phone (2), iPhone: report |
+| Speed, memory (M8) | pictures -> GLB on the test phones | seconds; peak memory | Nothing Phone (3): <= 3 min (first target), <= 60 s (stretch); <= 3 GB; no thermal shutdown. Nothing Phone (2): report |
 
 Every comparison is a test that prints its numbers; `cpp/tools/model_reference/report.py` collects them into one
 table per run for the gate messages.
@@ -194,7 +194,8 @@ In this order, each with the "GPU backend" row of section 3 and the end-to-end r
 ### M8 Phones (2 weeks)
 - **M8.1** Android test app (from PLAN.md P9.2) gets "pictures -> model -> bricks": the Nothing Phone (3) first, then
   the Phone (2). Weights download on first use with sha256 check; stages loaded one at a time; progress shown.
-- **M8.2** iPhone (Metal) through the iOS test app (needs the user's Mac and Apple ID, as in PLAN.md P9.4).
+- **M8.2** iOS (Metal) through the iOS test app, in the simulator for correctness only: no real iOS device (PLAN.md
+  section 1).
 - **M8.3** Speed, memory and heat: 3 runs per device, numbers into `DECISIONS.md`. Before the first real-phone run,
   the memory-limited emulator of section 2.1 must pass with the real-size memory plan.
 - **Gate M8:** the "Speed, memory" row passes on the Phone (3), or the user decides what is acceptable. **Reel R13**
@@ -202,8 +203,8 @@ In this order, each with the "GPU backend" row of section 3 and the end-to-end r
 
 ### M9 NPU (optional, 2-4 weeks)
 Only if M8 misses its target and M0.4 showed a working `HTP0` session: move the heaviest dense blocks (DINOv3, flow
-transformer blocks) to the Hexagon NPU (ggml's Hexagon backend) or Core ML / the Neural Engine on iPhone, with the same
-parity rows. User decision after M8.
+transformer blocks) to the Hexagon NPU (ggml's Hexagon backend) or Core ML / the Neural Engine on iOS (only with a real
+device, which is out of scope: PLAN.md section 1), with the same parity rows. User decision after M8.
 Known limits (check again at M9): ggml's Hexagon backend is experimental and mainly covers transformer operations
 (matrix multiply, add, normalisation, RoPE, softmax), so the sparse 3D layers stay on the GPU; one NPU session maps
 only about 3.5 GB, so bigger weights are split over several sessions (ggml's multi-device split); some phones refuse
