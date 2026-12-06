@@ -20,6 +20,8 @@ using itb::GridShape;
 using itb::parity::Fixture;
 
 constexpr std::string_view PARITY_DATA_DIR = ITB_PARITY_DATA_DIR;
+/// The model files ("build_model.model.json") sit next to the stage files but are not stage files.
+constexpr std::string_view MODEL_FILE_EXTENSION = ".model";
 
 std::filesystem::path stage_path(std::string_view case_name, std::string_view stage_name) {
     return std::filesystem::path(PARITY_DATA_DIR) / case_name / (std::string(stage_name) + ".json");
@@ -28,7 +30,7 @@ std::filesystem::path stage_path(std::string_view case_name, std::string_view st
 std::vector<std::filesystem::path> find_stage_files(std::string_view case_name) {
     std::vector<std::filesystem::path> stage_files;
     for (const auto& file : std::filesystem::directory_iterator(std::filesystem::path(PARITY_DATA_DIR) / case_name)) {
-        if (file.path().extension() == ".json") {
+        if (file.path().extension() == ".json" && file.path().stem().extension() != MODEL_FILE_EXTENSION) {
             stage_files.push_back(file.path());
         }
     }

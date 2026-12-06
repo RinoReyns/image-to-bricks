@@ -1,5 +1,7 @@
 """Record the stage fixtures of the C++ port: build the public golden cases with the real Python pipeline and write
-the inputs and outputs of its stages to cpp/tests/parity_data/<case>/ (format: stage_encoding.py).
+the inputs and outputs of its stages to cpp/tests/parity_data/<case>/ (format: stage_encoding.py). Next to the stage
+`build_model` it writes the final model as the model file `build_model.model.json` (format: model_json.py), which the
+C++ parity test compares with its own model file byte for byte.
 
 Run from anywhere, with the pinned packages of requirements.txt:
 
@@ -26,6 +28,7 @@ import support
 import test_golden_builds
 from parity.fixture_compare import describe_stale_fixtures
 from parity.stage_encoding import FixtureEncoder
+from parity.stage_model import write_final_model_file
 from parity.stage_recording import StageRecorder, Target
 
 from image_to_bricks import cli, pipeline
@@ -104,6 +107,7 @@ def record_all_cases(destination: Path) -> None:
         with tempfile.TemporaryDirectory(prefix="bricks_parity_") as work_dir:
             with open(os.devnull, "w", encoding="utf-8") as devnull, contextlib.redirect_stdout(devnull):
                 record_case(case, destination / str(case["name"]), Path(work_dir))
+            write_final_model_file(destination / str(case["name"]))
             verify_recorded_build(case, Path(work_dir))
 
 

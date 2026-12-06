@@ -20,6 +20,8 @@ in the same commit as the step.
 | P1.1 | done | branch `cpp/p1-1-stage-fixtures` | Sonnet (Sonnet 5.5) | `cpp/tools/parity/` (recording wrappers, fixture writer, `--check`), `cpp_parity.yml` in the `needs` of `cpp-passed`; recorded so far: stock loading, the whole build and the functions `pipeline.py` calls, plus `downsample_voxels` (later steps add their inner functions); cloud: the new tests 14/14, ruff, mypy (one finding in `palette_matching.py` from the cloud's newer OpenCV, also without this change), source rules, the recorder rehearsed on the three cases with stand-ins for the mesh and colour functions; not run in the cloud (no trimesh): the real recording, vulture, the full Python suite; Windows (user): fixtures recorded, `--check` up to date, the new tests 14/14, run_all 72/72 (2 cases skipped: no GPU setup, no symlink right), pre-commit passed except `end-of-file-fixer`, which took raw `.bin` arrays for text and appended a newline: excluded for `cpp/tests/parity_data/*.bin` (5.6, user's yes) |
 | P1.2 | done | branch `cpp/p1-2-fixture-reader` | Sonnet (Sonnet 5.5) | `cpp/tests/parity/fixture.hpp` / `.cpp` (program `itb_parity_tests`), `itb/core/grid.hpp` (`Grid3D<T>`), submodule nlohmann/json v3.12.0 (shallow), Android runner pushes `parity_data`; option structs come with P2.1 (options are read as JSON values); cloud: linux-gcc / linux-clang (Release + Debug) and linux-tidy (clang-tidy 18.1.3) 68/68, linux-sanitize with GCC 68/68, coverage counted from raw gcov data: lines 99 %, branches 78 %, the Python tests of the C++ tools 44/44, source rules, ruff 0.16.9, mypy on the changed files; not run in the cloud: any Windows, macOS, Android or iOS build, gcovr, Doxygen, gersemi, vulture, the pinned clang tools, the full Python suite; Windows (user): windows-msvc (Release + Debug) 68/68, the Android script tests 10/10, run_all 72/72 (2 cases skipped: no GPU setup, no symlink right); the first CI run of the pinned clang-tidy found a missing trailing comma in `fixture.cpp` (`readability-trailing-comma`): added |
 | P1.3 | done | branch `cpp/p1-3-model-json` | Sonnet (Sonnet 5.5) | `itb/core/model.hpp` (`PlacedBrick`, `Accent`, `LegoModel`), `model_json` (`model_to_json_text` / `parse_model_json_text`), `cpp/tools/parity/model_json.py` + `compare_builds.py` (fingerprint + inventory CSV); the `--save-model-json` option of `itb` waits for the first step that builds a model (P8.1): nothing in `itb` makes one yet; the example file `tests/fixtures/public/model_json_example.json` is written by the Python helper and read and written back byte for byte by the C++ test (also on Android); nlohmann/json now builds in every configuration (core depends on it); new check exception: gcovr `--exclude-throw-branches` (5.6, user's yes 2026-12-06: raw gcov branches 65.5 % with, 79.6 % without exception branches); cloud: linux-gcc / linux-clang (Release + Debug) and linux-tidy (clang-tidy 18.1.3) 85/85, linux-sanitize with GCC 85/85 (2 older parity-data tests not run: files not copied to the cloud), coverage counted from raw gcov data: lines 98.7 %, branches 79.6 % without exception branches, the Python tests of the C++ tools (new file 10/10, Android runner 10/10), source rules, ruff 0.16.9, mypy on the new files; not run in the cloud: any Windows, macOS, Android or iOS build, gcovr, Doxygen, gersemi, vulture, the pinned clang tools, the full Python suite |
+| Gate P1 | done | `main` `80ffa5d` | Opus (Opus 5.5) | CI green on `main` (user); cloud (linux-gcc, 88/88): a throw-away program read `build_model.json` of robot, frog and bear into the C++ `LegoModel` and wrote the model files; `compare_builds.py` gave the golden fingerprint and inventory for all three, and the C++ files are byte for byte the files `model_json.py` writes; planted changes (colour, height, notch, grid cell, base layers, one piece fewer) all fail with exit 1; piece order does not count (the fingerprint sorts the pieces); no golden case has accents, so accents are covered only by the example file; submodules = tags (json v3.12.0, cgltf v1.15, googletest v1.18.0); the C++ -> file -> `compare_builds.py` chain is not in CI yet: step P1.4 (user's yes 2026-12-06); `report.py` moved to P2.1, the canonical fingerprint test to P8.2, the accents gap noted in 4.1 |
+| P1.4 | done | branch `cpp/gate-p1` (same PR as the Gate P1 docs, user's override of 2.2 on 2026-12-06) | Sonnet (Sonnet 5.5) | `make_stage_fixtures.py` also writes `parity_data/<case>/build_model.model.json` (the final model of the stage `build_model`, written by `model_json.py`; shared helpers `load_final_model` / `write_final_model_file` in `cpp/tools/parity/stage_model.py`, LF line ends on every OS); `--check` already compared every `.json` file, so it fails on a stale model file too (new tests); the C++ test `ModelFixture.EveryGoldenModelIsWrittenAsTheModelFilePythonWrote` writes the final model of robot, frog and bear with `model_to_json_text` and compares it with that file byte for byte (read in binary mode); `fixture_data_test.cpp` skips `*.model.json` when it lists stage files; `.gitattributes` has `* text=auto eol=lf`, so the files are LF on every checkout, and the pre-commit whitespace hooks leave them unchanged (checked: no trailing spaces, one final newline); the Android runner pushes the whole folder `parity_data` (unchanged); the three files were written in the cloud from `build_model.json` (no trimesh), not re-recorded: the user runs `make_stage_fixtures.py` and `--check` on Windows; cloud: linux-gcc / linux-clang (Release + Debug) and linux-tidy (clang-tidy 18.1.3) 89/89, linux-sanitize with GCC 89/89, changed model file / CRLF / extra newline make the new test fail, the Python tests of the C++ tools (model file 14/14, stage fixtures 16/16, Android runner 10/10, source rules 12/12), ruff 0.16.9, mypy on the new files; not run in the cloud: any Windows, macOS, Android or iOS build, gcovr, Doxygen, gersemi, vulture, the pinned clang tools, the real recording (no trimesh), the full Python suite |
 | M0.1 | not started | | Opus | Part B, tracked in MODEL_PLAN.md |
 
 Allowed states: `not started`, `in progress`, `done`, `blocked (see Notes)`. Model: the model that did the step
@@ -132,7 +134,7 @@ required model:
 
 | Model | Steps |
 |---|---|
-| **Sonnet** | P0.1-P0.7, P0 checks bite, P1.1-P1.3, P2.1, P2.2, P3.1, P3.3, P6 (except stability), P7.1-P7.3, P7.5, P8.1, P8.3, P9.1-P9.4, P10; MODEL_PLAN M3, M8 |
+| **Sonnet** | P0.1-P0.7, P0 checks bite, P1.1-P1.4, P2.1, P2.2, P3.1, P3.3, P6 (except stability), P7.1-P7.3, P7.5, P8.1, P8.3, P9.1-P9.4, P10; MODEL_PLAN M3, M8 |
 | **Opus** | P2.3-P2.5 (SciPy, random and OpenCV replicas), P3.2 (voxelising), P4.1-P4.3 (colours, k-means), P5 (all packing steps), P6 stability, P7.4 (PDF), P8.2 (full parity), every gate review (end of each phase), every entry in `DEVIATIONS.md`; MODEL_PLAN M0-M2, M4-M7, M9 |
 
 Rules:
@@ -299,10 +301,12 @@ edit, user's yes 2026-12-03, because `/UNDEBUG` makes MSVC warn D9025), plus a `
    `tests/support.fingerprint_model`, and compares with `tests/fixtures/public/<case>.expected_fingerprint.txt`,
    `expected_inventory.csv` and `expected_stock_report.csv`. Same idea for the extra option sets of the Python
    refactor (`run_diff.py`, `run_diff_extra.py` cases in `claude/step7-cleanup-handoff.md`): build with Python and with
-   C++, compare pieces, CSVs and logs.
+   C++, compare pieces, CSVs and logs. None of the three golden cases has accents, so their fingerprints do not
+   check them; `tests/fixtures/public/model_json_example.json` pins how accents are written and read.
 3. **Cross-platform identity.** A C++ test computes a canonical fingerprint (sha256 of the sorted piece list in a
    fixed text format) of the three golden builds and compares it with `cpp/tests/golden/<case>.fingerprint.txt`.
-   This test runs on all five platforms, including the Android emulator and the iOS simulator.
+   This test runs on all five platforms, including the Android emulator and the iOS simulator (step P8.2; sha256
+   with picosha2).
 
 ### 4.2 Equality levels
 - **E0, identical:** cells, colour ids, piece lists, CSV text, fingerprints, integer counts, log lines without
@@ -317,8 +321,9 @@ A lower level than E0 for anything except pictures and the PDF is a **deviation*
 (what, why, which tests show it) and get the user's yes.
 
 ### 4.2.1 Metrics and tolerances per phase
-Every parity test prints its metric and fails when it is outside the tolerance. `cpp/tools/parity/report.py` collects
-them into one table per run (`cpp/build/<preset>/parity_report.md`), which goes into the gate message to the user.
+Every parity test prints its metric and fails when it is outside the tolerance. `cpp/tools/parity/report.py` (P2.1)
+collects them into one table per run (`cpp/build/<preset>/parity_report.md`), which goes into the gate message to
+the user.
 
 | Phase | What is compared (per golden case and per `run_diff` option set) | Metric | Tolerance (gate) |
 |---|---|---|---|
@@ -521,12 +526,16 @@ Each step below is one PR. Platforms join CI one at a time, so every PR is green
 - **P1.3** `PlacedBrick` / `LegoModel` in C++, the model file (JSON text), and `compare_builds.py` (JSON -> Python
   model -> `fingerprint_model`). Test: a model JSON written by a Python helper round-trips to the same fingerprint.
   The option `--save-model-json` of `itb` comes with P8.1: nothing in `itb` builds a model before P6.
+- **P1.4** (Gate P1 follow-up) `make_stage_fixtures.py` also writes `parity_data/<case>/build_model.model.json`
+  (the final model in the model file format, written by `cpp/tools/parity/model_json.py`), and a C++ parity test
+  writes the final model of every golden case with `model_to_json_text` and compares the text with that file byte
+  for byte. This keeps the claim of Gate P1 checked in CI on all five platforms until P8.2 compares real builds.
 - **Gate P1:** the robot fixture loads in C++, and its final piece list, written back as JSON, gives the Python golden
   fingerprint.
 
 ### P2 Core and numeric replicas (3–4 days)
 - **P2.1** `options` (every option group of `options.py`, same defaults), parity test against the Python defaults
-  dumped to JSON.
+  dumped to JSON. Also `cpp/tools/parity/report.py` (4.2.1): the metric table of a run, for the gate messages.
 - **P2.2** `stock` (CSV loading rules: ignore unknown rows, same keys) + parity on `tests/fixtures/public/stock.csv`.
 - **P2.3** `numeric`: `label`, binary dilation / erosion (structure, iterations, border value), `binary_fill_holes`,
   `convolve`, `gaussian_filter`, `distance_transform_edt` with indices, `unique` / counts, `pairwise_sum`,
@@ -580,7 +589,8 @@ inclusion tests), `build_order`, `owned_layers`.
 - **P8.1** `itb` with every option of `model_to_bricks.py` (same names, defaults, validation messages; CLI11 cannot
   reproduce argparse's exact usage text: the option name and the reason must match).
 - **P8.2** `compare_builds.py` over all golden cases and the `run_diff` / `run_diff_extra` / `run_diff_pdf` option
-  sets: pieces, CSVs, logs. CI job `cpp_parity.yml` runs it on every push.
+  sets: pieces, CSVs, logs. CI job `cpp_parity.yml` runs it on every push. Also the cross-platform canonical
+  fingerprint test (4.1, level 3) with picosha2 and `cpp/tests/golden/<case>.fingerprint.txt`.
 - **P8.3** Benchmarks: `cpp/tools/parity/benchmark.py` times Python and C++ on the three cases (5 runs, median).
 - **Gate P8:** every case E0 (pictures / PDF E2), logs equal except the listed exceptions. Cross-platform fingerprint
   test green on all five platforms. **Reel R7** (same bear, five platforms, identical pieces).
