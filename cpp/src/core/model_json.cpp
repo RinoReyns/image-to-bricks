@@ -33,7 +33,7 @@ struct BrickField {
     int PlacedBrick::* member;
 };
 
-constexpr std::array<BrickField, 8> BRICK_FIELDS{{
+constexpr auto BRICK_FIELDS = std::to_array<BrickField>({
     {.key = "x", .member = &PlacedBrick::x},
     {.key = "y", .member = &PlacedBrick::y},
     {.key = "z", .member = &PlacedBrick::z},
@@ -42,7 +42,7 @@ constexpr std::array<BrickField, 8> BRICK_FIELDS{{
     {.key = "h_plates", .member = &PlacedBrick::h_plates},
     {.key = "color", .member = &PlacedBrick::colour},
     {.key = "notch", .member = &PlacedBrick::notch},
-}};
+});
 
 [[noreturn]] void reject(std::string_view problem) {
     throw Error(std::format("model JSON: {}", problem));
@@ -88,11 +88,10 @@ std::optional<std::string> read_optional_string(const Json& object, const char* 
     return object.at(key).is_null() ? std::nullopt : std::optional<std::string>(object.at(key).get<std::string>());
 }
 
-const Json& require_array(const Json& value, std::string_view name) {
+void require_array(const Json& value, std::string_view name) {
     if (!value.is_array()) {
         reject(std::format("'{}' must be a list", name));
     }
-    return value;
 }
 
 void append_grid_row(const Json& row, std::size_t columns, std::vector<std::uint8_t>& values) {
@@ -106,7 +105,8 @@ void append_grid_row(const Json& row, std::size_t columns, std::vector<std::uint
 }
 
 GridShape read_grid_shape(const Json& model) {
-    const Json& axes = require_array(model.at("grid_shape"), "grid_shape");
+    const Json& axes = model.at("grid_shape");
+    require_array(axes, "grid_shape");
     if (axes.size() != GRID_AXIS_COUNT) {
         reject("'grid_shape' must have the layers, rows and columns");
     }
@@ -119,13 +119,15 @@ GridShape read_grid_shape(const Json& model) {
 
 Grid3D<std::uint8_t> read_grid(const Json& model) {
     const GridShape shape = read_grid_shape(model);
-    const Json& layers = require_array(model.at("grid"), "grid");
+    const Json& layers = model.at("grid");
+    require_array(layers, "grid");
     std::vector<std::uint8_t> values;
     if (layers.size() != shape.layers) {
         reject(std::format("the grid has {} layers, its shape says {}", layers.size(), shape.layers));
     }
     for (const Json& layer : layers) {
-        if (require_array(layer, "a grid layer").size() != shape.rows) {
+        require_array(layer, "a grid layer");
+        if (layer.size() != shape.rows) {
             reject(std::format("a grid layer must have {} rows", shape.rows));
         }
         for (const Json& row : layer) {
@@ -195,7 +197,7 @@ LegoModel parse_model_json_text(std::string_view text) {
 void to_json(nlohmann::json& json, const PlacedBrick& brick) {
     json = Json::object();
     for (const BrickField& field : BRICK_FIELDS) {
-        json[field.key] = brick.*field.member;
+        json.emplace(field.key, brick.*field.member);
     }
 }
 
