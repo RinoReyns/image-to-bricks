@@ -19,6 +19,7 @@ in the same commit as the step.
 | Gate P0 | done | `main` `8825762` | Opus (Opus 5.5) | CI green on `main` (user); checks bite sufficient; `ARCHITECTURE.md` pins match the repo (submodules = tags v1.18.0 / v1.15) |
 | P1.1 | done | branch `cpp/p1-1-stage-fixtures` | Sonnet (Sonnet 5.5) | `cpp/tools/parity/` (recording wrappers, fixture writer, `--check`), `cpp_parity.yml` in the `needs` of `cpp-passed`; recorded so far: stock loading, the whole build and the functions `pipeline.py` calls, plus `downsample_voxels` (later steps add their inner functions); cloud: the new tests 14/14, ruff, mypy (one finding in `palette_matching.py` from the cloud's newer OpenCV, also without this change), source rules, the recorder rehearsed on the three cases with stand-ins for the mesh and colour functions; not run in the cloud (no trimesh): the real recording, vulture, the full Python suite; Windows (user): fixtures recorded, `--check` up to date, the new tests 14/14, run_all 72/72 (2 cases skipped: no GPU setup, no symlink right), pre-commit passed except `end-of-file-fixer`, which took raw `.bin` arrays for text and appended a newline: excluded for `cpp/tests/parity_data/*.bin` (5.6, user's yes) |
 | P1.2 | done | branch `cpp/p1-2-fixture-reader` | Sonnet (Sonnet 5.5) | `cpp/tests/parity/fixture.hpp` / `.cpp` (program `itb_parity_tests`), `itb/core/grid.hpp` (`Grid3D<T>`), submodule nlohmann/json v3.12.0 (shallow), Android runner pushes `parity_data`; option structs come with P2.1 (options are read as JSON values); cloud: linux-gcc / linux-clang (Release + Debug) and linux-tidy (clang-tidy 18.1.3) 68/68, linux-sanitize with GCC 68/68, coverage counted from raw gcov data: lines 99 %, branches 78 %, the Python tests of the C++ tools 44/44, source rules, ruff 0.16.9, mypy on the changed files; not run in the cloud: any Windows, macOS, Android or iOS build, gcovr, Doxygen, gersemi, vulture, the pinned clang tools, the full Python suite; Windows (user): windows-msvc (Release + Debug) 68/68, the Android script tests 10/10, run_all 72/72 (2 cases skipped: no GPU setup, no symlink right); the first CI run of the pinned clang-tidy found a missing trailing comma in `fixture.cpp` (`readability-trailing-comma`): added |
+| P1.3 | done | branch `cpp/p1-3-model-json` | Sonnet (Sonnet 5.5) | `itb/core/model.hpp` (`PlacedBrick`, `Accent`, `LegoModel`), `model_json` (`model_to_json_text` / `parse_model_json_text`), `cpp/tools/parity/model_json.py` + `compare_builds.py` (fingerprint + inventory CSV); the `--save-model-json` option of `itb` waits for the first step that builds a model (P8.1): nothing in `itb` makes one yet; the example file `tests/fixtures/public/model_json_example.json` is written by the Python helper and read and written back byte for byte by the C++ test (also on Android); nlohmann/json now builds in every configuration (core depends on it); new check exception: gcovr `--exclude-throw-branches` (5.6, user's yes 2026-12-06: raw gcov branches 65.5 % with, 79.6 % without exception branches); cloud: linux-gcc / linux-clang (Release + Debug) and linux-tidy (clang-tidy 18.1.3) 85/85, linux-sanitize with GCC 85/85 (2 older parity-data tests not run: files not copied to the cloud), coverage counted from raw gcov data: lines 98.7 %, branches 79.6 % without exception branches, the Python tests of the C++ tools (new file 10/10, Android runner 10/10), source rules, ruff 0.16.9, mypy on the new files; not run in the cloud: any Windows, macOS, Android or iOS build, gcovr, Doxygen, gersemi, vulture, the pinned clang tools, the full Python suite |
 | M0.1 | not started | | Opus | Part B, tracked in MODEL_PLAN.md |
 
 Allowed states: `not started`, `in progress`, `done`, `blocked (see Notes)`. Model: the model that did the step
@@ -467,6 +468,10 @@ Fails on: a source file over 600 lines; `NOLINT` without a check name and a reas
   (`ItbThirdParty.cmake`): its own CMake files use `include_directories()`.
 - pre-commit `trailing-whitespace` and `end-of-file-fixer`: off for `cpp/tests/parity_data/*.bin` (raw arrays,
   compared byte for byte; the JSON files stay checked).
+- gcovr `--exclude-throw-branches` in the `coverage` target: the compiler's exception edges of every call that can
+  throw (nlohmann/json, `std::format`, containers) are not branches of our code and tests reach few of them (cloud
+  count of P1.3: 65.5 % with, 79.6 % without them). The thresholds stay 90 % lines and 75 % branches (user's yes
+  2026-12-06).
 
 ---
 
@@ -513,8 +518,9 @@ Each step below is one PR. Platforms join CI one at a time, so every PR is green
 - **P1.1** `cpp/tools/parity/make_stage_fixtures.py`: recording wrappers, fixture writer, `--check` mode that fails
   when committed fixtures are stale (runs in a new CI job `cpp_parity.yml` on Linux with the pinned Python venv).
 - **P1.2** C++ fixture reader (`tests/parity/fixture.hpp`: JSON + `.bin` arrays -> `Grid3D<T>`, vectors, options).
-- **P1.3** `PlacedBrick` / `LegoModel` in C++, `--save-model-json`, and `compare_builds.py` (JSON -> Python model ->
-  `fingerprint_model`). Test: a model JSON written by a Python helper round-trips to the same fingerprint.
+- **P1.3** `PlacedBrick` / `LegoModel` in C++, the model file (JSON text), and `compare_builds.py` (JSON -> Python
+  model -> `fingerprint_model`). Test: a model JSON written by a Python helper round-trips to the same fingerprint.
+  The option `--save-model-json` of `itb` comes with P8.1: nothing in `itb` builds a model before P6.
 - **Gate P1:** the robot fixture loads in C++, and its final piece list, written back as JSON, gives the Python golden
   fingerprint.
 

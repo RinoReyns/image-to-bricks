@@ -18,15 +18,15 @@ add_library(itb::cgltf ALIAS itb_cgltf)
 target_include_directories(itb_cgltf SYSTEM PUBLIC "${ITB_THIRD_PARTY_DIR}/cgltf")
 target_compile_features(itb_cgltf PRIVATE cxx_std_20)
 
-if(NOT ITB_BUILD_TESTS)
-    return()
-endif()
-
-# nlohmann/json is header-only: the single header, without its CMake files. Only the tests read JSON so far.
+# nlohmann/json is header-only: the single header, without its CMake files.
 itb_require_submodule(json/single_include/nlohmann/json.hpp)
 add_library(itb_json INTERFACE)
 add_library(itb::json ALIAS itb_json)
 target_include_directories(itb_json SYSTEM INTERFACE "${ITB_THIRD_PARTY_DIR}/json/single_include")
+
+if(NOT ITB_BUILD_TESTS)
+    return()
+endif()
 
 itb_require_submodule(googletest/CMakeLists.txt)
 

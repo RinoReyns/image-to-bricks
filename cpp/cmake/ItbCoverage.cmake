@@ -25,12 +25,15 @@ function(itb_add_coverage_report)
         return()
     endif()
     find_program(ITB_GCOVR_EXECUTABLE NAMES gcovr REQUIRED)
+    # The compiler adds an exception edge to every call that can throw. Tests reach only some of them, so they would
+    # drown the branches of our own conditions (PLAN.md 5.6, user's yes 2026-12-06).
     add_custom_target(
         coverage
         COMMAND
             "${ITB_GCOVR_EXECUTABLE}" --root "${PROJECT_SOURCE_DIR}" --filter "${PROJECT_SOURCE_DIR}/src/" --filter
-            "${PROJECT_SOURCE_DIR}/include/" --print-summary --fail-under-line ${ITB_MIN_LINE_COVERAGE_PERCENT}
-            --fail-under-branch ${ITB_MIN_BRANCH_COVERAGE_PERCENT} "${PROJECT_BINARY_DIR}"
+            "${PROJECT_SOURCE_DIR}/include/" --exclude-throw-branches --print-summary --fail-under-line
+            ${ITB_MIN_LINE_COVERAGE_PERCENT} --fail-under-branch ${ITB_MIN_BRANCH_COVERAGE_PERCENT}
+            "${PROJECT_BINARY_DIR}"
         COMMENT "Coverage of cpp/src and cpp/include"
         VERBATIM
     )
