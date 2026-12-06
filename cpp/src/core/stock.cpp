@@ -163,7 +163,7 @@ std::optional<int> parse_whole_number(std::string_view text) {
         if (character < '0' || character > '9') {
             return std::nullopt;
         }
-        magnitude = magnitude * DECIMAL_BASE + (character - '0');
+        magnitude = (magnitude * DECIMAL_BASE) + (character - '0');
         if (magnitude > std::numeric_limits<int>::max()) {
             return std::nullopt;
         }

@@ -41,11 +41,13 @@ public:
     }
 
     /// Every key with its count, in the order of first addition.
+    /// @return the entries, each a key and its count.
     [[nodiscard]] const std::vector<Entry>& entries() const noexcept {
         return entries_;
     }
 
     /// The sum of all counts.
+    /// @return the sum.
     [[nodiscard]] std::int64_t total() const {
         std::int64_t sum = 0;
         for (const Entry& entry : entries_) {
