@@ -6,7 +6,7 @@ Plan and rules: `PLAN.md`. This file records what exists and which versions are 
 
 | Module (target) | Folder | Python source | Contents |
 |---|---|---|---|
-| `itb::core` | `cpp/src/core`, `cpp/include/itb/core` | `consts.py`, `model.py` (part), `options.py` | units and the colour palette, `Grid3D<T>` (indexed [z, y, x]), `itb::Error`, `PlacedBrick` / `Accent` / `LegoModel` and their JSON text, the build options (`options.hpp`, header only) |
+| `itb::core` | `cpp/src/core`, `cpp/include/itb/core` | `consts.py`, `model.py` (part), `options.py`, `stock.py` (part) | units and the colour palette, `Grid3D<T>` (indexed [z, y, x]), `itb::Error`, `PlacedBrick` / `Accent` / `LegoModel` and their JSON text, the build options (`options.hpp`, header only), the CSV reader and the stock loader (`csv_reader`, `stock`, `ordered_counter.hpp`) |
 | `itb::mesh` | `cpp/src/mesh`, `cpp/include/itb/mesh` | `mesh/loading.py` (part) | GLB loading, bounding box |
 | `itb::cli` | `cpp/apps/itb`, `cpp/include/itb/cli` | `cli.py` (part) | the code of the program `itb` |
 
@@ -37,8 +37,8 @@ the Python tests) and `ITB_PARITY_DATA_DIR` (the parity fixtures).
 | Android | `/data/local/tmp/itb_tests/data` and `.../itb_tests/parity_data` (set by the presets) | `run_android_tests.py` copies the files of `TEST_DATA_FILE_NAMES` and the whole folder `parity_data` with `adb push` |
 | iOS simulator | the folders of the checkout | nothing to copy: the simulator shares the Mac's file system |
 
-A test that reads a new file of `tests/fixtures/public` needs its name in `TEST_DATA_FILE_NAMES` (now `robot.glb` and
-`model_json_example.json`).
+A test that reads a new file of `tests/fixtures/public` needs its name in `TEST_DATA_FILE_NAMES` (now `robot.glb`,
+`model_json_example.json` and `stock.csv`).
 
 ## Model file
 
@@ -121,6 +121,43 @@ values; the test `OptionsFixture.TheRobotOptionsAreTheDefaultsPlusTheCasesOwnSet
 fixture `robot/build_model.json` and compares them with the defaults plus the settings of the case's command line
 (written out in the test). A change of an option in Python: record the fixtures again, then change `options.hpp` and the
 field list in `options_json.cpp`.
+
+## Stock
+
+`itb/core/stock.hpp` is the loading half of `image_to_bricks/stock.py` (`Stock.from_csv`): `load_stock_file(path)` and
+`load_stock_text(text, source_name)` return a `StockLoading` with the `Stock` (`have`, `specials`, `l_have`) and `notes`,
+the console lines Python prints while loading (the special pieces kept aside, the colours not in the palette); the
+caller logs them. The ledger of used pieces (`used`, `l_used`, `take`, `give`, queries, report) comes with the step that
+first needs it (the packers, P5, and the stock report, P7).
+
+- The counts are `OrderedCounter<Key>` (`ordered_counter.hpp`): a counter that lists its keys in the order of first
+  addition, as Python's `Counter` does (the notes and later the report depend on it). Like `counter[key] += 0`, adding 0
+  lists the key.
+- `PieceKey` is (height in plates, long side, short side, colour id) from `make_key`, which puts the long side first.
+  `SpecialKey` adds the shape text; `LKey` is (height, colour) of the 2x2 "l, 3 studs" corner pieces among the specials.
+- `csv_reader.hpp` (`read_csv_records`) reads CSV text with the rules of Python's `csv.reader` (excel dialect: quotes,
+  doubled quotes, line ends LF / CR / CRLF inside and between records, a blank line is an empty record, text after a
+  closing quote is kept). The loader then does what `csv.DictReader` does: the first record is the header, a blank
+  record is skipped without counting, a missing cell is empty.
+- The rules are those of `from_csv`, in the same order: a row without width_studs is skipped; a piece type that contains
+  "special" goes to `specials` (an unknown colour: named in the notes as "<name> (special)"); an unknown colour (compared
+  without letter case and spaces; the notes keep the spelling) is ignored and named; a missing height is 3 for the piece
+  type "Brick" (any letter case, no surrounding spaces) and 1 otherwise, another height is an error that names the file
+  and the line; the quantity is a decimal number cut towards zero and a rectangular row of 0 or less counts nothing.
+  Line numbers count the records after the header (blank lines not counted), as Python's message does.
+- Three things differ from Python, all on input no real stock file has: a size beyond 32 bits or a quantity of 9e18
+  or more is an `itb::Error` (Python takes any integer); digit separators ("1_0") are an error (Python takes them);
+  only ASCII spaces are trimmed around a cell, so a number with a no-break space is an error and a colour name with one
+  is "not in the palette" (Python trims every Unicode space). A cell that Python rejects is an error here too.
+
+Tests: `StockLoading.*`, `CsvReader.*`, `OrderedCounter.*` (unit, one test per rule, expected values from the Python
+code) and `StockFixture.*` (parity). `StockFixture.TheStockLoadedFromStockCsvIsTheStockPythonLoadedInEveryCase` loads
+`tests/fixtures/public/stock.csv` and compares all five ledgers, key by key and in order, with the `output` of
+`<case>/load_stock.json` (robot and frog; bear ran without a stock): metric
+`PARITY|P2 stock|<case>|owned pieces of stock.csv|rows differing|0|0`. A second test compares the notes with the line
+Python prints for that file (`lines differing`). The test data file `stock.csv` goes to the device with the Android
+runner. The fixture does not exercise swapped sides or letter case of colours (its rows are already long side first and
+spelled as in the palette): the unit tests do.
 
 ## Parity metrics
 

@@ -21,7 +21,8 @@ from pathlib import Path
 
 DEFAULT_CPP_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_DATA_DIR = DEFAULT_CPP_DIR.parent / "tests" / "fixtures" / "public"
-TEST_DATA_FILE_NAMES = ("robot.glb", "model_json_example.json")  # the files of DEFAULT_DATA_DIR that the C++ tests read
+# the files of DEFAULT_DATA_DIR that the C++ tests read
+TEST_DATA_FILE_NAMES = ("robot.glb", "model_json_example.json", "stock.csv")
 TEST_PROGRAM_FOLDER = "test_programs"  # ITB_TEST_PROGRAM_DIR of cpp/tests/CMakeLists.txt
 PARITY_DATA_FOLDER = Path("tests/parity_data")  # relative to cpp/: the stage fixtures, one folder per case
 CXX_RUNTIME_NAME = "libc++_shared.so"  # the presets use ANDROID_STL=c++_shared
