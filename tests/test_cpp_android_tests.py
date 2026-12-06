@@ -79,8 +79,9 @@ def test_the_runtime_every_program_and_the_test_data_are_pushed_then_the_program
     pushed = [Path(command[2]) for command in adb.commands if command[1] == "push"]
     expected_names = ["libc++_shared.so", "itb_a_tests", "itb_b_tests", *run_android_tests.TEST_DATA_FILE_NAMES]
     assert [path.name for path in pushed] == [*expected_names, "parity_data"], pushed
-    assert adb.commands[-5][3] == f"{run_android_tests.DEVICE_DATA_DIR}/robot.glb", adb.commands[-5]
-    assert adb.commands[-4][3] == f"{run_android_tests.DEVICE_DATA_DIR}/model_json_example.json", adb.commands[-4]
+    assert adb.commands[-6][3] == f"{run_android_tests.DEVICE_DATA_DIR}/robot.glb", adb.commands[-6]
+    assert adb.commands[-5][3] == f"{run_android_tests.DEVICE_DATA_DIR}/model_json_example.json", adb.commands[-5]
+    assert adb.commands[-4][3] == f"{run_android_tests.DEVICE_DATA_DIR}/stock.csv", adb.commands[-4]
     assert adb.commands[-3][2:] == [str(cpp_dir / "tests" / "parity_data"), run_android_tests.DEVICE_TEST_DIR]
     assert pushed[0].parent.name == "x86_64-linux-android", pushed[0]
     run_scripts = [command[2] for command in adb.commands[-2:]]

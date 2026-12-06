@@ -10,6 +10,8 @@ itb_add_test(
         model_fixture_test.cpp
         options_fixture_test.cpp
         options_json.cpp
+        stock_fixture_test.cpp
+        stock_json.cpp
     DEPENDS itb::core itb::json
 )
 target_include_directories(itb_parity_tests PRIVATE "${PROJECT_SOURCE_DIR}/tests")
