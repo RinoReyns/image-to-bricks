@@ -1,0 +1,178 @@
+{
+ "function": "numpy.sum",
+ "inputs": {
+  "arrays": [
+   {
+    "array": "pairwise_sum.inputs.arrays.0.bin",
+    "dtype": "float64",
+    "shape": [
+     0
+    ]
+   },
+   {
+    "array": "pairwise_sum.inputs.arrays.1.bin",
+    "dtype": "float64",
+    "shape": [
+     1
+    ]
+   },
+   {
+    "array": "pairwise_sum.inputs.arrays.2.bin",
+    "dtype": "float64",
+    "shape": [
+     2
+    ]
+   },
+   {
+    "array": "pairwise_sum.inputs.arrays.3.bin",
+    "dtype": "float64",
+    "shape": [
+     7
+    ]
+   },
+   {
+    "array": "pairwise_sum.inputs.arrays.4.bin",
+    "dtype": "float64",
+    "shape": [
+     8
+    ]
+   },
+   {
+    "array": "pairwise_sum.inputs.arrays.5.bin",
+    "dtype": "float64",
+    "shape": [
+     9
+    ]
+   },
+   {
+    "array": "pairwise_sum.inputs.arrays.6.bin",
+    "dtype": "float64",
+    "shape": [
+     15
+    ]
+   },
+   {
+    "array": "pairwise_sum.inputs.arrays.7.bin",
+    "dtype": "float64",
+    "shape": [
+     16
+    ]
+   },
+   {
+    "array": "pairwise_sum.inputs.arrays.8.bin",
+    "dtype": "float64",
+    "shape": [
+     17
+    ]
+   },
+   {
+    "array": "pairwise_sum.inputs.arrays.9.bin",
+    "dtype": "float64",
+    "shape": [
+     127
+    ]
+   },
+   {
+    "array": "pairwise_sum.inputs.arrays.10.bin",
+    "dtype": "float64",
+    "shape": [
+     128
+    ]
+   },
+   {
+    "array": "pairwise_sum.inputs.arrays.11.bin",
+    "dtype": "float64",
+    "shape": [
+     129
+    ]
+   },
+   {
+    "array": "pairwise_sum.inputs.arrays.12.bin",
+    "dtype": "float64",
+    "shape": [
+     136
+    ]
+   },
+   {
+    "array": "pairwise_sum.inputs.arrays.13.bin",
+    "dtype": "float64",
+    "shape": [
+     255
+    ]
+   },
+   {
+    "array": "pairwise_sum.inputs.arrays.14.bin",
+    "dtype": "float64",
+    "shape": [
+     256
+    ]
+   },
+   {
+    "array": "pairwise_sum.inputs.arrays.15.bin",
+    "dtype": "float64",
+    "shape": [
+     257
+    ]
+   },
+   {
+    "array": "pairwise_sum.inputs.arrays.16.bin",
+    "dtype": "float64",
+    "shape": [
+     1000
+    ]
+   },
+   {
+    "array": "pairwise_sum.inputs.arrays.17.bin",
+    "dtype": "float64",
+    "shape": [
+     1031
+    ]
+   },
+   {
+    "array": "pairwise_sum.inputs.arrays.18.bin",
+    "dtype": "float64",
+    "shape": [
+     4096
+    ]
+   },
+   {
+    "array": "pairwise_sum.inputs.arrays.19.bin",
+    "dtype": "float64",
+    "shape": [
+     8193
+    ]
+   },
+   {
+    "array": "pairwise_sum.inputs.arrays.20.bin",
+    "dtype": "float64",
+    "shape": [
+     20011
+    ]
+   },
+   {
+    "array": "pairwise_sum.inputs.arrays.21.bin",
+    "dtype": "float64",
+    "shape": [
+     5
+    ]
+   },
+   {
+    "array": "pairwise_sum.inputs.arrays.22.bin",
+    "dtype": "float64",
+    "shape": [
+     200
+    ]
+   }
+  ]
+ },
+ "inputs_after": {},
+ "output": {
+  "sums": {
+   "array": "pairwise_sum.output.sums.bin",
+   "dtype": "float64",
+   "shape": [
+    23
+   ]
+  }
+ }
+}

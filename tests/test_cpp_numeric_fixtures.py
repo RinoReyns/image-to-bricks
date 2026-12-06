@@ -1,0 +1,70 @@
+"""cpp/tools/parity/numeric_fixtures.py: the seeded arrays of the numpy replicas (parity_data/numeric), checked against
+the committed files and against numpy itself (no mesh library needed)."""
+
+import json
+import os
+import sys
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import support
+from numpy.typing import NDArray
+
+support.stub_mesh_libraries()
+sys.path.insert(0, os.path.join(support.PROJECT_DIR, "cpp", "tools"))
+
+from parity.fixture_compare import describe_stale_fixtures
+from parity.numeric_fixtures import FIXTURE_MAKERS, NUMERIC_FOLDER_NAME, write_numeric_fixtures
+from parity.stage_encoding import MAX_FIXTURE_FILE_BYTES
+
+COMMITTED_PARITY_DATA = Path(support.PROJECT_DIR) / "cpp" / "tests" / "parity_data"
+
+
+def _write_fresh(prefix: str) -> Path:
+    return write_numeric_fixtures(Path(support.make_temp_dir(prefix)))
+
+
+def _read_record(folder: Path, function_file: str) -> dict[str, Any]:
+    record: dict[str, Any] = json.loads((folder / f"{function_file}.json").read_text(encoding="utf-8"))
+    return record
+
+
+def _read_array(folder: Path, entry: dict[str, Any]) -> NDArray[Any]:
+    raw = np.fromfile(folder / entry["array"], dtype=np.dtype(entry["dtype"]).newbyteorder("<"))
+    return raw.reshape(entry["shape"])
+
+
+def test_committed_fixtures_are_what_the_tool_writes() -> None:
+    fresh = _write_fresh("numeric_fresh")
+    committed = COMMITTED_PARITY_DATA / NUMERIC_FOLDER_NAME
+    assert describe_stale_fixtures(committed, fresh) == [], (
+        "cpp/tests/parity_data/numeric is out of date: run python cpp/tools/parity/make_stage_fixtures.py"
+    )
+
+
+def test_two_runs_write_the_same_bytes() -> None:
+    assert describe_stale_fixtures(_write_fresh("numeric_first"), _write_fresh("numeric_second")) == []
+
+
+def test_every_function_has_a_stage_file_with_lf_line_ends_and_files_under_the_size_limit() -> None:
+    folder = _write_fresh("numeric_files")
+    for function_file in FIXTURE_MAKERS:
+        record = _read_record(folder, function_file)
+        assert list(record) == ["function", "inputs", "inputs_after", "output"]
+        assert record["inputs_after"] == {}
+        assert b"\r" not in (folder / f"{function_file}.json").read_bytes()
+    assert all(path.stat().st_size <= MAX_FIXTURE_FILE_BYTES for path in folder.iterdir())
+
+
+def test_the_recorded_sums_are_numpys_sums_of_the_recorded_arrays() -> None:
+    folder = _write_fresh("numeric_sums")
+    record = _read_record(folder, "pairwise_sum")
+    sums = _read_array(folder, record["output"]["sums"])
+    arrays = [_read_array(folder, entry) for entry in record["inputs"]["arrays"]]
+    assert [array.size for array in arrays][:3] == [0, 1, 2]
+    assert sums.tobytes() == np.array([np.sum(array) for array in arrays]).tobytes()
+
+
+if __name__ == "__main__":
+    support.run_tests(globals())

@@ -41,6 +41,21 @@ TEST(Grid3D, APositionOutsideTheGridIsRejectedOnEveryAxis) {
     EXPECT_THROW(static_cast<void>(grid.at({.z = 0, .y = 0, .x = 3})), itb::Error);
 }
 
+TEST(Grid3D, APlaceInCOrderIsUnravelledIntoLayerRowAndColumn) {
+    const Grid3D<int> grid = make_counting_grid();
+    for (const int value : grid.values()) {
+        const itb::GridIndex index = itb::unravel_index(static_cast<std::size_t>(value), SHAPE);
+        EXPECT_EQ(grid.at(index), value);
+    }
+}
+
+TEST(Grid3D, TheLastPlaceIsTheLastLayerRowAndColumn) {
+    const itb::GridIndex last = itb::unravel_index(11, SHAPE);
+    EXPECT_EQ(last.z, 1U);
+    EXPECT_EQ(last.y, 1U);
+    EXPECT_EQ(last.x, 2U);
+}
+
 TEST(Grid3D, AWrongNumberOfValuesIsRejected) {
     EXPECT_THROW((Grid3D<int>{SHAPE, std::vector<int>(11)}), itb::Error);
 }
