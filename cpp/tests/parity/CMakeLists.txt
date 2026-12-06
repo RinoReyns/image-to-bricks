@@ -1,7 +1,15 @@
 # The parity tests: the C++ code against the stage fixtures recorded from the Python pipeline (PLAN.md 4.1).
 itb_add_test(
     itb_parity_tests
-    SOURCES fixture.cpp fixture_test.cpp fixture_data_test.cpp model_fixture_test.cpp
+    SOURCES
+        fixture.cpp
+        fixture_test.cpp
+        fixture_data_test.cpp
+        metric.cpp
+        metric_test.cpp
+        model_fixture_test.cpp
+        options_fixture_test.cpp
+        options_json.cpp
     DEPENDS itb::core itb::json
 )
 target_include_directories(itb_parity_tests PRIVATE "${PROJECT_SOURCE_DIR}/tests")
