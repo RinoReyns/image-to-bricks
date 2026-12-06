@@ -6,7 +6,7 @@ Plan and rules: `PLAN.md`. This file records what exists and which versions are 
 
 | Module (target) | Folder | Python source | Contents |
 |---|---|---|---|
-| `itb::core` | `cpp/src/core`, `cpp/include/itb/core` | `consts.py`, `model.py` (part) | units and the colour palette, `Grid3D<T>` (indexed [z, y, x]), `itb::Error`, `PlacedBrick` / `Accent` / `LegoModel` and their JSON text |
+| `itb::core` | `cpp/src/core`, `cpp/include/itb/core` | `consts.py`, `model.py` (part), `options.py` | units and the colour palette, `Grid3D<T>` (indexed [z, y, x]), `itb::Error`, `PlacedBrick` / `Accent` / `LegoModel` and their JSON text, the build options (`options.hpp`, header only) |
 | `itb::mesh` | `cpp/src/mesh`, `cpp/include/itb/mesh` | `mesh/loading.py` (part) | GLB loading, bounding box |
 | `itb::cli` | `cpp/apps/itb`, `cpp/include/itb/cli` | `cli.py` (part) | the code of the program `itb` |
 
@@ -78,6 +78,7 @@ No instructions are written.
 | `<function>.json` (`<function>_2.json` for a second call) | `function`, `inputs` (every parameter, defaults included, before the call), `inputs_after` (only those the call changed in place), `output` |
 | `<function>.<path>.bin` | one numpy array, raw, little-endian, C order; the JSON entry `{"array", "dtype", "shape"}` names it |
 | `build_model.model.json` | the final model of the stage `build_model` as a model file (see "Model file"); not a stage file: the C++ tests that list stage files skip names ending in `.model.json` |
+| `option_defaults.json` (in `parity_data`, next to the case folders) | the defaults of the build options (see "Build options"); written by `option_defaults.py` |
 
 An array equal to an earlier one of the same case is stored once, under the earlier name. The JSON forms of dicts,
 slices, meshes and the stock are listed at the top of `cpp/tools/parity/stage_encoding.py`. Folders of the recording
@@ -91,13 +92,60 @@ python cpp/tools/parity/make_stage_fixtures.py
 python cpp/tools/parity/make_stage_fixtures.py --check
 ```
 
-`--check` compares every `.json` and `.bin` file byte for byte, so a stale model file fails it like a stale stage.
+`--check` compares every `.json` and `.bin` file byte for byte, so a stale model file or a stale `option_defaults.json`
+fails it like a stale stage.
 
 The C++ parity tests (program `itb_parity_tests`, `cpp/tests/parity/`) read them with `itb::parity::Fixture`
 (`fixture.hpp`): scalars, lists and options as nlohmann/json values from `inputs()`, `inputs_after()` and `output()`;
 arrays with `read_grid` (3 dimensions, `Grid3D<T>`), `read_vector`, `read_rows` (N x width) or `read_array` (any
 shape). Element types: `std::uint8_t` (dtypes `uint8` and `bool`), `std::int64_t`, `double`. A dtype, shape or file
 size that does not fit is an `itb::Error` that starts with the path.
+
+## Build options
+
+`itb/core/options.hpp` (header only) has every option group of `image_to_bricks/options.py` as a struct with the Python
+names and defaults: `VoxelOptions`, `ColourOptions`, `ShapeOptions`, `PackingOptions`, `RepairOptions`, `BaseOptions`,
+`OutputOptions`, collected in `BuildOptions`, plus the records they hold (`Box` of `CellRange`s, `AccentOption`, `Paint`,
+`BaseZone`, `FrontOval`, `LayoutPiece`, `LayeredBaseOptions`). Floats are `double`, `None` is `std::optional`, a Python
+dict is a vector of pairs in insertion order (`ColourAlias`). The Python `Accent` is `AccentOption`, because `itb::Accent`
+is the placed accent of the model. Defaults that are not 0, 1 or false are named constants (`DEFAULT_...`). Functions
+take `const BuildOptions&` or one group. `scale_boxes` (`--boxes-for-studs`) comes with P8.1.
+
+Two tests keep the defaults equal (tolerance 0). `cpp/tools/parity/option_defaults.py` writes
+`cpp/tests/parity_data/option_defaults.json`: `build_options` is `BuildOptions()` in the JSON form of the stage fixtures
+(the same form as the `options` value of the stage `build_model`), `layered_base_options` is
+`LayeredBaseOptions(hidden_layers=0)`, whose defaults `BuildOptions()` never reaches. `make_stage_fixtures.py` records the
+file, so `--check` finds a stale one. The C++ test `OptionDefaults.EveryDefaultIsTheValuePythonHas` writes `BuildOptions{}`
+in the same form (`tests/parity/options_json.*`, one field list for reading and writing) and counts the differing
+values; the test `OptionsFixture.TheRobotOptionsAreTheDefaultsPlusTheCasesOwnSettings` reads the options of the stage
+fixture `robot/build_model.json` and compares them with the defaults plus the settings of the case's command line
+(written out in the test). A change of an option in Python: record the fixtures again, then change `options.hpp` and the
+field list in `options_json.cpp`.
+
+## Parity metrics
+
+A parity test prints every metric as one line of its output (`cpp/tests/parity/metric.hpp`, `print_metric_line`):
+
+```
+PARITY|<phase>|<case>|<what>|<metric>|<value>|<tolerance>
+```
+
+Seven fields separated by `|`; the text fields hold no `|` or line end. `phase` is the phase of PLAN.md 4.2.1 (`P2 options`),
+`case` the golden case or `-`, `what` what is compared, `metric` what is counted or measured (`values differing`). `value`
+and `tolerance` are numbers in the shortest exact form (`0`, `2.5e-10`); the metric is within its tolerance when the value
+is at most the tolerance. A tolerance of `info` is reported only. Example:
+`PARITY|P2 options|robot|options of build_model|values differing|0|0`.
+
+ctest keeps the output of every test in `<build folder>/Testing/Temporary/LastTest.log`. After the tests ran:
+
+```
+python cpp/tools/parity/report.py cpp/build/<preset>
+```
+
+writes the table `cpp/build/<preset>/parity_report.md` (phase, case, what, metric, value, tolerance, result `ok` / `FAIL` /
+`info`, and the totals) for the gate messages. `--log FILE` reads another log, such as one saved from CI. Exit code 0:
+every metric within its tolerance; 1: one outside; 2: no log, no metric line or a malformed line. The tests of the format
+are `ParityMetric.*` (C++, `metric_test.cpp`) and `tests/test_cpp_parity_report.py`; both use the same sample line.
 
 ## Build
 

@@ -53,6 +53,9 @@ FUNCTION-STYLE TESTS (need the real trimesh; helpers in tests/support.py)
   python tests/test_cpp_stage_fixtures.py    cpp/tools/parity: fixture format, recording wrappers, stale fixtures
   python tests/test_cpp_model_json.py       cpp/tools/parity: the model file of the C++ port and compare_builds.py (the final
                                             models of the golden fixtures give the golden fingerprints)
+  python tests/test_cpp_option_defaults.py  cpp/tools/parity: the defaults of the build options as a fixture (committed file up to date,
+                                            every field present, JSON form)
+  python tests/test_cpp_parity_report.py    cpp/tools/parity/report.py: the PARITY metric lines of the C++ tests become one table
   python tests/test_cpp_source_rules.py     cpp/tools/check_source_rules.py: file length, NOLINT reasons, standard random
                                             numbers, unordered containers, fast-math flags; the project's cpp/ is clean
 
