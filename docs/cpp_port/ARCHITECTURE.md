@@ -6,7 +6,7 @@ Plan and rules: `PLAN.md`. This file records what exists and which versions are 
 
 | Module (target) | Folder | Python source | Contents |
 |---|---|---|---|
-| `itb::core` | `cpp/src/core`, `cpp/include/itb/core` | `consts.py` | units and the colour palette, `Grid3D<T>` (indexed [z, y, x]), `itb::Error` |
+| `itb::core` | `cpp/src/core`, `cpp/include/itb/core` | `consts.py`, `model.py` (part) | units and the colour palette, `Grid3D<T>` (indexed [z, y, x]), `itb::Error`, `PlacedBrick` / `Accent` / `LegoModel` and their JSON text |
 | `itb::mesh` | `cpp/src/mesh`, `cpp/include/itb/mesh` | `mesh/loading.py` (part) | GLB loading, bounding box |
 | `itb::cli` | `cpp/apps/itb`, `cpp/include/itb/cli` | `cli.py` (part) | the code of the program `itb` |
 
@@ -37,7 +37,26 @@ the Python tests) and `ITB_PARITY_DATA_DIR` (the parity fixtures).
 | Android | `/data/local/tmp/itb_tests/data` and `.../itb_tests/parity_data` (set by the presets) | `run_android_tests.py` copies the files of `TEST_DATA_FILE_NAMES` and the whole folder `parity_data` with `adb push` |
 | iOS simulator | the folders of the checkout | nothing to copy: the simulator shares the Mac's file system |
 
-A test that reads a new file of `tests/fixtures/public` needs its name in `TEST_DATA_FILE_NAMES`.
+A test that reads a new file of `tests/fixtures/public` needs its name in `TEST_DATA_FILE_NAMES` (now `robot.glb` and
+`model_json_example.json`).
+
+## Model file
+
+`itb::LegoModel` (`itb/core/model.hpp`) has the fields of the Python `LegoModel`: `grid` (`Grid3D<std::uint8_t>`,
+[z, y, x]), `bricks` (`PlacedBrick`: x, y, z, w, d, `h_plates`, `colour`, `notch`), `base_layers`, `base_colour`,
+`base_margin`, `accents` and `front`. `model_to_json_text` / `parse_model_json_text` (`itb/core/model_json.hpp`) write and
+read it as JSON text; the keys are those of the Python fields (the colour is "color"), in alphabetical order, one space
+of indentation, a final newline. The grid is a list of layers of rows of "0" and "1" characters; "grid_shape" is
+[layers, rows, columns]; an accent is the list [z, y, x, text]; `format_version` is 1.
+
+`cpp/tools/parity/model_json.py` writes the same bytes from a Python model and reads the file back into one;
+`cpp/tools/parity/compare_builds.py MODEL.json --case robot` compares it with `tests/fixtures/public/<case>.expected_*`
+(fingerprint and inventory CSV; the stock report joins when the C++ build has a stock). The example file
+`tests/fixtures/public/model_json_example.json` pins the format: the Python test checks that the helper writes it, and
+the C++ test reads it and writes it back byte for byte. After a change of the format, run
+`python tests/test_cpp_model_json.py --update-example` and change the C++ side to match.
+
+The option `--save-model-json` of `itb` comes with the first step that builds a model (P8.1).
 
 ## Parity fixtures
 
@@ -140,11 +159,11 @@ fails, the fixtures recorded on the runner are attached to the run as the artifa
 | `format and source rules` | the pre-commit hooks `clang-format`, `gersemi`, `cpp-source-rules` with the pinned tools |
 | `linux-tidy` | preset `linux-tidy` with the pinned clang-tidy: build (all findings) and tests |
 | `linux-sanitize` | preset `linux-sanitize`: Clang, ASan + UBSan, every finding fails the test |
-| `linux-coverage` | preset `linux-coverage`, tests, then the target `coverage`: gcovr, lines >= 90 %, branches >= 75 % |
+| `linux-coverage` | preset `linux-coverage`, tests, then the target `coverage`: gcovr without exception branches (`--exclude-throw-branches`), lines >= 90 %, branches >= 75 % |
 | `doxygen` | `doxygen Doxyfile` in `cpp/`: undocumented declarations, parameters or return values are errors |
 
 gcovr and Doxygen come from the runner's Ubuntu packages (apt), so their versions change only with the runner image.
-Coverage counts `cpp/src` and `cpp/include`; branches include the ones the compiler adds for exceptions.
+Coverage counts `cpp/src` and `cpp/include`; the branches the compiler adds for exceptions are not counted.
 
 `cpp_android.yml` (on `ubuntu-24.04`, NDK r30 from the runner image, installed with `sdkmanager` if missing):
 
@@ -224,7 +243,7 @@ The tools come from `requirements-dev.txt`. `requirements-dev.txt` is compiled o
 | iOS deployment target | 16.3 (`CMAKE_OSX_DEPLOYMENT_TARGET` of the presets) |
 | googletest | v1.18.0 (submodule) |
 | cgltf | v1.15 (submodule) |
-| nlohmann/json | v3.12.0 (submodule, shallow; single header; so far used by the tests only) |
+| nlohmann/json | v3.12.0 (submodule, shallow; single header; `itb::core` writes and reads the model file with it, the tests read the fixtures with it) |
 | clang-format (PyPI wheel) | 23.1.5 (`requirements-dev.in`) |
 | clang-tidy (PyPI wheel) | 23.1.6 (`requirements-dev.in`) |
 | gersemi | 0.29.2 (`requirements-dev.in`) |

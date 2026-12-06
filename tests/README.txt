@@ -51,6 +51,8 @@ FUNCTION-STYLE TESTS (need the real trimesh; helpers in tests/support.py)
                                             the placement check (and nothing without it)
   python tests/test_golden_builds.py        see GOLDEN BUILDS above
   python tests/test_cpp_stage_fixtures.py    cpp/tools/parity: fixture format, recording wrappers, stale fixtures
+  python tests/test_cpp_model_json.py       cpp/tools/parity: the model file of the C++ port and compare_builds.py (the final
+                                            models of the golden fixtures give the golden fingerprints)
   python tests/test_cpp_source_rules.py     cpp/tools/check_source_rules.py: file length, NOLINT reasons, standard random
                                             numbers, unordered containers, fast-math flags; the project's cpp/ is clean
 
