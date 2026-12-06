@@ -192,14 +192,14 @@ LegoModel parse_model_json_text(std::string_view text) {
     }
 }
 
-void to_json(Json& json, const PlacedBrick& brick) {
+void to_json(nlohmann::json& json, const PlacedBrick& brick) {
     json = Json::object();
     for (const BrickField& field : BRICK_FIELDS) {
         json[field.key] = brick.*field.member;
     }
 }
 
-void from_json(const Json& json, PlacedBrick& brick) {
+void from_json(const nlohmann::json& json, PlacedBrick& brick) {
     for (const BrickField& field : BRICK_FIELDS) {
         brick.*field.member = read_int(json, field.key);
     }
@@ -212,11 +212,11 @@ void from_json(const Json& json, PlacedBrick& brick) {
     }
 }
 
-void to_json(Json& json, const Accent& accent) {
+void to_json(nlohmann::json& json, const Accent& accent) {
     json = Json::array({accent.z, accent.y, accent.x, accent.text});
 }
 
-void from_json(const Json& json, Accent& accent) {
+void from_json(const nlohmann::json& json, Accent& accent) {
     if (!json.is_array() || json.size() != ACCENT_VALUE_COUNT) {
         reject("an accent must be the list [z, y, x, text]");
     }
