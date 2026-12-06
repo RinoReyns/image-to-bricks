@@ -13,6 +13,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "itb/core/grid.hpp"
@@ -37,11 +38,11 @@ struct GoldenCase {
     int base_layers;
 };
 
-constexpr std::array<GoldenCase, 3> GOLDEN_CASES{{
+constexpr auto GOLDEN_CASES = std::to_array<GoldenCase>({
     {.name = "robot", .brick_count = 315, .layers = 48, .rows = 12, .base_layers = 2},
     {.name = "frog", .brick_count = 572, .layers = 48, .rows = 15, .base_layers = 3},
     {.name = "bear", .brick_count = 557, .layers = 56, .rows = 15, .base_layers = 2},
-}};
+});
 
 constexpr std::size_t GOLDEN_COLUMNS = 17;
 
@@ -128,7 +129,7 @@ void expect_base_and_front(const GoldenCase& golden) {
 void expect_exact_cover(const GoldenCase& golden) {
     const LegoModel model = read_final_model(golden.name);
     EXPECT_TRUE(std::ranges::equal(count_covering_pieces(model), model.grid.values(),
-                                   [](int count, std::uint8_t is_filled) { return count == is_filled; }))
+                                   [](int count, std::uint8_t is_filled) { return std::cmp_equal(count, is_filled); }))
         << golden.name;
 }
 
