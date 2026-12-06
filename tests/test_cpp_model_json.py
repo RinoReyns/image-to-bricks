@@ -9,6 +9,7 @@ the final models recorded in cpp/tests/parity_data (no mesh library needed).
 import dataclasses
 import json
 import os
+import shutil
 import sys
 from pathlib import Path
 
@@ -19,6 +20,7 @@ sys.path.insert(0, os.path.join(support.PROJECT_DIR, "cpp", "tools"))
 
 from parity.compare_builds import EXIT_DIFFERENT, EXIT_EQUAL, EXIT_UNREADABLE, compare_model_with_case, main
 from parity.model_json import model_from_json_text, model_to_json_text
+from parity.stage_model import BUILD_MODEL_FIXTURE_NAME, MODEL_FILE_NAME, load_final_model, write_final_model_file
 
 from image_to_bricks.model import LegoModel, PlacedBrick
 
@@ -43,19 +45,7 @@ def make_example_model() -> LegoModel:
 
 def load_model_from_stage_fixture(case_name: str) -> LegoModel:
     """The final model that the Python pipeline recorded for a golden case (stage build_model)."""
-    case_dir = PARITY_DATA_DIR / case_name
-    output = json.loads((case_dir / "build_model.json").read_text(encoding="utf-8"))["output"]
-    entry = output["grid"]
-    cells = np.frombuffer((case_dir / entry["array"]).read_bytes(), np.dtype(entry["dtype"]))
-    return LegoModel(
-        grid=cells.reshape(entry["shape"]).astype(bool),
-        bricks=[PlacedBrick(**brick) for brick in output["bricks"]],
-        base_layers=output["base_layers"],
-        base_color=output["base_color"],
-        base_margin=output["base_margin"],
-        accents=[tuple(accent) for accent in output["accents"]],
-        front=output["front"],
-    )
+    return load_final_model(PARITY_DATA_DIR / case_name)
 
 
 def test_example_file_is_what_the_writer_writes() -> None:
@@ -116,6 +106,49 @@ def test_final_models_of_the_golden_cases_keep_their_fingerprint_through_the_mod
         model = load_model_from_stage_fixture(case_name)
         read_back = model_from_json_text(model_to_json_text(model))
         assert support.fingerprint_model(read_back) == support.fingerprint_model(model), case_name
+
+
+def test_committed_model_files_are_what_the_writer_writes_for_the_recorded_models() -> None:
+    for case_name in GOLDEN_CASE_NAMES:
+        committed = (PARITY_DATA_DIR / case_name / MODEL_FILE_NAME).read_bytes()
+        assert committed == model_to_json_text(load_model_from_stage_fixture(case_name)).encode("utf-8"), (
+            f"{case_name}/{MODEL_FILE_NAME} is stale: run python cpp/tools/parity/make_stage_fixtures.py"
+        )
+
+
+def test_committed_model_files_have_the_golden_fingerprint() -> None:
+    for case_name in GOLDEN_CASE_NAMES:
+        model = model_from_json_text((PARITY_DATA_DIR / case_name / MODEL_FILE_NAME).read_text(encoding="utf-8"))
+        problems = compare_model_with_case(model, case_name, Path(support.PUBLIC_FIXTURES_DIR))
+        assert problems == [], f"{case_name}: {problems}"
+
+
+def _copy_stage_fixture_of_robot() -> Path:
+    case_dir = Path(support.make_temp_dir("stage_model")) / "robot"
+    case_dir.mkdir()
+    source_dir = PARITY_DATA_DIR / "robot"
+    shutil.copy(source_dir / BUILD_MODEL_FIXTURE_NAME, case_dir)
+    entry = json.loads((source_dir / BUILD_MODEL_FIXTURE_NAME).read_text(encoding="utf-8"))["output"]["grid"]
+    shutil.copy(source_dir / entry["array"], case_dir)
+    return case_dir
+
+
+def test_model_file_is_written_next_to_the_stage_with_lf_line_ends_and_one_final_newline() -> None:
+    case_dir = _copy_stage_fixture_of_robot()
+    path = write_final_model_file(case_dir)
+    content = path.read_bytes()
+    assert path == case_dir / MODEL_FILE_NAME
+    assert content == (PARITY_DATA_DIR / "robot" / MODEL_FILE_NAME).read_bytes()
+    assert b"\r" not in content
+    assert content.endswith(b"}\n")
+    assert not content.endswith(b"\n\n")
+
+
+def test_model_file_follows_the_stage_it_is_written_from() -> None:
+    case_dir = _copy_stage_fixture_of_robot()
+    stage_path = case_dir / BUILD_MODEL_FIXTURE_NAME
+    stage_path.write_text(stage_path.read_text(encoding="utf-8").replace('"base_margin": ', '"base_margin": 1', 1))
+    assert write_final_model_file(case_dir).read_bytes() != (PARITY_DATA_DIR / "robot" / MODEL_FILE_NAME).read_bytes()
 
 
 def test_a_moved_piece_is_reported_as_a_different_fingerprint() -> None:

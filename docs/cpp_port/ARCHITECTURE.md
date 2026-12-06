@@ -56,6 +56,14 @@ of indentation, a final newline. The grid is a list of layers of rows of "0" and
 the C++ test reads it and writes it back byte for byte. After a change of the format, run
 `python tests/test_cpp_model_json.py --update-example` and change the C++ side to match.
 
+The final model of every golden case is also committed as a model file, `cpp/tests/parity_data/<case>/build_model.model.json`
+(P1.4): `make_stage_fixtures.py` writes it with `model_json.py` from the recorded stage `build_model`, through the shared
+helpers in `cpp/tools/parity/stage_model.py`. The C++ parity test `ModelFixture.EveryGoldenModelIsWrittenAsTheModelFilePythonWrote`
+writes the same model with `model_to_json_text` and compares the two texts byte for byte (the file is read in binary
+mode). Until P8.2 compares real builds, this keeps the claim of Gate P1 (C++ writes what Python writes, and Python
+reads it back to the golden fingerprint) checked in CI on all five platforms. The files have LF line ends on every
+OS (`.gitattributes`: `* text=auto eol=lf`).
+
 The option `--save-model-json` of `itb` comes with the first step that builds a model (P8.1).
 
 ## Parity fixtures
@@ -69,6 +77,7 @@ No instructions are written.
 |---|---|
 | `<function>.json` (`<function>_2.json` for a second call) | `function`, `inputs` (every parameter, defaults included, before the call), `inputs_after` (only those the call changed in place), `output` |
 | `<function>.<path>.bin` | one numpy array, raw, little-endian, C order; the JSON entry `{"array", "dtype", "shape"}` names it |
+| `build_model.model.json` | the final model of the stage `build_model` as a model file (see "Model file"); not a stage file: the C++ tests that list stage files skip names ending in `.model.json` |
 
 An array equal to an earlier one of the same case is stored once, under the earlier name. The JSON forms of dicts,
 slices, meshes and the stock are listed at the top of `cpp/tools/parity/stage_encoding.py`. Folders of the recording
@@ -81,6 +90,8 @@ After a change of the Python pipeline, of a golden case or of a pinned library, 
 python cpp/tools/parity/make_stage_fixtures.py
 python cpp/tools/parity/make_stage_fixtures.py --check
 ```
+
+`--check` compares every `.json` and `.bin` file byte for byte, so a stale model file fails it like a stale stage.
 
 The C++ parity tests (program `itb_parity_tests`, `cpp/tests/parity/`) read them with `itb::parity::Fixture`
 (`fixture.hpp`): scalars, lists and options as nlohmann/json values from `inputs()`, `inputs_after()` and `output()`;
