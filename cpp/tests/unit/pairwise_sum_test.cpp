@@ -60,6 +60,7 @@ TEST(PairwiseSum, NestedSplitsGiveTheExactSumOfSmallIntegers) {
     constexpr std::size_t VALUE_COUNT = 5000;  // splits three levels deep
     constexpr std::size_t CYCLE = 7;           // the values 0, 1, ..., 6 again and again
     std::vector<double> values;
+    values.reserve(VALUE_COUNT);
     for (std::size_t index = 0; index < VALUE_COUNT; ++index) {
         values.push_back(static_cast<double>(index % CYCLE));
     }

@@ -45,8 +45,10 @@ std::size_t count_not_bit_identical(const std::vector<double>& expected, const s
 
 TEST(NumericFixture, PairwiseSumIsNumpysSumBitForBit) {
     const Fixture fixture = read_numeric_fixture("pairwise_sum");
+    const Json& arrays = fixture.inputs().at("arrays");
     std::vector<double> sums;
-    for (const Json& entry : fixture.inputs().at("arrays")) {
+    sums.reserve(arrays.size());
+    for (const Json& entry : arrays) {
         sums.push_back(itb::numeric::pairwise_sum(fixture.read_vector<double>(entry)));
     }
     const std::size_t differing =

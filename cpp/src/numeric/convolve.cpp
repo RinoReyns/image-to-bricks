@@ -38,6 +38,7 @@ Offset centre_minus(std::size_t size, std::size_t index) {
 std::vector<WeightTap> list_taps(const Grid3D<std::int32_t>& weights) {
     const GridShape& shape = weights.shape();
     std::vector<WeightTap> taps;
+    taps.reserve(weights.values().size());
     for (std::size_t place = 0; place < weights.values().size(); ++place) {
         const GridIndex index = unravel_index(place, shape);
         taps.push_back({
