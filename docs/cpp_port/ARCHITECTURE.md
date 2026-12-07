@@ -4,11 +4,40 @@ Plan and rules: `PLAN.md`. This file records what exists and which versions are 
 
 ## Modules
 
+What exists now, from the Python reference to the platforms CI runs on. Every step that adds, removes or renames a
+module, a test program or a platform updates this diagram and the table below (PLAN.md 2.5).
+
+```mermaid
+flowchart TB
+    python["Python package<br/>the reference"] --> tools["Parity tools<br/>recorder, report.py"]
+    tools --> fixtures["Parity fixtures<br/>stages, numeric, golden models"]
+    subgraph lib["C++ library itb (cpp/, C++20)"]
+        direction LR
+        core["core<br/>options, consts, grid<br/>model + model file<br/>stock CSV loading"]
+        mesh["mesh<br/>GLB loading (cgltf)"]
+        numeric["numeric<br/>floor division, pairwise sum<br/>unique, bincount, convolve<br/>label, dilate, erode, fill<br/>EDT indices"]
+    end
+    lib --> cli["itb command<br/>loads a GLB"]
+    lib --> unit["Unit tests<br/>synthetic data"]
+    lib --> parity["Parity tests<br/>Python vs C++, 0 differing"]
+    fixtures -.-> parity
+    subgraph ci["CI on every PR, plus tidy, sanitizers, coverage, Doxygen"]
+        direction LR
+        windows["Windows<br/>MSVC"]
+        linux["Linux<br/>gcc, clang"]
+        macos["macOS<br/>Intel"]
+        android["Android<br/>emulator"]
+        ios["iOS<br/>simulator"]
+    end
+    unit --> ci
+    parity --> ci
+```
+
 | Module (target) | Folder | Python source | Contents |
 |---|---|---|---|
 | `itb::core` | `cpp/src/core`, `cpp/include/itb/core` | `consts.py`, `model.py` (part), `options.py`, `stock.py` (part) | units and the colour palette, `Grid3D<T>` (indexed [z, y, x]), `itb::Error`, `PlacedBrick` / `Accent` / `LegoModel` and their JSON text, the build options (`options.hpp`, header only), the CSV reader and the stock loader (`csv_reader`, `stock`, `ordered_counter.hpp`) |
 | `itb::mesh` | `cpp/src/mesh`, `cpp/include/itb/mesh` | `mesh/loading.py` (part) | GLB loading, bounding box |
-| `itb::numeric` | `cpp/src/numeric`, `cpp/include/itb/numeric` | numpy / scipy as the package calls them | identical results: `floor_div` / `floor_mod`, `pairwise_sum`, `count_values` / `bincount`, `convolve` (see "Numeric replicas") |
+| `itb::numeric` | `cpp/src/numeric`, `cpp/include/itb/numeric` | numpy / scipy as the package calls them | identical results: `floor_div` / `floor_mod`, `pairwise_sum`, `count_values` / `bincount`, `convolve`, `label`, `binary_dilation` / `binary_erosion` / `binary_fill_holes`, `distance_transform_edt_indices` (see "Numeric replicas") |
 | `itb::cli` | `cpp/apps/itb`, `cpp/include/itb/cli` | `cli.py` (part) | the code of the program `itb` |
 
 `core` is a folder, not a namespace: its content mirrors modules at the top of the Python package, so it lives in
