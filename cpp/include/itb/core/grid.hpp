@@ -37,6 +37,12 @@ struct GridIndex {
     std::size_t z;  ///< layer, 0 is the lowest
     std::size_t y;  ///< row
     std::size_t x;  ///< column
+
+    /// Compares two positions axis by axis.
+    /// @param left first position.
+    /// @param right second position.
+    /// @return true when all three coordinates are equal.
+    friend bool operator==(const GridIndex& left, const GridIndex& right) = default;
 };
 
 /// The cell at a place in C order (x runs fastest), as numpy's unravel_index.

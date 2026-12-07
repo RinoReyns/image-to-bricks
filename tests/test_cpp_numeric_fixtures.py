@@ -82,5 +82,31 @@ def test_the_recorded_regions_are_scipys_labels_of_the_recorded_masks() -> None:
         assert _read_array(folder, result["labels"]).tobytes() == labels.astype(np.int32).tobytes()
 
 
+MIN_TIED_CELL_SHARE = 0.25  # the EDT masks exist for their ties: at least this share of mask cells has 2+ nearest
+
+
+def _count_tied_cells(mask: NDArray[np.bool_]) -> int:
+    """Cells of the mask with two or more equally near cells outside it (brute force over integer squared distances)."""
+    outside, inside = np.argwhere(~mask), np.argwhere(mask)
+    squared_distances = ((inside[:, None, :] - outside[None, :, :]) ** 2).sum(axis=-1)
+    nearest_counts = (squared_distances == squared_distances.min(axis=1, keepdims=True)).sum(axis=1)
+    return int((nearest_counts > 1).sum())
+
+
+def test_the_recorded_nearest_cells_are_scipys_edt_indices_of_the_recorded_masks() -> None:
+    folder = _write_fresh("numeric_edt")
+    record = _read_record(folder, "distance_transform_edt")
+    masks = [_read_array(folder, entry) for entry in record["inputs"]["masks"]]
+    indices = [_read_array(folder, entry) for entry in record["output"]["indices"]]
+    assert len(masks) == len(indices) > 0
+    assert {mask.ndim for mask in masks} == {3}
+    assert all(not mask.all() for mask in masks)
+    for mask, recorded in zip(masks, indices, strict=True):
+        _, expected = ndimage.distance_transform_edt(mask, return_indices=True)
+        assert recorded.tobytes() == expected.astype(np.int32).tobytes()
+    mask_cell_count = sum(int(mask.sum()) for mask in masks)
+    assert sum(_count_tied_cells(mask) for mask in masks) >= MIN_TIED_CELL_SHARE * mask_cell_count
+
+
 if __name__ == "__main__":
     support.run_tests(globals())

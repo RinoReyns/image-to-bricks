@@ -193,7 +193,13 @@ one layer, which also keeps a 3D call within each layer):
 | `label` (`label.hpp`) | `ndimage.label(mask, structure)` | exact copy of the numbering: scipy numbers the regions in the order of their first cell in C order; C++ scans in C order and floods each new region (a list of cells to visit, no recursion). Default structure = `cross_structure_2d()` / `face_structure_3d()`. int32 labels and count |
 | `binary_dilation`, `binary_erosion`, `binary_fill_holes` (`morphology.hpp`) | `ndimage.binary_dilation(mask, structure)` (iterations 1), `ndimage.binary_erosion(mask, structure, iterations, border_value=0)`, `ndimage.binary_fill_holes(mask)` (2D, and 3D through trimesh `VoxelGrid.fill()`) | helpers: any cell / every cell at a structure offset in the mask (outside the grid = not in the mask); erosion repeated `iterations` (>= 1) times; fill = mask plus every region of the cells outside the mask (`label` with the structure) that has no neighbour outside the grid |
 
-Next: `distance_transform_edt` with indices (P2.3c), `gaussian_filter` (P2.3d). `itb::unravel_index` (`grid.hpp`) gives
+P2.3c:
+
+| C++ | Python | Notes |
+|---|---|---|
+| `distance_transform_edt_indices` (`distance_transform.hpp`) | `ndimage.distance_transform_edt(mask, return_indices=True)` (3D, no `sampling`; the package drops the distances) | exact copy of scipy 1.18.1 `_ComputeFT` / `_VoronoiFT` (`ni_morphology.c`): for every cell the nearest cell outside the mask (value 0), as a `Grid3D<GridIndex>` (`[z, y, x]` of the result = `indices[:, z, y, x]`). scipy's recursion over the axes is one pass along z, then y, then x over every line (a line reads and writes only its own cells), so C++ loops; the candidate test and the walk keep scipy's float expressions and tie rules (on a tie the earlier candidate stays; across axes that is not the first cell in C order). Distances are not computed. A mask without a cell outside it is an `itb::Error` (scipy returns -1 there; the package never calls it so). Exact while every axis has fewer than 2^17 cells |
+
+Next: `gaussian_filter` (P2.3d). `itb::unravel_index` (`grid.hpp`) gives
 the cell of a place in C order, `itb::ravel_index` the place of a cell.
 
 Parity (exact copies only): `cpp/tools/parity/numeric_fixtures.py` writes `cpp/tests/parity_data/numeric/<function>.json`
@@ -212,6 +218,13 @@ and ones in 3D), drawn as integers (shape, density 5-85 %, cells), 2D up to 32 x
 `calls` (`structure` name, `mask` bool), output `regions` (`labels` int32, `region_count`). 2D arrays are read as grids of
 one layer. Metric: `PARITY|P2 numeric|-|label of seeded random masks (2D and 3D, every structure the package
 passes)|elements differing|0|0` (cells with another region number, plus 1 per differing region count).
+
+`distance_transform_edt.json` (P2.3c, scipy 1.18.1): 36 3D masks drawn as integers, made for ties: 12 small (axes up to
+5 cells), 12 up to 12 cells per axis, 12 drawn up to 6 cells per axis and mirrored along every axis (sharing the middle
+plane or not); 5-97 % of the cells in the mask, at least one outside it. About half of the mask cells have two or more
+equally near cells. Inputs `masks` (bool), output `indices` (int32, shape (3, z, y, x)). Metric: `PARITY|P2 numeric|-|
+distance_transform_edt indices of seeded random and mirrored 3D masks (many ties)|elements differing|0|0` (elements of
+the indices arrays; all of them when the sizes differ).
 
 ## Parity metrics
 

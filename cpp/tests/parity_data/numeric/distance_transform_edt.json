@@ -1,0 +1,696 @@
+{
+ "function": "scipy.ndimage.distance_transform_edt",
+ "inputs": {
+  "masks": [
+   {
+    "array": "distance_transform_edt.inputs.masks.0.bin",
+    "dtype": "bool",
+    "shape": [
+     5,
+     2,
+     2
+    ]
+   },
+   {
+    "array": "distance_transform_edt.inputs.masks.1.bin",
+    "dtype": "bool",
+    "shape": [
+     5,
+     5,
+     2
+    ]
+   },
+   {
+    "array": "distance_transform_edt.inputs.masks.2.bin",
+    "dtype": "bool",
+    "shape": [
+     1,
+     5,
+     2
+    ]
+   },
+   {
+    "array": "distance_transform_edt.inputs.masks.3.bin",
+    "dtype": "bool",
+    "shape": [
+     3,
+     1,
+     4
+    ]
+   },
+   {
+    "array": "distance_transform_edt.inputs.masks.4.bin",
+    "dtype": "bool",
+    "shape": [
+     5,
+     5,
+     5
+    ]
+   },
+   {
+    "array": "distance_transform_edt.inputs.masks.5.bin",
+    "dtype": "bool",
+    "shape": [
+     2,
+     5,
+     4
+    ]
+   },
+   {
+    "array": "distance_transform_edt.inputs.masks.6.bin",
+    "dtype": "bool",
+    "shape": [
+     5,
+     3,
+     3
+    ]
+   },
+   {
+    "array": "distance_transform_edt.inputs.masks.7.bin",
+    "dtype": "bool",
+    "shape": [
+     2,
+     4,
+     1
+    ]
+   },
+   {
+    "array": "distance_transform_edt.inputs.masks.8.bin",
+    "dtype": "bool",
+    "shape": [
+     2,
+     1,
+     2
+    ]
+   },
+   {
+    "array": "distance_transform_edt.inputs.masks.9.bin",
+    "dtype": "bool",
+    "shape": [
+     5,
+     4,
+     4
+    ]
+   },
+   {
+    "array": "distance_transform_edt.inputs.masks.10.bin",
+    "dtype": "bool",
+    "shape": [
+     2,
+     1,
+     4
+    ]
+   },
+   {
+    "array": "distance_transform_edt.inputs.masks.11.bin",
+    "dtype": "bool",
+    "shape": [
+     1,
+     1,
+     2
+    ]
+   },
+   {
+    "array": "distance_transform_edt.inputs.masks.12.bin",
+    "dtype": "bool",
+    "shape": [
+     5,
+     1,
+     8
+    ]
+   },
+   {
+    "array": "distance_transform_edt.inputs.masks.13.bin",
+    "dtype": "bool",
+    "shape": [
+     2,
+     9,
+     8
+    ]
+   },
+   {
+    "array": "distance_transform_edt.inputs.masks.14.bin",
+    "dtype": "bool",
+    "shape": [
+     5,
+     12,
+     12
+    ]
+   },
+   {
+    "array": "distance_transform_edt.inputs.masks.15.bin",
+    "dtype": "bool",
+    "shape": [
+     9,
+     11,
+     12
+    ]
+   },
+   {
+    "array": "distance_transform_edt.inputs.masks.16.bin",
+    "dtype": "bool",
+    "shape": [
+     12,
+     5,
+     1
+    ]
+   },
+   {
+    "array": "distance_transform_edt.inputs.masks.17.bin",
+    "dtype": "bool",
+    "shape": [
+     1,
+     12,
+     5
+    ]
+   },
+   {
+    "array": "distance_transform_edt.inputs.masks.18.bin",
+    "dtype": "bool",
+    "shape": [
+     2,
+     7,
+     10
+    ]
+   },
+   {
+    "array": "distance_transform_edt.inputs.masks.19.bin",
+    "dtype": "bool",
+    "shape": [
+     9,
+     1,
+     4
+    ]
+   },
+   {
+    "array": "distance_transform_edt.inputs.masks.20.bin",
+    "dtype": "bool",
+    "shape": [
+     1,
+     7,
+     12
+    ]
+   },
+   {
+    "array": "distance_transform_edt.inputs.masks.21.bin",
+    "dtype": "bool",
+    "shape": [
+     2,
+     3,
+     9
+    ]
+   },
+   {
+    "array": "distance_transform_edt.inputs.masks.22.bin",
+    "dtype": "bool",
+    "shape": [
+     8,
+     10,
+     10
+    ]
+   },
+   {
+    "array": "distance_transform_edt.inputs.masks.23.bin",
+    "dtype": "bool",
+    "shape": [
+     12,
+     5,
+     2
+    ]
+   },
+   {
+    "array": "distance_transform_edt.inputs.masks.24.bin",
+    "dtype": "bool",
+    "shape": [
+     5,
+     2,
+     12
+    ]
+   },
+   {
+    "array": "distance_transform_edt.inputs.masks.25.bin",
+    "dtype": "bool",
+    "shape": [
+     1,
+     11,
+     7
+    ]
+   },
+   {
+    "array": "distance_transform_edt.inputs.masks.26.bin",
+    "dtype": "bool",
+    "shape": [
+     4,
+     7,
+     10
+    ]
+   },
+   {
+    "array": "distance_transform_edt.inputs.masks.27.bin",
+    "dtype": "bool",
+    "shape": [
+     4,
+     7,
+     5
+    ]
+   },
+   {
+    "array": "distance_transform_edt.inputs.masks.28.bin",
+    "dtype": "bool",
+    "shape": [
+     6,
+     2,
+     6
+    ]
+   },
+   {
+    "array": "distance_transform_edt.inputs.masks.29.bin",
+    "dtype": "bool",
+    "shape": [
+     2,
+     1,
+     3
+    ]
+   },
+   {
+    "array": "distance_transform_edt.inputs.masks.30.bin",
+    "dtype": "bool",
+    "shape": [
+     4,
+     10,
+     7
+    ]
+   },
+   {
+    "array": "distance_transform_edt.inputs.masks.31.bin",
+    "dtype": "bool",
+    "shape": [
+     4,
+     10,
+     6
+    ]
+   },
+   {
+    "array": "distance_transform_edt.inputs.masks.32.bin",
+    "dtype": "bool",
+    "shape": [
+     2,
+     11,
+     12
+    ]
+   },
+   {
+    "array": "distance_transform_edt.inputs.masks.33.bin",
+    "dtype": "bool",
+    "shape": [
+     4,
+     11,
+     2
+    ]
+   },
+   {
+    "array": "distance_transform_edt.inputs.masks.34.bin",
+    "dtype": "bool",
+    "shape": [
+     5,
+     10,
+     5
+    ]
+   },
+   {
+    "array": "distance_transform_edt.inputs.masks.35.bin",
+    "dtype": "bool",
+    "shape": [
+     5,
+     7,
+     2
+    ]
+   }
+  ]
+ },
+ "inputs_after": {},
+ "output": {
+  "indices": [
+   {
+    "array": "distance_transform_edt.output.indices.0.bin",
+    "dtype": "int32",
+    "shape": [
+     3,
+     5,
+     2,
+     2
+    ]
+   },
+   {
+    "array": "distance_transform_edt.output.indices.1.bin",
+    "dtype": "int32",
+    "shape": [
+     3,
+     5,
+     5,
+     2
+    ]
+   },
+   {
+    "array": "distance_transform_edt.output.indices.2.bin",
+    "dtype": "int32",
+    "shape": [
+     3,
+     1,
+     5,
+     2
+    ]
+   },
+   {
+    "array": "distance_transform_edt.output.indices.3.bin",
+    "dtype": "int32",
+    "shape": [
+     3,
+     3,
+     1,
+     4
+    ]
+   },
+   {
+    "array": "distance_transform_edt.output.indices.4.bin",
+    "dtype": "int32",
+    "shape": [
+     3,
+     5,
+     5,
+     5
+    ]
+   },
+   {
+    "array": "distance_transform_edt.output.indices.5.bin",
+    "dtype": "int32",
+    "shape": [
+     3,
+     2,
+     5,
+     4
+    ]
+   },
+   {
+    "array": "distance_transform_edt.output.indices.6.bin",
+    "dtype": "int32",
+    "shape": [
+     3,
+     5,
+     3,
+     3
+    ]
+   },
+   {
+    "array": "distance_transform_edt.output.indices.7.bin",
+    "dtype": "int32",
+    "shape": [
+     3,
+     2,
+     4,
+     1
+    ]
+   },
+   {
+    "array": "distance_transform_edt.output.indices.8.bin",
+    "dtype": "int32",
+    "shape": [
+     3,
+     2,
+     1,
+     2
+    ]
+   },
+   {
+    "array": "distance_transform_edt.output.indices.9.bin",
+    "dtype": "int32",
+    "shape": [
+     3,
+     5,
+     4,
+     4
+    ]
+   },
+   {
+    "array": "distance_transform_edt.output.indices.10.bin",
+    "dtype": "int32",
+    "shape": [
+     3,
+     2,
+     1,
+     4
+    ]
+   },
+   {
+    "array": "distance_transform_edt.output.indices.11.bin",
+    "dtype": "int32",
+    "shape": [
+     3,
+     1,
+     1,
+     2
+    ]
+   },
+   {
+    "array": "distance_transform_edt.output.indices.12.bin",
+    "dtype": "int32",
+    "shape": [
+     3,
+     5,
+     1,
+     8
+    ]
+   },
+   {
+    "array": "distance_transform_edt.output.indices.13.bin",
+    "dtype": "int32",
+    "shape": [
+     3,
+     2,
+     9,
+     8
+    ]
+   },
+   {
+    "array": "distance_transform_edt.output.indices.14.bin",
+    "dtype": "int32",
+    "shape": [
+     3,
+     5,
+     12,
+     12
+    ]
+   },
+   {
+    "array": "distance_transform_edt.output.indices.15.bin",
+    "dtype": "int32",
+    "shape": [
+     3,
+     9,
+     11,
+     12
+    ]
+   },
+   {
+    "array": "distance_transform_edt.output.indices.16.bin",
+    "dtype": "int32",
+    "shape": [
+     3,
+     12,
+     5,
+     1
+    ]
+   },
+   {
+    "array": "distance_transform_edt.output.indices.17.bin",
+    "dtype": "int32",
+    "shape": [
+     3,
+     1,
+     12,
+     5
+    ]
+   },
+   {
+    "array": "distance_transform_edt.output.indices.18.bin",
+    "dtype": "int32",
+    "shape": [
+     3,
+     2,
+     7,
+     10
+    ]
+   },
+   {
+    "array": "distance_transform_edt.output.indices.19.bin",
+    "dtype": "int32",
+    "shape": [
+     3,
+     9,
+     1,
+     4
+    ]
+   },
+   {
+    "array": "distance_transform_edt.output.indices.20.bin",
+    "dtype": "int32",
+    "shape": [
+     3,
+     1,
+     7,
+     12
+    ]
+   },
+   {
+    "array": "distance_transform_edt.output.indices.21.bin",
+    "dtype": "int32",
+    "shape": [
+     3,
+     2,
+     3,
+     9
+    ]
+   },
+   {
+    "array": "distance_transform_edt.output.indices.22.bin",
+    "dtype": "int32",
+    "shape": [
+     3,
+     8,
+     10,
+     10
+    ]
+   },
+   {
+    "array": "distance_transform_edt.output.indices.23.bin",
+    "dtype": "int32",
+    "shape": [
+     3,
+     12,
+     5,
+     2
+    ]
+   },
+   {
+    "array": "distance_transform_edt.output.indices.24.bin",
+    "dtype": "int32",
+    "shape": [
+     3,
+     5,
+     2,
+     12
+    ]
+   },
+   {
+    "array": "distance_transform_edt.output.indices.25.bin",
+    "dtype": "int32",
+    "shape": [
+     3,
+     1,
+     11,
+     7
+    ]
+   },
+   {
+    "array": "distance_transform_edt.output.indices.26.bin",
+    "dtype": "int32",
+    "shape": [
+     3,
+     4,
+     7,
+     10
+    ]
+   },
+   {
+    "array": "distance_transform_edt.output.indices.27.bin",
+    "dtype": "int32",
+    "shape": [
+     3,
+     4,
+     7,
+     5
+    ]
+   },
+   {
+    "array": "distance_transform_edt.output.indices.28.bin",
+    "dtype": "int32",
+    "shape": [
+     3,
+     6,
+     2,
+     6
+    ]
+   },
+   {
+    "array": "distance_transform_edt.output.indices.29.bin",
+    "dtype": "int32",
+    "shape": [
+     3,
+     2,
+     1,
+     3
+    ]
+   },
+   {
+    "array": "distance_transform_edt.output.indices.30.bin",
+    "dtype": "int32",
+    "shape": [
+     3,
+     4,
+     10,
+     7
+    ]
+   },
+   {
+    "array": "distance_transform_edt.output.indices.31.bin",
+    "dtype": "int32",
+    "shape": [
+     3,
+     4,
+     10,
+     6
+    ]
+   },
+   {
+    "array": "distance_transform_edt.output.indices.32.bin",
+    "dtype": "int32",
+    "shape": [
+     3,
+     2,
+     11,
+     12
+    ]
+   },
+   {
+    "array": "distance_transform_edt.output.indices.33.bin",
+    "dtype": "int32",
+    "shape": [
+     3,
+     4,
+     11,
+     2
+    ]
+   },
+   {
+    "array": "distance_transform_edt.output.indices.34.bin",
+    "dtype": "int32",
+    "shape": [
+     3,
+     5,
+     10,
+     5
+    ]
+   },
+   {
+    "array": "distance_transform_edt.output.indices.35.bin",
+    "dtype": "int32",
+    "shape": [
+     3,
+     5,
+     7,
+     2
+    ]
+   }
+  ]
+ }
+}
