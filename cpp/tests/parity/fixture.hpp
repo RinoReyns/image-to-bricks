@@ -34,6 +34,11 @@ struct FixtureDtypes<std::uint8_t> {
 };
 
 template <>
+struct FixtureDtypes<std::int32_t> {
+    static constexpr std::array<std::string_view, 1> NAMES{"int32"};
+};
+
+template <>
 struct FixtureDtypes<std::int64_t> {
     static constexpr std::array<std::string_view, 1> NAMES{"int64"};
 };

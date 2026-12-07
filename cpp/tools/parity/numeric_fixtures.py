@@ -1,7 +1,8 @@
-"""Parity fixtures of the C++ numpy replicas whose float results depend on numpy's algorithm (`itb::numeric`):
-seeded random arrays and what numpy computes from them, called the way the Python package calls it. Helpers with
-integer results (`//`, `%`, unique, bincount, convolve) match any correct implementation and are proven by their C++
-unit tests instead (docs/cpp_port/PLAN.md 5.1).
+"""Parity fixtures of the C++ numpy / scipy replicas whose result depends on the library's algorithm (`itb::numeric`):
+seeded random arrays and what numpy / scipy compute from them, called the way the Python package calls them: numpy's
+float sum, and the region numbers of scipy's label. Helpers whose results any correct implementation matches (`//`,
+`%`, unique, bincount, convolve, dilation / erosion, fill_holes) are proven by their C++ unit tests instead
+(docs/cpp_port/PLAN.md 5.1).
 
 Each function gets one file `cpp/tests/parity_data/numeric/<function>.json` in the stage-file form of
 stage_encoding.py ("function", "inputs", "inputs_after" (always empty), "output"), with its arrays in .bin files next to
@@ -13,11 +14,12 @@ on Windows than on Linux. So the files change only when the pinned numpy compute
 
 from collections.abc import Callable, Mapping
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 import numpy as np
 from numpy.typing import NDArray
 from parity.stage_encoding import FixtureEncoder
+from scipy import ndimage
 
 NUMERIC_FOLDER_NAME = "numeric"
 RANDOM_SEED = 20261206  # every file starts its own stream with it: a new file changes no other
@@ -44,9 +46,59 @@ def _pairwise_sum(random: np.random.RandomState) -> FixtureContent:
     return {"arrays": arrays}, {"sums": np.array([np.sum(array) for array in arrays], np.float64)}
 
 
+# The label calls of the package: (structure name, rank); "default" = no structure (scipy's side / face neighbours).
+LABEL_CALLS = (("default", 2), ("cross", 2), ("ones", 2), ("default", 3), ("face", 3), ("ones", 3))
+LABEL_MASKS_PER_CALL = 6
+LARGEST_SIZE_BY_RANK = {2: 32, 3: 12}  # cells per axis; small enough for the 1 MB limit, large enough for many merges
+SMALLEST_DENSITY_PERCENT = 5  # from scattered cells (many regions) to nearly full masks (few, merged regions)
+LARGEST_DENSITY_PERCENT = 85
+PERCENT = 100
+
+
+class _LabelCall(NamedTuple):
+    structure: str
+    mask: NDArray[np.bool_]
+
+
+class _LabelledRegions(NamedTuple):
+    labels: NDArray[np.int32]
+    region_count: int
+
+
+def label_structure(name: str, rank: int) -> NDArray[np.bool_] | None:
+    """The structure the package passes for that name (None = scipy's default)."""
+    if name == "default":
+        return None
+    if name == "ones":
+        return np.ones((3,) * rank, bool)
+    side_neighbours: NDArray[np.bool_] = ndimage.generate_binary_structure(rank, 1)  # the package's cross / face
+    return side_neighbours
+
+
+def _random_mask(random: np.random.RandomState, rank: int) -> NDArray[np.bool_]:
+    """Integer draws only (int64 on every OS): the same mask everywhere."""
+    shape = tuple(int(size) for size in random.randint(1, LARGEST_SIZE_BY_RANK[rank] + 1, rank, dtype=np.int64))
+    density = random.randint(SMALLEST_DENSITY_PERCENT, LARGEST_DENSITY_PERCENT + 1, dtype=np.int64)
+    mask: NDArray[np.bool_] = random.randint(0, PERCENT, shape, dtype=np.int64) < density
+    return mask
+
+
+def _label(random: np.random.RandomState) -> FixtureContent:
+    """ndimage.label of seeded random masks with every structure the package passes, 2D and 3D."""
+    calls = [
+        _LabelCall(name, _random_mask(random, rank)) for name, rank in LABEL_CALLS for _ in range(LABEL_MASKS_PER_CALL)
+    ]
+    results = []
+    for call in calls:
+        labels, count = ndimage.label(call.mask, structure=label_structure(call.structure, call.mask.ndim))
+        results.append(_LabelledRegions(labels, int(count)))
+    return {"calls": calls}, {"regions": results}
+
+
 # file name -> (the Python function the outputs come from, the maker of inputs and output)
 FIXTURE_MAKERS: dict[str, tuple[str, Callable[[np.random.RandomState], FixtureContent]]] = {
     "pairwise_sum": ("numpy.sum", _pairwise_sum),
+    "label": ("scipy.ndimage.label", _label),
 }
 
 

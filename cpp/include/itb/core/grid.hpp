@@ -52,6 +52,14 @@ struct GridIndex {
     };
 }
 
+/// The place of a cell in C order (x runs fastest), as numpy's ravel_multi_index; the inverse of unravel_index.
+/// @param index a cell inside a grid.
+/// @param shape the size of that grid.
+/// @return the place of the cell among the values of the grid.
+[[nodiscard]] constexpr std::size_t ravel_index(const GridIndex& index, const GridShape& shape) {
+    return (((index.z * shape.rows) + index.y) * shape.columns) + index.x;
+}
+
 /// Multiplies sizes, such as the axes of an array.
 /// @param sizes the factors.
 /// @return their product (1 without factors), or nothing when it does not fit in std::size_t.

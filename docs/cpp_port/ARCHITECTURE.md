@@ -100,7 +100,7 @@ fails it like a stale stage.
 The C++ parity tests (program `itb_parity_tests`, `cpp/tests/parity/`) read them with `itb::parity::Fixture`
 (`fixture.hpp`): scalars, lists and options as nlohmann/json values from `inputs()`, `inputs_after()` and `output()`;
 arrays with `read_grid` (3 dimensions, `Grid3D<T>`), `read_vector`, `read_rows` (N x width) or `read_array` (any
-shape). Element types: `std::uint8_t` (dtypes `uint8` and `bool`), `std::int64_t`, `double`. A dtype, shape or file
+shape). Element types: `std::uint8_t` (dtypes `uint8` and `bool`), `std::int32_t`, `std::int64_t`, `double`. A dtype, shape or file
 size that does not fit is an `itb::Error` that starts with the path.
 
 ## Build options
@@ -184,8 +184,17 @@ P2.3a:
 | `count_values`, `bincount` (`unique.hpp`, templates) | `np.unique(..., return_counts=True)`, `np.bincount(..., minlength=)` | `count_values` returns a `std::map` (keys ascending = numpy's unique values; for `np.unique` alone take the keys or use `std::set`); any integer type (labels, colour ids, masks as `std::uint8_t`); counts are int64; a negative value in `bincount` is an `itb::Error` |
 | `convolve` (`convolve.hpp`) | `ndimage.convolve(int32, int32 weights, mode="constant", cval=0)` | 3D; a 2D call is a grid of one layer; the kernel is a list of (weight, offset) taps; weights with an even size are rejected (the package uses 3 x 3 and 3 x 3 x 3); summed in double (no int64 overflow; exact for the counts), a result beyond int32 is an `itb::Error` |
 
-Next: `label`, binary dilation / erosion, `binary_fill_holes` (P2.3b), `distance_transform_edt` with indices (P2.3c),
-`gaussian_filter` (P2.3d). `itb::unravel_index` (`grid.hpp`) gives the cell of a place in C order.
+P2.3b (masks are `Grid3D<std::uint8_t>`, non-zero = in the mask; a 2D call is a grid of one layer with a structure of
+one layer, which also keeps a 3D call within each layer):
+
+| C++ | Python | Notes |
+|---|---|---|
+| `Structure`, `cross_structure_2d`, `square_structure_2d`, `face_structure_3d`, `cube_structure_3d`, `offset_cell` (`structure.hpp`) | `generate_binary_structure(2, 1)`, `np.ones((3, 3))`, `generate_binary_structure(3, 1)`, `np.ones((3, 3, 3))`; the package's `_CROSS`, `_IN_LAYER`, the (1, 3, 3) cross, `face` | a structure has odd sizes and cells symmetric about the centre (scipy's label rejects others; every structure of the package is symmetric, so scipy's mirroring in dilation changes nothing); `offsets()` lists the set cells from the centre in C order |
+| `label` (`label.hpp`) | `ndimage.label(mask, structure)` | exact copy of the numbering: scipy numbers the regions in the order of their first cell in C order; C++ scans in C order and floods each new region (a list of cells to visit, no recursion). Default structure = `cross_structure_2d()` / `face_structure_3d()`. int32 labels and count |
+| `binary_dilation`, `binary_erosion`, `binary_fill_holes` (`morphology.hpp`) | `ndimage.binary_dilation(mask, structure)` (iterations 1), `ndimage.binary_erosion(mask, structure, iterations, border_value=0)`, `ndimage.binary_fill_holes(mask)` (2D, and 3D through trimesh `VoxelGrid.fill()`) | helpers: any cell / every cell at a structure offset in the mask (outside the grid = not in the mask); erosion repeated `iterations` (>= 1) times; fill = mask plus every region of the cells outside the mask (`label` with the structure) that has no neighbour outside the grid |
+
+Next: `distance_transform_edt` with indices (P2.3c), `gaussian_filter` (P2.3d). `itb::unravel_index` (`grid.hpp`) gives
+the cell of a place in C order, `itb::ravel_index` the place of a cell.
 
 Parity (exact copies only): `cpp/tools/parity/numeric_fixtures.py` writes `cpp/tests/parity_data/numeric/<function>.json`
 (P2.3a: `pairwise_sum`) from `np.random.RandomState(20261206)` (one stream per file; numpy keeps that stream unchanged
@@ -197,6 +206,12 @@ orders of magnitude, so the order of the additions shows; their lengths sit arou
 so `--check` finds it stale; `tests/test_cpp_numeric_fixtures.py` checks the committed files and recomputes the sums.
 The C++ test `NumericFixture.*` (`numeric_fixture_test.cpp`) prints
 `PARITY|P2 numeric|-|pairwise_sum of seeded float64 arrays|sums not bit-identical|0|0`.
+
+`label.json` (P2.3b, scipy 1.18.1): 6 masks for each call the package makes (default, cross and ones in 2D; default, face
+and ones in 3D), drawn as integers (shape, density 5-85 %, cells), 2D up to 32 x 32, 3D up to 12 x 12 x 12; inputs
+`calls` (`structure` name, `mask` bool), output `regions` (`labels` int32, `region_count`). 2D arrays are read as grids of
+one layer. Metric: `PARITY|P2 numeric|-|label of seeded random masks (2D and 3D, every structure the package
+passes)|elements differing|0|0` (cells with another region number, plus 1 per differing region count).
 
 ## Parity metrics
 
