@@ -1,6 +1,7 @@
-// The numpy replicas of itb::numeric whose float results depend on numpy's algorithm, against what numpy computed
-// from seeded random arrays (parity_data/numeric/<function>.json, written by cpp/tools/parity/numeric_fixtures.py).
-// Bit for bit. Helpers with integer results are proven by their unit tests (PLAN.md 5.1).
+// The numpy / scipy replicas of itb::numeric whose results depend on the library's algorithm (numpy's float sum, the
+// region numbers of scipy's label), against what the library computed from seeded random arrays
+// (parity_data/numeric/<function>.json, written by cpp/tools/parity/numeric_fixtures.py). Bit for bit. Helpers whose
+// results any correct implementation matches are proven by their unit tests (PLAN.md 5.1).
 
 #include <gtest/gtest.h>
 
@@ -12,11 +13,16 @@
 #include <functional>
 #include <nlohmann/json.hpp>
 #include <numeric>
+#include <stdexcept>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
+#include "itb/core/grid.hpp"
+#include "itb/numeric/label.hpp"
 #include "itb/numeric/pairwise_sum.hpp"
+#include "itb/numeric/structure.hpp"
 #include "parity/fixture.hpp"
 #include "parity/metric.hpp"
 
@@ -62,6 +68,66 @@ TEST(NumericFixture, PairwiseSumIsNumpysSumBitForBit) {
         .tolerance = 0.0,
     });
     EXPECT_FALSE(sums.empty());
+    EXPECT_EQ(differing, 0U);
+}
+
+/// A fixture array of two or three dimensions as a grid; a 2D array is a grid of one layer.
+template <itb::parity::FixtureElement T>
+itb::Grid3D<T> read_layers(const Fixture& fixture, const Json& entry) {
+    itb::parity::FixtureArray<T> array = fixture.read_array<T>(entry);
+    if (array.shape.size() == 2) {
+        array.shape.insert(array.shape.begin(), 1);
+    }
+    const itb::GridShape shape{.layers = array.shape.at(0), .rows = array.shape.at(1), .columns = array.shape.at(2)};
+    return {shape, std::move(array.values)};
+}
+
+/// The structure of a recorded label call: its name in numeric_fixtures.py and the number of axes of the mask.
+itb::numeric::Structure structure_of_call(std::string_view name, std::size_t rank) {
+    const bool is_2d = rank == 2;
+    if (name == "default" || name == "cross" || name == "face") {
+        return is_2d ? itb::numeric::cross_structure_2d() : itb::numeric::face_structure_3d();
+    }
+    if (name == "ones") {
+        return is_2d ? itb::numeric::square_structure_2d() : itb::numeric::cube_structure_3d();
+    }
+    throw std::invalid_argument("unknown structure " + std::string(name));
+}
+
+/// Of the recorded label call at that index: cells whose region number differs, plus 1 when the number of regions
+/// differs.
+std::size_t count_differing_regions(const Fixture& fixture, std::size_t index) {
+    const Json& call = fixture.inputs().at("calls").at(index);
+    const Json& expected = fixture.output().at("regions").at(index);
+    const itb::Grid3D<std::uint8_t> mask = read_layers<std::uint8_t>(fixture, call.at("mask"));
+    const std::size_t rank = call.at("mask").at("shape").size();
+    const itb::numeric::LabelledRegions regions =
+        itb::numeric::label(mask, structure_of_call(call.at("structure").get<std::string>(), rank));
+    const itb::Grid3D<std::int32_t> expected_labels = read_layers<std::int32_t>(fixture, expected.at("labels"));
+    const std::size_t differing_cells = std::transform_reduce(
+        expected_labels.values().begin(), expected_labels.values().end(), regions.labels.values().begin(),
+        std::size_t{0}, std::plus<>(), [](std::int32_t left, std::int32_t right) { return left == right ? 0U : 1U; });
+    return differing_cells + (expected.at("region_count").get<std::int32_t>() == regions.count ? 0U : 1U);
+}
+
+TEST(NumericFixture, LabelNumbersTheRegionsAsScipyDoes) {
+    const Fixture fixture = read_numeric_fixture("label");
+    const Json& calls = fixture.inputs().at("calls");
+    const Json& results = fixture.output().at("regions");
+    ASSERT_EQ(calls.size(), results.size());
+    std::size_t differing = 0;
+    for (std::size_t index = 0; index < calls.size(); ++index) {
+        differing += count_differing_regions(fixture, index);
+    }
+    itb::parity::print_metric_line({
+        .phase = "P2 numeric",
+        .case_name = "-",
+        .what = "label of seeded random masks (2D and 3D, every structure the package passes)",
+        .metric = "elements differing",
+        .value = static_cast<double>(differing),
+        .tolerance = 0.0,
+    });
+    EXPECT_FALSE(calls.empty());
     EXPECT_EQ(differing, 0U);
 }
 

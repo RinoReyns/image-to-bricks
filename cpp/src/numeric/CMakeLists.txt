@@ -1,1 +1,5 @@
-itb_add_module(numeric SOURCES convolve.cpp integer_division.cpp pairwise_sum.cpp DEPENDS itb::core)
+itb_add_module(
+    numeric
+    SOURCES convolve.cpp integer_division.cpp label.cpp morphology.cpp pairwise_sum.cpp structure.cpp
+    DEPENDS itb::core
+)

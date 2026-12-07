@@ -10,12 +10,13 @@ from typing import Any
 import numpy as np
 import support
 from numpy.typing import NDArray
+from scipy import ndimage
 
 support.stub_mesh_libraries()
 sys.path.insert(0, os.path.join(support.PROJECT_DIR, "cpp", "tools"))
 
 from parity.fixture_compare import describe_stale_fixtures
-from parity.numeric_fixtures import FIXTURE_MAKERS, NUMERIC_FOLDER_NAME, write_numeric_fixtures
+from parity.numeric_fixtures import FIXTURE_MAKERS, NUMERIC_FOLDER_NAME, label_structure, write_numeric_fixtures
 from parity.stage_encoding import MAX_FIXTURE_FILE_BYTES
 
 COMMITTED_PARITY_DATA = Path(support.PROJECT_DIR) / "cpp" / "tests" / "parity_data"
@@ -64,6 +65,21 @@ def test_the_recorded_sums_are_numpys_sums_of_the_recorded_arrays() -> None:
     arrays = [_read_array(folder, entry) for entry in record["inputs"]["arrays"]]
     assert [array.size for array in arrays][:3] == [0, 1, 2]
     assert sums.tobytes() == np.array([np.sum(array) for array in arrays]).tobytes()
+
+
+def test_the_recorded_regions_are_scipys_labels_of_the_recorded_masks() -> None:
+    folder = _write_fresh("numeric_label")
+    record = _read_record(folder, "label")
+    calls, results = record["inputs"]["calls"], record["output"]["regions"]
+    assert len(calls) == len(results) > 0
+    assert {call["structure"] for call in calls} == {"default", "cross", "ones", "face"}
+    assert {len(call["mask"]["shape"]) for call in calls} == {2, 3}
+    for call, result in zip(calls, results, strict=True):
+        mask = _read_array(folder, call["mask"])
+        structure = None if call["structure"] == "default" else label_structure(call["structure"], mask.ndim)
+        labels, region_count = ndimage.label(mask, structure=structure)
+        assert result["region_count"] == region_count
+        assert _read_array(folder, result["labels"]).tobytes() == labels.astype(np.int32).tobytes()
 
 
 if __name__ == "__main__":

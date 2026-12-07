@@ -56,6 +56,12 @@ TEST(Grid3D, TheLastPlaceIsTheLastLayerRowAndColumn) {
     EXPECT_EQ(last.x, 2U);
 }
 
+TEST(Grid3D, RavelIndexGivesBackThePlaceThatWasUnravelled) {
+    for (std::size_t place = 0; place < 12; ++place) {
+        EXPECT_EQ(itb::ravel_index(itb::unravel_index(place, SHAPE), SHAPE), place);
+    }
+}
+
 TEST(Grid3D, AWrongNumberOfValuesIsRejected) {
     EXPECT_THROW((Grid3D<int>{SHAPE, std::vector<int>(11)}), itb::Error);
 }

@@ -101,6 +101,12 @@ TEST(ParityFixture, IntegerRowsKeepEveryBit) {
     EXPECT_EQ(rows, (std::vector<std::array<std::int64_t, 2>>{{0, -1}, {1234567890123, 7}}));
 }
 
+TEST(ParityFixture, Int32VectorsKeepEveryBit) {
+    const std::vector<std::int32_t> values{0, -1, 2147483647, 7};
+    const Fixture fixture = write_stage({.output = make_entry("int32", "[4]"), .array_bytes = to_bytes(values)});
+    EXPECT_EQ(fixture.read_vector<std::int32_t>(fixture.output()), values);
+}
+
 TEST(ParityFixture, FloatVectorsKeepEveryBit) {
     const std::vector<double> values{0.1, -2.6666666666666665, 1e-300};
     const Fixture fixture = write_stage({.output = make_entry("float64", "[3]"), .array_bytes = to_bytes(values)});

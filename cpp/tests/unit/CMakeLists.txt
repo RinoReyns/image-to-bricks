@@ -8,10 +8,13 @@ itb_add_test(
         glb_loading_test.cpp
         grid_test.cpp
         integer_division_test.cpp
+        label_test.cpp
         model_json_test.cpp
+        morphology_test.cpp
         ordered_counter_test.cpp
         pairwise_sum_test.cpp
         stock_test.cpp
+        structure_test.cpp
         unique_test.cpp
     DEPENDS itb::cli itb::core itb::json itb::mesh itb::numeric
 )

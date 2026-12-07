@@ -1,0 +1,840 @@
+{
+ "function": "scipy.ndimage.label",
+ "inputs": {
+  "calls": [
+   {
+    "structure": "default",
+    "mask": {
+     "array": "label.inputs.calls.0.mask.bin",
+     "dtype": "bool",
+     "shape": [
+      8,
+      29
+     ]
+    }
+   },
+   {
+    "structure": "default",
+    "mask": {
+     "array": "label.inputs.calls.1.mask.bin",
+     "dtype": "bool",
+     "shape": [
+      5,
+      29
+     ]
+    }
+   },
+   {
+    "structure": "default",
+    "mask": {
+     "array": "label.inputs.calls.2.mask.bin",
+     "dtype": "bool",
+     "shape": [
+      19,
+      32
+     ]
+    }
+   },
+   {
+    "structure": "default",
+    "mask": {
+     "array": "label.inputs.calls.3.mask.bin",
+     "dtype": "bool",
+     "shape": [
+      19,
+      18
+     ]
+    }
+   },
+   {
+    "structure": "default",
+    "mask": {
+     "array": "label.inputs.calls.4.mask.bin",
+     "dtype": "bool",
+     "shape": [
+      6,
+      13
+     ]
+    }
+   },
+   {
+    "structure": "default",
+    "mask": {
+     "array": "label.inputs.calls.5.mask.bin",
+     "dtype": "bool",
+     "shape": [
+      7,
+      16
+     ]
+    }
+   },
+   {
+    "structure": "cross",
+    "mask": {
+     "array": "label.inputs.calls.6.mask.bin",
+     "dtype": "bool",
+     "shape": [
+      6,
+      22
+     ]
+    }
+   },
+   {
+    "structure": "cross",
+    "mask": {
+     "array": "label.inputs.calls.7.mask.bin",
+     "dtype": "bool",
+     "shape": [
+      12,
+      15
+     ]
+    }
+   },
+   {
+    "structure": "cross",
+    "mask": {
+     "array": "label.inputs.calls.8.mask.bin",
+     "dtype": "bool",
+     "shape": [
+      24,
+      30
+     ]
+    }
+   },
+   {
+    "structure": "cross",
+    "mask": {
+     "array": "label.inputs.calls.9.mask.bin",
+     "dtype": "bool",
+     "shape": [
+      18,
+      30
+     ]
+    }
+   },
+   {
+    "structure": "cross",
+    "mask": {
+     "array": "label.inputs.calls.10.mask.bin",
+     "dtype": "bool",
+     "shape": [
+      4,
+      27
+     ]
+    }
+   },
+   {
+    "structure": "cross",
+    "mask": {
+     "array": "label.inputs.calls.11.mask.bin",
+     "dtype": "bool",
+     "shape": [
+      20,
+      22
+     ]
+    }
+   },
+   {
+    "structure": "ones",
+    "mask": {
+     "array": "label.inputs.calls.12.mask.bin",
+     "dtype": "bool",
+     "shape": [
+      8,
+      8
+     ]
+    }
+   },
+   {
+    "structure": "ones",
+    "mask": {
+     "array": "label.inputs.calls.13.mask.bin",
+     "dtype": "bool",
+     "shape": [
+      6,
+      1
+     ]
+    }
+   },
+   {
+    "structure": "ones",
+    "mask": {
+     "array": "label.inputs.calls.14.mask.bin",
+     "dtype": "bool",
+     "shape": [
+      29,
+      30
+     ]
+    }
+   },
+   {
+    "structure": "ones",
+    "mask": {
+     "array": "label.inputs.calls.15.mask.bin",
+     "dtype": "bool",
+     "shape": [
+      30,
+      2
+     ]
+    }
+   },
+   {
+    "structure": "ones",
+    "mask": {
+     "array": "label.inputs.calls.16.mask.bin",
+     "dtype": "bool",
+     "shape": [
+      11,
+      28
+     ]
+    }
+   },
+   {
+    "structure": "ones",
+    "mask": {
+     "array": "label.inputs.calls.17.mask.bin",
+     "dtype": "bool",
+     "shape": [
+      5,
+      28
+     ]
+    }
+   },
+   {
+    "structure": "default",
+    "mask": {
+     "array": "label.inputs.calls.18.mask.bin",
+     "dtype": "bool",
+     "shape": [
+      11,
+      11,
+      4
+     ]
+    }
+   },
+   {
+    "structure": "default",
+    "mask": {
+     "array": "label.inputs.calls.19.mask.bin",
+     "dtype": "bool",
+     "shape": [
+      1,
+      7,
+      5
+     ]
+    }
+   },
+   {
+    "structure": "default",
+    "mask": {
+     "array": "label.inputs.calls.20.mask.bin",
+     "dtype": "bool",
+     "shape": [
+      6,
+      4,
+      9
+     ]
+    }
+   },
+   {
+    "structure": "default",
+    "mask": {
+     "array": "label.inputs.calls.21.mask.bin",
+     "dtype": "bool",
+     "shape": [
+      8,
+      5,
+      9
+     ]
+    }
+   },
+   {
+    "structure": "default",
+    "mask": {
+     "array": "label.inputs.calls.22.mask.bin",
+     "dtype": "bool",
+     "shape": [
+      9,
+      3,
+      9
+     ]
+    }
+   },
+   {
+    "structure": "default",
+    "mask": {
+     "array": "label.inputs.calls.23.mask.bin",
+     "dtype": "bool",
+     "shape": [
+      2,
+      3,
+      9
+     ]
+    }
+   },
+   {
+    "structure": "face",
+    "mask": {
+     "array": "label.inputs.calls.24.mask.bin",
+     "dtype": "bool",
+     "shape": [
+      4,
+      5,
+      10
+     ]
+    }
+   },
+   {
+    "structure": "face",
+    "mask": {
+     "array": "label.inputs.calls.25.mask.bin",
+     "dtype": "bool",
+     "shape": [
+      2,
+      6,
+      4
+     ]
+    }
+   },
+   {
+    "structure": "face",
+    "mask": {
+     "array": "label.inputs.calls.26.mask.bin",
+     "dtype": "bool",
+     "shape": [
+      6,
+      11,
+      4
+     ]
+    }
+   },
+   {
+    "structure": "face",
+    "mask": {
+     "array": "label.inputs.calls.27.mask.bin",
+     "dtype": "bool",
+     "shape": [
+      5,
+      2,
+      2
+     ]
+    }
+   },
+   {
+    "structure": "face",
+    "mask": {
+     "array": "label.inputs.calls.28.mask.bin",
+     "dtype": "bool",
+     "shape": [
+      5,
+      3,
+      2
+     ]
+    }
+   },
+   {
+    "structure": "face",
+    "mask": {
+     "array": "label.inputs.calls.29.mask.bin",
+     "dtype": "bool",
+     "shape": [
+      1,
+      6,
+      4
+     ]
+    }
+   },
+   {
+    "structure": "ones",
+    "mask": {
+     "array": "label.inputs.calls.30.mask.bin",
+     "dtype": "bool",
+     "shape": [
+      1,
+      4,
+      10
+     ]
+    }
+   },
+   {
+    "structure": "ones",
+    "mask": {
+     "array": "label.inputs.calls.31.mask.bin",
+     "dtype": "bool",
+     "shape": [
+      4,
+      5,
+      1
+     ]
+    }
+   },
+   {
+    "structure": "ones",
+    "mask": {
+     "array": "label.inputs.calls.32.mask.bin",
+     "dtype": "bool",
+     "shape": [
+      6,
+      8,
+      1
+     ]
+    }
+   },
+   {
+    "structure": "ones",
+    "mask": {
+     "array": "label.inputs.calls.33.mask.bin",
+     "dtype": "bool",
+     "shape": [
+      7,
+      5,
+      11
+     ]
+    }
+   },
+   {
+    "structure": "ones",
+    "mask": {
+     "array": "label.inputs.calls.34.mask.bin",
+     "dtype": "bool",
+     "shape": [
+      5,
+      10,
+      5
+     ]
+    }
+   },
+   {
+    "structure": "ones",
+    "mask": {
+     "array": "label.inputs.calls.35.mask.bin",
+     "dtype": "bool",
+     "shape": [
+      9,
+      12,
+      10
+     ]
+    }
+   }
+  ]
+ },
+ "inputs_after": {},
+ "output": {
+  "regions": [
+   {
+    "labels": {
+     "array": "label.output.regions.0.labels.bin",
+     "dtype": "int32",
+     "shape": [
+      8,
+      29
+     ]
+    },
+    "region_count": 32
+   },
+   {
+    "labels": {
+     "array": "label.output.regions.1.labels.bin",
+     "dtype": "int32",
+     "shape": [
+      5,
+      29
+     ]
+    },
+    "region_count": 1
+   },
+   {
+    "labels": {
+     "array": "label.output.regions.2.labels.bin",
+     "dtype": "int32",
+     "shape": [
+      19,
+      32
+     ]
+    },
+    "region_count": 18
+   },
+   {
+    "labels": {
+     "array": "label.output.regions.3.labels.bin",
+     "dtype": "int32",
+     "shape": [
+      19,
+      18
+     ]
+    },
+    "region_count": 15
+   },
+   {
+    "labels": {
+     "array": "label.output.regions.4.labels.bin",
+     "dtype": "int32",
+     "shape": [
+      6,
+      13
+     ]
+    },
+    "region_count": 2
+   },
+   {
+    "labels": {
+     "array": "label.output.regions.5.labels.bin",
+     "dtype": "int32",
+     "shape": [
+      7,
+      16
+     ]
+    },
+    "region_count": 22
+   },
+   {
+    "labels": {
+     "array": "label.output.regions.6.labels.bin",
+     "dtype": "int32",
+     "shape": [
+      6,
+      22
+     ]
+    },
+    "region_count": 17
+   },
+   {
+    "labels": {
+     "array": "label.output.regions.7.labels.bin",
+     "dtype": "int32",
+     "shape": [
+      12,
+      15
+     ]
+    },
+    "region_count": 8
+   },
+   {
+    "labels": {
+     "array": "label.output.regions.8.labels.bin",
+     "dtype": "int32",
+     "shape": [
+      24,
+      30
+     ]
+    },
+    "region_count": 21
+   },
+   {
+    "labels": {
+     "array": "label.output.regions.9.labels.bin",
+     "dtype": "int32",
+     "shape": [
+      18,
+      30
+     ]
+    },
+    "region_count": 67
+   },
+   {
+    "labels": {
+     "array": "label.output.regions.10.labels.bin",
+     "dtype": "int32",
+     "shape": [
+      4,
+      27
+     ]
+    },
+    "region_count": 2
+   },
+   {
+    "labels": {
+     "array": "label.output.regions.11.labels.bin",
+     "dtype": "int32",
+     "shape": [
+      20,
+      22
+     ]
+    },
+    "region_count": 16
+   },
+   {
+    "labels": {
+     "array": "label.output.regions.12.labels.bin",
+     "dtype": "int32",
+     "shape": [
+      8,
+      8
+     ]
+    },
+    "region_count": 6
+   },
+   {
+    "labels": {
+     "array": "label.output.regions.13.labels.bin",
+     "dtype": "int32",
+     "shape": [
+      6,
+      1
+     ]
+    },
+    "region_count": 2
+   },
+   {
+    "labels": {
+     "array": "label.output.regions.14.labels.bin",
+     "dtype": "int32",
+     "shape": [
+      29,
+      30
+     ]
+    },
+    "region_count": 2
+   },
+   {
+    "labels": {
+     "array": "label.output.regions.15.labels.bin",
+     "dtype": "int32",
+     "shape": [
+      30,
+      2
+     ]
+    },
+    "region_count": 8
+   },
+   {
+    "labels": {
+     "array": "label.output.regions.16.labels.bin",
+     "dtype": "int32",
+     "shape": [
+      11,
+      28
+     ]
+    },
+    "region_count": 2
+   },
+   {
+    "labels": {
+     "array": "label.output.regions.17.labels.bin",
+     "dtype": "int32",
+     "shape": [
+      5,
+      28
+     ]
+    },
+    "region_count": 10
+   },
+   {
+    "labels": {
+     "array": "label.output.regions.18.labels.bin",
+     "dtype": "int32",
+     "shape": [
+      11,
+      11,
+      4
+     ]
+    },
+    "region_count": 26
+   },
+   {
+    "labels": {
+     "array": "label.output.regions.19.labels.bin",
+     "dtype": "int32",
+     "shape": [
+      1,
+      7,
+      5
+     ]
+    },
+    "region_count": 7
+   },
+   {
+    "labels": {
+     "array": "label.output.regions.20.labels.bin",
+     "dtype": "int32",
+     "shape": [
+      6,
+      4,
+      9
+     ]
+    },
+    "region_count": 17
+   },
+   {
+    "labels": {
+     "array": "label.output.regions.21.labels.bin",
+     "dtype": "int32",
+     "shape": [
+      8,
+      5,
+      9
+     ]
+    },
+    "region_count": 3
+   },
+   {
+    "labels": {
+     "array": "label.output.regions.22.labels.bin",
+     "dtype": "int32",
+     "shape": [
+      9,
+      3,
+      9
+     ]
+    },
+    "region_count": 1
+   },
+   {
+    "labels": {
+     "array": "label.output.regions.23.labels.bin",
+     "dtype": "int32",
+     "shape": [
+      2,
+      3,
+      9
+     ]
+    },
+    "region_count": 3
+   },
+   {
+    "labels": {
+     "array": "label.output.regions.24.labels.bin",
+     "dtype": "int32",
+     "shape": [
+      4,
+      5,
+      10
+     ]
+    },
+    "region_count": 5
+   },
+   {
+    "labels": {
+     "array": "label.output.regions.25.labels.bin",
+     "dtype": "int32",
+     "shape": [
+      2,
+      6,
+      4
+     ]
+    },
+    "region_count": 1
+   },
+   {
+    "labels": {
+     "array": "label.output.regions.26.labels.bin",
+     "dtype": "int32",
+     "shape": [
+      6,
+      11,
+      4
+     ]
+    },
+    "region_count": 5
+   },
+   {
+    "labels": {
+     "array": "label.output.regions.27.labels.bin",
+     "dtype": "int32",
+     "shape": [
+      5,
+      2,
+      2
+     ]
+    },
+    "region_count": 1
+   },
+   {
+    "labels": {
+     "array": "label.output.regions.28.labels.bin",
+     "dtype": "int32",
+     "shape": [
+      5,
+      3,
+      2
+     ]
+    },
+    "region_count": 1
+   },
+   {
+    "labels": {
+     "array": "label.output.regions.29.labels.bin",
+     "dtype": "int32",
+     "shape": [
+      1,
+      6,
+      4
+     ]
+    },
+    "region_count": 3
+   },
+   {
+    "labels": {
+     "array": "label.output.regions.30.labels.bin",
+     "dtype": "int32",
+     "shape": [
+      1,
+      4,
+      10
+     ]
+    },
+    "region_count": 2
+   },
+   {
+    "labels": {
+     "array": "label.output.regions.31.labels.bin",
+     "dtype": "int32",
+     "shape": [
+      4,
+      5,
+      1
+     ]
+    },
+    "region_count": 3
+   },
+   {
+    "labels": {
+     "array": "label.output.regions.32.labels.bin",
+     "dtype": "int32",
+     "shape": [
+      6,
+      8,
+      1
+     ]
+    },
+    "region_count": 2
+   },
+   {
+    "labels": {
+     "array": "label.output.regions.33.labels.bin",
+     "dtype": "int32",
+     "shape": [
+      7,
+      5,
+      11
+     ]
+    },
+    "region_count": 7
+   },
+   {
+    "labels": {
+     "array": "label.output.regions.34.labels.bin",
+     "dtype": "int32",
+     "shape": [
+      5,
+      10,
+      5
+     ]
+    },
+    "region_count": 3
+   },
+   {
+    "labels": {
+     "array": "label.output.regions.35.labels.bin",
+     "dtype": "int32",
+     "shape": [
+      9,
+      12,
+      10
+     ]
+    },
+    "region_count": 1
+   }
+  ]
+ }
+}
