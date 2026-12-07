@@ -1,0 +1,72 @@
+"""Parity fixtures of the C++ numpy replicas whose float results depend on numpy's algorithm (`itb::numeric`):
+seeded random arrays and what numpy computes from them, called the way the Python package calls it. Helpers with
+integer results (`//`, `%`, unique, bincount, convolve) match any correct implementation and are proven by their C++
+unit tests instead (docs/cpp_port/PLAN.md 5.1).
+
+Each function gets one file `cpp/tests/parity_data/numeric/<function>.json` in the stage-file form of
+stage_encoding.py ("function", "inputs", "inputs_after" (always empty), "output"), with its arrays in .bin files next to
+it. make_stage_fixtures.py writes them, so `--check` finds stale ones. The inputs come from `np.random.RandomState`,
+whose integer stream numpy keeps unchanged between versions. Only integer draws and exact float operations
+(`np.ldexp`) make the inputs: `standard_normal` and `np.power` go through the platform's log / exp and gave other bits
+on Windows than on Linux. So the files change only when the pinned numpy computes another output.
+"""
+
+from collections.abc import Callable, Mapping
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+from numpy.typing import NDArray
+from parity.stage_encoding import FixtureEncoder
+
+NUMERIC_FOLDER_NAME = "numeric"
+RANDOM_SEED = 20261206  # every file starts its own stream with it: a new file changes no other
+
+type FixtureContent = tuple[dict[str, object], dict[str, object]]  # (inputs, output), by name
+
+# Lengths around numpy's pairwise sum boundaries: 8 accumulators, blocks of 128, halves rounded down to multiples of 8.
+PAIRWISE_SUM_LENGTHS = (0, 1, 2, 7, 8, 9, 15, 16, 17, 127, 128, 129, 136, 255, 256, 257, 1000, 1031, 4096, 8193, 20011)
+MANTISSA_LIMIT = 2**53  # integer mantissas below it are exact doubles
+SMALLEST_BINARY_EXPONENT = -80  # values span 2^-80 .. 2^80 x 2^53, so the order of the additions shows in the result
+LARGEST_BINARY_EXPONENT = 80
+NEGATIVE_ZERO_LENGTHS = (5, 200)
+
+
+def _pairwise_sum(random: np.random.RandomState) -> FixtureContent:
+    """np.sum of whole float64 arrays (numpy's pairwise summation)."""
+    arrays: list[NDArray[Any]] = []
+    for length in PAIRWISE_SUM_LENGTHS:
+        # int64 on every OS (numpy's default integer once differed on Windows); ldexp is exact
+        mantissas = random.randint(-MANTISSA_LIMIT + 1, MANTISSA_LIMIT, length, dtype=np.int64)
+        exponents = random.randint(SMALLEST_BINARY_EXPONENT, LARGEST_BINARY_EXPONENT + 1, length, dtype=np.int64)
+        arrays.append(np.ldexp(mantissas.astype(np.float64), exponents.astype(np.int32)))
+    arrays += [np.full(length, -0.0) for length in NEGATIVE_ZERO_LENGTHS]
+    return {"arrays": arrays}, {"sums": np.array([np.sum(array) for array in arrays], np.float64)}
+
+
+# file name -> (the Python function the outputs come from, the maker of inputs and output)
+FIXTURE_MAKERS: dict[str, tuple[str, Callable[[np.random.RandomState], FixtureContent]]] = {
+    "pairwise_sum": ("numpy.sum", _pairwise_sum),
+}
+
+
+def write_numeric_fixtures(parity_data_dir: Path) -> Path:
+    """Write parity_data_dir/numeric/ (which must not exist yet); returns that folder."""
+    folder = parity_data_dir / NUMERIC_FOLDER_NAME
+    folder.mkdir(parents=True)
+    for file_name, (function_name, make_content) in FIXTURE_MAKERS.items():
+        encoder = FixtureEncoder(folder, {})
+        inputs, output = make_content(np.random.RandomState(RANDOM_SEED))
+        record = {
+            "function": function_name,
+            "inputs": _encode_by_name(encoder, inputs, f"{file_name}.inputs"),
+            "inputs_after": {},
+            "output": _encode_by_name(encoder, output, f"{file_name}.output"),
+        }
+        encoder.write_stage(file_name, record)
+    return folder
+
+
+def _encode_by_name(encoder: FixtureEncoder, value_by_name: Mapping[str, object], array_path: str) -> dict[str, object]:
+    """A JSON object of the encoded values (encode itself writes a dict as a list of pairs)."""
+    return {name: encoder.encode(value, f"{array_path}.{name}") for name, value in value_by_name.items()}

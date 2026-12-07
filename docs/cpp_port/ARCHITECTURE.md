@@ -8,6 +8,7 @@ Plan and rules: `PLAN.md`. This file records what exists and which versions are 
 |---|---|---|---|
 | `itb::core` | `cpp/src/core`, `cpp/include/itb/core` | `consts.py`, `model.py` (part), `options.py`, `stock.py` (part) | units and the colour palette, `Grid3D<T>` (indexed [z, y, x]), `itb::Error`, `PlacedBrick` / `Accent` / `LegoModel` and their JSON text, the build options (`options.hpp`, header only), the CSV reader and the stock loader (`csv_reader`, `stock`, `ordered_counter.hpp`) |
 | `itb::mesh` | `cpp/src/mesh`, `cpp/include/itb/mesh` | `mesh/loading.py` (part) | GLB loading, bounding box |
+| `itb::numeric` | `cpp/src/numeric`, `cpp/include/itb/numeric` | numpy / scipy as the package calls them | identical results: `floor_div` / `floor_mod`, `pairwise_sum`, `count_values` / `bincount`, `convolve` (see "Numeric replicas") |
 | `itb::cli` | `cpp/apps/itb`, `cpp/include/itb/cli` | `cli.py` (part) | the code of the program `itb` |
 
 `core` is a folder, not a namespace: its content mirrors modules at the top of the Python package, so it lives in
@@ -79,6 +80,7 @@ No instructions are written.
 | `<function>.<path>.bin` | one numpy array, raw, little-endian, C order; the JSON entry `{"array", "dtype", "shape"}` names it |
 | `build_model.model.json` | the final model of the stage `build_model` as a model file (see "Model file"); not a stage file: the C++ tests that list stage files skip names ending in `.model.json` |
 | `option_defaults.json` (in `parity_data`, next to the case folders) | the defaults of the build options (see "Build options"); written by `option_defaults.py` |
+| `numeric/<function>.json` (in `parity_data`, next to the case folders) | seeded random arrays and what numpy / scipy computed from them, for the exact copies only, in the stage-file form (`inputs_after` is empty); written by `numeric_fixtures.py` (see "Numeric replicas") |
 
 An array equal to an earlier one of the same case is stored once, under the earlier name. The JSON forms of dicts,
 slices, meshes and the stock are listed at the top of `cpp/tools/parity/stage_encoding.py`. Folders of the recording
@@ -158,6 +160,43 @@ code) and `StockFixture.*` (parity). `StockFixture.TheStockLoadedFromStockCsvIsT
 Python prints for that file (`lines differing`). The test data file `stock.csv` goes to the device with the Android
 runner. The fixture does not exercise swapped sides or letter case of colours (its rows are already long side first and
 spelled as in the palette): the unit tests do.
+
+## Numeric replicas
+
+`itb::numeric` replaces the numpy / scipy calls of the Python package, with the parameters the package uses (found by
+searching `image_to_bricks`, without `images_to_model`), not the whole libraries. Results are identical (E0); floats
+bit for bit. Two kinds (PLAN.md 5.1, standard library first):
+
+- **Helpers** with integer results, which any correct implementation gives: plain code on top of `std` (`std::map`,
+  `<numeric>`), no copy of numpy's or scipy's internals, proven by unit tests (no parity fixtures). `floor_div` /
+  `floor_mod`, `count_values` / `bincount`, `convolve` (P2.3a); dilation / erosion and `binary_fill_holes` (P2.3b).
+- **Exact copies** of the library's algorithm, where a float result or an order depends on it: `pairwise_sum` (P2.3a;
+  used for the centre of mass in `stability`, whose z values (i + 0.5) * 3.2 are not exact in binary), the region
+  numbers of `label` (P2.3b), the tie choice of the EDT indices (P2.3c), `gaussian_filter` (P2.3d). Each gets unit
+  tests and a parity fixture of seeded random arrays.
+
+P2.3a:
+
+| C++ | Python | Notes |
+|---|---|---|
+| `floor_div`, `floor_mod` (`integer_division.hpp`) | `//`, `%` of integers | rounded towards minus infinity; division by 0 and the smallest int64 // -1 are an `itb::Error` |
+| `pairwise_sum` (`pairwise_sum.hpp`) | `np.sum` of a whole float64 array | numpy 2.2's order: identity 0.0, then chunk by chunk of 8192 values (its buffer size) the pairwise sum of the chunk (runs under 8 added in order from -0.0, blocks of up to 128 with 8 partial sums, longer runs split after a multiple of 8 of their half), as a loop instead of numpy's recursion; all -0.0 sums to 0.0. numpy 2.5 has no 8192 chunks: a numpy upgrade must re-record the fixture and adapt this |
+| `count_values`, `bincount` (`unique.hpp`, templates) | `np.unique(..., return_counts=True)`, `np.bincount(..., minlength=)` | `count_values` returns a `std::map` (keys ascending = numpy's unique values; for `np.unique` alone take the keys or use `std::set`); any integer type (labels, colour ids, masks as `std::uint8_t`); counts are int64; a negative value in `bincount` is an `itb::Error` |
+| `convolve` (`convolve.hpp`) | `ndimage.convolve(int32, int32 weights, mode="constant", cval=0)` | 3D; a 2D call is a grid of one layer; the kernel is a list of (weight, offset) taps; weights with an even size are rejected (the package uses 3 x 3 and 3 x 3 x 3); summed in double (no int64 overflow; exact for the counts), a result beyond int32 is an `itb::Error` |
+
+Next: `label`, binary dilation / erosion, `binary_fill_holes` (P2.3b), `distance_transform_edt` with indices (P2.3c),
+`gaussian_filter` (P2.3d). `itb::unravel_index` (`grid.hpp`) gives the cell of a place in C order.
+
+Parity (exact copies only): `cpp/tools/parity/numeric_fixtures.py` writes `cpp/tests/parity_data/numeric/<function>.json`
+(P2.3a: `pairwise_sum`) from `np.random.RandomState(20261206)` (one stream per file; numpy keeps that stream unchanged
+between versions), with the outputs of the pinned numpy. The inputs are made from integer draws and exact float
+operations only (`np.ldexp` of 53-bit integer mantissas, exponents -80 to 80): `standard_normal` and `np.power` use the
+platform's log / exp and gave other bits on Windows than on Linux in the first version. The values span many binary
+orders of magnitude, so the order of the additions shows; their lengths sit around 8 / 128 / the splits, plus runs of
+-0.0. `make_stage_fixtures.py` writes the folder,
+so `--check` finds it stale; `tests/test_cpp_numeric_fixtures.py` checks the committed files and recomputes the sums.
+The C++ test `NumericFixture.*` (`numeric_fixture_test.cpp`) prints
+`PARITY|P2 numeric|-|pairwise_sum of seeded float64 arrays|sums not bit-identical|0|0`.
 
 ## Parity metrics
 

@@ -8,10 +8,11 @@ itb_add_test(
         metric.cpp
         metric_test.cpp
         model_fixture_test.cpp
+        numeric_fixture_test.cpp
         options_fixture_test.cpp
         options_json.cpp
         stock_fixture_test.cpp
         stock_json.cpp
-    DEPENDS itb::core itb::json
+    DEPENDS itb::core itb::json itb::numeric
 )
 target_include_directories(itb_parity_tests PRIVATE "${PROJECT_SOURCE_DIR}/tests")

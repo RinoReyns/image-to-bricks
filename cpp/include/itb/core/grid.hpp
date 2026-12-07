@@ -39,6 +39,19 @@ struct GridIndex {
     std::size_t x;  ///< column
 };
 
+/// The cell at a place in C order (x runs fastest), as numpy's unravel_index.
+/// @param offset the place of the cell among the values of a grid; below the number of its cells.
+/// @param shape the size of that grid.
+/// @return the layer, row and column of the cell.
+[[nodiscard]] constexpr GridIndex unravel_index(std::size_t offset, const GridShape& shape) {
+    const std::size_t cells_per_layer = shape.rows * shape.columns;
+    return {
+        .z = offset / cells_per_layer,
+        .y = (offset % cells_per_layer) / shape.columns,
+        .x = offset % shape.columns,
+    };
+}
+
 /// Multiplies sizes, such as the axes of an array.
 /// @param sizes the factors.
 /// @return their product (1 without factors), or nothing when it does not fit in std::size_t.
