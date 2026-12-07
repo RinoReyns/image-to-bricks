@@ -1,11 +1,13 @@
 // The numpy / scipy replicas of itb::numeric whose results depend on the library's algorithm (numpy's float sum, the
-// region numbers of scipy's label), against what the library computed from seeded random arrays
-// (parity_data/numeric/<function>.json, written by cpp/tools/parity/numeric_fixtures.py). Bit for bit. Helpers whose
-// results any correct implementation matches are proven by their unit tests (PLAN.md 5.1).
+// region numbers of scipy's label, the nearest cells of scipy's distance_transform_edt), against what the library
+// computed from seeded random arrays (parity_data/numeric/<function>.json, written by
+// cpp/tools/parity/numeric_fixtures.py). Bit for bit. Helpers whose results any correct implementation matches are
+// proven by their unit tests (PLAN.md 5.1).
 
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <array>
 #include <bit>
 #include <cstddef>
 #include <cstdint>
@@ -20,6 +22,7 @@
 #include <vector>
 
 #include "itb/core/grid.hpp"
+#include "itb/numeric/distance_transform.hpp"
 #include "itb/numeric/label.hpp"
 #include "itb/numeric/pairwise_sum.hpp"
 #include "itb/numeric/structure.hpp"
@@ -128,6 +131,57 @@ TEST(NumericFixture, LabelNumbersTheRegionsAsScipyDoes) {
         .tolerance = 0.0,
     });
     EXPECT_FALSE(calls.empty());
+    EXPECT_EQ(differing, 0U);
+}
+
+/// Coordinates of one cell that differ from scipy's indices[:, z, y, x]; the indices are read in C order, axis first.
+std::size_t count_differing_coordinates(const itb::GridIndex& cell, const std::vector<std::int32_t>& indices,
+                                        std::size_t place) {
+    const std::size_t cell_count = indices.size() / 3;
+    const std::array<std::size_t, 3> coordinates{cell.z, cell.y, cell.x};
+    std::size_t differing = 0;
+    for (std::size_t axis = 0; axis < coordinates.size(); ++axis) {
+        differing += std::cmp_equal(indices.at((axis * cell_count) + place), coordinates.at(axis)) ? 0U : 1U;
+    }
+    return differing;
+}
+
+/// Of the recorded distance_transform_edt call at that index: elements of the indices array that differ (all of them
+/// when the sizes differ).
+std::size_t count_differing_nearest_cells(const Fixture& fixture, std::size_t index) {
+    const itb::Grid3D<std::uint8_t> mask = read_layers<std::uint8_t>(fixture, fixture.inputs().at("masks").at(index));
+    const std::vector<std::int32_t> expected =
+        fixture.read_array<std::int32_t>(fixture.output().at("indices").at(index)).values;
+    const itb::Grid3D<itb::GridIndex> nearest = itb::numeric::distance_transform_edt_indices(mask);
+    if (expected.size() != 3 * nearest.values().size()) {
+        return std::max(expected.size(), 3 * nearest.values().size());
+    }
+    std::size_t differing = 0;
+    std::size_t place = 0;
+    for (const itb::GridIndex& cell : nearest.values()) {
+        differing += count_differing_coordinates(cell, expected, place);
+        ++place;
+    }
+    return differing;
+}
+
+TEST(NumericFixture, DistanceTransformEdtChoosesTheNearestCellsScipyChooses) {
+    const Fixture fixture = read_numeric_fixture("distance_transform_edt");
+    const Json& masks = fixture.inputs().at("masks");
+    ASSERT_EQ(masks.size(), fixture.output().at("indices").size());
+    std::size_t differing = 0;
+    for (std::size_t index = 0; index < masks.size(); ++index) {
+        differing += count_differing_nearest_cells(fixture, index);
+    }
+    itb::parity::print_metric_line({
+        .phase = "P2 numeric",
+        .case_name = "-",
+        .what = "distance_transform_edt indices of seeded random and mirrored 3D masks (many ties)",
+        .metric = "elements differing",
+        .value = static_cast<double>(differing),
+        .tolerance = 0.0,
+    });
+    EXPECT_FALSE(masks.empty());
     EXPECT_EQ(differing, 0U);
 }
 

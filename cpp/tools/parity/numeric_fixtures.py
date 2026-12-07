@@ -1,8 +1,8 @@
 """Parity fixtures of the C++ numpy / scipy replicas whose result depends on the library's algorithm (`itb::numeric`):
 seeded random arrays and what numpy / scipy compute from them, called the way the Python package calls them: numpy's
-float sum, and the region numbers of scipy's label. Helpers whose results any correct implementation matches (`//`,
-`%`, unique, bincount, convolve, dilation / erosion, fill_holes) are proven by their C++ unit tests instead
-(docs/cpp_port/PLAN.md 5.1).
+float sum, the region numbers of scipy's label, and the nearest cells (indices) of scipy's distance_transform_edt.
+Helpers whose results any correct implementation matches (`//`, `%`, unique, bincount, convolve, dilation / erosion,
+fill_holes) are proven by their C++ unit tests instead (docs/cpp_port/PLAN.md 5.1).
 
 Each function gets one file `cpp/tests/parity_data/numeric/<function>.json` in the stage-file form of
 stage_encoding.py ("function", "inputs", "inputs_after" (always empty), "output"), with its arrays in .bin files next to
@@ -95,10 +95,54 @@ def _label(random: np.random.RandomState) -> FixtureContent:
     return {"calls": calls}, {"regions": results}
 
 
+# distance_transform_edt(mask, return_indices=True), as the package calls it (3D, the distances unused). Ties are what
+# the fixture is for: small grids, sparse and dense masks, and masks mirrored along every axis (cells halfway between
+# mirrored cells outside the mask have two or more nearest ones).
+EDT_MASKS_PER_KIND = 12
+EDT_LARGEST_SIZE_BY_KIND = {"small": 5, "medium": 12}  # cells per axis
+EDT_LARGEST_MIRRORED_HALF_SIZE = 6  # cells per axis of the drawn part; mirrored to at most 12
+SMALLEST_EDT_DENSITY_PERCENT = 5  # share of cells in the mask: from many cells outside it to a few lone ones
+LARGEST_EDT_DENSITY_PERCENT = 97
+AXIS_COUNT = 3
+
+
+def _random_edt_mask(random: np.random.RandomState, largest_size: int) -> NDArray[np.bool_]:
+    """Integer draws only; at least one cell outside the mask (the package never calls it without one)."""
+    shape = tuple(int(size) for size in random.randint(1, largest_size + 1, AXIS_COUNT, dtype=np.int64))
+    density = random.randint(SMALLEST_EDT_DENSITY_PERCENT, LARGEST_EDT_DENSITY_PERCENT + 1, dtype=np.int64)
+    mask: NDArray[np.bool_] = random.randint(0, PERCENT, shape, dtype=np.int64) < density
+    outside_cell = random.randint(0, mask.size, dtype=np.int64)
+    if mask.all():
+        mask.flat[outside_cell] = False
+    return mask
+
+
+def _mirrored_edt_mask(random: np.random.RandomState) -> NDArray[np.bool_]:
+    """A random mask mirrored along every axis, sharing the middle plane or not (odd or even sizes)."""
+    mask = _random_edt_mask(random, EDT_LARGEST_MIRRORED_HALF_SIZE)
+    for axis in range(AXIS_COUNT):
+        shares_middle = bool(random.randint(0, 2, dtype=np.int64))
+        mirrored = np.flip(mask, axis)
+        if shares_middle:
+            mirrored = np.delete(mirrored, 0, axis)
+        mask = np.concatenate([mask, mirrored], axis=axis)
+    return mask
+
+
+def _distance_transform_edt(random: np.random.RandomState) -> FixtureContent:
+    """The indices of ndimage.distance_transform_edt of seeded small, medium and mirrored 3D masks."""
+    masks = [_random_edt_mask(random, EDT_LARGEST_SIZE_BY_KIND["small"]) for _ in range(EDT_MASKS_PER_KIND)]
+    masks += [_random_edt_mask(random, EDT_LARGEST_SIZE_BY_KIND["medium"]) for _ in range(EDT_MASKS_PER_KIND)]
+    masks += [_mirrored_edt_mask(random) for _ in range(EDT_MASKS_PER_KIND)]
+    indices = [ndimage.distance_transform_edt(mask, return_indices=True)[1].astype(np.int32) for mask in masks]
+    return {"masks": masks}, {"indices": indices}
+
+
 # file name -> (the Python function the outputs come from, the maker of inputs and output)
 FIXTURE_MAKERS: dict[str, tuple[str, Callable[[np.random.RandomState], FixtureContent]]] = {
     "pairwise_sum": ("numpy.sum", _pairwise_sum),
     "label": ("scipy.ndimage.label", _label),
+    "distance_transform_edt": ("scipy.ndimage.distance_transform_edt", _distance_transform_edt),
 }
 
 
