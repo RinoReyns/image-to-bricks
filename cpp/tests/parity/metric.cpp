@@ -1,7 +1,14 @@
 #include "parity/metric.hpp"
 
+#include <algorithm>
+#include <bit>
+#include <cstddef>
+#include <cstdint>
 #include <format>
+#include <functional>
 #include <iostream>
+#include <numeric>
+#include <span>
 #include <string>
 #include <string_view>
 
@@ -34,6 +41,16 @@ std::string format_metric_line(const ParityMetric& metric) {
 
 void print_metric_line(const ParityMetric& metric) {
     std::cout << format_metric_line(metric) << '\n';
+}
+
+std::size_t count_not_bit_identical(std::span<const double> expected, std::span<const double> actual) {
+    if (expected.size() != actual.size()) {
+        return std::max(expected.size(), actual.size());
+    }
+    return std::transform_reduce(
+        expected.begin(), expected.end(), actual.begin(), std::size_t{0}, std::plus<>(), [](double left, double right) {
+            return std::bit_cast<std::uint64_t>(left) == std::bit_cast<std::uint64_t>(right) ? 0U : 1U;
+        });
 }
 
 }  // namespace itb::parity

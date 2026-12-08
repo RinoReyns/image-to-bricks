@@ -11,10 +11,14 @@ itb_add_test(
         grid_test.cpp
         integer_division_test.cpp
         label_test.cpp
+        legacy_random_state_test.cpp
         model_json_test.cpp
         morphology_test.cpp
         ordered_counter_test.cpp
         pairwise_sum_test.cpp
+        power_three_halves_test.cpp
+        python_random_test.cpp
+        random_double_test.cpp
         stock_test.cpp
         structure_test.cpp
         unique_test.cpp

@@ -13,6 +13,7 @@ import math
 import os
 from collections.abc import Mapping
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 from numpy.typing import NDArray
@@ -22,6 +23,18 @@ from image_to_bricks.stock import Stock
 MAX_FIXTURE_FILE_BYTES = 1024 * 1024  # the limit of the pre-commit hook check-added-large-files
 MESH_ARRAYS = ("vertices", "faces")
 STOCK_LEDGERS = ("have", "used", "specials", "l_have", "l_used")  # attributes of Stock that define its state
+
+
+def read_stage_record(folder: Path, stage_name: str) -> dict[str, Any]:
+    """The JSON object of folder/<stage_name>.json as written by FixtureEncoder.write_stage."""
+    record: dict[str, Any] = json.loads((folder / f"{stage_name}.json").read_text(encoding="utf-8"))
+    return record
+
+
+def read_fixture_array(folder: Path, entry: Mapping[str, Any]) -> NDArray[Any]:
+    """The array an encoded entry ({"array", "dtype", "shape"}) names, read from its .bin file in folder."""
+    raw = np.fromfile(folder / entry["array"], dtype=np.dtype(entry["dtype"]).newbyteorder("<"))
+    return raw.reshape(entry["shape"])
 
 
 def write_fixture_file(path: Path, content: bytes) -> None:

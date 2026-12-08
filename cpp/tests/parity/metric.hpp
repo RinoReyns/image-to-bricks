@@ -7,7 +7,9 @@
 ///   PARITY|<phase>|<case>|<what>|<metric>|<value>|<tolerance>
 /// The tolerance is a number (the test fails above it) or "info" (reported only).
 
+#include <cstddef>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 
@@ -36,6 +38,13 @@ struct ParityMetric {
 /// @param metric the measurement.
 /// @throws itb::Error as format_metric_line.
 void print_metric_line(const ParityMetric& metric);
+
+/// The metric "not bit-identical" of two float64 sequences: the positions whose bits differ (so -0.0 differs from 0.0,
+/// and a NaN equals the same NaN).
+/// @param expected the reference values.
+/// @param actual the values of the C++ code.
+/// @return the count; every position of the longer sequence when the lengths differ.
+[[nodiscard]] std::size_t count_not_bit_identical(std::span<const double> expected, std::span<const double> actual);
 
 }  // namespace itb::parity
 

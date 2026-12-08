@@ -10,12 +10,12 @@ module, a test program or a platform updates this diagram and the table below (P
 ```mermaid
 flowchart TB
     python["Python package<br/>the reference"] --> tools["Parity tools<br/>recorder, report.py"]
-    tools --> fixtures["Parity fixtures<br/>stages, numeric, golden models"]
+    tools --> fixtures["Parity fixtures<br/>stages, numeric, random, golden models"]
     subgraph lib["C++ library itb (cpp/, C++20)"]
         direction LR
         core["core<br/>options, consts, grid<br/>model + model file<br/>stock CSV loading"]
         mesh["mesh<br/>GLB loading (cgltf)"]
-        numeric["numeric<br/>floor division, pairwise sum<br/>unique, bincount, convolve<br/>label, dilate, erode, fill<br/>EDT indices, gaussian filter"]
+        numeric["numeric<br/>floor division, pairwise sum<br/>unique, bincount, convolve<br/>label, dilate, erode, fill<br/>EDT indices, gaussian filter<br/>random: numpy RandomState,<br/>CPython Random, area ** 1.5"]
     end
     lib --> cli["itb command<br/>loads a GLB"]
     lib --> unit["Unit tests<br/>synthetic data"]
@@ -37,7 +37,7 @@ flowchart TB
 |---|---|---|---|
 | `itb::core` | `cpp/src/core`, `cpp/include/itb/core` | `consts.py`, `model.py` (part), `options.py`, `stock.py` (part) | units and the colour palette, `Grid3D<T>` (indexed [z, y, x]), `itb::Error`, `PlacedBrick` / `Accent` / `LegoModel` and their JSON text, the build options (`options.hpp`, header only), the CSV reader and the stock loader (`csv_reader`, `stock`, `ordered_counter.hpp`) |
 | `itb::mesh` | `cpp/src/mesh`, `cpp/include/itb/mesh` | `mesh/loading.py` (part) | GLB loading, bounding box |
-| `itb::numeric` | `cpp/src/numeric`, `cpp/include/itb/numeric` | numpy / scipy as the package calls them | identical results: `floor_div` / `floor_mod`, `pairwise_sum`, `count_values` / `bincount`, `convolve`, `label`, `binary_dilation` / `binary_erosion` / `binary_fill_holes`, `distance_transform_edt_indices`, `gaussian_filter` (within 1e-12, DEVIATIONS.md D1; see "Numeric replicas") |
+| `itb::numeric` | `cpp/src/numeric`, `cpp/include/itb/numeric` | numpy / scipy as the package calls them | identical results: `floor_div` / `floor_mod`, `pairwise_sum`, `count_values` / `bincount`, `convolve`, `label`, `binary_dilation` / `binary_erosion` / `binary_fill_holes`, `distance_transform_edt_indices`, `gaussian_filter` (within 1e-12, DEVIATIONS.md D1; see "Numeric replicas"); in `random/`: `LegacyRandomState` (numpy `RandomState`), `PythonRandom` (CPython `random.Random`), `random_double_53bit`; `power_three_halves` (Python's `area ** 1.5`) |
 | `itb::cli` | `cpp/apps/itb`, `cpp/include/itb/cli` | `cli.py` (part) | the code of the program `itb` |
 
 `core` is a folder, not a namespace: its content mirrors modules at the top of the Python package, so it lives in
@@ -110,6 +110,7 @@ No instructions are written.
 | `build_model.model.json` | the final model of the stage `build_model` as a model file (see "Model file"); not a stage file: the C++ tests that list stage files skip names ending in `.model.json` |
 | `option_defaults.json` (in `parity_data`, next to the case folders) | the defaults of the build options (see "Build options"); written by `option_defaults.py` |
 | `numeric/<function>.json` (in `parity_data`, next to the case folders) | seeded random arrays and what numpy / scipy computed from them, for the exact copies only, in the stage-file form (`inputs_after` is empty); written by `numeric_fixtures.py` (see "Numeric replicas") |
+| `random/<replica>.json` (in `parity_data`, next to the case folders) | the first 10 000 draws of the random replicas and Python's `area ** 1.5`, in the stage-file form; written by `random_fixtures.py` (see "Numeric replicas", P2.4) |
 
 An array equal to an earlier one of the same case is stored once, under the earlier name. The JSON forms of dicts,
 slices, meshes and the stock are listed at the top of `cpp/tools/parity/stage_encoding.py`. Folders of the recording
@@ -235,6 +236,38 @@ P2.3d (not called by the package; the user's decision 2026-12-06):
 |---|---|---|
 | `gaussian_filter`, `gaussian_radius`, `gaussian_kernel`, `GaussianFilterOptions`, `BoundaryMode` (`gaussian_filter.hpp`) | `ndimage.gaussian_filter(input, sigma, mode=, cval=, truncate=, radius=)` of float64 arrays, order 0 | port of scipy 1.18.1 `_gaussian_kernel1d` (`exp(-0.5 / sigma^2 * x^2)`, divided by its `pairwise_sum`), `gaussian_filter1d` (radius `int(truncate * sigma + 0.5)` unless given), `gaussian_filter` (one `correlate1d` pass along z, y, x, each on the result before; an axis with sigma <= 1e-15 is skipped), the symmetric branch of `NI_Correlate1D` (centre * w[0], then (left + right) * w[-d] from the outermost pair inwards) and `NI_ExtendLine` (reflect, mirror (one cell: nearest), wrap, nearest, constant; scipy's grid-* names are the same code). One sigma per axis, one mode, cval, truncate and radius for all axes; a 2D call is a grid of one layer with sigma 0 along z (the same bits as scipy's 2D call). Not ported: other orders, `output=`, `axes=`, a mode or radius per axis. A negative or NaN sigma or truncate, or a radius beyond int32, is an `itb::Error`. **Not bit-identical (D1):** the weights use `std::exp`, whose last bit differs between platforms and from numpy's `exp`; everything after the `exp` is (fuzz against scipy run with the same `exp`: 0 differences). The error is about 5e-15 of the largest input |
 
+P2.4 (random numbers; `include/itb/numeric/random/`, `src/numeric/random/`, PLAN.md 4.5). Both Python generators are
+MT19937, and `std::mt19937` is MT19937 bit for bit (the C++ standard fixes its output), so it is the engine of both
+replicas. Only what `std` does differently is our own code. No standard distribution, no `std::rand`, no
+`std::seed_seq` (the source rules forbid the first two).
+
+| C++ | Python | Notes |
+|---|---|---|
+| `random_double_53bit` (`random/random_double.hpp`) | numpy 2.2.6 `mt19937_next_double`, CPython 3.12 `random_random` (genrand_res53) | `(a * 2^26 + b) / 2^53` with a = next output >> 5, b = the output after it >> 6; every step exact, so the same on every platform |
+| `LegacyRandomState`, `UniformBounds` (`random/legacy_random_state.hpp`) | `np.random.RandomState(seed).uniform(low, high, count)` (`base/stand.py`: `uniform(0, 2 * np.pi, 4)` per base zone) | numpy's integer seeding (`mt19937_seed`) is init_genrand, which is exactly the constructor `std::mt19937(seed)`: no own seeding code. Seed `std::uint32_t` (numpy accepts 0 .. 2^32 - 1). `low + (high - low) * x` per draw, `high - low` computed once (numpy's scalar path); calls go on from each other; a range that is not finite is an `itb::Error` (numpy: OverflowError) |
+| `PythonRandom` (`random/python_random.hpp`) | `random.Random(seed)`, `random()`, `choices(population, weights=)[0]` (`packing/joint_retile.py`, seed 7) | CPython seeds with `init_by_array` of the 32-bit words of abs(seed) (low word first); C++ computes that state and hands it to `std::mt19937::seed` through a seed sequence whose `generate` copies the 624 words (`result_type` keeps the name the standard demands: `NOLINT`, PLAN.md 5.6). The constructor takes abs(seed) as `std::uint64_t`. `choices` returns the index: cumulative weights with `std::partial_sum` (left to right, like `itertools.accumulate`), `total = last + 0.0`, then `std::upper_bound` (= `bisect_right`) of `random() * total` over all but the last cumulative weight (CPython's `hi = n - 1`; no real draw reaches that limit, so no test sees it). Exactly one `random()` per call, also for one weight. No weights, a total of at most 0 or not finite: `itb::Error`, nothing drawn |
+| `power_three_halves` (`power_three_halves.hpp`) | `area ** SIZE_WEIGHT_POWER` (1.5) of joint_retile, areas 1 .. 30 (`RETILE_MAX_CELLS`) | Python calls the platform's `pow`, which no standard requires to be correctly rounded; C++ computes `std::sqrt(area^3)` (area^3 is an exact double up to 208063, IEEE `sqrt` is correctly rounded), the correctly rounded value. Equal to Python wherever `pow` is correctly rounded: glibc for 1 .. 1334 (its first miss is 1335; 157 misses in 1 .. 200 000, checked 2026-12-08); `tests/test_cpp_random_fixtures.py` checks 1 .. 30 on every platform of the Python CI |
+
+`random/<replica>.json` (P2.4, `cpp/tools/parity/random_fixtures.py`; every draw is exact, so the files are the same on
+every platform; ~460 KB in 29 files):
+
+- `legacy_random_state.json`: streams of `uniform` calls (`seed`, `calls` with `low`, `high`, `draw_count`), output
+  `draws` (float64, all calls of a stream in order). Seed 1 (the package's default) as stand.py draws it (3 zones of 4
+  phases) and then up to 10 000 draws, seed 2^32 - 1 with 10 000, seeds 0, 7, 2^31 with 100, seed 12345 with a low of
+  -3.5 and a high below low.
+- `python_random.json`: inputs `all_weights` (64 weight lists of 1 .. 20 entries, area ** 1.5 of areas 1 .. 30, one after
+  the other) with `weight_list_sizes`, and `streams` (`seed`, which CPython uses as abs(seed), `random_count`,
+  `weight_list_indices` int32); output per stream `randoms` (float64) and `chosen` (int32). Each stream draws
+  `random_count` random() first, then one `choices` per index. Seeds 7 and 2^40 + 3 with 10 000 of each, 0, -7,
+  2^32 - 1, 2^32, 2^64 - 1 with 100.
+- `power_three_halves.json`: `values` 1 .. 30 (int64), `powers` = Python's `value ** 1.5` (float64).
+
+Metrics (`RandomFixture.*`, `random_fixture_test.cpp`), all with tolerance 0: `PARITY|P2 random|-|numpy
+RandomState(seed).uniform, 6 seeds ...|draws differing|0|0`, the same for `CPython Random(seed).random` and `choices`,
+and `area ** 1.5 ...|values not bit-identical|0|0`. Planted defects fail them or the unit tests: init_by_array without
+`+ j` (10 200 and 7591 draws differing), a shift of 6 instead of 5 (20 500), `a * sqrt(a)` instead of `sqrt(a^3)` (8 of
+30 values), `lower_bound` instead of `upper_bound` (unit test; a tie never happens with real draws).
+
 `itb::unravel_index` (`grid.hpp`) gives the cell of a place in C order, `itb::ravel_index` the place of a cell.
 
 Parity (exact copies only): `cpp/tools/parity/numeric_fixtures.py` writes `cpp/tests/parity_data/numeric/<function>.json`
@@ -298,6 +331,8 @@ writes the table `cpp/build/<preset>/parity_report.md` (phase, case, what, metri
 `info`, and the totals) for the gate messages. `--log FILE` reads another log, such as one saved from CI. Exit code 0:
 every metric within its tolerance; 1: one outside; 2: no log, no metric line or a malformed line. The tests of the format
 are `ParityMetric.*` (C++, `metric_test.cpp`) and `tests/test_cpp_parity_report.py`; both use the same sample line.
+`count_not_bit_identical` (`metric.hpp`) counts the float64 positions whose bits differ, for the metrics "... not
+bit-identical" and "draws differing" (P2.4 moved it there from `numeric_fixture_test.cpp`).
 
 ## Build
 

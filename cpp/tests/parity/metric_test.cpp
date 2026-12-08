@@ -3,11 +3,13 @@
 #include <gtest/gtest.h>
 
 #include <optional>
+#include <vector>
 
 #include "itb/core/error.hpp"
 
 namespace {
 
+using itb::parity::count_not_bit_identical;
 using itb::parity::format_metric_line;
 using itb::parity::ParityMetric;
 
@@ -59,6 +61,16 @@ TEST(ParityMetric, ATextWithTheSeparatorOrALineEndIsRefused) {
     EXPECT_THROW(static_cast<void>(format_metric_line(metric)), itb::Error);
     metric.what = "a\nb";
     EXPECT_THROW(static_cast<void>(format_metric_line(metric)), itb::Error);
+}
+
+TEST(ParityMetric, NotBitIdenticalCountsPositionsWhoseBitsDiffer) {
+    const std::vector<double> expected{1.0, 0.0, 2.0};
+    EXPECT_EQ(count_not_bit_identical(expected, std::vector<double>{1.0, -0.0, 2.5}), 2U);
+    EXPECT_EQ(count_not_bit_identical(expected, expected), 0U);
+}
+
+TEST(ParityMetric, NotBitIdenticalCountsTheLongerLengthWhenLengthsDiffer) {
+    EXPECT_EQ(count_not_bit_identical(std::vector<double>{1.0}, std::vector<double>{1.0, 2.0, 3.0}), 3U);
 }
 
 }  // namespace

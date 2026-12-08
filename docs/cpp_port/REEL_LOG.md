@@ -108,3 +108,6 @@ platform-only failure, a check that found a real bug.
   `exp` is not the same everywhere (numpy on Windows = the UCRT, on Linux with AVX512 = Intel's SVML; even glibc misses the
   correctly rounded value on 11 of 22 857 kernel arguments). One last-bit difference changes every weight. The user
   accepted 1e-12 (DEVIATIONS.md D1). No raw log (cloud measurements in the chat).
+- 2026-12-08 P2.4: a hidden platform dependence in one line of Python: `area ** 1.5` calls the C library's `pow`, which
+  is not always correctly rounded (glibc misses from area 1335 on). C++ computes `sqrt(area^3)` instead: the cube is an
+  exact integer and IEEE `sqrt` is correctly rounded, so it is exact everywhere. No raw log (cloud check in the chat).
