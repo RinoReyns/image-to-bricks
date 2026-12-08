@@ -9,8 +9,9 @@ FIXTURE_SUFFIXES = (".bin", ".json")
 FLOAT64_DTYPE = "<f8"  # stage_encoding writes arrays little-endian
 # Fixture arrays compared value by value within a tolerance instead of byte for byte: their values come from numpy's
 # exp, whose last bit differs between platforms (docs/cpp_port/DEVIATIONS.md D1; the user's decision 2026-12-08).
-# File name prefix -> largest accepted absolute difference of one float64 value.
-FLOAT64_TOLERANCE_BY_NAME_PREFIX = {"numeric/gaussian_filter.output.": 1e-12}
+# Prefix of the file name (without its folder: the trees compared may be parity_data or parity_data/numeric) -> largest
+# accepted absolute difference of one float64 value.
+FLOAT64_TOLERANCE_BY_NAME_PREFIX = {"gaussian_filter.output.": 1e-12}
 
 
 def list_fixture_files(root: Path) -> set[str]:
@@ -20,8 +21,9 @@ def list_fixture_files(root: Path) -> set[str]:
 
 def _float64_tolerance(name: str) -> float | None:
     """The tolerance of a float64 array file, None for a file compared byte for byte."""
+    file_name = Path(name).name
     for prefix, tolerance in FLOAT64_TOLERANCE_BY_NAME_PREFIX.items():
-        if name.startswith(prefix) and name.endswith(".bin"):
+        if file_name.startswith(prefix) and file_name.endswith(".bin"):
             return tolerance
     return None
 

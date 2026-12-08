@@ -190,6 +190,9 @@ def test_gaussian_outputs_may_differ_within_1e12_and_nothing_else_may() -> None:
     assert describe_stale_fixtures(committed, beyond) == [f"differs: {gaussian}", f"differs: {other}"]
     longer = _write_tree({gaussian: _float64_bytes(1.0, -2.5, 0.0), other: _float64_bytes(1.0)})
     assert describe_stale_fixtures(committed, longer) == [f"differs: {gaussian}"]
+    numeric_only = _write_tree({"gaussian_filter.output.filtered.0.bin": _float64_bytes(1.0)})
+    numeric_only_within = _write_tree({"gaussian_filter.output.filtered.0.bin": _float64_bytes(1.0 + 4e-16)})
+    assert describe_stale_fixtures(numeric_only, numeric_only_within) == []
 
 
 def test_a_stale_missing_or_extra_model_file_is_reported() -> None:
