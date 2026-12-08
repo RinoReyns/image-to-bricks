@@ -1,6 +1,7 @@
 """Parity fixtures of the C++ numpy / scipy replicas whose result depends on the library's algorithm (`itb::numeric`):
 seeded random arrays and what numpy / scipy compute from them, called the way the Python package calls them: numpy's
-float sum, the region numbers of scipy's label, and the nearest cells (indices) of scipy's distance_transform_edt.
+float sum, the region numbers of scipy's label, the nearest cells (indices) of scipy's distance_transform_edt, and
+scipy's gaussian_filter.
 Helpers whose results any correct implementation matches (`//`, `%`, unique, bincount, convolve, dilation / erosion,
 fill_holes) are proven by their C++ unit tests instead (docs/cpp_port/PLAN.md 5.1).
 
@@ -138,11 +139,108 @@ def _distance_transform_edt(random: np.random.RandomState) -> FixtureContent:
     return {"masks": masks}, {"indices": indices}
 
 
+# gaussian_filter of float64 arrays, 2D and 3D, every mode, sigmas that give short kernels (radius 0 to 4) and long ones
+# (up to 80 cells, longer than the arrays), truncate and radius given or not. Values below 64 in magnitude: the C++
+# weights come from std::exp, which may differ from numpy's exp in the last bit (DEVIATIONS.md D1), so the C++ test
+# compares with a tolerance of 1e-12, and the error grows with the values (about 5e-15 of the largest one).
+GAUSSIAN_MODES = ("reflect", "constant", "nearest", "mirror", "wrap")
+GAUSSIAN_CALLS_PER_MODE_AND_RANK = 3
+GAUSSIAN_LARGEST_SIZE_BY_RANK = {2: 24, 3: 8}  # cells per axis
+GAUSSIAN_VALUE_MANTISSA_LIMIT = 2**30
+GAUSSIAN_VALUE_BINARY_EXPONENT = -24  # values = mantissa * 2^-24, below 64 in magnitude
+SIGMA_EIGHTHS_SHORT = (1, 9)  # sigma = k / 8 for k in [1, 9): radius 0 to 4 with truncate 4
+SIGMA_EIGHTHS_LONG = (9, 161)  # up to sigma 20: radius up to 80
+SIGMA_FINE_MANTISSA_LIMIT = 2**20  # sigma = k * 2^-18 below 4, with many set bits
+SIGMA_FINE_BINARY_EXPONENT = -18
+SIGMA_KIND_SKIPPED, SIGMA_KIND_SHORT, SIGMA_KIND_LONG, SIGMA_KIND_COUNT = 0, 1, 2, 4  # the fourth kind: fine
+EIGHTHS = 8
+CVAL_QUARTERS_LIMIT = 64  # cval = k / 4, |k| < 64
+QUARTERS = 4
+GAUSSIAN_TRUNCATES = (4.0, 4.0, 1.5, 2.75)  # scipy's default twice as often
+LARGEST_GIVEN_RADIUS = 12
+RADIUS_GIVEN_ONE_IN = 3
+# Edge cases drawn by hand: (shape, sigmas, mode, radius): sigma at and just above scipy's 1e-15 threshold (skipped /
+# kernel [1.0]), lines of a single cell with mirror (scipy uses nearest; the y axis keeps the output from equalling the
+# input, which the encoder would store once on one platform and not on another), a radius far beyond a 2 x 3 array with
+# wrap.
+GAUSSIAN_EDGE_CALLS = (
+    ((1, 5, 4), (1e-15, 2e-15, 3.0), "mirror", None),
+    ((1, 3, 1), (2.0, 2.0, 2.0), "mirror", None),
+    ((2, 3), (20.0, 20.0), "wrap", 30),
+)
+
+
+class _GaussianCall(NamedTuple):
+    values: NDArray[np.float64]
+    sigmas: list[float]
+    mode: str
+    cval: float
+    truncate: float
+    radius: int | None
+
+
+def _random_gaussian_values(random: np.random.RandomState, shape: tuple[int, ...]) -> NDArray[np.float64]:
+    """Integer draws scaled by np.ldexp (exact): the same values on every OS."""
+    mantissas = random.randint(-GAUSSIAN_VALUE_MANTISSA_LIMIT + 1, GAUSSIAN_VALUE_MANTISSA_LIMIT, shape, dtype=np.int64)
+    values: NDArray[np.float64] = np.ldexp(mantissas.astype(np.float64), GAUSSIAN_VALUE_BINARY_EXPONENT)
+    return values
+
+
+def _random_sigma(random: np.random.RandomState) -> float:
+    """0 (axis skipped), a short or a long kernel in eighths, or a fine value with many set bits; all exact."""
+    kind = random.randint(0, SIGMA_KIND_COUNT, dtype=np.int64)
+    if kind == SIGMA_KIND_SKIPPED:
+        return 0.0
+    if kind == SIGMA_KIND_SHORT:
+        return int(random.randint(*SIGMA_EIGHTHS_SHORT, dtype=np.int64)) / EIGHTHS
+    if kind == SIGMA_KIND_LONG:
+        return int(random.randint(*SIGMA_EIGHTHS_LONG, dtype=np.int64)) / EIGHTHS
+    mantissa = int(random.randint(1, SIGMA_FINE_MANTISSA_LIMIT, dtype=np.int64))
+    return float(np.ldexp(float(mantissa), SIGMA_FINE_BINARY_EXPONENT))
+
+
+def _random_gaussian_call(random: np.random.RandomState, mode: str, rank: int) -> _GaussianCall:
+    largest_size = GAUSSIAN_LARGEST_SIZE_BY_RANK[rank]
+    shape = tuple(int(size) for size in random.randint(1, largest_size + 1, rank, dtype=np.int64))
+    sigmas = [_random_sigma(random) for _ in range(rank)]
+    if not any(sigmas):
+        sigmas[-1] = 1.0
+    cval = int(random.randint(-CVAL_QUARTERS_LIMIT + 1, CVAL_QUARTERS_LIMIT, dtype=np.int64)) / QUARTERS
+    truncate = GAUSSIAN_TRUNCATES[int(random.randint(0, len(GAUSSIAN_TRUNCATES), dtype=np.int64))]
+    is_radius_given = random.randint(0, RADIUS_GIVEN_ONE_IN, dtype=np.int64) == 0
+    radius = int(random.randint(0, LARGEST_GIVEN_RADIUS + 1, dtype=np.int64)) if is_radius_given else None
+    return _GaussianCall(_random_gaussian_values(random, shape), sigmas, mode, cval, truncate, radius)
+
+
+def filter_gaussian_call(call: _GaussianCall) -> NDArray[np.float64]:
+    """ndimage.gaussian_filter as the recorded call asks for it."""
+    filtered: NDArray[np.float64] = ndimage.gaussian_filter(
+        call.values, call.sigmas, mode=call.mode, cval=call.cval, truncate=call.truncate, radius=call.radius
+    )
+    return filtered
+
+
+def _gaussian_filter(random: np.random.RandomState) -> FixtureContent:
+    """ndimage.gaussian_filter of seeded float64 arrays, every mode, 2D and 3D, plus the edge cases."""
+    calls = [
+        _random_gaussian_call(random, mode, rank)
+        for mode in GAUSSIAN_MODES
+        for rank in GAUSSIAN_LARGEST_SIZE_BY_RANK
+        for _ in range(GAUSSIAN_CALLS_PER_MODE_AND_RANK)
+    ]
+    calls += [
+        _GaussianCall(_random_gaussian_values(random, shape), list(sigmas), mode, 0.0, 4.0, radius)
+        for shape, sigmas, mode, radius in GAUSSIAN_EDGE_CALLS
+    ]
+    return {"calls": calls}, {"filtered": [filter_gaussian_call(call) for call in calls]}
+
+
 # file name -> (the Python function the outputs come from, the maker of inputs and output)
 FIXTURE_MAKERS: dict[str, tuple[str, Callable[[np.random.RandomState], FixtureContent]]] = {
     "pairwise_sum": ("numpy.sum", _pairwise_sum),
     "label": ("scipy.ndimage.label", _label),
     "distance_transform_edt": ("scipy.ndimage.distance_transform_edt", _distance_transform_edt),
+    "gaussian_filter": ("scipy.ndimage.gaussian_filter", _gaussian_filter),
 }
 
 

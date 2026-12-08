@@ -6,6 +6,7 @@ itb_add_test(
         convolve_test.cpp
         csv_reader_test.cpp
         distance_transform_test.cpp
+        gaussian_filter_test.cpp
         glb_loading_test.cpp
         grid_test.cpp
         integer_division_test.cpp

@@ -104,3 +104,7 @@ platform-only failure, a check that found a real bug.
   `np.sum` of 8193 and 20011 values: 2.2 runs the reduction in chunks of 8192 values (its buffer size), 2.5 sums the
   whole array pairwise. The C++ copy now chunks like the pinned 2.2. A nice "same function, different last bits" story.
   No raw log (Windows `--check` output and the cloud comparison in the chat).
+- 2026-12-08 P2.3d: the first numeric replica that cannot be bit-identical: scipy's Gaussian weights come from `exp`, and
+  `exp` is not the same everywhere (numpy on Windows = the UCRT, on Linux with AVX512 = Intel's SVML; even glibc misses the
+  correctly rounded value on 11 of 22 857 kernel arguments). One last-bit difference changes every weight. The user
+  accepted 1e-12 (DEVIATIONS.md D1). No raw log (cloud measurements in the chat).

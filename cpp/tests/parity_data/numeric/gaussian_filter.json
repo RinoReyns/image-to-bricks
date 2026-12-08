@@ -1,0 +1,921 @@
+{
+ "function": "scipy.ndimage.gaussian_filter",
+ "inputs": {
+  "calls": [
+   {
+    "values": {
+     "array": "gaussian_filter.inputs.calls.0.values.bin",
+     "dtype": "float64",
+     "shape": [
+      8,
+      6
+     ]
+    },
+    "sigmas": [
+     1.0,
+     0.25
+    ],
+    "mode": "reflect",
+    "cval": -1.25,
+    "truncate": 4.0,
+    "radius": 0
+   },
+   {
+    "values": {
+     "array": "gaussian_filter.inputs.calls.1.values.bin",
+     "dtype": "float64",
+     "shape": [
+      7,
+      10
+     ]
+    },
+    "sigmas": [
+     17.625,
+     0.75
+    ],
+    "mode": "reflect",
+    "cval": -8.0,
+    "truncate": 1.5,
+    "radius": null
+   },
+   {
+    "values": {
+     "array": "gaussian_filter.inputs.calls.2.values.bin",
+     "dtype": "float64",
+     "shape": [
+      23,
+      3
+     ]
+    },
+    "sigmas": [
+     0.625,
+     0.125
+    ],
+    "mode": "reflect",
+    "cval": 6.75,
+    "truncate": 2.75,
+    "radius": null
+   },
+   {
+    "values": {
+     "array": "gaussian_filter.inputs.calls.3.values.bin",
+     "dtype": "float64",
+     "shape": [
+      6,
+      8,
+      2
+     ]
+    },
+    "sigmas": [
+     1.1509437561035156,
+     0.0,
+     0.75
+    ],
+    "mode": "reflect",
+    "cval": 12.0,
+    "truncate": 4.0,
+    "radius": 3
+   },
+   {
+    "values": {
+     "array": "gaussian_filter.inputs.calls.4.values.bin",
+     "dtype": "float64",
+     "shape": [
+      2,
+      4,
+      7
+     ]
+    },
+    "sigmas": [
+     0.5314483642578125,
+     0.375,
+     0.375
+    ],
+    "mode": "reflect",
+    "cval": -14.75,
+    "truncate": 1.5,
+    "radius": 7
+   },
+   {
+    "values": {
+     "array": "gaussian_filter.inputs.calls.5.values.bin",
+     "dtype": "float64",
+     "shape": [
+      8,
+      3,
+      4
+     ]
+    },
+    "sigmas": [
+     0.0,
+     0.5,
+     0.0
+    ],
+    "mode": "reflect",
+    "cval": 1.25,
+    "truncate": 2.75,
+    "radius": 4
+   },
+   {
+    "values": {
+     "array": "gaussian_filter.inputs.calls.6.values.bin",
+     "dtype": "float64",
+     "shape": [
+      11,
+      17
+     ]
+    },
+    "sigmas": [
+     5.75,
+     0.0
+    ],
+    "mode": "constant",
+    "cval": -3.0,
+    "truncate": 2.75,
+    "radius": null
+   },
+   {
+    "values": {
+     "array": "gaussian_filter.inputs.calls.7.values.bin",
+     "dtype": "float64",
+     "shape": [
+      24,
+      18
+     ]
+    },
+    "sigmas": [
+     3.339710235595703,
+     0.0
+    ],
+    "mode": "constant",
+    "cval": -15.75,
+    "truncate": 4.0,
+    "radius": null
+   },
+   {
+    "values": {
+     "array": "gaussian_filter.inputs.calls.8.values.bin",
+     "dtype": "float64",
+     "shape": [
+      7,
+      9
+     ]
+    },
+    "sigmas": [
+     0.0,
+     3.2471160888671875
+    ],
+    "mode": "constant",
+    "cval": 7.75,
+    "truncate": 2.75,
+    "radius": null
+   },
+   {
+    "values": {
+     "array": "gaussian_filter.inputs.calls.9.values.bin",
+     "dtype": "float64",
+     "shape": [
+      5,
+      7,
+      5
+     ]
+    },
+    "sigmas": [
+     0.0,
+     0.13110733032226562,
+     0.0
+    ],
+    "mode": "constant",
+    "cval": -5.0,
+    "truncate": 4.0,
+    "radius": 5
+   },
+   {
+    "values": {
+     "array": "gaussian_filter.inputs.calls.10.values.bin",
+     "dtype": "float64",
+     "shape": [
+      7,
+      1,
+      4
+     ]
+    },
+    "sigmas": [
+     1.0492324829101562,
+     3.7115631103515625,
+     0.875
+    ],
+    "mode": "constant",
+    "cval": 9.0,
+    "truncate": 2.75,
+    "radius": null
+   },
+   {
+    "values": {
+     "array": "gaussian_filter.inputs.calls.11.values.bin",
+     "dtype": "float64",
+     "shape": [
+      5,
+      5,
+      1
+     ]
+    },
+    "sigmas": [
+     8.875,
+     0.9281120300292969,
+     14.0
+    ],
+    "mode": "constant",
+    "cval": -13.25,
+    "truncate": 1.5,
+    "radius": null
+   },
+   {
+    "values": {
+     "array": "gaussian_filter.inputs.calls.12.values.bin",
+     "dtype": "float64",
+     "shape": [
+      7,
+      3
+     ]
+    },
+    "sigmas": [
+     2.0,
+     3.3920669555664062
+    ],
+    "mode": "nearest",
+    "cval": 10.75,
+    "truncate": 1.5,
+    "radius": null
+   },
+   {
+    "values": {
+     "array": "gaussian_filter.inputs.calls.13.values.bin",
+     "dtype": "float64",
+     "shape": [
+      18,
+      20
+     ]
+    },
+    "sigmas": [
+     0.8137321472167969,
+     0.0
+    ],
+    "mode": "nearest",
+    "cval": -8.25,
+    "truncate": 1.5,
+    "radius": 5
+   },
+   {
+    "values": {
+     "array": "gaussian_filter.inputs.calls.14.values.bin",
+     "dtype": "float64",
+     "shape": [
+      4,
+      17
+     ]
+    },
+    "sigmas": [
+     10.75,
+     0.0
+    ],
+    "mode": "nearest",
+    "cval": -9.25,
+    "truncate": 2.75,
+    "radius": null
+   },
+   {
+    "values": {
+     "array": "gaussian_filter.inputs.calls.15.values.bin",
+     "dtype": "float64",
+     "shape": [
+      6,
+      8,
+      8
+     ]
+    },
+    "sigmas": [
+     1.0,
+     0.0,
+     0.75
+    ],
+    "mode": "nearest",
+    "cval": -1.75,
+    "truncate": 1.5,
+    "radius": null
+   },
+   {
+    "values": {
+     "array": "gaussian_filter.inputs.calls.16.values.bin",
+     "dtype": "float64",
+     "shape": [
+      2,
+      5,
+      8
+     ]
+    },
+    "sigmas": [
+     0.5,
+     0.0,
+     0.0
+    ],
+    "mode": "nearest",
+    "cval": -2.75,
+    "truncate": 2.75,
+    "radius": null
+   },
+   {
+    "values": {
+     "array": "gaussian_filter.inputs.calls.17.values.bin",
+     "dtype": "float64",
+     "shape": [
+      7,
+      1,
+      1
+     ]
+    },
+    "sigmas": [
+     0.0,
+     16.875,
+     0.5
+    ],
+    "mode": "nearest",
+    "cval": 3.75,
+    "truncate": 4.0,
+    "radius": null
+   },
+   {
+    "values": {
+     "array": "gaussian_filter.inputs.calls.18.values.bin",
+     "dtype": "float64",
+     "shape": [
+      14,
+      2
+     ]
+    },
+    "sigmas": [
+     1.5,
+     0.375
+    ],
+    "mode": "mirror",
+    "cval": 12.5,
+    "truncate": 1.5,
+    "radius": 7
+   },
+   {
+    "values": {
+     "array": "gaussian_filter.inputs.calls.19.values.bin",
+     "dtype": "float64",
+     "shape": [
+      15,
+      12
+     ]
+    },
+    "sigmas": [
+     0.0,
+     4.0
+    ],
+    "mode": "mirror",
+    "cval": -6.25,
+    "truncate": 4.0,
+    "radius": null
+   },
+   {
+    "values": {
+     "array": "gaussian_filter.inputs.calls.20.values.bin",
+     "dtype": "float64",
+     "shape": [
+      17,
+      19
+     ]
+    },
+    "sigmas": [
+     17.75,
+     0.0
+    ],
+    "mode": "mirror",
+    "cval": -7.5,
+    "truncate": 4.0,
+    "radius": 6
+   },
+   {
+    "values": {
+     "array": "gaussian_filter.inputs.calls.21.values.bin",
+     "dtype": "float64",
+     "shape": [
+      6,
+      7,
+      4
+     ]
+    },
+    "sigmas": [
+     0.625,
+     0.0,
+     1.0
+    ],
+    "mode": "mirror",
+    "cval": 4.0,
+    "truncate": 4.0,
+    "radius": null
+   },
+   {
+    "values": {
+     "array": "gaussian_filter.inputs.calls.22.values.bin",
+     "dtype": "float64",
+     "shape": [
+      5,
+      6,
+      7
+     ]
+    },
+    "sigmas": [
+     6.125,
+     0.25,
+     11.25
+    ],
+    "mode": "mirror",
+    "cval": -8.75,
+    "truncate": 4.0,
+    "radius": 4
+   },
+   {
+    "values": {
+     "array": "gaussian_filter.inputs.calls.23.values.bin",
+     "dtype": "float64",
+     "shape": [
+      1,
+      8,
+      8
+     ]
+    },
+    "sigmas": [
+     0.3451347351074219,
+     7.125,
+     19.125
+    ],
+    "mode": "mirror",
+    "cval": 15.75,
+    "truncate": 4.0,
+    "radius": null
+   },
+   {
+    "values": {
+     "array": "gaussian_filter.inputs.calls.24.values.bin",
+     "dtype": "float64",
+     "shape": [
+      20,
+      1
+     ]
+    },
+    "sigmas": [
+     0.5,
+     10.625
+    ],
+    "mode": "wrap",
+    "cval": -7.0,
+    "truncate": 1.5,
+    "radius": null
+   },
+   {
+    "values": {
+     "array": "gaussian_filter.inputs.calls.25.values.bin",
+     "dtype": "float64",
+     "shape": [
+      22,
+      15
+     ]
+    },
+    "sigmas": [
+     0.875,
+     0.0
+    ],
+    "mode": "wrap",
+    "cval": -2.5,
+    "truncate": 1.5,
+    "radius": null
+   },
+   {
+    "values": {
+     "array": "gaussian_filter.inputs.calls.26.values.bin",
+     "dtype": "float64",
+     "shape": [
+      18,
+      23
+     ]
+    },
+    "sigmas": [
+     12.125,
+     6.75
+    ],
+    "mode": "wrap",
+    "cval": -8.75,
+    "truncate": 4.0,
+    "radius": 9
+   },
+   {
+    "values": {
+     "array": "gaussian_filter.inputs.calls.27.values.bin",
+     "dtype": "float64",
+     "shape": [
+      5,
+      1,
+      5
+     ]
+    },
+    "sigmas": [
+     13.875,
+     0.0,
+     2.80731201171875
+    ],
+    "mode": "wrap",
+    "cval": -5.5,
+    "truncate": 1.5,
+    "radius": null
+   },
+   {
+    "values": {
+     "array": "gaussian_filter.inputs.calls.28.values.bin",
+     "dtype": "float64",
+     "shape": [
+      8,
+      1,
+      3
+     ]
+    },
+    "sigmas": [
+     0.0,
+     0.0,
+     1.7349128723144531
+    ],
+    "mode": "wrap",
+    "cval": 13.5,
+    "truncate": 4.0,
+    "radius": null
+   },
+   {
+    "values": {
+     "array": "gaussian_filter.inputs.calls.29.values.bin",
+     "dtype": "float64",
+     "shape": [
+      7,
+      6,
+      1
+     ]
+    },
+    "sigmas": [
+     0.0,
+     0.0,
+     18.75
+    ],
+    "mode": "wrap",
+    "cval": -4.75,
+    "truncate": 4.0,
+    "radius": 5
+   },
+   {
+    "values": {
+     "array": "gaussian_filter.inputs.calls.30.values.bin",
+     "dtype": "float64",
+     "shape": [
+      1,
+      5,
+      4
+     ]
+    },
+    "sigmas": [
+     1e-15,
+     2e-15,
+     3.0
+    ],
+    "mode": "mirror",
+    "cval": 0.0,
+    "truncate": 4.0,
+    "radius": null
+   },
+   {
+    "values": {
+     "array": "gaussian_filter.inputs.calls.31.values.bin",
+     "dtype": "float64",
+     "shape": [
+      1,
+      3,
+      1
+     ]
+    },
+    "sigmas": [
+     2.0,
+     2.0,
+     2.0
+    ],
+    "mode": "mirror",
+    "cval": 0.0,
+    "truncate": 4.0,
+    "radius": null
+   },
+   {
+    "values": {
+     "array": "gaussian_filter.inputs.calls.32.values.bin",
+     "dtype": "float64",
+     "shape": [
+      2,
+      3
+     ]
+    },
+    "sigmas": [
+     20.0,
+     20.0
+    ],
+    "mode": "wrap",
+    "cval": 0.0,
+    "truncate": 4.0,
+    "radius": 30
+   }
+  ]
+ },
+ "inputs_after": {},
+ "output": {
+  "filtered": [
+   {
+    "array": "gaussian_filter.inputs.calls.0.values.bin",
+    "dtype": "float64",
+    "shape": [
+     8,
+     6
+    ]
+   },
+   {
+    "array": "gaussian_filter.output.filtered.1.bin",
+    "dtype": "float64",
+    "shape": [
+     7,
+     10
+    ]
+   },
+   {
+    "array": "gaussian_filter.output.filtered.2.bin",
+    "dtype": "float64",
+    "shape": [
+     23,
+     3
+    ]
+   },
+   {
+    "array": "gaussian_filter.output.filtered.3.bin",
+    "dtype": "float64",
+    "shape": [
+     6,
+     8,
+     2
+    ]
+   },
+   {
+    "array": "gaussian_filter.output.filtered.4.bin",
+    "dtype": "float64",
+    "shape": [
+     2,
+     4,
+     7
+    ]
+   },
+   {
+    "array": "gaussian_filter.output.filtered.5.bin",
+    "dtype": "float64",
+    "shape": [
+     8,
+     3,
+     4
+    ]
+   },
+   {
+    "array": "gaussian_filter.output.filtered.6.bin",
+    "dtype": "float64",
+    "shape": [
+     11,
+     17
+    ]
+   },
+   {
+    "array": "gaussian_filter.output.filtered.7.bin",
+    "dtype": "float64",
+    "shape": [
+     24,
+     18
+    ]
+   },
+   {
+    "array": "gaussian_filter.output.filtered.8.bin",
+    "dtype": "float64",
+    "shape": [
+     7,
+     9
+    ]
+   },
+   {
+    "array": "gaussian_filter.output.filtered.9.bin",
+    "dtype": "float64",
+    "shape": [
+     5,
+     7,
+     5
+    ]
+   },
+   {
+    "array": "gaussian_filter.output.filtered.10.bin",
+    "dtype": "float64",
+    "shape": [
+     7,
+     1,
+     4
+    ]
+   },
+   {
+    "array": "gaussian_filter.output.filtered.11.bin",
+    "dtype": "float64",
+    "shape": [
+     5,
+     5,
+     1
+    ]
+   },
+   {
+    "array": "gaussian_filter.output.filtered.12.bin",
+    "dtype": "float64",
+    "shape": [
+     7,
+     3
+    ]
+   },
+   {
+    "array": "gaussian_filter.output.filtered.13.bin",
+    "dtype": "float64",
+    "shape": [
+     18,
+     20
+    ]
+   },
+   {
+    "array": "gaussian_filter.output.filtered.14.bin",
+    "dtype": "float64",
+    "shape": [
+     4,
+     17
+    ]
+   },
+   {
+    "array": "gaussian_filter.output.filtered.15.bin",
+    "dtype": "float64",
+    "shape": [
+     6,
+     8,
+     8
+    ]
+   },
+   {
+    "array": "gaussian_filter.output.filtered.16.bin",
+    "dtype": "float64",
+    "shape": [
+     2,
+     5,
+     8
+    ]
+   },
+   {
+    "array": "gaussian_filter.output.filtered.17.bin",
+    "dtype": "float64",
+    "shape": [
+     7,
+     1,
+     1
+    ]
+   },
+   {
+    "array": "gaussian_filter.output.filtered.18.bin",
+    "dtype": "float64",
+    "shape": [
+     14,
+     2
+    ]
+   },
+   {
+    "array": "gaussian_filter.output.filtered.19.bin",
+    "dtype": "float64",
+    "shape": [
+     15,
+     12
+    ]
+   },
+   {
+    "array": "gaussian_filter.output.filtered.20.bin",
+    "dtype": "float64",
+    "shape": [
+     17,
+     19
+    ]
+   },
+   {
+    "array": "gaussian_filter.output.filtered.21.bin",
+    "dtype": "float64",
+    "shape": [
+     6,
+     7,
+     4
+    ]
+   },
+   {
+    "array": "gaussian_filter.output.filtered.22.bin",
+    "dtype": "float64",
+    "shape": [
+     5,
+     6,
+     7
+    ]
+   },
+   {
+    "array": "gaussian_filter.output.filtered.23.bin",
+    "dtype": "float64",
+    "shape": [
+     1,
+     8,
+     8
+    ]
+   },
+   {
+    "array": "gaussian_filter.output.filtered.24.bin",
+    "dtype": "float64",
+    "shape": [
+     20,
+     1
+    ]
+   },
+   {
+    "array": "gaussian_filter.output.filtered.25.bin",
+    "dtype": "float64",
+    "shape": [
+     22,
+     15
+    ]
+   },
+   {
+    "array": "gaussian_filter.output.filtered.26.bin",
+    "dtype": "float64",
+    "shape": [
+     18,
+     23
+    ]
+   },
+   {
+    "array": "gaussian_filter.output.filtered.27.bin",
+    "dtype": "float64",
+    "shape": [
+     5,
+     1,
+     5
+    ]
+   },
+   {
+    "array": "gaussian_filter.output.filtered.28.bin",
+    "dtype": "float64",
+    "shape": [
+     8,
+     1,
+     3
+    ]
+   },
+   {
+    "array": "gaussian_filter.output.filtered.29.bin",
+    "dtype": "float64",
+    "shape": [
+     7,
+     6,
+     1
+    ]
+   },
+   {
+    "array": "gaussian_filter.output.filtered.30.bin",
+    "dtype": "float64",
+    "shape": [
+     1,
+     5,
+     4
+    ]
+   },
+   {
+    "array": "gaussian_filter.output.filtered.31.bin",
+    "dtype": "float64",
+    "shape": [
+     1,
+     3,
+     1
+    ]
+   },
+   {
+    "array": "gaussian_filter.output.filtered.32.bin",
+    "dtype": "float64",
+    "shape": [
+     2,
+     3
+    ]
+   }
+  ]
+ }
+}

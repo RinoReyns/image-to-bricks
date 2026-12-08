@@ -15,7 +15,7 @@ flowchart TB
         direction LR
         core["core<br/>options, consts, grid<br/>model + model file<br/>stock CSV loading"]
         mesh["mesh<br/>GLB loading (cgltf)"]
-        numeric["numeric<br/>floor division, pairwise sum<br/>unique, bincount, convolve<br/>label, dilate, erode, fill<br/>EDT indices"]
+        numeric["numeric<br/>floor division, pairwise sum<br/>unique, bincount, convolve<br/>label, dilate, erode, fill<br/>EDT indices, gaussian filter"]
     end
     lib --> cli["itb command<br/>loads a GLB"]
     lib --> unit["Unit tests<br/>synthetic data"]
@@ -37,7 +37,7 @@ flowchart TB
 |---|---|---|---|
 | `itb::core` | `cpp/src/core`, `cpp/include/itb/core` | `consts.py`, `model.py` (part), `options.py`, `stock.py` (part) | units and the colour palette, `Grid3D<T>` (indexed [z, y, x]), `itb::Error`, `PlacedBrick` / `Accent` / `LegoModel` and their JSON text, the build options (`options.hpp`, header only), the CSV reader and the stock loader (`csv_reader`, `stock`, `ordered_counter.hpp`) |
 | `itb::mesh` | `cpp/src/mesh`, `cpp/include/itb/mesh` | `mesh/loading.py` (part) | GLB loading, bounding box |
-| `itb::numeric` | `cpp/src/numeric`, `cpp/include/itb/numeric` | numpy / scipy as the package calls them | identical results: `floor_div` / `floor_mod`, `pairwise_sum`, `count_values` / `bincount`, `convolve`, `label`, `binary_dilation` / `binary_erosion` / `binary_fill_holes`, `distance_transform_edt_indices` (see "Numeric replicas") |
+| `itb::numeric` | `cpp/src/numeric`, `cpp/include/itb/numeric` | numpy / scipy as the package calls them | identical results: `floor_div` / `floor_mod`, `pairwise_sum`, `count_values` / `bincount`, `convolve`, `label`, `binary_dilation` / `binary_erosion` / `binary_fill_holes`, `distance_transform_edt_indices`, `gaussian_filter` (within 1e-12, DEVIATIONS.md D1; see "Numeric replicas") |
 | `itb::cli` | `cpp/apps/itb`, `cpp/include/itb/cli` | `cli.py` (part) | the code of the program `itb` |
 
 `core` is a folder, not a namespace: its content mirrors modules at the top of the Python package, so it lives in
@@ -123,7 +123,8 @@ python cpp/tools/parity/make_stage_fixtures.py
 python cpp/tools/parity/make_stage_fixtures.py --check
 ```
 
-`--check` compares every `.json` and `.bin` file byte for byte, so a stale model file or a stale `option_defaults.json`
+`--check` compares every `.json` and `.bin` file byte for byte (except the `gaussian_filter` outputs: within 1e-12,
+see "Parity fixtures" and DEVIATIONS.md D1), so a stale model file or a stale `option_defaults.json`
 fails it like a stale stage.
 
 The C++ parity tests (program `itb_parity_tests`, `cpp/tests/parity/`) read them with `itb::parity::Fixture`
@@ -201,8 +202,8 @@ bit for bit. Two kinds (PLAN.md 5.1, standard library first):
   `floor_mod`, `count_values` / `bincount`, `convolve` (P2.3a); dilation / erosion and `binary_fill_holes` (P2.3b).
 - **Exact copies** of the library's algorithm, where a float result or an order depends on it: `pairwise_sum` (P2.3a;
   used for the centre of mass in `stability`, whose z values (i + 0.5) * 3.2 are not exact in binary), the region
-  numbers of `label` (P2.3b), the tie choice of the EDT indices (P2.3c), `gaussian_filter` (P2.3d). Each gets unit
-  tests and a parity fixture of seeded random arrays.
+  numbers of `label` (P2.3b), the tie choice of the EDT indices (P2.3c), `gaussian_filter` (P2.3d; identical except its
+  weights' `exp`, DEVIATIONS.md D1). Each gets unit tests and a parity fixture of seeded random arrays.
 
 P2.3a:
 
@@ -228,8 +229,13 @@ P2.3c:
 |---|---|---|
 | `distance_transform_edt_indices` (`distance_transform.hpp`) | `ndimage.distance_transform_edt(mask, return_indices=True)` (3D, no `sampling`; the package drops the distances) | exact copy of scipy 1.18.1 `_ComputeFT` / `_VoronoiFT` (`ni_morphology.c`): for every cell the nearest cell outside the mask (value 0), as a `Grid3D<GridIndex>` (`[z, y, x]` of the result = `indices[:, z, y, x]`). scipy's recursion over the axes is one pass along z, then y, then x over every line (a line reads and writes only its own cells), so C++ loops; the candidate test and the walk keep scipy's float expressions and tie rules (on a tie the earlier candidate stays; across axes that is not the first cell in C order). Distances are not computed. A mask without a cell outside it is an `itb::Error` (scipy returns -1 there; the package never calls it so). Exact while every axis has fewer than 2^17 cells |
 
-Next: `gaussian_filter` (P2.3d). `itb::unravel_index` (`grid.hpp`) gives
-the cell of a place in C order, `itb::ravel_index` the place of a cell.
+P2.3d (not called by the package; the user's decision 2026-12-06):
+
+| C++ | Python | Notes |
+|---|---|---|
+| `gaussian_filter`, `gaussian_radius`, `gaussian_kernel`, `GaussianFilterOptions`, `BoundaryMode` (`gaussian_filter.hpp`) | `ndimage.gaussian_filter(input, sigma, mode=, cval=, truncate=, radius=)` of float64 arrays, order 0 | port of scipy 1.18.1 `_gaussian_kernel1d` (`exp(-0.5 / sigma^2 * x^2)`, divided by its `pairwise_sum`), `gaussian_filter1d` (radius `int(truncate * sigma + 0.5)` unless given), `gaussian_filter` (one `correlate1d` pass along z, y, x, each on the result before; an axis with sigma <= 1e-15 is skipped), the symmetric branch of `NI_Correlate1D` (centre * w[0], then (left + right) * w[-d] from the outermost pair inwards) and `NI_ExtendLine` (reflect, mirror (one cell: nearest), wrap, nearest, constant; scipy's grid-* names are the same code). One sigma per axis, one mode, cval, truncate and radius for all axes; a 2D call is a grid of one layer with sigma 0 along z (the same bits as scipy's 2D call). Not ported: other orders, `output=`, `axes=`, a mode or radius per axis. A negative or NaN sigma or truncate, or a radius beyond int32, is an `itb::Error`. **Not bit-identical (D1):** the weights use `std::exp`, whose last bit differs between platforms and from numpy's `exp`; everything after the `exp` is (fuzz against scipy run with the same `exp`: 0 differences). The error is about 5e-15 of the largest input |
+
+`itb::unravel_index` (`grid.hpp`) gives the cell of a place in C order, `itb::ravel_index` the place of a cell.
 
 Parity (exact copies only): `cpp/tools/parity/numeric_fixtures.py` writes `cpp/tests/parity_data/numeric/<function>.json`
 (P2.3a: `pairwise_sum`) from `np.random.RandomState(20261206)` (one stream per file; numpy keeps that stream unchanged
@@ -254,6 +260,19 @@ plane or not); 5-97 % of the cells in the mask, at least one outside it. About h
 equally near cells. Inputs `masks` (bool), output `indices` (int32, shape (3, z, y, x)). Metric: `PARITY|P2 numeric|-|
 distance_transform_edt indices of seeded random and mirrored 3D masks (many ties)|elements differing|0|0` (elements of
 the indices arrays; all of them when the sizes differ).
+
+`gaussian_filter.json` (P2.3d, scipy 1.18.1, recorded on the Windows PC with numpy 2.2.6): 30 calls (3 per mode and rank,
+2D up to 24 x 24, 3D up to 8^3) and 3 edge cases (sigma at and just above 1e-15, a 1 x 3 x 1 line with mirror (single-cell lines along z and x; not one cell, whose output may
+equal its input bit for bit on one platform only, and the encoder then stores it once), radius 30 on a
+2 x 3 array with wrap); values below 64 (integer draws times 2^-24); sigma per axis 0, k / 8 (radius 0 to 80, longer than
+the arrays) or k * 2^-18; truncate 4, 1.5 or 2.75; radius given in a third of the calls. Inputs `calls` (`values`
+float64, `sigmas`, `mode`, `cval`, `truncate`, `radius` or null), output `filtered` (float64). Metrics (D1):
+`PARITY|P2 numeric|-|gaussian_filter of seeded float64 arrays (2D and 3D, every mode)|max abs error|<value>|1e-12` and the
+same with `elements not bit-identical|<count>|info`. The outputs come from numpy's `exp`, which differs between platforms (the CI runner's
+Linux numpy against the PC's): `--check` (`fixture_compare.py`, `FLOAT64_TOLERANCE_BY_NAME_PREFIX`) compares
+`numeric/gaussian_filter.output.*.bin` value by value within 1e-12 and everything else byte for byte (the user's choice,
+2026-12-08); `test_cpp_numeric_fixtures.py` compares them with scipy within 1e-12 too. The tolerance does not see a change in the order of the additions
+(about 1e-15); the throw-away fuzz did (0 differences against scipy with the same `exp`).
 
 ## Parity metrics
 
