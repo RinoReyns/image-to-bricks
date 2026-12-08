@@ -123,7 +123,8 @@ python cpp/tools/parity/make_stage_fixtures.py
 python cpp/tools/parity/make_stage_fixtures.py --check
 ```
 
-`--check` compares every `.json` and `.bin` file byte for byte, so a stale model file or a stale `option_defaults.json`
+`--check` compares every `.json` and `.bin` file byte for byte (except the `gaussian_filter` outputs: within 1e-12,
+see "Parity fixtures" and DEVIATIONS.md D1), so a stale model file or a stale `option_defaults.json`
 fails it like a stale stage.
 
 The C++ parity tests (program `itb_parity_tests`, `cpp/tests/parity/`) read them with `itb::parity::Fixture`
@@ -261,12 +262,16 @@ distance_transform_edt indices of seeded random and mirrored 3D masks (many ties
 the indices arrays; all of them when the sizes differ).
 
 `gaussian_filter.json` (P2.3d, scipy 1.18.1, recorded on the Windows PC with numpy 2.2.6): 30 calls (3 per mode and rank,
-2D up to 24 x 24, 3D up to 8^3) and 3 edge cases (sigma at and just above 1e-15, a single cell with mirror, radius 30 on a
+2D up to 24 x 24, 3D up to 8^3) and 3 edge cases (sigma at and just above 1e-15, a 1 x 3 x 1 line with mirror (single-cell lines along z and x; not one cell, whose output may
+equal its input bit for bit on one platform only, and the encoder then stores it once), radius 30 on a
 2 x 3 array with wrap); values below 64 (integer draws times 2^-24); sigma per axis 0, k / 8 (radius 0 to 80, longer than
 the arrays) or k * 2^-18; truncate 4, 1.5 or 2.75; radius given in a third of the calls. Inputs `calls` (`values`
 float64, `sigmas`, `mode`, `cval`, `truncate`, `radius` or null), output `filtered` (float64). Metrics (D1):
 `PARITY|P2 numeric|-|gaussian_filter of seeded float64 arrays (2D and 3D, every mode)|max abs error|<value>|1e-12` and the
-same with `elements not bit-identical|<count>|info`. The tolerance does not see a change in the order of the additions
+same with `elements not bit-identical|<count>|info`. The outputs come from numpy's `exp`, which differs between platforms (the CI runner's
+Linux numpy against the PC's): `--check` (`fixture_compare.py`, `FLOAT64_TOLERANCE_BY_NAME_PREFIX`) compares
+`numeric/gaussian_filter.output.*.bin` value by value within 1e-12 and everything else byte for byte (the user's choice,
+2026-12-08); `test_cpp_numeric_fixtures.py` compares them with scipy within 1e-12 too. The tolerance does not see a change in the order of the additions
 (about 1e-15); the throw-away fuzz did (0 differences against scipy with the same `exp`).
 
 ## Parity metrics

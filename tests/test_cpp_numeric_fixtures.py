@@ -115,6 +115,7 @@ def test_the_recorded_nearest_cells_are_scipys_edt_indices_of_the_recorded_masks
 
 
 GAUSSIAN_TRUNCATE_FOR_LONG_KERNELS = 4.0
+GAUSSIAN_FIXTURE_TOLERANCE = 1e-12  # numpy's exp differs between platforms (DEVIATIONS.md D1)
 
 
 def test_the_recorded_gaussian_filters_are_scipys_and_cover_every_mode_and_long_kernels() -> None:
@@ -140,7 +141,7 @@ def test_the_recorded_gaussian_filters_are_scipys_and_cover_every_mode_and_long_
             truncate=call["truncate"],
             radius=call["radius"],
         )
-        assert _read_array(folder, result).tobytes() == expected.tobytes()
+        assert np.abs(_read_array(folder, result) - expected).max(initial=0.0) <= GAUSSIAN_FIXTURE_TOLERANCE
 
 
 if __name__ == "__main__":

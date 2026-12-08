@@ -42,3 +42,8 @@ largest input in a fuzz of 9000 calls), so the fixture keeps its values below 64
 `elements not bit-identical` (info): cloud 7.1e-15 and 84 of 4120 elements (glibc against numpy 2.2.6 on Windows). A
 throw-away fuzz of 9000 random calls against scipy run with the same `exp` (glibc): 0 elements not bit-identical, so
 everything except the `exp` is an exact copy.
+
+**Fixture check (user's choice 2026-12-08):** the first CI run of `make_stage_fixtures.py --check` failed: the runner's
+Linux numpy recorded 5 of the 33 outputs with other last bits than the PC's. `--check` now compares the
+`gaussian_filter` output arrays within 1e-12 and every other file byte for byte (`fixture_compare.py`). Proposed and not
+taken: weights from a correctly rounded exp in the fixture tool (would keep `--check` byte-exact).

@@ -176,6 +176,22 @@ def test_missing_extra_and_changed_files_are_reported() -> None:
     ]
 
 
+def _float64_bytes(*values: float) -> bytes:
+    return np.array(values, dtype="<f8").tobytes()
+
+
+def test_gaussian_outputs_may_differ_within_1e12_and_nothing_else_may() -> None:
+    gaussian = "numeric/gaussian_filter.output.filtered.0.bin"
+    other = "numeric/pairwise_sum.output.sums.bin"
+    committed = _write_tree({gaussian: _float64_bytes(1.0, -2.5), other: _float64_bytes(1.0)})
+    within = _write_tree({gaussian: _float64_bytes(1.0 + 4e-16, -2.5 - 5e-13), other: _float64_bytes(1.0)})
+    assert describe_stale_fixtures(committed, within) == []
+    beyond = _write_tree({gaussian: _float64_bytes(1.0, -2.5 + 2e-12), other: _float64_bytes(1.0 + 4e-16)})
+    assert describe_stale_fixtures(committed, beyond) == [f"differs: {gaussian}", f"differs: {other}"]
+    longer = _write_tree({gaussian: _float64_bytes(1.0, -2.5, 0.0), other: _float64_bytes(1.0)})
+    assert describe_stale_fixtures(committed, longer) == [f"differs: {gaussian}"]
+
+
 def test_a_stale_missing_or_extra_model_file_is_reported() -> None:
     model_file = "robot/build_model.model.json"
     up_to_date = {"robot/build_model.json": b"{}\n", model_file: b"{\n}\n"}

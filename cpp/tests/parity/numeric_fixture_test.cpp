@@ -224,7 +224,10 @@ itb::numeric::GaussianFilterOptions gaussian_options_of_call(const Json& call) {
         .cval = call.at("cval").get<double>(),
         .truncate = call.at("truncate").get<double>(),
     };
-    std::ranges::copy(sigmas, options.sigma_by_axis.end() - static_cast<std::ptrdiff_t>(sigmas.size()));
+    const std::size_t first_axis = options.sigma_by_axis.size() - sigmas.size();
+    for (std::size_t index = 0; index < sigmas.size(); ++index) {
+        options.sigma_by_axis.at(first_axis + index) = sigmas.at(index);
+    }
     if (!call.at("radius").is_null()) {
         options.radius = call.at("radius").get<std::size_t>();
     }

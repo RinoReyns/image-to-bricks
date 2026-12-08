@@ -160,10 +160,12 @@ GAUSSIAN_TRUNCATES = (4.0, 4.0, 1.5, 2.75)  # scipy's default twice as often
 LARGEST_GIVEN_RADIUS = 12
 RADIUS_GIVEN_ONE_IN = 3
 # Edge cases drawn by hand: (shape, sigmas, mode, radius): sigma at and just above scipy's 1e-15 threshold (skipped /
-# kernel [1.0]), a single cell with mirror (scipy uses nearest), a radius far beyond a 2 x 3 array with wrap.
+# kernel [1.0]), lines of a single cell with mirror (scipy uses nearest; the y axis keeps the output from equalling the
+# input, which the encoder would store once on one platform and not on another), a radius far beyond a 2 x 3 array with
+# wrap.
 GAUSSIAN_EDGE_CALLS = (
     ((1, 5, 4), (1e-15, 2e-15, 3.0), "mirror", None),
-    ((1, 1, 1), (2.0, 2.0, 2.0), "mirror", None),
+    ((1, 3, 1), (2.0, 2.0, 2.0), "mirror", None),
     ((2, 3), (20.0, 20.0), "wrap", 30),
 )
 
