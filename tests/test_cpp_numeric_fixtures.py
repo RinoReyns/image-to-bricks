@@ -16,7 +16,13 @@ support.stub_mesh_libraries()
 sys.path.insert(0, os.path.join(support.PROJECT_DIR, "cpp", "tools"))
 
 from parity.fixture_compare import describe_stale_fixtures
-from parity.numeric_fixtures import FIXTURE_MAKERS, NUMERIC_FOLDER_NAME, label_structure, write_numeric_fixtures
+from parity.numeric_fixtures import (
+    FIXTURE_MAKERS,
+    GAUSSIAN_MODES,
+    NUMERIC_FOLDER_NAME,
+    label_structure,
+    write_numeric_fixtures,
+)
 from parity.stage_encoding import MAX_FIXTURE_FILE_BYTES
 
 COMMITTED_PARITY_DATA = Path(support.PROJECT_DIR) / "cpp" / "tests" / "parity_data"
@@ -106,6 +112,35 @@ def test_the_recorded_nearest_cells_are_scipys_edt_indices_of_the_recorded_masks
         assert recorded.tobytes() == expected.astype(np.int32).tobytes()
     mask_cell_count = sum(int(mask.sum()) for mask in masks)
     assert sum(_count_tied_cells(mask) for mask in masks) >= MIN_TIED_CELL_SHARE * mask_cell_count
+
+
+GAUSSIAN_TRUNCATE_FOR_LONG_KERNELS = 4.0
+
+
+def test_the_recorded_gaussian_filters_are_scipys_and_cover_every_mode_and_long_kernels() -> None:
+    folder = _write_fresh("numeric_gaussian")
+    record = _read_record(folder, "gaussian_filter")
+    calls, results = record["inputs"]["calls"], record["output"]["filtered"]
+    assert len(calls) == len(results) > 0
+    assert {call["mode"] for call in calls} == set(GAUSSIAN_MODES)
+    values = [_read_array(folder, call["values"]) for call in calls]
+    assert {array.ndim for array in values} == {2, 3}
+    assert all(np.abs(array).max() < 64 for array in values)
+    assert any(
+        int(GAUSSIAN_TRUNCATE_FOR_LONG_KERNELS * max(call["sigmas"]) + 0.5) > max(array.shape)
+        for call, array in zip(calls, values, strict=True)
+        if call["radius"] is None and call["truncate"] == GAUSSIAN_TRUNCATE_FOR_LONG_KERNELS
+    )
+    for call, array, result in zip(calls, values, results, strict=True):
+        expected = ndimage.gaussian_filter(
+            array,
+            call["sigmas"],
+            mode=call["mode"],
+            cval=call["cval"],
+            truncate=call["truncate"],
+            radius=call["radius"],
+        )
+        assert _read_array(folder, result).tobytes() == expected.tobytes()
 
 
 if __name__ == "__main__":
