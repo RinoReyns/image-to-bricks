@@ -1,0 +1,84 @@
+# C++ port: traps the checks found
+
+Read this before writing C++ or parity-tool code for the port. Every entry is something a check failed on (mostly in CI,
+after the code had passed the checks run while writing it), with the way to write it right from the start. When a check
+finds a new trap, add it here in the same PR. The rules themselves are in `docs/CLEAN_CODE_SKILL.md` and
+`PLAN.md` section 5; check exceptions need the user's yes (`PLAN.md` 5.6).
+
+Why CI finds more: CI runs the pinned clang tools (clang-tidy / clang-format 23), MSVC, libc++ (macOS, iOS, Android),
+Doxygen, gersemi and vulture. A cloud session usually has clang-tidy 18, gcc / clang with libstdc++ and none of the
+others, so code that passes there can still fail in CI.
+
+## clang-tidy 23
+
+- **Trailing comma** in every multi-line braced initializer, also designated initializers and the last member of a
+  `print_metric_line({...})` (`readability-trailing-comma`). It also wants one after the inner braces of
+  `std::array<T, N>{{...}}`: use `std::to_array<T>({...})` instead.
+- **Ranges algorithms** where `std::ranges` has one (`modernize-use-ranges`): `std::ranges::upper_bound(range, value)`,
+  not `std::upper_bound(begin, end, value)`. clang-tidy 18's `misc-include-cleaner` then wrongly says no header provides
+  `std::ranges::upper_bound` although `<algorithm>` is included; tidy 23 accepts it, so ignore that tidy-18 message.
+- **Signed vs unsigned comparisons** with `std::cmp_equal`, `std::cmp_less`, ... from `<utility>`
+  (`modernize-use-integer-sign-comparison`).
+- **No unchecked container access** (`cppcoreguidelines-pro-bounds-avoid-unchecked-container-access`): `.at()`, never
+  `[]`; for JSON `emplace` / `at`, never `json[key] = ...`. `std::span` has no `.at()` in C++20: pass a `std::vector`
+  by const reference where single elements are read.
+- **No iterator arithmetic on `std::array`** (`cppcoreguidelines-pro-bounds-pointer-arithmetic`): its iterator is a
+  pointer in libstdc++, so `end() - n` counts as pointer arithmetic. Use indices with `.at()`.
+- **`reserve`** before every loop that fills a vector (`performance-inefficient-vector-operation`).
+- **Parentheses** around a product inside a sum: `(a * b) + c` (`readability-math-missing-parentheses`).
+- **Widening a product**: an `int` product used as `std::size_t` (`bugprone-implicit-widening-of-multiplication-result`,
+  found in a test in P2.3c): cast the factors first, `static_cast<std::size_t>(a) * b`.
+- A helper must not return its const-reference parameter (`bugprone-return-const-ref-from-parameter`).
+
+## clang-tidy (both versions)
+
+- **Two adjacent parameters of convertible types** (`bugprone-easily-swappable-parameters`), also `double` next to
+  `std::size_t`: pass a small struct with designated initializers (`UniformBounds{.low = ..., .high = ...}`).
+- **A constant seed** for a standard engine (`cert-msc51-cpp`), also in tests: seed through a function parameter
+  (`make_engine(std::uint32_t seed)`).
+- **Names the standard requires** (`result_type` of a seed sequence) fail `readability-identifier-naming`: that needs a
+  `NOLINTNEXTLINE` with a reason and the user's yes (PLAN.md 5.6).
+- **Optional access**: `bugprone-unchecked-optional-access` does not see `ASSERT_TRUE(opt.has_value())`; write
+  `if (!opt.has_value()) { FAIL() << ...; }`.
+- **Test size**: gtest macros count into `readability-function-cognitive-complexity`; split a test with many EXPECTs.
+- **No recursion** (`misc-no-recursion`): walk with a stack or a list of cells to visit. Nesting depth at most 3: split
+  the inner loop into a function or fold conditions into one `while`.
+- **Includes** (`misc-include-cleaner`): include what you name, e.g. `<optional>` for `std::nullopt`,
+  `<nlohmann/json_fwd.hpp>` next to `json.hpp` when `nlohmann::json` is named; drop includes nothing uses any more.
+- **Enums** `enum class X : std::uint8_t` (`performance-enum-size`). **Statics**: no static `std::vector<std::string>`
+  (`cert-err58-cpp`); use `constexpr std::to_array<std::string_view>({...})`.
+- **Members**: every struct member has an initializer (`count{0}`); no const or reference data members
+  (`cppcoreguidelines-avoid-const-or-ref-data-members`; use a lambda instead of a visitor struct holding a reference);
+  no redundant initializer such as `weights{}` (`readability-redundant-member-init`).
+
+## Compilers and standard libraries
+
+- **MSVC**: a `std::array` iterator is a class, not a pointer: never `const auto* found = std::ranges::find(...)`; for
+  lookups in small tables use a loop.
+- **GCC 13** `-Werror=null-dereference` fires on `std::string(istreambuf_iterator, istreambuf_iterator)`: read a binary
+  file with `std::filesystem::file_size` + `stream.read`.
+- **libc++ and MSVC** take a user seed sequence in `std::mt19937::seed` (P2.4, CI-checked); `std::seed_seq` and the
+  standard distributions give other numbers than numpy / CPython, and the source rules forbid the distributions.
+
+## Doxygen (warnings are errors)
+
+- A definition in a `.cpp` uses the same parameter types as the documented declaration (`nlohmann::json`, not an alias),
+  else it counts as undocumented.
+- Every documented member with a return type needs `@return`, trivial getters too.
+
+## Formatting
+
+- Never run clang-format on CMake files (gersemi formats them).
+- pre-commit's clang-format 23 may reformat files on the user's PC: re-read the PC copy before the next edit and change
+  that copy, never overwrite it with an older cloud copy.
+
+## Python tools and tests (ruff, mypy, vulture)
+
+- **vulture 2.16** (pre-commit, whole project, 60 % confidence): no NamedTuple field or attribute that is only written,
+  never read as an attribute in Python (a field used only through the JSON encoder counts as unused); no attribute
+  assignment like `context.prec = ...`, use `localcontext(prec=...)`. Run it in a cloud session from a git clone of its
+  `v2.16` tag: `PYTHONPATH=<clone> python -m vulture` in the repo root.
+- **mypy**: a NamedTuple field named `count` clashes with `tuple.count` (use `region_count`, `draw_count`).
+- **Fixtures of platform-dependent results** (numpy `exp`, `log`, `power`, `pow`, `standard_normal`) differ between the
+  PC and Linux: draw inputs as integers (plus `np.ldexp`), record outputs that depend on such functions on the Windows
+  PC, and keep the cloud's numpy version in mind (it may be newer than the pin).

@@ -19,7 +19,8 @@ Layout:
 - `tools/colorize_mesh.py`: colour a plain mesh from photos. `my_bricks_catalog/`: the user's bricks + catalogue scripts.
 - `tests/` (`python tests/run_all.py`, see `tests/README.txt`), `docs/` (plans and the clean-code rules).
 - `cpp/` (planned; one small PR per step, see the plan): the C++ port of the brick step for Windows, Linux, macOS, Android and iOS.
-  Plan and rules: `docs/cpp_port/PLAN.md` (read it before any C++ work), reel material: `docs/cpp_port/REEL_LOG.md`.
+  Plan and rules: `docs/cpp_port/PLAN.md` (read it before any C++ work), traps the checks found:
+  `docs/cpp_port/CHECK_LESSONS.md` (read it before writing C++ or parity tools), reel material: `docs/cpp_port/REEL_LOG.md`.
 History: `git log` (one commit per step). Plan and current state: the Project docs (claude.ai Project "Lego Project").
 Local only, never in git: `private/` (files kept out of the public repo, e.g. the image-to-3D engine evaluation),
 `notes/` (old development diary), the catalogue data (`my_bricks_catalog/*.csv`, its

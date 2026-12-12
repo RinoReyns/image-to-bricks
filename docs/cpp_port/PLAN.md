@@ -136,6 +136,8 @@ code is allowed only under `cpp/tools/` (parity tools) and must pass the project
    branch + commit command, the PR title + text (Linux is checked by CI on that PR), commands for the Linux GPU
    machine only when the step needs it (2.3), and the next step with its required model (2.6). Short answer.
 6. At the end of a phase: update the Project doc `claude/cpp-port-status.md` (claude.ai Project "Lego Project").
+7. When a check (mostly CI: clang-tidy 23, MSVC, libc++, Doxygen, vulture) failed on something the step's own checks
+   did not catch, add the trap and the way to avoid it to `docs/cpp_port/CHECK_LESSONS.md` in the same PR.
 
 ### 2.6 Which model does which step (HARD REQUIREMENT)
 Some steps need exact replicas of numeric libraries or careful design; others are setup work. Each step has one
