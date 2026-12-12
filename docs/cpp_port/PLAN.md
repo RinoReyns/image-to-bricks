@@ -135,7 +135,10 @@ code is allowed only under `cpp/tools/` (parity tools) and must pass the project
 5. Give the user: the files changed, the commands to check **on Windows** (build + tests, before the commit), the
    branch + commit command, the PR title + text (Linux is checked by CI on that PR), commands for the Linux GPU
    machine only when the step needs it (2.3), and the next step with its required model (2.6). Short answer.
-6. At the end of a phase: update the Project doc `claude/cpp-port-status.md` (claude.ai Project "Lego Project").
+6. Update `docs/cpp_port/STATUS.md` (public: the step's section, decisions, State) and, only for private notes,
+   `private/project_docs/cpp_port_status_private.md` (git-ignored, never committed). Never the claude.ai Project.
+7. When a check (mostly CI: clang-tidy 23, MSVC, libc++, Doxygen, vulture) failed on something the step's own checks
+   did not catch, add the trap and the way to avoid it to `docs/cpp_port/CHECK_LESSONS.md` in the same PR.
 
 ### 2.6 Which model does which step (HARD REQUIREMENT)
 Some steps need exact replicas of numeric libraries or careful design; others are setup work. Each step has one
@@ -309,7 +312,7 @@ edit, user's yes 2026-12-03, because `/UNDEBUG` makes MSVC warn D9025), plus a `
    `cpp/tools/parity/compare_builds.py` loads it into the Python `LegoModel` / `PlacedBrick` classes, computes
    `tests/support.fingerprint_model`, and compares with `tests/fixtures/public/<case>.expected_fingerprint.txt`,
    `expected_inventory.csv` and `expected_stock_report.csv`. Same idea for the extra option sets of the Python
-   refactor (`run_diff.py`, `run_diff_extra.py` cases in `claude/step7-cleanup-handoff.md`): build with Python and with
+   refactor (`run_diff.py`, `run_diff_extra.py` cases in the private notes `private/project_docs/step7-cleanup-handoff.md`): build with Python and with
    C++, compare pieces, CSVs and logs. None of the three golden cases has accents, so their fingerprints do not
    check them; `tests/fixtures/public/model_json_example.json` pins how accents are written and read.
 3. **Cross-platform identity.** A C++ test computes a canonical fingerprint (sha256 of the sorted piece list in a
@@ -372,7 +375,7 @@ and the Python ones stay the reference for every other case.
   (comparison, threshold, argmax), port numpy's pairwise algorithm (`itb::numeric::pairwise_sum`). The pinned numpy
   2.2 also runs the reduction in chunks of 8192 values (its buffer size), each chunk summed pairwise and added in
   order; numpy 2.5 does not (found in P2.3a: the cloud's 2.5.3 and the PC's 2.2.6 gave different sums above 8192
-  values). The numpy upgrade (Project doc, "update all dependencies") must re-record and adapt `pairwise_sum`.
+  values). The numpy upgrade (`STATUS.md`, "update all dependencies") must re-record and adapt `pairwise_sum`.
 - **Python sorts are stable.** Use `std::stable_sort` with the same key for every `sort` / `sorted` / `kind="stable"`.
   `np.unique` returns sorted values. `np.argsort` without `kind=` is not stable: check each use; if ties are
   possible, find what numpy does for that size and dtype, or stop and ask.
@@ -669,7 +672,7 @@ inclusion tests), `build_order`, `owned_layers`.
 - `docs/cpp_port/ARCHITECTURE.md` final (modules and their diagram, data flow, parity levels, deviations).
 - `THIRD_PARTY_NOTICES.md` complete; licence headers on ported algorithm files.
 - CI: every C++ workflow is in the `needs` of `cpp-passed`, which is a required check (since P0.4).
-- Update `CLAUDE.md` (C++ layout, commands, checks) and the Project docs.
+- Update `CLAUDE.md` (C++ layout, commands, checks) and `docs/cpp_port/STATUS.md`.
 - **Gate P10:** everything is on `main`, CI green on all platforms. **Reel R8** (the whole journey).
 
 ---
@@ -738,8 +741,8 @@ The Python step (`image_to_bricks/images_to_model/`, engine `trellis-proj`) runs
 3. mesh extraction (`o_voxel.convert`), hole filling (CuMesh, CUDA), our clean step (solid rebuild, marching cubes,
    reduction), colour projection from all pictures (our code), licence package.
 
-On the user's PC (RTX 50-series card): 107-117 s per model, peak 7.2 GiB GPU memory (project doc
-`claude/trellis2-decision-criteria.md`). The upstream README asks for an NVIDIA GPU with 24 GB and Linux.
+On the user's PC (RTX 50-series card): 107-117 s per model, peak 7.2 GiB GPU memory (private notes
+`private/project_docs/trellis2-decision-criteria.md`). The upstream README asks for an NVIDIA GPU with 24 GB and Linux.
 
 Why the original cannot simply be moved to phones:
 - **Size:** 4 billion parameters are about 8 GB in fp16 and about 2 GB even at 4 bits; a phone has 8-16 GB RAM

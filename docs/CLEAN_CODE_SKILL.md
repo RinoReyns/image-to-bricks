@@ -74,7 +74,8 @@ A reader must understand what a name means WITHOUT reading its body or its call 
 - Code stays generic: model-specific values (cell coordinates, colours) live in CLI options, never in code.
 - After each change give the exact full command (no `<placeholders>`; cmd.exe treats `<` as redirect) with a NEW `--outdir`.
 - One commit per step, tests green first; the commit message says what changed, how to run it, what to check. No
-  `Co-Authored-By` or other attribution lines in commit messages. Update the Project docs when the plan changes.
+  `Co-Authored-By` or other attribution lines in commit messages. Update the docs on disk when the plan changes (`docs/`, or
+  `private/project_docs/` for private notes; never the claude.ai Project).
 - Device files: copy each file to a NEW staged filename before every commit, re-stage and `cmp` to verify. Edit the plan from the latest container copy, never from an older re-staged one.
 
 ## Checklist before you say "done"

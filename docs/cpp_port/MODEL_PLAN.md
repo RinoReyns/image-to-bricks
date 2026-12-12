@@ -73,7 +73,7 @@ itself can hold, nor looser than the table below without the user's yes.
 | Sampler stage | final latent of each flow stage from the same noise | cosine | >= 0.999 |
 | Sparse structure | occupied voxels after the threshold | IoU vs reference | >= 0.99 |
 | Mesh vs original step | our GLB vs the Python step's GLB, same pictures | F-score@2 %; Chamfer (height units); volume IoU | >= 0.98; <= 0.005; >= 0.97 |
-| Mesh vs true shape | robot / frog / bear true shapes | must-pass criteria of `claude/trellis2-decision-criteria.md` | all pass (6/6 watertight, F@2 % >= 0.85, Chamfer <= 0.015, outline IoU >= 0.90 / 0.80) |
+| Mesh vs true shape | robot / frog / bear true shapes | must-pass criteria of `private/project_docs/trellis2-decision-criteria.md` | all pass (6/6 watertight, F@2 % >= 0.85, Chamfer <= 0.015, outline IoU >= 0.90 / 0.80) |
 | LEGO grid | voxel grid at the brick step's size vs from the original GLB | IoU | >= 0.97 |
 | Bricks | full brick build vs from the original GLB | piece count difference; visible-colour agreement | <= 3 %; >= 97 % |
 | GPU backend (M6) | each module on CUDA / Metal / Vulkan / OpenCL vs C++ CPU fp32 | cosine | >= 0.999; end-to-end rows above still pass |

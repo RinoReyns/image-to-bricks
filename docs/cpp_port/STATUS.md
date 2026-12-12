@@ -1,0 +1,449 @@
+# C++ port: status (image-to-bricks)
+
+_Started 2026-12-03. Plans in the repo: `docs/cpp_port/PLAN.md` (brick step, Part A), `docs/cpp_port/MODEL_PLAN.md`
+(pictures -> model, Part B). Reel material: `docs/cpp_port/REEL_LOG.md`. Traps the checks found (clang-tidy 23, MSVC,
+libc++, Doxygen, vulture, ...) and how to avoid them: `docs/cpp_port/CHECK_LESSONS.md` (one list for every step; the
+step sections below only say which step found what). Private notes of the port (machines, privacy check): the
+git-ignored `private/project_docs/cpp_port_status_private.md` on the user's PC. Until 2026-12-12 this file was the
+claude.ai Project doc `claude/cpp-port-status.md`; it lives here now (CLAUDE.md: no Project docs)._
+
+## Decisions (2026-12-03)
+- Part A: port the brick step (model_to_bricks, ~13,000 lines of Python) to C++20 in `cpp/`.
+  Targets: Windows, Linux, macOS, Android, iOS; CMake presets; CI patterned on CrossPlatformVstHost, with its weak
+  spots fixed (broken `!${ANDROID_BUILD}` condition, no -Wall, clang-tidy disabled). Warnings are errors, strict
+  clang-tidy, files <= 600 lines, coverage >= 90 %.
+- C++ headers use include guards named after the path (`itb/core/consts.hpp` -> `ITB_CORE_CONSTS_HPP`), not
+  `#pragma once` (user's choice: standard C++; clang-tidy 23 `portability-avoid-pragma-once` stays on).
+- Workflow: one short branch + one small PR per step (`cpp/<step>-<topic>`, about 400 changed code lines at most),
+  pushed and squash-merged by the user when CI is green; the agent never pushes. Platforms join CI one PR at a time.
+  P0 = 7 PRs: skeleton + desktop build, format/lint config, desktop CI, quality CI, Android, iOS, GLB thin slice.
+- Fixes after a push: give a new commit + normal push (squash merge folds it), not amend + force-push (in P0.4 that
+  collided with GitHub's "Update branch" merge commit and led to a conflict).
+- Linux testing (user's decision 2026-12-03): GitHub CI covers Linux; use the Linux machine only for GPU jobs and for
+  checks CI does not run (also speed measurements or failures specific to that machine). In PLAN.md 2.3 / 2.5.
+- Python CI without macOS (user's decision 2026-12-03: GitHub's macOS runners were too often not available for the
+  Python 3.12 job). `ci.yml` runs Ubuntu and Windows only.
+- Required checks on `main`: the user already requires the Python `checks (...)` jobs (do not import
+  `notes/cpp_port/main_ruleset.json`). For C++ the one required check is `cpp-passed` (added by P0.4); every new C++
+  workflow goes into its `needs`.
+- Model per step is a HARD requirement (PLAN.md 2.6): the agent checks its own model first and stops if it is not the
+  required one. Sonnet: setup / CI / plain ports (P0, P1, most of P2/P3/P7/P9/P10, MODEL_PLAN M3, M8). Opus: exact
+  numeric replicas, packing, PDF, gate reviews, deviations, MODEL_PLAN M0-M2, M4-M7, M9. Only the user can override.
+- Part A parity: stage fixtures from the real Python pipeline, plus golden fingerprints (robot / frog / bear), plus
+  cross-platform identity. Default tolerance: identical. Pictures and the PDF: same content, not same pixels. A
+  deviation needs the user's yes; fallback limits: pieces <= 1 %, cell IoU >= 0.99, colours >= 99 %.
+- Part B: rewrite exactly our TRELLIS.2 step (same weights, fixed configuration, shape only) in our own C++ on the
+  ggml engine (CPU, CUDA, Metal, Vulkan, Adreno OpenCL, later Hexagon / Neural Engine). Slow path: inventory ->
+  reference recorder + noise floor -> clean PyTorch reference (standard ops only, sparse conv as gather / matmul /
+  scatter) -> C++ on CPU fp32 -> GPU backends -> precision ladder (fp16, q8, q4) -> phones (Nothing Phone (3) first).
+  Tolerances per level in MODEL_PLAN.md section 3 (e.g. module cosine >= 0.9999 on CPU fp32, mesh F@2 % >= 0.98 vs the
+  original, LEGO-grid IoU >= 0.97, bricks within 3 %). Fallbacks: GPU server (optionally with quantised transformer
+  weights), TripoSR.
+- Android emulator (MODEL_PLAN 2.1): CPU + Vulkan (SwiftShader) correctness tests in CI with the tiny model, plus a
+  memory-limited emulator (8 GB like Phone (2)); real phones only for speed, heat, OpenCL, Hexagon, real weights.
+- M0.4: Hexagon NPU probe on Phone (3) and Phone (2) (ggml Hexagon backend is experimental, v73-v81, mainly
+  transformer ops, ~3.5 GB per NPU session; Phone (2) likely v69 = unsupported; unsigned process domains may be
+  refused). Decides whether M9 can use the NPU.
+- Note: the "TRELLIS.2-4B-GGUF" repo on Hugging Face is only an fp16 safetensors copy, not a quantized model.
+- Estimates: Part A 4-6 weeks; Part B M0-M8 about 3-4 months (M9 NPU optional).
+- Open: DINOv3 licence for shipping weights in apps (checked at M0.3), real app vs test apps.
+
+## Decisions (2026-12-04)
+- C++ desktop CI: `macos-latest` (arm64) is commented out (GitHub macOS arm64 runner shortage), replaced meanwhile by
+  `ubuntu-24.04-arm` with `linux-clang`; `macos-15-intel` stays. Turn it back on at the latest for gate P8.
+
+## Decisions (2026-12-05)
+- iOS deployment target 16.3, not 15.0 (user's yes): `std::format` needs floating-point `std::to_chars`, which
+  Apple's libc++ has from iOS 16.3. No {fmt}, no code change.
+- iOS CI on `macos-26-intel`, Xcode 26.6 (user's yes; arm64 runners still often never start; Xcode 27 is arm64-only
+  preview there). If CI is not enough, a manual run on a local Mac is an option (private notes).
+- No iPhone, and none planned: iOS is tested in the simulator only; no app signing. Written into PLAN.md (scope,
+  P9.4, Gate P9, R6, risks), MODEL_PLAN.md (M8.2, M9) and ARCHITECTURE.md.
+- Public repo: keep personal information out of tracked files (user's wish).
+- cgltf (user's yes): pin the newest release v1.15 (MIT) although it has published CVEs (integer overflows in
+  `cgltf_validate()`, out-of-bounds accesses in `cgltf_accessor_unpack_floats()`; no fixed release, no fix seen on
+  master). Never call those two; own overflow-safe checks; sparse accessors rejected. Look for a newer release
+  before P3.1 / P4 read more data with it.
+- Reels R1 and R2 skipped (user's decision).
+- P1.1: the recorded fixtures in `cpp/tests/parity_data` are committed (about 7 MB, mostly mesh arrays). New check
+  exception (user's yes): `trailing-whitespace` and `end-of-file-fixer` skip `cpp/tests/parity_data/*.bin`; the
+  latter had taken raw arrays for text and appended a newline. In PLAN.md 5.6.
+
+## Decisions (2026-12-06)
+- P1.3: gcovr runs with `--exclude-throw-branches` (user's yes; PLAN.md 5.6). Reason: exception edges of nlohmann/json,
+  `std::format` and container calls drowned the branch count (cloud, raw gcov: 65.5 % with, 79.6 % without them).
+  Thresholds unchanged (90 % lines, 75 % branches).
+- P1.3: the option `--save-model-json` of `itb` waits for P8.1: nothing in `itb` builds a model before P6. The model
+  file (JSON text) is written / read by `itb::model_to_json_text` / `parse_model_json_text`.
+- CI uses a newer clang-tidy (23) than the cloud (18), plus MSVC, libc++ and Doxygen: what only CI found in P1.2 to
+  P2.4 is collected in `docs/cpp_port/CHECK_LESSONS.md` (since 2026-12-12).
+- Dependabot (user's decision 2026-12-06): the four open PRs were closed for now: #33 cgltf and #32 json (submodule
+  bumps to plain commits; the pins are release tags on purpose), #23 numpy 2.2.6 -> 2.5.5 and #21 pillow 12.3.0 ->
+  13.0.0 (major bumps, Python CI 11/15). Dependabot reopens closed PRs unless told `@dependabot ignore this
+  dependency` / `ignore this major version`. TODO: change `.github/dependabot.yml` so it ignores `cpp/third_party/*`
+  submodules (needs the current file from the user; the new file goes to `notes/cpp_port/github/`).
+- LATER, user's wish: at some point update ALL dependencies in one planned step (numpy, pillow, the other Python
+  packages in the `requirements*.in` files, the submodules cgltf / nlohmann-json / googletest, pinned clang tools and
+  CI actions): check release notes, run the whole test suite and the parity gates, one small PR per group. Not
+  before Gate P1; best between two gates, when nothing else is in flight. cgltf keeps the CVE rule above.
+- P1.4 goes into the Gate P1 docs PR (branch `cpp/gate-p1`), not a PR of its own: user's override of the
+  one-PR-per-step rule (PLAN.md 2.2), 2026-12-06, because the docs PR was not merged yet. The PR title and text
+  cover both.
+- P2.1 choices (Sonnet 5.5, no user decision needed, say if you want them changed): `options.hpp` is header only (no
+  `.cpp`: nothing to compile); the Python `Accent` of `options.py` is `AccentOption` in C++ (`itb::Accent` is the placed
+  accent of the model); `scale_boxes` (`--boxes-for-studs`) moves to P8.1; defaults other than 0 / 1 / false are named
+  `DEFAULT_...` constants; the reader / writer of the options JSON is test code (`tests/parity/options_json.*`), not
+  part of the library, until a step needs it in `itb`.
+- Metric line (P2.1, in ARCHITECTURE.md "Parity metrics"): `PARITY|<phase>|<case>|<what>|<metric>|<value>|<tolerance>`,
+  value at most tolerance passes, tolerance `info` = report only. Every later parity test prints its metrics with
+  `print_metric_line` (`tests/parity/metric.hpp`); `report.py <build folder>` makes `parity_report.md` from
+  `Testing/Temporary/LastTest.log` (exit 0 / 1 / 2).
+- Progress estimate (user asked 2026-12-06 evening): Part A about 18 % by planned effort (~8 of ~44 days: P0, P1,
+  P2.1, P2.2), about 5 % of the Python lines; Part B 0 %. Calendar pace so far about 2x the plan (4 days for ~8
+  planned); not extrapolated: P2.3-P2.5 exact numerics, k-means (P4.2), packing (P5) and the PDF (P7) are the hard
+  parts. Re-check the 4-6 week estimate after Gate P2.
+
+## Decisions (2026-12-07)
+- README section "C++ version" (build / run on every platform): stays in P10 as planned (user's choice; no earlier
+  docs PR for it).
+- Module diagram (user liked the block diagram of what exists): a Mermaid `flowchart` at the top of ARCHITECTURE.md
+  "Modules" (Python reference -> parity tools -> fixtures; C++ library with core / mesh / numeric; itb command, unit
+  tests, parity tests; CI platforms). New rule PLAN.md 2.5 item 4: every step updates ARCHITECTURE.md (its module's
+  section, and the diagram + table when a module, a test program or a platform is added / removed / renamed); P10 says
+  "modules and their diagram". Merged as #41.
+- Progress estimate (user asked 2026-12-07 evening): Part A about 20 % by planned effort (~8.6 of ~44 days: P0, P1,
+  P2.1, P2.2, P2.3a-c), about 5-6 % of the Python lines; Part B 0 %. About 3,000 lines of C++ in src / include, 3,700
+  in tests.
+
+## Decisions (2026-12-08 / 2026-12-12, P2.4)
+- Randomness in the package stays for the port (user, 2026-12-08): `joint_retile` samples random tilings (seed 7) and
+  `stand` draws wave phases of base zones (`--base-seed`); both are deterministic through their seeds. Replacing them by
+  fixed rules would change Python's results and the goldens; if ever wanted, it is a Python step before P5, not part of
+  the port.
+- `power_three_halves` (Python's `area ** 1.5` as `sqrt(area^3)`) added in P2.4, not P5 (user's choice).
+- `--base-seed` range (user, 2026-12-08): limit it in Python to 0 .. 2^31 - 1 with a clear message (today numpy fails
+  only outside 0 .. 2^32 - 1, and C++ `BaseOptions::zone_seed` is an `int`); C++ gets the same check. In PLAN.md P8.1.
+- New check exception (user's yes, PLAN.md 5.6): `NOLINTNEXTLINE(readability-identifier-naming)` on `result_type` of
+  the seed sequence in `python_random.cpp` (the name the standard requires). The alternative, dropping `result_type`,
+  works on all three standard libraries but is formally undefined behaviour.
+- No claude.ai Project docs (user, 2026-12-12): every doc lives on disk, public ones in the repo (this file,
+  `docs/TEST_SUITE_AND_REFACTOR_FINDINGS.md`), private ones in the git-ignored `private/project_docs/` (index:
+  its README.md); CLAUDE.md says so.
+- Check lessons in one place (user, 2026-12-12): `docs/cpp_port/CHECK_LESSONS.md` collects every trap the checks found
+  since P1 (taken out of the step sections of this doc); CLAUDE.md points to it; PLAN.md 2.5 item 7: a step whose PR
+  failed a check on something new adds it there in the same PR.
+
+## Gate P0 review (2026-12-05, Opus 5.5): PASSED
+- `main` at `8825762` (P0.7, #27); CI on `main` green (user's report).
+- Checks bite (table below): sufficient. Unused variable and narrowing fail gcc, clang and tidy;
+  6 parameters fails tidy (`readability-function-size`, threshold 5), as expected not the compilers. Ran with
+  clang-tidy 18.1.3, not the pinned 23.1.6: accepted, same `.clang-tidy` (`WarningsAsErrors: '*'`) and the checks
+  exist in both. MSVC not planted (the plan does not ask for it).
+- ARCHITECTURE.md pinned versions match the repo: googletest submodule = tag v1.18.0, cgltf = tag v1.15,
+  clang-format 23.1.5 / clang-tidy 23.1.6 / gersemi 0.29.2 in `requirements-dev.in`, NDK 30.0.16248370, Xcode 26.6,
+  iOS 16.3, API 28, CMake 3.28, presets schema 6.
+- Known limits carried forward: macOS arm64 only compiled (universal build), not tested, until `macos-latest` is back
+  (gate P8); Android arm64 and iOS device build only; no MSVC planted-warning run.
+
+### Checks bite (run 2026-12-05)
+Run in a cloud session (Sonnet 5.5, the user's go) on a throw-away clone of `main` `8825762`; nothing committed.
+Tools: g++ 13.3.0, clang++ 18.1.3, clang-tidy 18.1.3 (CI pins clang-tidy 23.1.6: not run with the planted code).
+
+| Planted in `cpp/src/core/consts.cpp` | linux-gcc build | linux-clang build | linux-tidy |
+|---|---|---|---|
+| unused variable | fails (`-Wunused-variable`) | fails | fails |
+| narrowing `double` -> `int` | fails (`-Wfloat-conversion`) | fails | fails (`narrowing-conversions`) |
+| function with 6 parameters | passes (not a compiler warning, expected) | passes | fails (`readability-function-size`: 6 parameters, threshold 5) |
+
+`check_source_rules.py` does not check parameter counts (passes in all three). Without the planted code all builds and
+the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/R2/p0_checks_bite.log`.
+
+## Gate P1 review (2026-12-06, Opus 5.5): PASSED
+- `main` at `80ffa5d` (P1.3, #34); CI on `main` green (user's report).
+- Gate claim shown in the cloud (linux-gcc, 88/88 tests): a throw-away program read `build_model.json` of robot, frog
+  and bear into the C++ `LegoModel` and wrote the model files with `model_to_json_text`; `compare_builds.py` gave the
+  golden fingerprint and inventory for all three (exit 0). The C++ files are byte for byte what `model_json.py` writes.
+- Checks bite: planted changes in the robot file (colour, h_plates, notch, one grid cell, base_layers, one piece fewer)
+  all exit 1. Not detected, by design: piece order (fingerprint sorts pieces). No golden case has accents (all three
+  have none, base colour 3, front "-y"): accents are pinned only by `model_json_example.json`. `base_margin` is not in
+  the fingerprint (Python's choice); the C++ round-trip test covers it.
+- Submodules are the pinned tags: json v3.12.0 (`55f9368`), cgltf v1.15 (`360db1a`), googletest v1.18.0 (`063de7e`).
+- PLAN.md, ARCHITECTURE.md and REEL_LOG.md on the PC = `main`; ARCHITECTURE "Model file" matches `model.hpp` /
+  `model_json`. Gate P1 row added to the Status table (docs-only PR).
+- Findings, settled with the user (2026-12-06), written into PLAN.md in the gate PR:
+  1. The C++ -> file -> `compare_builds.py` chain was not in CI. New step **P1.4 (Sonnet)**: `make_stage_fixtures.py`
+     also writes `parity_data/<case>/build_model.model.json` (Python `model_json.py`), and a C++ parity test compares
+     `model_to_json_text` of each golden final model with it byte for byte, on all five platforms.
+  2. `cpp/tools/parity/report.py` (PLAN 4.2.1) goes into P2.1; the cross-platform canonical fingerprint test (4.1
+     level 3, picosha2, `cpp/tests/golden/`) into P8.2.
+  3. Accents gap noted in PLAN 4.1 (no golden case has accents; the example file pins them).
+
+## P1.4 golden model files (2026-12-06, Sonnet 5.5): done, merged (PR of `cpp/gate-p1`, `main` `21a4aab`)
+- Branch `cpp/gate-p1` (same PR as the Gate P1 docs). `make_stage_fixtures.py` writes
+  `cpp/tests/parity_data/<case>/build_model.model.json` (final model of the stage `build_model`, `model_json.py`);
+  helpers `load_final_model` / `write_final_model_file` in `cpp/tools/parity/stage_model.py` (LF line ends forced).
+  `--check` compares every `.json` / `.bin` file, so it covers the new file; new Python tests for the file and for
+  stale / missing / CRLF files.
+- C++: `ModelFixture.EveryGoldenModelIsWrittenAsTheModelFilePythonWrote` (`model_fixture_test.cpp`) compares
+  `model_to_json_text` of robot, frog, bear with the file byte for byte (binary read). `fixture_data_test.cpp` skips
+  `*.model.json` when it lists stage files (the first run failed on that: the file has no `inputs`).
+- `.gitattributes` is `* text=auto eol=lf`: LF on every checkout; trailing-whitespace / end-of-file-fixer leave the
+  files unchanged (checked). Android runner pushes the whole folder `parity_data` (unchanged, test still glob-checks
+  `*/*.json`).
+- The three files were first generated in the cloud from `build_model.json` (no trimesh). Windows (user): the real
+  re-record gave identical files (`git status`: only the three new files), `--check` up to date, Python tests 14/14
+  and 16/16, windows-msvc Release and Debug 89/89, run_all without failures in the part pasted (the end of the
+  output was cut off). Cloud: gcc / clang Release + Debug, tidy 18.1.3, sanitize (GCC): 89/89; a changed value, CRLF
+  and an extra final newline make the new test fail. CI (all platforms, clang-tidy 23): green (user's report).
+- Found a GCC 13 `null-dereference` trap (CHECK_LESSONS.md).
+
+## P2.1 options + report.py (2026-12-06, Sonnet 5.5): done, merged (#36, `main` `424aab4`)
+- Branch `cpp/p2-1-options`. One commit, one PR; CI green (user's report), Windows tests 101/101.
+- `cpp/include/itb/core/options.hpp` (header only): `VoxelOptions`, `ColourOptions`, `ShapeOptions`, `PackingOptions`,
+  `RepairOptions`, `BaseOptions`, `OutputOptions`, `BuildOptions` and the records they hold (`Box` of `CellRange`,
+  `AccentOption`, `Paint`, `BaseZone`, `FrontOval`, `LayoutPiece`, `LayeredBaseOptions`, `PlateSize`, `ColourAlias`);
+  Python names and defaults; 25 named `DEFAULT_...` constants.
+- `cpp/tools/parity/option_defaults.py` writes `cpp/tests/parity_data/option_defaults.json` (`build_options` =
+  `BuildOptions()`, `layered_base_options` = `LayeredBaseOptions(hidden_layers=0)`); `make_stage_fixtures.py` records it,
+  so `--check` finds it stale. Python test `tests/test_cpp_option_defaults.py` (8).
+- C++ (tests only): `tests/parity/options_json.*` (one field list per struct reads and writes the Python JSON form;
+  `count_differing_values`), `metric.*` (metric line). Tests: `OptionDefaults.EveryDefaultIsTheValuePythonHas`
+  (values differing, tolerance 0; three planted wrong defaults gave 3), `ReadingThePythonDefaultsGivesTheStructDefaults`,
+  `ADefaultThatDiffersIsCounted`, `OptionsFixture.TheRobotOptionsAreTheDefaultsPlusTheCasesOwnSettings` (the 23 settings
+  of the robot command line are written out in the test), robot / frog / bear options read and written back unchanged,
+  frog layered base, frog alias, bear zone, `ParityMetric.*`.
+- `cpp/tools/parity/report.py` + `tests/test_cpp_parity_report.py` (12); format in ARCHITECTURE.md "Parity metrics".
+- clang-tidy traps found (optional access, test complexity, recursion, includes, reference members): CHECK_LESSONS.md.
+
+## P2.2 stock loading (2026-12-06, Sonnet 5.5): done, merged (#37, `main` `520df92`)
+- Branch `cpp/p2-2-stock` (from `main` `424aab4` = the merged P2.1, #36). Two commits (feature + CI fix), squash merge.
+- Scope: the loading half of `Stock.from_csv` only (`itb/core/stock.hpp`, `src/core/stock.cpp`): `Stock` (`have`,
+  `specials`, `l_have`), `load_stock_file` / `load_stock_text`, the two console lines as `StockLoading::notes`. The
+  used-piece ledger and report come with P5 / P7; the `cli.load_stock` summary line with P8.1. No BuildOptions needed
+  (`from_csv` takes no options). New: `csv_reader` (Python `csv.reader` excel rules), `ordered_counter.hpp`
+  (`Counter` keeping first-added order; adding 0 lists the key).
+- Parity: `StockFixture.*` loads `tests/fixtures/public/stock.csv`, compares all five ledgers in order with
+  `load_stock.json` (robot, frog; bear has no stock): `PARITY|P2 stock|<case>|owned pieces of stock.csv|rows
+  differing|0|0`; plus the notes line vs Python's printed text. `stock.csv` added to `TEST_DATA_FILE_NAMES` (Android).
+- Checked against Python: throw-away fuzz (not committed), 6000 odd CSVs (quotes, CR/CRLF, BOM, blank lines, bad
+  numbers, short rows): 0 differences in values, order, notes, height-error text. Planted defects (no L pieces,
+  quantity + 1, no side swap) fail the tests; the fixture itself does not exercise side swap or colour case (unit
+  tests do).
+- Differences on input no real file has (ARCHITECTURE "Stock"): sizes beyond 32 bits, quantity >= 9e18, digit
+  separators, non-ASCII spaces around a cell. Documented, no user decision needed.
+- Cloud: linux-gcc / clang (Release + Debug), linux-tidy (18.1.3), linux-sanitize (GCC) 140/140; raw gcov: stock.cpp
+  97 % lines, csv_reader.cpp 100 %; Android runner tests 10/10; source rules; ruff. Windows (user): windows-msvc
+  Release + Debug 140/140, `report.py` 8 metrics all in tolerance, `make_stage_fixtures.py --check` up to date,
+  Android runner tests 10/10. First CI run (clang-tidy 23, Doxygen) failed on two things, fixed in the second commit
+  (CHECK_LESSONS.md: math parentheses, Doxygen `@return`).
+- Size: about 365 lines of logic in `src` / `include` (531 counting includes, guards, braces); tests ~540 lines.
+- The real Python `Stock.from_csv` runs in the cloud (no trimesh needed), good for fuzzing a C++ port against Python.
+
+## P2.3a numeric replicas, part 1 (2026-12-06, Opus 5.5): done, merged (#38, `main` `58edafb`)
+- User's decisions (2026-12-06): P2.3 split into four PRs: **P2.3a** `floor_div` / `floor_mod`, `pairwise_sum`,
+  `unique` / counts + `bincount`, `convolve` + the seeded fixtures; **P2.3b** `label`, dilation / erosion,
+  `binary_fill_holes`; **P2.3c** `distance_transform_edt` with indices; **P2.3d** `gaussian_filter`. The brick step never
+  calls `gaussian_filter` (searched `image_to_bricks`): the user wants it implemented anyway.
+- What the package really calls (for b-d): `label` 2D / 3D with the default, 2D cross, 2D ones, 3D face, 3D ones
+  structures; `binary_dilation` iterations 1 (2D cross, 3D face, 3D ones); `binary_erosion` 2D cross and (1,3,3) cross,
+  `border_value=0`, `iterations=max(1, shell)`; `binary_fill_holes` default structure, 2D (`pinholes`) and 3D (trimesh
+  `VoxelGrid.fill()`, default method "holes" = `ndimage.binary_fill_holes`, checked in trimesh 5.2.2); EDT only 3D,
+  `return_indices=True`, distances unused; `convolve` only int32 with `mode="constant"`, `cval=0`. `cKDTree` (P4) and
+  `ConvexHull` (P6) are not part of P2.3.
+- numpy facts (checked in numpy 2.2.6 source and by experiment): `np.sum` of float64 = identity 0.0 + pairwise sum (so
+  all -0.0 sums to +0.0); the pairwise sum starts runs under 8 at -0.0, blocks of <= 128 use 8 partial sums
+  `((r0+r1)+(r2+r3))+((r4+r5)+(r6+r7))`, then the rest; longer runs split at `n/2 - (n/2 % 8)`; no chunking at 8192.
+  scipy `convolve` sums in double and casts to the output type.
+- Branch `cpp/p2-3a-numeric` (from `main` `520df92` = P2.2 merged, #37). Module `itb::numeric` (`src/numeric`,
+  `include/itb/numeric`), `itb::unravel_index` in `grid.hpp`. `numeric_fixtures.py` writes
+  `parity_data/numeric/` (`RandomState(20261206)`, ints drawn as int64), called by `make_stage_fixtures.py`.
+  `NumericFixture.PairwiseSumIsNumpysSumBitForBit`: 0 sums not bit-identical. Planted defects (block 256, no kernel
+  flip, truncating division, -0.0 identity) fail. Python test `test_cpp_numeric_fixtures.py` 4/4.
+- Cloud: linux-gcc / clang (Release + Debug), tidy 18.1.3, sanitize (GCC); raw gcov 100 % lines of the new
+  .cpp files. The fixtures were generated in the cloud with numpy 2.5.3 (pin 2.2.6): `--check` on Windows confirms them.
+- User's rule (2026-12-06, PLAN.md 5.1 "Standard library first"): use `std` before own code, no reinvented wheels. Own
+  code only where `std` has nothing, or where a float result / an order depends on numpy's or scipy's algorithm. Only
+  `pairwise_sum` really needed numpy's algorithm (one real use: `stability._centre_of_cells_mm`, z = (i + 0.5) * 3.2);
+  `//` / `%`, unique, bincount, convolve, dilation / erosion and fill have integer results any correct code matches.
+  Still exact copies: `label` numbering, EDT tie choice, `gaussian_filter`. User (2026-12-06): "we need math to be
+  exact, not reimplement everything because we can": helpers are proven by unit tests only (no parity fixtures),
+  `count_values` returns a `std::map`, `convolve` uses a list of weight taps; only `pairwise_sum` has a fixture.
+- Windows `--check` found two traps (REEL_LOG): (1) fixture inputs from `standard_normal` / `np.power` had other bits on
+  Windows (platform log / exp) -> inputs now integer draws + `np.ldexp`; (2) the pinned numpy 2.2.6 sums in chunks of
+  8192 values (NPY_BUFSIZE), the cloud's numpy 2.5.3 does not -> `pairwise_sum` chunks like 2.2; the committed sums are
+  the ones 2.2.6 wrote on Windows. The numpy upgrade must re-record and adapt `pairwise_sum` (PLAN 4.3).
+- CI (clang-tidy 23) needed a second commit (`reserve`, CHECK_LESSONS.md).
+
+## P2.3b label / morphology / fill (2026-12-07, Opus 5.5): done, merged (#39, `main` `f936c67`)
+- Branch `cpp/p2-3b-label-morphology` (from `main` `58edafb`). One commit, CI green on the first run (user's report,
+  2026-12-07); the merged files are exactly the ones written from the cloud (pre-commit changed nothing).
+- Calls re-checked with grep (same list as in P2.3a above). Cloud scipy is 1.18.1 = the pin (numpy 2.5.3 is not).
+- `itb::numeric`: `Structure` (`structure.hpp`: odd sizes, cells symmetric about the centre as scipy's label demands;
+  `offsets()`; makers `cross_structure_2d`, `square_structure_2d` (one layer), `face_structure_3d`, `cube_structure_3d`;
+  `offset_cell`). `label` (`label.hpp`): scan in C order, flood each new region with a list of cells to visit (no
+  recursion); this gives scipy's numbers, which are the order of each region's first cell (checked in Python against
+  scipy before writing C++). `morphology.hpp`: `binary_dilation` / `binary_erosion` (border 0, iterations >= 1, 0 is an
+  error) as any_of / all_of over the structure offsets; `binary_fill_holes` = mask + regions of the outside of the mask
+  (found with `label`) that do not reach the grid border. 2D = grids of one layer with a one-layer structure.
+  `itb::ravel_index` in `grid.hpp`; the fixture reader reads int32 now (P2.3a had not added it).
+- Rule 5.1: morphology and fill proven by unit tests only; `label` also by `parity_data/numeric/label.json` (36 masks:
+  6 per package call, integer draws only, 2D up to 32 x 32, 3D up to 12^3, density 5-85 %; ~57 KB).
+  `NumericFixture.LabelNumbersTheRegionsAsScipyDoes`: `PARITY|P2 numeric|-|label of seeded random masks (2D and 3D,
+  every structure the package passes)|elements differing|0|0`. Planted defect (scan in reverse C order): 2478 and two
+  unit tests fail. Throw-away fuzz of 4000 random masks against scipy 1.18.1 (label, dilation, erosion with iterations
+  1-3 incl. the (1, 3, 3) cross on 3D, fill with all four structures): 0 differences.
+- Cloud: linux-gcc / linux-clang (Release + Debug), linux-tidy (18.1.3), linux-sanitize (GCC) 203/203; raw gcov lines
+  label 94 %, morphology 96 %, structure 98 % (the rest are throws); source rules; ruff; mypy. Avoiding the known
+  clang-tidy 23 traps from the start worked: no CI fix commit (new ones found: CHECK_LESSONS.md).
+- Size: ~520 raw lines in `include` / `src` / the fixture tool (with Doxygen), about 250 of logic; tests ~400.
+
+## P2.3c distance_transform_edt indices (2026-12-07, Opus 5.5): done, merged (#40, `main` `6737b3e`)
+- Branch `cpp/p2-3c-edt` (from `main` `f936c67`). 84 files written into the PC folder from the cloud (11 code / docs,
+  73 fixture files), all re-staged and compared byte for byte. Windows (user): all checks passed (build, tests,
+  `report.py`, `--check`, Python fixture test). One feature commit plus one empty commit to restart a stuck CI run
+  (`git commit --allow-empty`); CI green, squash-merged.
+- Calls re-checked with grep: two, `colour_sampling.fill_from_nearest` and `color_cleanup.nearest_fill`, both
+  `distance_transform_edt(~mask, return_indices=True)` on 3D grids, distances dropped; no `sampling`, no other keyword;
+  both return early when the source mask is empty.
+- `itb::numeric::distance_transform_edt_indices` (`distance_transform.hpp/.cpp`, ~220 lines with Doxygen): returns
+  `Grid3D<GridIndex>` (nearest cell outside the mask, per cell); `GridIndex` got `operator==`. Port of scipy 1.18.1
+  `ni_morphology.c` `_ComputeFT` / `_VoronoiFT` without sampling. scipy's recursion over the axes is one pass along z,
+  then y, then x over every line (each line reads and writes only its own cells), so plain loops. Float expressions in
+  scipy's order. Ties: the candidate test pops only on > 0, the walk moves on only when the next candidate is strictly
+  nearer, so on a tie the earlier one stays. Across axes that is NOT the first cell in C order (unit test: in
+  `#. / .#` cell [0,0,0] gets [0,1,0], not [0,0,1]). A mask with no cell outside it is an `itb::Error` (scipy returns
+  -1; the package never calls it so). Exact while every axis has < 2^17 cells.
+- Found: popping on an exact 0 in the candidate test (`>=` instead of `>`) gives the same result (fuzz of 4000 masks):
+  the three candidates are then equally near at one point and the walk keeps the earliest. Code keeps scipy's form.
+- Fixture `parity_data/numeric/distance_transform_edt.json` (36 3D masks, integer draws: 12 up to 5^3, 12 up to 12^3,
+  12 mirrored along every axis; densities 5-97 %, at least one cell outside; 1771 of 3486 mask cells have 2+ equally
+  near cells). Size: about 85 KB of data in 73 files. The user asked whether that is too much data: no (parity_data is
+  ~8.3 MB, mostly meshes); the medium masks are ~60 % of it. Only the new files were copied from the cloud.
+- Parity `NumericFixture.DistanceTransformEdtChoosesTheNearestCellsScipyChooses`: `elements differing` 0 (elements
+  of the indices arrays). Planted defect (on a tie take the later candidate): 3050 and three unit tests fail.
+- Throw-away fuzz against scipy 1.18.1: final code 6012 masks (~3.2 M cells, incl. 12 of 30-60 cells per axis), earlier
+  drafts 11 000 more: 0 differences.
+- Distances: no metric (proposed to the user, no objection): numpy computes them from the indices (sqrt of integer
+  sums, correctly rounded), so equal indices give equal distances, and on a tie both choices have the same distance.
+  PLAN 4.2.1 row now says "EDT indices (the distances are unused, not compared)".
+- Cloud: linux-gcc / linux-clang (Release + Debug), linux-tidy (18.1.3), linux-sanitize (GCC) 212/212; raw gcov lines
+  distance_transform 97 %; source rules; ruff; Python test 5/6 in the cloud (the failing one is the known stale
+  `pairwise_sum` of numpy 2.5.3); mypy: one error in `palette_matching.py` from the cloud's OpenCV stubs, same on
+  `main`. CI (clang-tidy 23): green on the first run.
+
+## P2.3d gaussian_filter (2026-12-08, Opus 5.5): done, merged (#42, `main` `93c3a04`)
+- From `main` `768fc52` (#41 module diagram, after P2.3c #40). grep: no `gaussian` call in `image_to_bricks` outside
+  `images_to_model` (implemented anyway, user's decision 2026-12-06).
+- Scope (user's yes 2026-12-08): float64 only, 2D (grid of one layer, sigma 0 along z) and 3D, one sigma per axis,
+  order 0, modes reflect / constant / nearest / mirror / wrap, cval, truncate, radius. Not: orders 1-3, `output=`,
+  `axes=`, a mode / radius per axis.
+- exp risk (checked before any C++): numpy 2.2.6 on Windows uses the UCRT `exp` (its AVX512F path is compiled out under
+  `_MSC_VER`, SVML only on Linux x86-64); the UCRT has an FMA3 and a non-FMA3 `exp`. Cloud, 22 857 kernel arguments of 560
+  sigmas vs a correctly rounded exp (`decimal`, 60 digits): glibc 2.39 misses 11, numpy 2.5.3 (SVML) 1036; one miss
+  changes every weight. **User's decision (2026-12-08): `std::exp` + accepted deviation D1** (new file
+  `docs/cpp_port/DEVIATIONS.md`): max abs error <= 1e-12, `elements not bit-identical` printed as info. Proposed and not
+  taken: own correctly rounded exp (CORE-MATH port), weights from the caller.
+- `itb::numeric::gaussian_filter` / `gaussian_radius` / `gaussian_kernel`, `GaussianFilterOptions`, `BoundaryMode`
+  (`gaussian_filter.hpp/.cpp`, ~290 raw lines with Doxygen): port of `_gaussian_kernel1d` (sum = `pairwise_sum`),
+  `gaussian_filter1d`, `gaussian_filter` (z, y, x passes, sigma <= 1e-15 skipped), the symmetric branch of
+  `NI_Correlate1D` (centre * w0, then (l + r) * w[-d] from the outermost pair inwards) and `NI_ExtendLine`.
+- Fixture `parity_data/numeric/gaussian_filter.json` (33 calls, values < 64 so 1e-12 means something: the error is about
+  5e-15 of the largest input). The outputs depend on numpy's exp, so the Windows PC re-recorded them (10 of 33 calls
+  differ from the cloud's; 66 files, 79 836 bytes). Parity `NumericFixture.GaussianFilterIsWithin1e12OfScipy` against the
+  Windows recording: cloud 7.1e-15, 84 of 4120 not bit-identical. Planted defect (reflect extended as mirror): error
+  21.4. Fuzz of the final code, 9000 calls (~2.56 M elements) against scipy run with the same `exp` (glibc): 0 not
+  bit-identical. The tolerance does not see a changed order of additions; the fuzz did.
+- Cloud: gcc / clang Release + Debug, tidy 18.1.3, sanitize (GCC), coverage 227/227; raw gcov 99 % lines; source rules,
+  ruff, mypy; Python test + 1 (cloud 6/7: the known stale `pairwise_sum`).
+- The first Windows build (MSVC) and the first CI run (clang-tidy 23) each failed on a `std::array` iterator trap
+  (CHECK_LESSONS.md). `make_stage_fixtures.py --check` failed in CI: CI's Linux numpy recorded 5 gaussian outputs with
+  other last bits. User's choice (2026-12-08): `--check` compares `numeric/gaussian_filter.output.*.bin` within 1e-12
+  (`fixture_compare.py`, `FLOAT64_TOLERANCE_BY_NAME_PREFIX`), everything else byte for byte. The edge case "single cell,
+  mirror" became a 1 x 3 x 1 line (a single cell's output equalled its input bit for bit in the cloud only, so the
+  encoder stored it once there and the JSON differed).
+- Docs: Status row P2.3d, PLAN 4.2.1 row (gaussian 1e-12, pairwise_sum stays 0), Gate P2 note, ARCHITECTURE (diagram
+  box, Modules table, Numeric replicas table + fixture), REEL_LOG entry, DEVIATIONS.md D1.
+
+## P2.4 random replicas (2026-12-08 .. 12, Opus 5.5): done, merged (CI green 2026-12-12)
+- Branch `cpp/p2-4-random` (from `main` `93c3a04`). Three commits: feature, trailing comma, `std::ranges::upper_bound`
+  (both clang-tidy 23, CHECK_LESSONS.md); vulture failed in pre-commit before the first commit (two unused attributes,
+  fixed before committing).
+- Call sites (grep of `image_to_bricks` without `images_to_model`): only two. `base/stand.py`:
+  `np.random.RandomState(zone_seed).uniform(0, 2 * np.pi, 4)` per base zone, one stream. `packing/joint_retile.py`:
+  `random.Random(7).choices(opts, weights=[(w * d) ** 1.5 ...])[0]` per uncovered cell of a random draw (one `random()`
+  each, also for a single option); areas <= 30 (`RETILE_MAX_CELLS`). OpenCV's RNG is P4.2.
+- Sources read (sparse clones): numpy v2.2.6 `random/` (`_mt19937.pyx` `_legacy_seeding`, `mt19937.c/h`, `mtrand.pyx`
+  `uniform`, `_common.pyx` `cont`, `distributions.c` `random_uniform`), CPython v3.12.16 `_randommodule.c`
+  (`random_seed`, `init_by_array`, `genrand_res53`) and `random.py` `choices`.
+- Facts: numpy's integer seeding (`mt19937_seed`) = init_genrand = the constructor `std::mt19937(seed)`, so no own code;
+  numpy accepts seeds 0 .. 2^32 - 1. CPython seeds `init_by_array` of the 32-bit words of abs(seed) (`std::seed_seq` is
+  different). Both make doubles as `(a >> 5) * 2^26 + (b >> 6)) / 2^53` (exact). numpy uniform: `range = high - low`
+  once, then `low + range * x` per draw. `choices`: `itertools.accumulate` left to right, `total = cum[-1] + 0.0`,
+  `bisect_right(cum, random() * total, 0, n - 1)`. Python's `int ** 1.5` calls the platform's C `pow`: glibc is
+  correctly rounded for areas 1 .. 1334 (first miss 1335; 157 misses in 1 .. 200 000), so `sqrt(area^3)` (exact cube,
+  IEEE sqrt) equals it for the areas used.
+- Code (`include/itb/numeric/random/`, `src/numeric/random/`): `random_double_53bit`, `LegacyRandomState` (seed
+  `std::uint32_t`, `uniform(UniformBounds, count)`), `PythonRandom` (seed `std::uint64_t` = abs(seed), `random()`,
+  `choices(weights)` -> index; CPython's `init_by_array` state handed to `std::mt19937::seed` through a seed-sequence
+  class that copies the 624 words), and `power_three_halves` (`include/itb/numeric/`). No standard distribution, no
+  `std::rand`, no `std::seed_seq`.
+- Fixture `parity_data/random/` (`random_fixtures.py`, ~460 KB in 29 files; exact on every platform): numpy seeds 1 and
+  2^32 - 1 with 10 000 draws (seed 1 first as stand.py draws 3 zones), 0, 7, 2^31, 12345 (other bounds) with 100;
+  CPython seeds 7 and 2^40 + 3 with 10 000 `random()` + 10 000 `choices` (64 weight lists of area ** 1.5), 0, -7,
+  2^32 - 1, 2^32, 2^64 - 1 with 100; `area ** 1.5` for 1 .. 30. Parity `RandomFixture.*`: draws differing 0 (three
+  metrics), `area ** 1.5` values not bit-identical 0. `tests/test_cpp_random_fixtures.py` (6) also checks that Python's
+  `area ** 1.5` is correctly rounded for 1 .. 30 on every platform of the Python CI.
+- Planted defects: init_by_array without `+ j` (10 200 / 7591 draws differing), a shift of 6 instead of 5 (20 500),
+  `a * sqrt(a)` (8 of 30 values), `lower_bound` (unit test). Not seen by any test: dropping CPython's `hi = n - 1` limit
+  in `choices` (it matters only when `random() * total` rounds up to the total; no real draw does); kept as CPython has
+  it.
+- Refactors in the same PR: `count_not_bit_identical` moved to `tests/parity/metric.hpp`; `read_stage_record` /
+  `read_fixture_array` in `stage_encoding.py` (used by both fixture tests); `write_seeded_fixture_files` in
+  `numeric_fixtures.py` (used by both fixture tools).
+- Cloud: linux-gcc / linux-clang (Release + Debug), linux-tidy (18.1.3), linux-sanitize (GCC), linux-coverage 253/253;
+  raw gcov lines of the new files 91-100 %; vulture 2.16 (from a clone of its tag), ruff, mypy. libc++ and MSVC accept
+  the seed sequence (CI green).
+
+## State
+- P0.1-P0.7 merged; Gate P0 passed. Docs PR "Gate P0 follow-ups" = #28.
+- P1.1 (#30), P1.2 (#31), P1.3 (#34) merged, CI green. Gate P1 passed (2026-12-06). Gate P1 docs + P1.4 merged.
+- P2.1 merged (#36, `main` `424aab4`). P2.2 merged (#37, `main` `520df92`).
+- P2.3a (#38), P2.3b (#39), P2.3c (#40), module diagram docs (#41), P2.3d (#42, `main` `93c3a04`) merged, CI green.
+- P2.4 merged (CI green, 2026-12-12).
+- Docs change `docs/cpp_port/CHECK_LESSONS.md` + this STATUS.md (moved from the Project) + CLAUDE.md pointers +
+  PLAN 2.5 items 6 and 7: written to the PC 2026-12-12, waiting for the user's commit / PR (branch
+  `docs/check-lessons`).
+- Dependabot PRs #21, #23, #32, #33 closed (2026-12-06); `dependabot.yml` TODO and "update all dependencies" stay
+  open (see Decisions 2026-12-06).
+- Next: P2.5 colour conversions (Opus; OpenCV 5.1.0.95 Lab paths, float and uint8), then Gate P2 (Opus). Every step
+  also updates the module diagram when it adds a module (PLAN 2.5 item 4).
+- For P3.1: `load_mesh` reads one mesh node with one triangle list only; cgltf keeps node transforms in float32
+  (trimesh float64). In PLAN.md 4.3.
+- For P5: `choices` must be called for every uncovered cell of a random draw, also with a single option (one `random()`
+  each); the weights come from `power_three_halves`.
+- Small later cleanup: both device test runners have their own `run_command_in_console` (a shared helper would be a
+  refactor-only change). `read_file_bytes` and the JSON file reader exist twice in `tests/parity` (model and options
+  tests): a shared helper would also be refactor-only. `convolve.cpp` has its own `is_inside` / offset code that
+  `offset_cell` (P2.3b) now covers: refactor-only too.
+- CI choices: Windows job on `windows-2022` (`windows-latest` now has Visual Studio 2026, the preset needs 2022);
+  `ubuntu-24.04`, `ubuntu-24.04-arm`; `macos-15-intel` (macOS 15 images unsupported from November 2027 at the latest),
+  `macos-26-intel` (iOS). gcovr and Doxygen from apt. A stuck CI run: restart with an empty commit.
+- Windows commands: the presets live in `cpp/` (`cd cpp` before `cmake --preset windows-msvc`); give the commands with
+  that `cd`.
+- Cloud sessions: package installs refused (account network setting), dl.google.com refused, git clone from GitHub
+  works (public repo, read-only via `add_repo`; clone with `GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1`, then
+  `git submodule update --init --depth 1`), but the GitHub API of the repo (`gh api`) is not enabled unless `add_repo`
+  grants it: the agent cannot read PRs or CI logs, so the user pastes errors. `git ls-remote` / `git fetch` of `main`
+  works, so the agent can see whether a PR was merged. The cloud has no gcovr, doxygen, gersemi: coverage is counted
+  from raw gcov data (configure linux-coverage with `-DITB_GCOVR_EXECUTABLE=/bin/true`); vulture runs from a clone of its
+  `v2.16` tag (`PYTHONPATH=<clone> python -m vulture`). linux-sanitize: configure with `-DCMAKE_CXX_COMPILER=g++` in the
+  cloud. The cloud has no libc++ headers (clang builds use libstdc++). The cloud Python (3.13) has numpy (2.5.3, newer
+  than the pin), scipy, opencv but no trimesh: `compare_builds.py`, `test_cpp_model_json.py`,
+  `test_cpp_option_defaults.py` (with `support.stub_mesh_libraries()`) run, the stage recorder does not. Other
+  libraries' sources (numpy, scipy, CPython) can be read with a sparse `git clone --filter=blob:none --sparse` of the
+  pinned tag. `du` overstates many small fixture files (4 KB blocks): report sizes with `du -cb`.
+- Remote device tools block any path containing `.github` or `.pre-commit-config.yaml`, also under `notes/`: use
+  `notes/cpp_port/github/` and `notes/cpp_port/pre-commit-config.yaml`. They cannot run git: branch / commit commands
+  go to the user; `.git/refs` can be read to see branch heads. Before editing a file on the PC, re-stage it (pre-commit
+  may have changed it) and write with the mtime guard.
+- Later small change: the "keep pip 26.0.1" note in CLAUDE.md is stale.
