@@ -26,6 +26,7 @@ NUMERIC_FOLDER_NAME = "numeric"
 RANDOM_SEED = 20261206  # every file starts its own stream with it: a new file changes no other
 
 type FixtureContent = tuple[dict[str, object], dict[str, object]]  # (inputs, output), by name
+type FixtureMaker = Callable[[np.random.RandomState], FixtureContent]  # draws inputs from the stream, computes output
 
 # Lengths around numpy's pairwise sum boundaries: 8 accumulators, blocks of 128, halves rounded down to multiples of 8.
 PAIRWISE_SUM_LENGTHS = (0, 1, 2, 7, 8, 9, 15, 16, 17, 127, 128, 129, 136, 255, 256, 257, 1000, 1031, 4096, 8193, 20011)
@@ -236,7 +237,7 @@ def _gaussian_filter(random: np.random.RandomState) -> FixtureContent:
 
 
 # file name -> (the Python function the outputs come from, the maker of inputs and output)
-FIXTURE_MAKERS: dict[str, tuple[str, Callable[[np.random.RandomState], FixtureContent]]] = {
+FIXTURE_MAKERS: dict[str, tuple[str, FixtureMaker]] = {
     "pairwise_sum": ("numpy.sum", _pairwise_sum),
     "label": ("scipy.ndimage.label", _label),
     "distance_transform_edt": ("scipy.ndimage.distance_transform_edt", _distance_transform_edt),
@@ -248,9 +249,18 @@ def write_numeric_fixtures(parity_data_dir: Path) -> Path:
     """Write parity_data_dir/numeric/ (which must not exist yet); returns that folder."""
     folder = parity_data_dir / NUMERIC_FOLDER_NAME
     folder.mkdir(parents=True)
-    for file_name, (function_name, make_content) in FIXTURE_MAKERS.items():
+    write_seeded_fixture_files(folder, FIXTURE_MAKERS, RANDOM_SEED)
+    return folder
+
+
+def write_seeded_fixture_files(
+    folder: Path, maker_by_file_name: Mapping[str, tuple[str, FixtureMaker]], input_seed: int
+) -> None:
+    """One stage file <file name>.json per maker into folder (which must exist), with its arrays next to it; every
+    maker draws its inputs from its own np.random.RandomState(input_seed), so a new file changes no other."""
+    for file_name, (function_name, make_content) in maker_by_file_name.items():
         encoder = FixtureEncoder(folder, {})
-        inputs, output = make_content(np.random.RandomState(RANDOM_SEED))
+        inputs, output = make_content(np.random.RandomState(input_seed))
         record = {
             "function": function_name,
             "inputs": _encode_by_name(encoder, inputs, f"{file_name}.inputs"),
@@ -258,7 +268,6 @@ def write_numeric_fixtures(parity_data_dir: Path) -> Path:
             "output": _encode_by_name(encoder, output, f"{file_name}.output"),
         }
         encoder.write_stage(file_name, record)
-    return folder
 
 
 def _encode_by_name(encoder: FixtureEncoder, value_by_name: Mapping[str, object], array_path: str) -> dict[str, object]:

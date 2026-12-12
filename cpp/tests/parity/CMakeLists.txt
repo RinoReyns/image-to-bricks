@@ -11,6 +11,7 @@ itb_add_test(
         numeric_fixture_test.cpp
         options_fixture_test.cpp
         options_json.cpp
+        random_fixture_test.cpp
         stock_fixture_test.cpp
         stock_json.cpp
     DEPENDS itb::core itb::json itb::numeric

@@ -8,6 +8,10 @@ itb_add_module(
         label.cpp
         morphology.cpp
         pairwise_sum.cpp
+        power_three_halves.cpp
+        random/legacy_random_state.cpp
+        random/python_random.cpp
+        random/random_double.cpp
         structure.cpp
     DEPENDS itb::core
 )

@@ -9,7 +9,6 @@
 
 #include <algorithm>
 #include <array>
-#include <bit>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -35,6 +34,7 @@
 
 namespace {
 
+using itb::parity::count_not_bit_identical;
 using itb::parity::Fixture;
 using Json = nlohmann::json;
 
@@ -43,17 +43,6 @@ constexpr std::string_view NUMERIC_FOLDER = "numeric";
 
 Fixture read_numeric_fixture(std::string_view function_name) {
     return Fixture(std::filesystem::path(PARITY_DATA_DIR) / NUMERIC_FOLDER / (std::string(function_name) + ".json"));
-}
-
-/// Positions whose bits differ; every position of the longer one counts when the lengths differ.
-std::size_t count_not_bit_identical(const std::vector<double>& expected, const std::vector<double>& actual) {
-    if (expected.size() != actual.size()) {
-        return std::max(expected.size(), actual.size());
-    }
-    return std::transform_reduce(
-        expected.begin(), expected.end(), actual.begin(), std::size_t{0}, std::plus<>(), [](double left, double right) {
-            return std::bit_cast<std::uint64_t>(left) == std::bit_cast<std::uint64_t>(right) ? 0U : 1U;
-        });
 }
 
 TEST(NumericFixture, PairwiseSumIsNumpysSumBitForBit) {

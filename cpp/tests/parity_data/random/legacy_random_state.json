@@ -1,0 +1,134 @@
+{
+ "function": "numpy.random.RandomState.uniform",
+ "inputs": {
+  "streams": [
+   {
+    "seed": 1,
+    "calls": [
+     {
+      "low": 0.0,
+      "high": 6.283185307179586,
+      "draw_count": 4
+     },
+     {
+      "low": 0.0,
+      "high": 6.283185307179586,
+      "draw_count": 4
+     },
+     {
+      "low": 0.0,
+      "high": 6.283185307179586,
+      "draw_count": 4
+     },
+     {
+      "low": 0.0,
+      "high": 6.283185307179586,
+      "draw_count": 9988
+     }
+    ]
+   },
+   {
+    "seed": 4294967295,
+    "calls": [
+     {
+      "low": 0.0,
+      "high": 6.283185307179586,
+      "draw_count": 10000
+     }
+    ]
+   },
+   {
+    "seed": 0,
+    "calls": [
+     {
+      "low": 0.0,
+      "high": 6.283185307179586,
+      "draw_count": 100
+     }
+    ]
+   },
+   {
+    "seed": 7,
+    "calls": [
+     {
+      "low": 0.0,
+      "high": 6.283185307179586,
+      "draw_count": 100
+     }
+    ]
+   },
+   {
+    "seed": 2147483648,
+    "calls": [
+     {
+      "low": 0.0,
+      "high": 6.283185307179586,
+      "draw_count": 100
+     }
+    ]
+   },
+   {
+    "seed": 12345,
+    "calls": [
+     {
+      "low": -3.5,
+      "high": 1000.25,
+      "draw_count": 100
+     },
+     {
+      "low": 10.0,
+      "high": -2.0,
+      "draw_count": 100
+     }
+    ]
+   }
+  ]
+ },
+ "inputs_after": {},
+ "output": {
+  "draws": [
+   {
+    "array": "legacy_random_state.output.draws.0.bin",
+    "dtype": "float64",
+    "shape": [
+     10000
+    ]
+   },
+   {
+    "array": "legacy_random_state.output.draws.1.bin",
+    "dtype": "float64",
+    "shape": [
+     10000
+    ]
+   },
+   {
+    "array": "legacy_random_state.output.draws.2.bin",
+    "dtype": "float64",
+    "shape": [
+     100
+    ]
+   },
+   {
+    "array": "legacy_random_state.output.draws.3.bin",
+    "dtype": "float64",
+    "shape": [
+     100
+    ]
+   },
+   {
+    "array": "legacy_random_state.output.draws.4.bin",
+    "dtype": "float64",
+    "shape": [
+     100
+    ]
+   },
+   {
+    "array": "legacy_random_state.output.draws.5.bin",
+    "dtype": "float64",
+    "shape": [
+     200
+    ]
+   }
+  ]
+ }
+}

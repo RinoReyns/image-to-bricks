@@ -1,0 +1,22 @@
+{
+ "function": "int.__pow__",
+ "inputs": {
+  "values": {
+   "array": "power_three_halves.inputs.values.bin",
+   "dtype": "int64",
+   "shape": [
+    30
+   ]
+  }
+ },
+ "inputs_after": {},
+ "output": {
+  "powers": {
+   "array": "power_three_halves.output.powers.bin",
+   "dtype": "float64",
+   "shape": [
+    30
+   ]
+  }
+ }
+}

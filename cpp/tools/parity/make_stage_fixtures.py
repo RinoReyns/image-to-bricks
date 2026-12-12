@@ -2,8 +2,9 @@
 the inputs and outputs of its stages to cpp/tests/parity_data/<case>/ (format: stage_encoding.py). Next to the stage
 `build_model` it writes the final model as the model file `build_model.model.json` (format: model_json.py), which the
 C++ parity test compares with its own model file byte for byte. Next to the case folders it writes the defaults of the
-build options, `option_defaults.json` (format: option_defaults.py), and the folder `numeric` with the seeded arrays of
-the numpy / scipy replicas (numeric_fixtures.py).
+build options, `option_defaults.json` (format: option_defaults.py), the folder `numeric` with the seeded arrays of
+the numpy / scipy replicas (numeric_fixtures.py) and the folder `random` with the draws of the random replicas
+(random_fixtures.py).
 
 Run from anywhere, with the pinned packages of requirements.txt:
 
@@ -31,6 +32,7 @@ import test_golden_builds
 from parity.fixture_compare import describe_stale_fixtures
 from parity.numeric_fixtures import write_numeric_fixtures
 from parity.option_defaults import write_option_defaults_file
+from parity.random_fixtures import write_random_fixtures
 from parity.stage_encoding import FixtureEncoder
 from parity.stage_model import write_final_model_file
 from parity.stage_recording import StageRecorder, Target
@@ -103,9 +105,9 @@ def verify_recorded_build(case: dict[str, object], work_dir: Path) -> None:
 
 
 def record_all_cases(destination: Path) -> None:
-    """Record every public golden case into destination/<case>/, the option defaults into destination and the numeric
-    fixtures into destination/numeric/; fails when the installed libraries are not the ones the goldens were frozen
-    with."""
+    """Record every public golden case into destination/<case>/, the option defaults into destination, the numeric
+    fixtures into destination/numeric/ and the random ones into destination/random/; fails when the installed libraries
+    are not the ones the goldens were frozen with."""
     for case in test_golden_builds.load_cases(str(FIXTURES_DIR)):
         test_golden_builds.fail_if_frozen_elsewhere(case, str(FIXTURES_DIR))
         print(f"recording {case['name']} ...", flush=True)
@@ -116,6 +118,7 @@ def record_all_cases(destination: Path) -> None:
             verify_recorded_build(case, Path(work_dir))
     write_option_defaults_file(destination)
     write_numeric_fixtures(destination)
+    write_random_fixtures(destination)
 
 
 def check_committed_fixtures(committed_root: Path, fresh_root: Path) -> int:
