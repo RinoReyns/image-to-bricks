@@ -50,8 +50,10 @@ std::vector<double> draw_uniform_stream(const Json& stream) {
     itb::numeric::LegacyRandomState random_state(stream.at("seed").get<std::uint32_t>());
     std::vector<double> draws;
     for (const Json& call : stream.at("calls")) {
-        const itb::numeric::UniformBounds bounds{.low = call.at("low").get<double>(),
-                                                 .high = call.at("high").get<double>()};
+        const itb::numeric::UniformBounds bounds{
+            .low = call.at("low").get<double>(),
+            .high = call.at("high").get<double>(),
+        };
         const std::vector<double> call_draws = random_state.uniform(bounds, call.at("draw_count").get<std::size_t>());
         draws.insert(draws.end(), call_draws.begin(), call_draws.end());
     }
