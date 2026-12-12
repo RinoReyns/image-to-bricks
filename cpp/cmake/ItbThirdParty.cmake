@@ -28,6 +28,12 @@ if(NOT ITB_BUILD_TESTS)
     return()
 endif()
 
+# picosha2 is header-only: the sha256 of the full colour tables in the parity tests (and of the fingerprints, P8.2).
+itb_require_submodule(picosha2/picosha2.h)
+add_library(itb_picosha2 INTERFACE)
+add_library(itb::picosha2 ALIAS itb_picosha2)
+target_include_directories(itb_picosha2 SYSTEM INTERFACE "${ITB_THIRD_PARTY_DIR}/picosha2")
+
 itb_require_submodule(googletest/CMakeLists.txt)
 
 set(BUILD_GMOCK OFF CACHE BOOL "GoogleMock is not used" FORCE)

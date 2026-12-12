@@ -10,12 +10,12 @@ module, a test program or a platform updates this diagram and the table below (P
 ```mermaid
 flowchart TB
     python["Python package<br/>the reference"] --> tools["Parity tools<br/>recorder, report.py"]
-    tools --> fixtures["Parity fixtures<br/>stages, numeric, random, golden models"]
+    tools --> fixtures["Parity fixtures<br/>stages, numeric, random, colour,<br/>golden models"]
     subgraph lib["C++ library itb (cpp/, C++20)"]
         direction LR
         core["core<br/>options, consts, grid<br/>model + model file<br/>stock CSV loading"]
         mesh["mesh<br/>GLB loading (cgltf)"]
-        numeric["numeric<br/>floor division, pairwise sum<br/>unique, bincount, convolve<br/>label, dilate, erode, fill<br/>EDT indices, gaussian filter<br/>random: numpy RandomState,<br/>CPython Random, area ** 1.5"]
+        numeric["numeric<br/>floor division, pairwise sum<br/>unique, bincount, convolve<br/>label, dilate, erode, fill<br/>EDT indices, gaussian filter<br/>random: numpy RandomState,<br/>CPython Random, area ** 1.5<br/>colour: OpenCV RGB->Lab"]
     end
     lib --> cli["itb command<br/>loads a GLB"]
     lib --> unit["Unit tests<br/>synthetic data"]
@@ -37,7 +37,7 @@ flowchart TB
 |---|---|---|---|
 | `itb::core` | `cpp/src/core`, `cpp/include/itb/core` | `consts.py`, `model.py` (part), `options.py`, `stock.py` (part) | units and the colour palette, `Grid3D<T>` (indexed [z, y, x]), `itb::Error`, `PlacedBrick` / `Accent` / `LegoModel` and their JSON text, the build options (`options.hpp`, header only), the CSV reader and the stock loader (`csv_reader`, `stock`, `ordered_counter.hpp`) |
 | `itb::mesh` | `cpp/src/mesh`, `cpp/include/itb/mesh` | `mesh/loading.py` (part) | GLB loading, bounding box |
-| `itb::numeric` | `cpp/src/numeric`, `cpp/include/itb/numeric` | numpy / scipy as the package calls them | identical results: `floor_div` / `floor_mod`, `pairwise_sum`, `count_values` / `bincount`, `convolve`, `label`, `binary_dilation` / `binary_erosion` / `binary_fill_holes`, `distance_transform_edt_indices`, `gaussian_filter` (within 1e-12, DEVIATIONS.md D1; see "Numeric replicas"); in `random/`: `LegacyRandomState` (numpy `RandomState`), `PythonRandom` (CPython `random.Random`), `random_double_53bit`; `power_three_halves` (Python's `area ** 1.5`) |
+| `itb::numeric` | `cpp/src/numeric`, `cpp/include/itb/numeric` | numpy / scipy as the package calls them | identical results: `floor_div` / `floor_mod`, `pairwise_sum`, `count_values` / `bincount`, `convolve`, `label`, `binary_dilation` / `binary_erosion` / `binary_fill_holes`, `distance_transform_edt_indices`, `gaussian_filter` (within 1e-12, DEVIATIONS.md D1; see "Numeric replicas"); in `random/`: `LegacyRandomState` (numpy `RandomState`), `PythonRandom` (CPython `random.Random`), `random_double_53bit`; `power_three_halves` (Python's `area ** 1.5`); in `colour/`: `OpenCvLabConverter` (OpenCV's `cvtColor` RGB->Lab of float pixels), `opencv_cube_root` / `opencv_power` (OpenCV's own soft maths), `opencv_srgb_to_linear` / `build_rgb_to_lab_table` (OpenCV's Lab tables) |
 | `itb::cli` | `cpp/apps/itb`, `cpp/include/itb/cli` | `cli.py` (part) | the code of the program `itb` |
 
 `core` is a folder, not a namespace: its content mirrors modules at the top of the Python package, so it lives in
@@ -111,6 +111,7 @@ No instructions are written.
 | `option_defaults.json` (in `parity_data`, next to the case folders) | the defaults of the build options (see "Build options"); written by `option_defaults.py` |
 | `numeric/<function>.json` (in `parity_data`, next to the case folders) | seeded random arrays and what numpy / scipy computed from them, for the exact copies only, in the stage-file form (`inputs_after` is empty); written by `numeric_fixtures.py` (see "Numeric replicas") |
 | `random/<replica>.json` (in `parity_data`, next to the case folders) | the first 10 000 draws of the random replicas and Python's `area ** 1.5`, in the stage-file form; written by `random_fixtures.py` (see "Numeric replicas", P2.4) |
+| `colour/<conversion>.json` (in `parity_data`, next to the case folders) | the sha256 of full tables of the OpenCV colour conversions and seeded samples, in the stage-file form; written by `colour_fixtures.py` (see "Numeric replicas", P2.5) |
 
 An array equal to an earlier one of the same case is stored once, under the earlier name. The JSON forms of dicts,
 slices, meshes and the stock are listed at the top of `cpp/tools/parity/stage_encoding.py`. Folders of the recording
@@ -131,7 +132,7 @@ fails it like a stale stage.
 The C++ parity tests (program `itb_parity_tests`, `cpp/tests/parity/`) read them with `itb::parity::Fixture`
 (`fixture.hpp`): scalars, lists and options as nlohmann/json values from `inputs()`, `inputs_after()` and `output()`;
 arrays with `read_grid` (3 dimensions, `Grid3D<T>`), `read_vector`, `read_rows` (N x width) or `read_array` (any
-shape). Element types: `std::uint8_t` (dtypes `uint8` and `bool`), `std::int32_t`, `std::int64_t`, `double`. A dtype, shape or file
+shape). Element types: `std::uint8_t` (dtypes `uint8` and `bool`), `std::int32_t`, `std::int64_t`, `float` (`float32`, P2.5), `double`. A dtype, shape or file
 size that does not fit is an `itb::Error` that starts with the path.
 
 ## Build options
@@ -306,6 +307,31 @@ Linux numpy against the PC's): `--check` (`fixture_compare.py`, `FLOAT64_TOLERAN
 `numeric/gaussian_filter.output.*.bin` value by value within 1e-12 and everything else byte for byte (the user's choice,
 2026-12-08); `test_cpp_numeric_fixtures.py` compares them with scipy within 1e-12 too. The tolerance does not see a change in the order of the additions
 (about 1e-15); the throw-away fuzz did (0 differences against scipy with the same `exp`).
+
+Colour conversions (P2.5a, OpenCV 5.1.0 = opencv-python 5.1.0.95, sources read from a sparse clone of the tag):
+`OpenCvLabConverter` (`colour/opencv_lab.hpp`) builds OpenCV's tables once in its constructor; `rgb_to_lab(RgbFloat)`
+is `cv2.cvtColor(pixel, cv2.COLOR_RGB2LAB)` of a float32 pixel. The package calls OpenCV with images one pixel wide
+(`palette_matching.rgb_to_lab`: `reshape(-1, 1, 3)`), so OpenCV runs its scalar loop for every pixel; that loop is the
+port (OpenCV's SIMD loop gives other bits for Lab->RGB). Float RGB->Lab with sRGB is OpenCV's fixed-point path: each
+channel clipped to 0 .. 1 and rounded to a multiple of 2^-14 (`std::lrint`, half to even), then L, a, b interpolated in
+the 33^3 int16 table (`build_rgb_to_lab_table`, blue as the first axis as in OpenCV, 8 corners per point) with weights
+in steps of 1/16, then `L * 100`, `a * 256 - 128`. OpenCV builds the table with its own softfloat: + - * / are IEEE
+operations (`float` / `double`), `mulAdd` is `std::fma`, `cvRound` is `std::lrint`; its `cbrt` (Turkowski's rational
+polynomial, mantissa cut, not rounded) and `pow` (its own `exp` / `log` with their tables) are `opencv_cube_root` and
+`opencv_power` (`colour/opencv_soft_math.hpp`, domain: what the tables need; outside it an `itb::Error`). So the tables
+and every pixel are the same on every platform (E0, no deviation), given no contraction (`ItbFloatingPoint.cmake`).
+
+Parity: `colour_fixtures.py` writes `cpp/tests/parity_data/colour/rgb_to_lab.json` through the package's own
+`rgb_to_lab`: the sha256 of L, a, b (little-endian float32, red slowest, blue fastest) of every colour of two tables,
+whole values 0 .. 255 per channel (2^24 colours: surface, palette and single-cell colours) and half steps 0, 0.5, ..
+255 (511^3: the medians of `cluster_to_lego`), each divided by 255 in float32; and 4096 seeded region means (float32
+sum / cell count, `map_regions_to_lego`) with their Lab values. The C++ test `ColourFixture.*`
+(`colour_fixture_test.cpp`) hashes the same bytes with picosha2: `PARITY|P2 colour|-|RGB->Lab float of all 256^3 whole
+and 511^3 half-step colours (0 .. 255 / 255), as sha256|tables differing|0|0` and `... of 4096 seeded region means ...
+|elements not bit-identical|0|0`. It takes about 13 s in Release and 2.5 min in Debug (most of it sha256 of 1.8 GB).
+`tests/test_cpp_colour_fixtures.py` also hashes `cv2.cvtColor` of the 2^24 colours directly. Expected values of the
+unit tests come from OpenCV's own `softfloat.cpp`, built alone (no OpenCV library). P2.5b adds float Lab->RGB and
+uint8 RGB->Lab.
 
 ## Parity metrics
 
@@ -490,6 +516,7 @@ The tools come from `requirements-dev.txt`. `requirements-dev.txt` is compiled o
 | googletest | v1.18.0 (submodule) |
 | cgltf | v1.15 (submodule) |
 | nlohmann/json | v3.12.0 (submodule, shallow; single header; `itb::core` writes and reads the model file with it, the tests read the fixtures with it) |
+| picosha2 | v1.0.1 (submodule; single header; target `itb::picosha2`, used by the parity tests only) |
 | clang-format (PyPI wheel) | 23.1.5 (`requirements-dev.in`) |
 | clang-tidy (PyPI wheel) | 23.1.6 (`requirements-dev.in`) |
 | gersemi | 0.29.2 (`requirements-dev.in`) |
@@ -504,7 +531,6 @@ The tools come from `requirements-dev.txt`. `requirements-dev.txt` is compiled o
 | CLI11 | v2.7.2 | P8.1 |
 | libharu | v2.4.6 | P7.4 |
 | zlib | v1.3.2 or v1.4 (check which is stable) | P7.4 |
-| picosha2 | v1.0.1 | P2.5 |
 | Android Gradle plugin / Gradle / Kotlin | 9.5.0 / 9.9.3 / check at P9.2 | P9.2 |
 
 ## Platforms

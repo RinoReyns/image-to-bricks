@@ -1,0 +1,38 @@
+{
+ "function": "image_to_bricks.colours.palette_matching.rgb_to_lab",
+ "inputs": {
+  "tables": [
+   {
+    "channel_value_count": 256,
+    "channel_value_step": 1.0
+   },
+   {
+    "channel_value_count": 511,
+    "channel_value_step": 0.5
+   }
+  ],
+  "sample_rgb": {
+   "array": "rgb_to_lab.inputs.sample_rgb.bin",
+   "dtype": "float32",
+   "shape": [
+    4096,
+    3
+   ]
+  }
+ },
+ "inputs_after": {},
+ "output": {
+  "table_sha256": [
+   "816e0c9b73e351350b449bab2d5d1d745b1f4089c283487be4528ed53ff306f2",
+   "aad96c720fc75e62f1c682b14b0c682ad1ff68927b88697c38540f935fb3c2f4"
+  ],
+  "sample_lab": {
+   "array": "rgb_to_lab.output.sample_lab.bin",
+   "dtype": "float32",
+   "shape": [
+    4096,
+    3
+   ]
+  }
+ }
+}
