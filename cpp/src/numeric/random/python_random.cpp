@@ -147,7 +147,7 @@ std::size_t PythonRandom::choices(std::span<const double> weights) {
     const double position = random() * total;
     const std::span<const double> searched = std::span<const double>(cumulative_weights).first(weights.size() - 1);
     return static_cast<std::size_t>(
-        std::distance(searched.begin(), std::upper_bound(searched.begin(), searched.end(), position)));
+        std::ranges::distance(searched.begin(), std::ranges::upper_bound(searched, position)));
 }
 
 }  // namespace itb::numeric
