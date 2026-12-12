@@ -21,7 +21,8 @@ Layout:
 - `cpp/` (planned; one small PR per step, see the plan): the C++ port of the brick step for Windows, Linux, macOS, Android and iOS.
   Plan and rules: `docs/cpp_port/PLAN.md` (read it before any C++ work), traps the checks found:
   `docs/cpp_port/CHECK_LESSONS.md` (read it before writing C++ or parity tools), reel material: `docs/cpp_port/REEL_LOG.md`.
-History: `git log` (one commit per step). Plan and current state: the Project docs (claude.ai Project "Lego Project").
+History: `git log` (one commit per step). Plan and current state: `docs/cpp_port/STATUS.md` (C++ port, public) and the
+private docs in `private/project_docs/` (index: its `README.md`).
 Local only, never in git: `private/` (files kept out of the public repo, e.g. the image-to-3D engine evaluation),
 `notes/` (old development diary), the catalogue data (`my_bricks_catalog/*.csv`, its
 README), `build_optimization/` (hand-built bases of local models).
@@ -41,7 +42,9 @@ README), `build_optimization/` (hand-built bases of local models).
 - After each change give the exact full command (no `<placeholders>`, cmd.exe treats `<` as a redirect) with a NEW `--outdir`; the user runs it and we analyse the output together.
 - One commit per step, tests green first (`python tests/run_all.py`; `--exhaustive` before a release). The commit message says what changed and
   how to check it. NEVER add `Co-Authored-By` or any other attribution line to commit messages.
-- Update the Project docs when the plan or the current state changes.
+- Docs live on disk, NEVER in the claude.ai Project (no `project_write`): what may be public goes into the repo
+  (`docs/`), the rest into `private/project_docs/` (git-ignored, never committed; list it in its `README.md`); a doc
+  with both splits into two files (as the C++ status). Update them when the plan or the current state changes.
 - Nothing is pushed to GitHub until the clean-code refactor is finished.
 
 ## Checks (pre-commit, CI)
