@@ -447,6 +447,10 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   bit-identical 0. The first version hashed the full 511^3 half-step table too: 13 s Release, 2 min 18 s gcc Debug,
   607 s MSVC Debug on the PC (all 275 tests passed there, Release and Debug); now 1.8 s Release, 17.6 s gcc Debug,
   74.6 s MSVC Debug on the PC (2026-12-13: whole-colour table 69.9 s, half steps 4.6 s, region means 0.1 s).
+- CI (2026-12-13): clang-tidy 23 failed on `bugprone-signed-bitwise` (not in tidy 18) in `opencv_lab_tables.hpp`,
+  `opencv_lab.cpp`, `opencv_soft_math.cpp`. Fixed: unsigned shifts for constants, `/` and `%` for the never-negative
+  fixed-point values (new test: no table entry is negative), an exact floor split of OpenCV's signed exp steps; outputs
+  unchanged (2.5 M random floats, the 511^3 half-step grid, 1.2 M powers against OpenCV's softfloat); 277/277.
 - Planted defect: blue / red order of the additions of an XYZ row: the whole-colour table and the half-step samples
   differ, the 4096 region means do not (CHECK_LESSONS.md).
 - Cloud: linux-gcc / linux-clang (Release + Debug) 274/274 (gcc Release 275/275 with the last-log-entry test), clang-tidy 18.1.3 on the new and changed files,

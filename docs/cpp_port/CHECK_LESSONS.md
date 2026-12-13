@@ -29,6 +29,10 @@ others, so code that passes there can still fail in CI.
 - **Widening a product**: an `int` product used as `std::size_t` (`bugprone-implicit-widening-of-multiplication-result`,
   found in a test in P2.3c): cast the factors first, `static_cast<std::size_t>(a) * b`.
 - A helper must not return its const-reference parameter (`bugprone-return-const-ref-from-parameter`).
+- **No `<<`, `>>`, `&`, `|` with a signed operand** (`bugprone-signed-bitwise`, not in tidy 18; CI failed on it in
+  P2.5a): `1U << bits` cast to `int` for constants; for values that are never negative, `/` and `%` by the power of
+  two; for a signed value that can be negative (OpenCV's `steps >> 6`, `steps & 63`), mask the `std::uint32_t` cast
+  and divide the rest exactly.
 
 ## clang-tidy (both versions)
 

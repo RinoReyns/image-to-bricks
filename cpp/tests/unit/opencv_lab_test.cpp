@@ -2,6 +2,7 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -49,6 +50,11 @@ TEST(RgbToLabTable, BlackHasZeroLightnessAndGreyColourAxes) {
     EXPECT_EQ(table.at(black), 0);          // L of corner 0
     EXPECT_EQ(table.at(black + 8), 8192);   // (a + 128) / 256 of a grey: 0.5
     EXPECT_EQ(table.at(black + 16), 8192);  // b
+}
+
+TEST(RgbToLabTable, NoEntryIsNegativeSoDivisionGivesOpenCvsShifts) {
+    const std::vector<std::int16_t> table = itb::numeric::build_rgb_to_lab_table();
+    EXPECT_GE(*std::ranges::min_element(table), 0);
 }
 
 TEST(RgbToLabTable, EveryCornerBeyondTheGridIsTheLastPointItself) {

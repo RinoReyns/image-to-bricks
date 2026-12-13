@@ -15,13 +15,14 @@ namespace itb::numeric {
 namespace {
 
 constexpr auto FIXED_POINT_ONE = static_cast<float>(LAB_FIXED_POINT_ONE);
-constexpr int TABLE_POINT_SHIFT = LAB_FIXED_POINT_BITS - LAB_TABLE_STEP_BITS;  // fixed point -> table point
-constexpr int WEIGHT_BITS = 8 - LAB_TABLE_STEP_BITS + 1;    // OpenCV's trilinear_shift: 16 weight steps per cube
-constexpr int WEIGHT_SHIFT = LAB_FIXED_POINT_BITS - 8 - 1;  // fixed point -> weight step inside the cube
-constexpr int WEIGHT_STEPS = 1 << WEIGHT_BITS;
-constexpr int WEIGHT_MASK = WEIGHT_STEPS - 1;
-constexpr int INTERPOLATION_SHIFT = 3 * WEIGHT_BITS;  // the three weights multiply up to 2^12
-constexpr int INTERPOLATION_ROUNDING = 1 << (INTERPOLATION_SHIFT - 1);
+// OpenCV shifts and masks these values; they are never negative (channels 0 .. 2^14, table entries and weights >= 0),
+// so division and remainder by the same powers of two give the same results.
+constexpr unsigned WEIGHT_BITS = 8 - LAB_TABLE_STEP_BITS + 1;  // OpenCV's trilinear_shift: 16 weight steps per cube
+constexpr auto TABLE_POINT_SIZE = static_cast<int>(1U << (LAB_FIXED_POINT_BITS - LAB_TABLE_STEP_BITS));  // >> 9
+constexpr auto WEIGHT_STEP_SIZE = static_cast<int>(1U << (LAB_FIXED_POINT_BITS - 8 - 1));                // >> 5
+constexpr auto WEIGHT_STEPS = static_cast<int>(1U << WEIGHT_BITS);                                       // & 15
+constexpr auto INTERPOLATION_DIVISOR = static_cast<int>(1U << (3 * WEIGHT_BITS));  // the weights multiply up to 2^12
+constexpr int INTERPOLATION_ROUNDING = INTERPOLATION_DIVISOR / 2;
 constexpr std::size_t GREEN_RED_ENTRIES = LAB_TABLE_CUBE_CORNERS;  // L, then a, then b: 8 corners each
 constexpr std::size_t BLUE_YELLOW_ENTRIES = 2 * LAB_TABLE_CUBE_CORNERS;
 constexpr float LIGHTNESS_RANGE = 100.0F;
@@ -65,21 +66,22 @@ int corner_weight(std::size_t corner, const FixedPointColour& position) {
            axis_weight(((corner >> 1U) & 1U) != 0, position.green) * axis_weight((corner & 1U) != 0, position.red);
 }
 
+/// OpenCV's CV_DESCALE(sum, 12): (sum + 2^11) >> 12, for a sum that is never negative.
 int descale(int weighted_sum) {
-    return (weighted_sum + INTERPOLATION_ROUNDING) >> INTERPOLATION_SHIFT;
+    return (weighted_sum + INTERPOLATION_ROUNDING) / INTERPOLATION_DIVISOR;
 }
 
 /// OpenCV's trilinearInterpolate of a fixed-point colour (each channel 0 .. 2^14).
 FixedPointLab interpolate(const std::vector<std::int16_t>& table, const FixedPointColour& colour) {
     const std::size_t first_entry = lab_table_place({
-        .blue_step = colour.blue >> TABLE_POINT_SHIFT,
-        .green_step = colour.green >> TABLE_POINT_SHIFT,
-        .red_step = colour.red >> TABLE_POINT_SHIFT,
+        .blue_step = colour.blue / TABLE_POINT_SIZE,
+        .green_step = colour.green / TABLE_POINT_SIZE,
+        .red_step = colour.red / TABLE_POINT_SIZE,
     });
     const FixedPointColour position{
-        .blue = (colour.blue >> WEIGHT_SHIFT) & WEIGHT_MASK,
-        .green = (colour.green >> WEIGHT_SHIFT) & WEIGHT_MASK,
-        .red = (colour.red >> WEIGHT_SHIFT) & WEIGHT_MASK,
+        .blue = (colour.blue / WEIGHT_STEP_SIZE) % WEIGHT_STEPS,
+        .green = (colour.green / WEIGHT_STEP_SIZE) % WEIGHT_STEPS,
+        .red = (colour.red / WEIGHT_STEP_SIZE) % WEIGHT_STEPS,
     };
     FixedPointLab sums;
     for (std::size_t corner = 0; corner < LAB_TABLE_CUBE_CORNERS; ++corner) {

@@ -13,13 +13,13 @@
 namespace itb::numeric {
 
 /// Steps of the RGB -> Lab table per axis: 2^5, so 33 points from 0 to 1 (OpenCV's lab_lut_shift, LAB_LUT_DIM).
-inline constexpr int LAB_TABLE_STEP_BITS = 5;
+inline constexpr unsigned LAB_TABLE_STEP_BITS = 5;
 /// Points of the RGB -> Lab table per axis.
-inline constexpr int LAB_TABLE_POINTS_PER_AXIS = (1 << LAB_TABLE_STEP_BITS) + 1;
+inline constexpr int LAB_TABLE_POINTS_PER_AXIS = static_cast<int>((1U << LAB_TABLE_STEP_BITS) + 1U);
 /// Fixed-point bits of the RGB channels and of the table entries: 1.0 is 2^14 (OpenCV's lab_base_shift, LAB_BASE).
-inline constexpr int LAB_FIXED_POINT_BITS = 14;
+inline constexpr unsigned LAB_FIXED_POINT_BITS = 14;
 /// 1.0 in that fixed point.
-inline constexpr int LAB_FIXED_POINT_ONE = 1 << LAB_FIXED_POINT_BITS;
+inline constexpr int LAB_FIXED_POINT_ONE = static_cast<int>(1U << LAB_FIXED_POINT_BITS);
 /// Corners of a cube of the table, stored next to each other for each channel.
 inline constexpr std::size_t LAB_TABLE_CUBE_CORNERS = 8;
 /// Entries of the table per grid point: the 8 corners of L, then of a, then of b.

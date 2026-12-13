@@ -73,9 +73,10 @@ double evaluate_polynomial(const std::array<double, CoefficientCount>& coefficie
 }
 
 // f64_exp: 2^(x / ln 2) as 2^integer * the table entry of the next 6 fraction bits * a polynomial of the rest.
-constexpr int EXP_TABLE_SCALE_BITS = 6;
-constexpr int EXP_TABLE_MASK = (1 << EXP_TABLE_SCALE_BITS) - 1;
-constexpr double EXP_TABLE_STEPS_PER_UNIT = 1 << EXP_TABLE_SCALE_BITS;
+constexpr unsigned EXP_TABLE_SCALE_BITS = 6;
+constexpr int EXP_TABLE_STEPS = static_cast<int>(1U << EXP_TABLE_SCALE_BITS);
+constexpr std::uint32_t EXP_TABLE_MASK = (1U << EXP_TABLE_SCALE_BITS) - 1;
+constexpr double EXP_TABLE_STEPS_PER_UNIT = EXP_TABLE_STEPS;
 constexpr double EXP_POLYNOMIAL_SCALE = double_from_bits(0x3f83ce0f3e46f431U);                     // EXPPOLY_32F_A0
 constexpr double EXP_PRESCALE = double_from_bits(0x3ff71547652b82feU) * EXP_TABLE_STEPS_PER_UNIT;  // 64 / ln 2
 constexpr double EXP_POSTSCALE = 1.0 / EXP_TABLE_STEPS_PER_UNIT;
@@ -224,13 +225,29 @@ constexpr auto LOG_TABLE = std::to_array<std::uint64_t>({
 
 constexpr double LARGEST_EXP_ARGUMENT = 512.0;  // OpenCV clamps beyond 2^11 and saturates its exponent field earlier
 
+/// OpenCV's `steps >> 6` and `steps & 63` of a signed step count (negative below 1): the floor of steps / 64 and the
+/// remainder 0 .. 63.
+struct ExpTableSteps {
+    int whole_powers{0};
+    std::size_t table_place{0};
+};
+
+ExpTableSteps split_exp_steps(int steps) {
+    // & on the two's complement bits, as OpenCV's & on an int; steps minus it divides by 64 exactly.
+    const std::uint32_t remainder = static_cast<std::uint32_t>(steps) & EXP_TABLE_MASK;
+    return {
+        .whole_powers = (steps - static_cast<int>(remainder)) / EXP_TABLE_STEPS,
+        .table_place = remainder,
+    };
+}
+
 /// f64_exp for |argument| < LARGEST_EXP_ARGUMENT.
 double opencv_exp(double argument) {
     double scaled = argument * EXP_PRESCALE;
-    const auto steps = static_cast<int>(std::lrint(scaled));
-    const double power_of_two = double_from_fields((steps >> EXP_TABLE_SCALE_BITS) + DOUBLE_EXPONENT_BIAS, 0);
+    const ExpTableSteps steps = split_exp_steps(static_cast<int>(std::lrint(scaled)));
+    const double power_of_two = double_from_fields(steps.whole_powers + DOUBLE_EXPONENT_BIAS, 0);
     scaled = (scaled - std::nearbyint(scaled)) * EXP_POSTSCALE;
-    const double table_entry = double_from_bits(EXP_TABLE.at(static_cast<std::size_t>(steps & EXP_TABLE_MASK)));
+    const double table_entry = double_from_bits(EXP_TABLE.at(steps.table_place));
     return power_of_two * EXP_POLYNOMIAL_SCALE * table_entry * evaluate_polynomial(EXP_POLYNOMIAL, scaled);
 }
 
