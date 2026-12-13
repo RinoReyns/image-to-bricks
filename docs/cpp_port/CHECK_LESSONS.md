@@ -29,6 +29,10 @@ others, so code that passes there can still fail in CI.
 - **Widening a product**: an `int` product used as `std::size_t` (`bugprone-implicit-widening-of-multiplication-result`,
   found in a test in P2.3c): cast the factors first, `static_cast<std::size_t>(a) * b`.
 - A helper must not return its const-reference parameter (`bugprone-return-const-ref-from-parameter`).
+- **No `<<`, `>>`, `&`, `|` with a signed operand** (`bugprone-signed-bitwise`, not in tidy 18; CI failed on it in
+  P2.5a): `1U << bits` cast to `int` for constants; for values that are never negative, `/` and `%` by the power of
+  two; for a signed value that can be negative (OpenCV's `steps >> 6`, `steps & 63`), mask the `std::uint32_t` cast
+  and divide the rest exactly.
 
 ## clang-tidy (both versions)
 
@@ -72,6 +76,18 @@ others, so code that passes there can still fail in CI.
 - pre-commit's clang-format 23 may reformat files on the user's PC: re-read the PC copy before the next edit and change
   that copy, never overwrite it with an older cloud copy.
 
+## Parity tests
+
+- **Samples can miss what a full table catches** (P2.5a): swapping two additions of one XYZ row of the Lab table
+  changed the full colour table, but none of 4096 seeded samples (1 000 000 seeded samples did see it). Where the
+  inputs are a finite set, test all of it (sha256 of the table) or at least a million of them; plant an
+  order-of-operations defect to see that the test bites.
+- **Full tables in Debug builds**: 133 M conversions plus sha256 of 1.6 GB took 13 s in Release but 607 s in an MSVC
+  Debug build (2 min with gcc Debug). Time a big parity test in MSVC Debug before relying on it.
+- **The call shape is part of the result** (P2.5a): OpenCV's `cvtColor` runs a SIMD loop for 8 or more pixels in a row
+  and a scalar loop otherwise; for float Lab->RGB the two differ in the last bits. Record fixtures with the shape the
+  package passes (`reshape(-1, 1, 3)`) and port the loop that shape reaches.
+
 ## Python tools and tests (ruff, mypy, vulture)
 
 - **vulture 2.16** (pre-commit, whole project, 60 % confidence): no NamedTuple field or attribute that is only written,
@@ -79,6 +95,8 @@ others, so code that passes there can still fail in CI.
   assignment like `context.prec = ...`, use `localcontext(prec=...)`. Run it in a cloud session from a git clone of its
   `v2.16` tag: `PYTHONPATH=<clone> python -m vulture` in the repo root.
 - **mypy**: a NamedTuple field named `count` clashes with `tuple.count` (use `region_count`, `draw_count`).
+- **mypy (pre-commit)** runs without pytest: no `import pytest` in tests (no `@pytest.fixture`); share work between
+  tests with a `functools.cache` function (P2.5a).
 - **Fixtures of platform-dependent results** (numpy `exp`, `log`, `power`, `pow`, `standard_normal`) differ between the
   PC and Linux: draw inputs as integers (plus `np.ldexp`), record outputs that depend on such functions on the Windows
   PC, and keep the cloud's numpy version in mind (it may be newer than the pin).

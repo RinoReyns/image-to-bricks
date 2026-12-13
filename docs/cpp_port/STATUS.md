@@ -404,19 +404,76 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   raw gcov lines of the new files 91-100 %; vulture 2.16 (from a clone of its tag), ruff, mypy. libc++ and MSVC accept
   the seed sequence (CI green).
 
+## Decisions (2026-12-12, P2.5)
+- Scope of P2.5 (user, 2026-12-12, all as recommended): port all three conversions the package calls, also the uint8
+  RGB->Lab of `denoise_voxel_colors` that only the constant `USE_DENOISE = False` reaches; add picosha2 v1.0.1 now
+  (PLAN 3.3); test the 511^3 half-step colours (medians) as a full table, falling back to samples only if CI time
+  hurts (it did: 607 s in MSVC Debug on the PC; user chose 1 000 000 seeded samples, drawn with numpy's
+  `RandomState` / `LegacyRandomState`, stored as seed + sha256); split into P2.5a (soft maths, RGB->Lab table, float RGB->Lab) and P2.5b (float Lab->RGB, uint8 RGB->Lab);
+  write the Windows `powf` check script for P4.2 now (`notes/cpp_port/powf_check_windows.py`, local only).
+- E0 for all three conversions, no deviation: OpenCV builds its Lab tables with its own softfloat and runs integer /
+  IEEE float operations per pixel.
+
+## P2.5a OpenCV RGB->Lab float (2026-12-12, Opus 5.5): done in the cloud, files on the PC, waiting for the user's PR
+- Branch `cpp/p2-5a-lab-float` (from `main` `6208eaa`). Model rule PLAN 2.6: P2.5 is Opus; this session is Opus 5.5.
+- Call sites (grep of `image_to_bricks` without `images_to_model`): `palette_matching.rgb_to_lab` (float32
+  `rgb / 255.0`, `COLOR_RGB2LAB`; inputs: whole 0 .. 255 values from surface colours, palette and single cells; half
+  steps from `np.median` in `cluster_to_lego`; any float32 from region means with `--color-groups 0`),
+  `palette_matching.enhance_colors` (`COLOR_LAB2RGB` of float32 after `100 * (clip(L, 0, 100) / 100) ** 0.85` and
+  a, b * 1.3; then `* 255 + 0.5`, clip, uint8), `surface_cleanup.denoise_voxel_colors` (uint8 `COLOR_RGB2LAB`;
+  `USE_DENOISE = False`). All three pass `reshape(-1, 1, 3)`.
+- Sources read: OpenCV tag 5.1.0 (opencv-python tag 95 points at it): `imgproc/src/color_lab.cpp`, `color.hpp`,
+  `core/src/softfloat.cpp`, `hal/ipp/src/color_ipp.cpp` (`IPP_DISABLE_RGB_LAB 1`, and only for non-sRGB),
+  `cmake/OpenCVCompilerOptimizations.cmake` (x86-64 baseline SSE3, `color_lab.cpp` not dispatched; SSE `v_fma` is
+  mul + add); KleidiCV and carotene have no Lab. The cloud's OpenCV is 5.0.0: its Lab and softfloat code differs from
+  5.1.0 only by refactoring.
+- Facts: images one pixel wide always take OpenCV's scalar loop; for float Lab->RGB the SIMD loop gives other bits
+  (138 068 of 200 000 pixels, up to 7.9e-6), for both RGB->Lab paths not. Float RGB->Lab (sRGB) is fixed point:
+  clip, `cvRound(v * 2^14)`, trilinear interpolation in the int16 table of 33^3 points (blue first) with weights in
+  1/16. OpenCV's `cbrt` cuts the mantissa (cbrt(-27) = -2.9999998). Around the calls: numpy float32 `** 0.85` in
+  `enhance_colors` is platform-dependent (cloud numpy 2.5.3 with SVML: 3184 of 16 331 L values miss the correctly
+  rounded result; `double` pow rounded to float: 0); P4.2.
+- Code (`include/itb/numeric/colour/`, `src/numeric/colour/`): `opencv_soft_math` (`opencv_cube_root`,
+  `opencv_power` with OpenCV's `exp` / `log` and their tables: 64 + 512 constants), `opencv_lab_tables`
+  (`opencv_srgb_to_linear`, `build_rgb_to_lab_table`, `lab_table_place`), `opencv_lab` (`RgbFloat`, `LabFloat`,
+  `OpenCvLabConverter::rgb_to_lab`). Checked bit for bit against OpenCV's `softfloat.cpp` built alone (cube roots of
+  all floats in [2^-126, 2) and more ranges, 1.2 M powers) and against cv2 (all 2^24 colours, the 511^3 half steps,
+  2.5 M random floats incl. NaN, inf and values outside 0 .. 1) before the tests existed.
+- picosha2 v1.0.1 submodule (`cpp/third_party/picosha2`, target `itb::picosha2`, tests only); the fixture reader reads
+  `float32`; THIRD_PARTY_NOTICES.md: picosha2 and the OpenCV port.
+- Fixture `parity_data/colour/rgb_to_lab` (99 KB, 3 files; `colour_fixtures.py` through the package's `rgb_to_lab`):
+  sha256 of the 256^3 whole-colour table and of 1 000 000 seeded half-step colours (seed 20261213), 4096 region-mean
+  samples. Parity `ColourFixture.*` (3 tests): tables differing 0, sample sets differing 0, elements not
+  bit-identical 0. The first version hashed the full 511^3 half-step table too: 13 s Release, 2 min 18 s gcc Debug,
+  607 s MSVC Debug on the PC (all 275 tests passed there, Release and Debug); now 1.8 s Release, 17.6 s gcc Debug,
+  74.6 s MSVC Debug on the PC (2026-12-13: whole-colour table 69.9 s, half steps 4.6 s, region means 0.1 s).
+- CI (2026-12-13): clang-tidy 23 failed on `bugprone-signed-bitwise` (not in tidy 18) in `opencv_lab_tables.hpp`,
+  `opencv_lab.cpp`, `opencv_soft_math.cpp`. Fixed: unsigned shifts for constants, `/` and `%` for the never-negative
+  fixed-point values (new test: no table entry is negative), an exact floor split of OpenCV's signed exp steps; outputs
+  unchanged (2.5 M random floats, the 511^3 half-step grid, 1.2 M powers against OpenCV's softfloat); 277/277.
+- Planted defect: blue / red order of the additions of an XYZ row: the whole-colour table and the half-step samples
+  differ, the 4096 region means do not (CHECK_LESSONS.md).
+- Cloud: linux-gcc / linux-clang (Release + Debug) 274/274 (gcc Release 275/275 with the last-log-entry test), clang-tidy 18.1.3 on the new and changed files,
+  linux-sanitize (GCC), linux-coverage 274/274 (raw gcov lines 97-100 %; the uncovered last-log-entry branch got a test
+  afterwards), source rules, ruff, ruff format, mypy (only the known `palette_matching.py` stub error), vulture 2.16,
+  `test_cpp_colour_fixtures.py` 5/5. PC (first version): windows-msvc Release + Debug all passed. Not run: macOS,
+  Android, iOS, clang-tidy 23, gersemi, gcovr, Doxygen. PC 2026-12-13: `make_stage_fixtures.py --check` with the
+  pinned opencv-python 5.1.0.95 up to date (the hashes recorded with the cloud's OpenCV 5.0.0 hold).
+
 ## State
 - P0.1-P0.7 merged; Gate P0 passed. Docs PR "Gate P0 follow-ups" = #28.
 - P1.1 (#30), P1.2 (#31), P1.3 (#34) merged, CI green. Gate P1 passed (2026-12-06). Gate P1 docs + P1.4 merged.
 - P2.1 merged (#36, `main` `424aab4`). P2.2 merged (#37, `main` `520df92`).
 - P2.3a (#38), P2.3b (#39), P2.3c (#40), module diagram docs (#41), P2.3d (#42, `main` `93c3a04`) merged, CI green.
 - P2.4 merged (CI green, 2026-12-12).
-- Docs change `docs/cpp_port/CHECK_LESSONS.md` + this STATUS.md (moved from the Project) + CLAUDE.md pointers +
-  PLAN 2.5 items 6 and 7: written to the PC 2026-12-12, waiting for the user's commit / PR (branch
-  `docs/check-lessons`).
+- Docs change `docs/cpp_port/CHECK_LESSONS.md` + this STATUS.md + CLAUDE.md pointers merged (#44, `main` `6208eaa`).
 - Dependabot PRs #21, #23, #32, #33 closed (2026-12-06); `dependabot.yml` TODO and "update all dependencies" stay
   open (see Decisions 2026-12-06).
-- Next: P2.5 colour conversions (Opus; OpenCV 5.1.0.95 Lab paths, float and uint8), then Gate P2 (Opus). Every step
-  also updates the module diagram when it adds a module (PLAN 2.5 item 4).
+- P2.5a written to the PC 2026-12-12 (branch `cpp/p2-5a-lab-float`), waiting for the user's commit / PR.
+- Next: P2.5b (Opus; float Lab->RGB of `enhance_colors`, uint8 RGB->Lab with its gamma and cube-root tables), then
+  Gate P2 (Opus). Every step also updates the module diagram when it adds a module (PLAN 2.5 item 4).
+- For P4.2: run `notes/cpp_port/powf_check_windows.py` on the PC before deciding how `enhance_colors`' `** 0.85` is
+  ported.
 - For P3.1: `load_mesh` reads one mesh node with one triangle list only; cgltf keeps node transforms in float32
   (trimesh float64). In PLAN.md 4.3.
 - For P5: `choices` must be called for every uncovered cell of a random draw, also with a single option (one `random()`

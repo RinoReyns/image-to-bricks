@@ -47,3 +47,5 @@ instant-ngp parts; it is built but never loaded (checked at every run and record
 | nlohmann/json v3.12.0, Copyright (c) 2013-2025 Niels Lohmann; its header includes parts under their own notices | reads the parity fixtures in the tests (git submodule, not shipped yet) | MIT | https://github.com/nlohmann/json |
 | cgltf v1.15, Copyright (c) 2018-2021 Johannes Kuhlmann | reads GLB / glTF files (git submodule, compiled in) | MIT | https://github.com/jkuhlmann/cgltf |
 | jsmn (inside cgltf), Copyright (c) 2010 Serge A. Zaitsev | JSON parser of cgltf | MIT | https://github.com/zserge/jsmn |
+| picosha2 v1.0.1, Copyright (C) 2017 okdshin | sha256 of the full colour tables in the parity tests (git submodule, header only, not shipped yet) | MIT | https://github.com/okdshin/PicoSHA2 |
+| OpenCV 5.1.0, ported (not linked): `color_lab.cpp` (RGB2Lab_f, the Lab tables; its RGB->Lab conversion is based on RGB2Lab.m by Mark Ruzon from C code by Yossi Rubner) and the `cbrt` / `exp` / `log` / `pow` of `softfloat.cpp` with their tables | `cpp/src/numeric/colour/` (compiled in) | Apache-2.0 | https://github.com/opencv/opencv |

@@ -8,3 +8,6 @@
 	path = cpp/third_party/json
 	url = https://github.com/nlohmann/json.git
 	shallow = true
+[submodule "cpp/third_party/picosha2"]
+	path = cpp/third_party/picosha2
+	url = https://github.com/okdshin/PicoSHA2.git

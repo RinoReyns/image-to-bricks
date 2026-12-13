@@ -44,6 +44,11 @@ struct FixtureDtypes<std::int64_t> {
 };
 
 template <>
+struct FixtureDtypes<float> {
+    static constexpr std::array<std::string_view, 1> NAMES{"float32"};
+};
+
+template <>
 struct FixtureDtypes<double> {
     static constexpr std::array<std::string_view, 1> NAMES{"float64"};
 };

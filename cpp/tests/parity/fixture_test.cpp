@@ -113,6 +113,12 @@ TEST(ParityFixture, FloatVectorsKeepEveryBit) {
     EXPECT_EQ(fixture.read_vector<double>(fixture.output()), values);
 }
 
+TEST(ParityFixture, Float32VectorsKeepEveryBit) {
+    const std::vector<float> values{0.1F, -2.6666667F, 1e-40F};
+    const Fixture fixture = write_stage({.output = make_entry("float32", "[3]"), .array_bytes = to_bytes(values)});
+    EXPECT_EQ(fixture.read_vector<float>(fixture.output()), values);
+}
+
 TEST(ParityFixture, ABooleanArrayIsReadAsZeroAndOne) {
     const Fixture fixture =
         write_stage({.output = make_entry("bool", "[3]"), .array_bytes = to_bytes(std::vector<std::uint8_t>{1, 0, 1})});
