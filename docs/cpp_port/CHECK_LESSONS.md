@@ -75,8 +75,11 @@ others, so code that passes there can still fail in CI.
 ## Parity tests
 
 - **Samples can miss what a full table catches** (P2.5a): swapping two additions of one XYZ row of the Lab table
-  changed both full colour tables, but none of 4096 seeded samples. Where the inputs are a finite set, test all of it
-  (sha256 of the table); plant an order-of-operations defect to see that the test bites.
+  changed the full colour table, but none of 4096 seeded samples (1 000 000 seeded samples did see it). Where the
+  inputs are a finite set, test all of it (sha256 of the table) or at least a million of them; plant an
+  order-of-operations defect to see that the test bites.
+- **Full tables in Debug builds**: 133 M conversions plus sha256 of 1.6 GB took 13 s in Release but 607 s in an MSVC
+  Debug build (2 min with gcc Debug). Time a big parity test in MSVC Debug before relying on it.
 - **The call shape is part of the result** (P2.5a): OpenCV's `cvtColor` runs a SIMD loop for 8 or more pixels in a row
   and a scalar loop otherwise; for float Lab->RGB the two differ in the last bits. Record fixtures with the shape the
   package passes (`reshape(-1, 1, 3)`) and port the loop that shape reaches.

@@ -322,14 +322,17 @@ polynomial, mantissa cut, not rounded) and `pow` (its own `exp` / `log` with the
 and every pixel are the same on every platform (E0, no deviation), given no contraction (`ItbFloatingPoint.cmake`).
 
 Parity: `colour_fixtures.py` writes `cpp/tests/parity_data/colour/rgb_to_lab.json` through the package's own
-`rgb_to_lab`: the sha256 of L, a, b (little-endian float32, red slowest, blue fastest) of every colour of two tables,
-whole values 0 .. 255 per channel (2^24 colours: surface, palette and single-cell colours) and half steps 0, 0.5, ..
-255 (511^3: the medians of `cluster_to_lego`), each divided by 255 in float32; and 4096 seeded region means (float32
-sum / cell count, `map_regions_to_lego`) with their Lab values. The C++ test `ColourFixture.*`
+`rgb_to_lab`, each value divided by 255 in float32: the sha256 of L, a, b (little-endian float32) of the full table of
+whole values 0 .. 255 per channel (2^24 colours, red slowest, blue fastest: surface, palette and single-cell colours)
+and of 1 000 000 half-step colours 0, 0.5, .. 255 (the medians of `cluster_to_lego`) drawn as
+`floor(RandomState(seed).uniform(0, 511, 3 * count)) / 2`, which the C++ test draws with `LegacyRandomState`; and 4096
+seeded region means (float32 sum / cell count, `map_regions_to_lego`) with their Lab values. The full half-step table
+(511^3) took 10 min in an MSVC Debug build, so it became samples (user, 2026-12-12). The C++ test `ColourFixture.*`
 (`colour_fixture_test.cpp`) hashes the same bytes with picosha2: `PARITY|P2 colour|-|RGB->Lab float of all 256^3 whole
-and 511^3 half-step colours (0 .. 255 / 255), as sha256|tables differing|0|0` and `... of 4096 seeded region means ...
-|elements not bit-identical|0|0`. It takes about 13 s in Release and 2.5 min in Debug (most of it sha256 of 1.8 GB).
-`tests/test_cpp_colour_fixtures.py` also hashes `cv2.cvtColor` of the 2^24 colours directly. Expected values of the
+colours (0 .. 255 / 255), as sha256|tables differing|0|0`, `... of 1 000 000 seeded half-step colours ...|sample sets
+differing|0|0` and `... of 4096 seeded region means ...|elements not bit-identical|0|0`. About 2 s in Release and 18 s
+in a gcc Debug build. `tests/test_cpp_colour_fixtures.py` also hashes `cv2.cvtColor` of the 2^24 colours and of the
+drawn half steps directly. Expected values of the
 unit tests come from OpenCV's own `softfloat.cpp`, built alone (no OpenCV library). P2.5b adds float Lab->RGB and
 uint8 RGB->Lab.
 

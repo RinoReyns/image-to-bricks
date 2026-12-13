@@ -408,7 +408,8 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - Scope of P2.5 (user, 2026-12-12, all as recommended): port all three conversions the package calls, also the uint8
   RGB->Lab of `denoise_voxel_colors` that only the constant `USE_DENOISE = False` reaches; add picosha2 v1.0.1 now
   (PLAN 3.3); test the 511^3 half-step colours (medians) as a full table, falling back to samples only if CI time
-  hurts; split into P2.5a (soft maths, RGB->Lab table, float RGB->Lab) and P2.5b (float Lab->RGB, uint8 RGB->Lab);
+  hurts (it did: 607 s in MSVC Debug on the PC; user chose 1 000 000 seeded samples, drawn with numpy's
+  `RandomState` / `LegacyRandomState`, stored as seed + sha256); split into P2.5a (soft maths, RGB->Lab table, float RGB->Lab) and P2.5b (float Lab->RGB, uint8 RGB->Lab);
   write the Windows `powf` check script for P4.2 now (`notes/cpp_port/powf_check_windows.py`, local only).
 - E0 for all three conversions, no deviation: OpenCV builds its Lab tables with its own softfloat and runs integer /
   IEEE float operations per pixel.
@@ -441,17 +442,19 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - picosha2 v1.0.1 submodule (`cpp/third_party/picosha2`, target `itb::picosha2`, tests only); the fixture reader reads
   `float32`; THIRD_PARTY_NOTICES.md: picosha2 and the OpenCV port.
 - Fixture `parity_data/colour/rgb_to_lab` (99 KB, 3 files; `colour_fixtures.py` through the package's `rgb_to_lab`):
-  sha256 of the 256^3 whole and 511^3 half-step tables, 4096 region-mean samples. Parity `ColourFixture.*`: tables
-  differing 0, elements not bit-identical 0. Time: 13 s Release, 2 min 18 s Debug (gcc), 1 min sanitize, 3 min
-  coverage (the whole suite), mostly sha256 of 1.8 GB. If Windows Debug or the emulators get too slow, the half-step
-  table falls back to samples (user's condition).
-- Planted defect: blue / red order of the additions of an XYZ row: both tables differ, the samples do not
-  (CHECK_LESSONS.md).
+  sha256 of the 256^3 whole-colour table and of 1 000 000 seeded half-step colours (seed 20261213), 4096 region-mean
+  samples. Parity `ColourFixture.*` (3 tests): tables differing 0, sample sets differing 0, elements not
+  bit-identical 0. The first version hashed the full 511^3 half-step table too: 13 s Release, 2 min 18 s gcc Debug,
+  607 s MSVC Debug on the PC (all 275 tests passed there, Release and Debug); now 1.8 s Release, 17.6 s gcc Debug,
+  74.6 s MSVC Debug on the PC (2026-12-13: whole-colour table 69.9 s, half steps 4.6 s, region means 0.1 s).
+- Planted defect: blue / red order of the additions of an XYZ row: the whole-colour table and the half-step samples
+  differ, the 4096 region means do not (CHECK_LESSONS.md).
 - Cloud: linux-gcc / linux-clang (Release + Debug) 274/274 (gcc Release 275/275 with the last-log-entry test), clang-tidy 18.1.3 on the new and changed files,
   linux-sanitize (GCC), linux-coverage 274/274 (raw gcov lines 97-100 %; the uncovered last-log-entry branch got a test
   afterwards), source rules, ruff, ruff format, mypy (only the known `palette_matching.py` stub error), vulture 2.16,
-  `test_cpp_colour_fixtures.py` 4/4. Not run: Windows, macOS, Android, iOS, clang-tidy 23, gersemi, gcovr, Doxygen,
-  `make_stage_fixtures.py --check` with the pinned opencv-python 5.1.0.95 (PC).
+  `test_cpp_colour_fixtures.py` 5/5. PC (first version): windows-msvc Release + Debug all passed. Not run: macOS,
+  Android, iOS, clang-tidy 23, gersemi, gcovr, Doxygen. PC 2026-12-13: `make_stage_fixtures.py --check` with the
+  pinned opencv-python 5.1.0.95 up to date (the hashes recorded with the cloud's OpenCV 5.0.0 hold).
 
 ## State
 - P0.1-P0.7 merged; Gate P0 passed. Docs PR "Gate P0 follow-ups" = #28.

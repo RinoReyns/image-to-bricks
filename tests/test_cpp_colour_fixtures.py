@@ -18,7 +18,9 @@ from parity.colour_fixtures import (
     COLOUR_FIXTURE_MAKERS,
     COLOUR_FOLDER_NAME,
     COLOUR_TABLES,
+    HALF_STEP_SAMPLES,
     SAMPLE_COUNT,
+    half_step_colours,
     write_colour_fixtures,
 )
 from parity.fixture_compare import describe_stale_fixtures
@@ -60,7 +62,18 @@ def test_the_whole_colour_hash_is_opencvs_lab_of_one_pixel_per_row() -> None:
     assert record["output"]["table_sha256"][0] == hashlib.sha256(lab.astype("<f4").tobytes()).hexdigest()
 
 
-def test_both_tables_and_every_sample_are_recorded() -> None:
+def test_the_half_step_hash_is_opencvs_lab_of_a_million_medians() -> None:
+    """Independent of rgb_to_lab: cv2 itself on the drawn colours, which are all half steps of 0 .. 255."""
+    record = read_stage_record(fresh_folder(), "rgb_to_lab")
+    assert record["inputs"]["half_step_samples"] == HALF_STEP_SAMPLES._asdict()
+    colours = half_step_colours(HALF_STEP_SAMPLES)
+    assert colours.shape == (1_000_000, 3)
+    assert set(np.unique(colours * 2).tolist()) == set(range(511))
+    lab = cv2.cvtColor((colours.astype(np.float32) / np.float32(255)).reshape(-1, 1, 3), cv2.COLOR_RGB2LAB)
+    assert record["output"]["half_step_sha256"] == hashlib.sha256(lab.astype("<f4").tobytes()).hexdigest()
+
+
+def test_the_table_and_every_sample_are_recorded() -> None:
     record = read_stage_record(fresh_folder(), "rgb_to_lab")
     assert len(record["output"]["table_sha256"]) == len(COLOUR_TABLES) == len(record["inputs"]["tables"])
     samples = read_fixture_array(fresh_folder(), record["inputs"]["sample_rgb"])
