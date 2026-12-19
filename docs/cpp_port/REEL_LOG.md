@@ -111,3 +111,8 @@ platform-only failure, a check that found a real bug.
 - 2026-12-08 P2.4: a hidden platform dependence in one line of Python: `area ** 1.5` calls the C library's `pow`, which
   is not always correctly rounded (glibc misses from area 1335 on). C++ computes `sqrt(area^3)` instead: the cube is an
   exact integer and IEEE `sqrt` is correctly rounded, so it is exact everywhere. No raw log (cloud check in the chat).
+- 2026-12-13 P2.5b: the same OpenCV call gives other last bits depending on the image's shape: Lab->RGB of 2^24 colours
+  as an image one pixel wide vs 4096 wide differs on 9 265 916 colours (scalar vs SIMD loop). The port follows the
+  package's one-pixel shape, and a Python test guards that shape. Also: a `<=` changed to `<` at one threshold passed
+  16.7 million hashed colours and a million random samples; only 360 hand-picked edge values caught it. No raw log
+  (cloud checks in the chat).

@@ -2,50 +2,32 @@
 
 #include <algorithm>
 #include <array>
-#include <bit>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <vector>
 
+#include "itb/numeric/colour/opencv_colour_constants.hpp"
 #include "itb/numeric/colour/opencv_soft_math.hpp"
+#include "itb/numeric/colour/opencv_spline.hpp"
 
-// Port of OpenCV 5.1.0 modules/imgproc/src/color_lab.cpp (Apache-2.0): applyGamma, the RGB -> Lab half of
-// initLUTforLABLUVs16 and fill_one. OpenCV computes them in cv::softfloat / cv::softdouble; their + - * / are the IEEE
-// float / double operations below, in OpenCV's order, mulAdd is std::fma (one rounding), cvRound is std::lrint (half to
-// even), cbrt and pow are opencv_soft_math.
+// Port of OpenCV 5.1.0 modules/imgproc/src/color_lab.cpp (Apache-2.0): applyGamma, applyInvGamma, the RGB -> Lab half
+// of initLUTforLABLUVs16 and fill_one, and from createLabTabs sRGBInvGammaTab, sRGBGammaTab_b and LabCbrtTab_b, plus
+// the fixed-point coefficients of RGB2Lab_b. OpenCV computes them in cv::softfloat / cv::softdouble; their + - * / are
+// the IEEE float / double operations below, in OpenCV's order, mulAdd is std::fma (one rounding), cvRound is std::lrint
+// (half to even), cbrt and pow are opencv_soft_math.
 
 namespace itb::numeric {
 namespace {
 
-constexpr double double_from_bits(std::uint64_t bits) {
-    return std::bit_cast<double>(bits);
-}
-
 // The sRGB transfer function (all constants as OpenCV writes them, quotients of integers).
-constexpr double GAMMA_THRESHOLD = 809.0 / 20000.0;  // 0.04045
-constexpr double GAMMA_LOW_SCALE = 323.0 / 25.0;     // 12.92
-constexpr double GAMMA_POWER = 12.0 / 5.0;           // 2.4
-constexpr double GAMMA_OFFSET = 11.0 / 200.0;        // 0.055
-
-// The D65 white point and OpenCV's sRGB -> XYZ matrix (rows X, Y, Z; columns red, green, blue), bit for bit.
-constexpr auto D65_WHITE = std::to_array<double>({
-    double_from_bits(0x3fee6a22b3892ee8U),  // 0.950456
-    1.0,
-    double_from_bits(0x3ff16b8950763a19U),  // 1.088754
-});
-constexpr std::size_t XYZ_CHANNELS = 3;
-constexpr auto SRGB_TO_XYZ_D65 = std::to_array<double>({
-    double_from_bits(0x3fda65a14488c60dU),  // 0.412453
-    double_from_bits(0x3fd6e297396d0918U),  // 0.357580
-    double_from_bits(0x3fc71819d2391d58U),  // 0.180423
-    double_from_bits(0x3fcb38cda6e75ff6U),  // 0.212671
-    double_from_bits(0x3fe6e297396d0918U),  // 0.715160
-    double_from_bits(0x3fb279aae6c8f755U),  // 0.072169
-    double_from_bits(0x3f93cc4ac6cdaf4bU),  // 0.019334
-    double_from_bits(0x3fbe836eb4e98138U),  // 0.119193
-    double_from_bits(0x3fee68427418d691U),  // 0.950227
-});
+constexpr double GAMMA_THRESHOLD = 809.0 / 20000.0;             // 0.04045
+constexpr double INVERSE_GAMMA_THRESHOLD = 7827.0 / 2500000.0;  // 0.0031308
+constexpr double GAMMA_LOW_SCALE = 323.0 / 25.0;                // 12.92
+constexpr double GAMMA_POWER = 12.0 / 5.0;                      // 2.4
+constexpr double GAMMA_OFFSET = 11.0 / 200.0;                   // 0.055
+// OpenCV's GAMMA_TAB_SIZE: the float gamma splines have knots at 0, 1/1024, .., 1.
+constexpr int GAMMA_SPLINE_SEGMENTS = 1024;
 
 /// One row of the matrix that takes linear (blue, green, red) to XYZ divided by the white point, in float.
 struct XyzRow {
@@ -55,11 +37,11 @@ struct XyzRow {
 };
 
 constexpr XyzRow scaled_xyz_row(std::size_t row) {
-    const double white_scale = 1.0 / D65_WHITE.at(row);
+    const double white_scale = 1.0 / OPENCV_D65_WHITE.at(row);
     return {
-        .blue_weight = static_cast<float>(SRGB_TO_XYZ_D65.at((row * XYZ_CHANNELS) + 2) * white_scale),
-        .green_weight = static_cast<float>(SRGB_TO_XYZ_D65.at((row * XYZ_CHANNELS) + 1) * white_scale),
-        .red_weight = static_cast<float>(SRGB_TO_XYZ_D65.at(row * XYZ_CHANNELS) * white_scale),
+        .blue_weight = static_cast<float>(OPENCV_SRGB_TO_XYZ_D65.at(matrix_place(row, 2)) * white_scale),
+        .green_weight = static_cast<float>(OPENCV_SRGB_TO_XYZ_D65.at(matrix_place(row, 1)) * white_scale),
+        .red_weight = static_cast<float>(OPENCV_SRGB_TO_XYZ_D65.at(matrix_place(row, 0)) * white_scale),
     };
 }
 
@@ -77,6 +59,13 @@ constexpr float COLOUR_AXIS_OFFSET = 128.0F;  // a and b are stored as (value + 
 constexpr float COLOUR_AXIS_RANGE = 256.0F;
 constexpr auto FIXED_POINT_ONE = static_cast<float>(LAB_FIXED_POINT_ONE);
 constexpr float GRID_STEPS = LAB_TABLE_POINTS_PER_AXIS - 1;
+
+// The integer path (RGB2Lab_b): gamma table values in 1/8 of 1/255, cube roots in 2^-15, coefficients in 2^-12.
+constexpr int BYTE_CHANNEL_VALUES = 256;
+constexpr float BYTE_CHANNEL_MAXIMUM = 255.0F;
+constexpr auto BYTE_GAMMA_SCALE = static_cast<float>(255U << LAB_BYTE_GAMMA_BITS);        // 2040
+constexpr auto BYTE_CUBE_ROOT_SCALE = static_cast<float>(1U << LAB_BYTE_CUBE_ROOT_BITS);  // 32768
+constexpr auto BYTE_XYZ_SCALE = static_cast<double>(1U << LAB_BYTE_XYZ_BITS);             // 4096
 
 float lab_function(float value) {
     return value > LAB_LINEAR_THRESHOLD ? opencv_cube_root(value)
@@ -188,6 +177,24 @@ float opencv_srgb_to_linear(float encoded) {
                                   : opencv_power((encoded_double + GAMMA_OFFSET) / (1.0 + GAMMA_OFFSET), GAMMA_POWER));
 }
 
+float opencv_linear_to_srgb(float linear) {
+    const auto linear_double = static_cast<double>(linear);
+    return static_cast<float>(linear_double <= INVERSE_GAMMA_THRESHOLD
+                                  ? linear_double * GAMMA_LOW_SCALE
+                                  : (opencv_power(linear_double, 1.0 / GAMMA_POWER) * (1.0 + GAMMA_OFFSET)) -
+                                        GAMMA_OFFSET);
+}
+
+std::vector<float> build_linear_to_srgb_spline() {
+    constexpr float KNOT_STEP = 1.0F / static_cast<float>(GAMMA_SPLINE_SEGMENTS);
+    std::vector<float> knot_values;
+    knot_values.reserve(GAMMA_SPLINE_SEGMENTS + 1);
+    for (int knot = 0; knot <= GAMMA_SPLINE_SEGMENTS; ++knot) {
+        knot_values.push_back(opencv_linear_to_srgb(KNOT_STEP * static_cast<float>(knot)));
+    }
+    return build_cubic_spline(knot_values);
+}
+
 std::vector<std::int16_t> build_rgb_to_lab_table() {
     const std::vector<std::int16_t> lab_of_points = lab_of_every_grid_point();
     std::vector<std::int16_t> table(GRID_POINT_COUNT * LAB_TABLE_ENTRIES_PER_POINT);
@@ -195,6 +202,41 @@ std::vector<std::int16_t> build_rgb_to_lab_table() {
         copy_cube_corners(lab_of_points, grid_point_of_number(point_number), table);
     }
     return table;
+}
+
+std::vector<std::uint16_t> build_srgb_to_linear_byte_table() {
+    std::vector<std::uint16_t> table;
+    table.reserve(BYTE_CHANNEL_VALUES);
+    for (int value = 0; value < BYTE_CHANNEL_VALUES; ++value) {
+        const float linear = opencv_srgb_to_linear(static_cast<float>(value) / BYTE_CHANNEL_MAXIMUM);
+        table.push_back(static_cast<std::uint16_t>(std::lrint(BYTE_GAMMA_SCALE * linear)));
+    }
+    return table;
+}
+
+std::vector<std::uint16_t> build_lab_cube_root_byte_table() {
+    constexpr float INDEX_STEP = 1.0F / BYTE_GAMMA_SCALE;
+    std::vector<std::uint16_t> table;
+    table.reserve(LAB_BYTE_CUBE_ROOT_TABLE_SIZE);
+    for (std::size_t index = 0; index < LAB_BYTE_CUBE_ROOT_TABLE_SIZE; ++index) {
+        const float value = INDEX_STEP * static_cast<float>(index);
+        const float cube_root = value < LAB_LINEAR_THRESHOLD ? std::fma(value, LAB_LINEAR_SLOPE, LAB_LINEAR_OFFSET)
+                                                             : opencv_cube_root(value);
+        table.push_back(static_cast<std::uint16_t>(std::lrint(BYTE_CUBE_ROOT_SCALE * cube_root)));
+    }
+    return table;
+}
+
+std::array<int, LAB_BYTE_COEFFICIENT_COUNT> build_rgb_to_xyz_byte_coefficients() {
+    std::array<int, LAB_BYTE_COEFFICIENT_COUNT> coefficients{};
+    for (std::size_t row = 0; row < COLOUR_CHANNELS; ++row) {
+        for (std::size_t column = 0; column < COLOUR_CHANNELS; ++column) {
+            const double weight = OPENCV_SRGB_TO_XYZ_D65.at(matrix_place(row, column));
+            coefficients.at(matrix_place(row, column)) =
+                static_cast<int>(std::lrint((BYTE_XYZ_SCALE * weight) / OPENCV_D65_WHITE.at(row)));
+        }
+    }
+    return coefficients;
 }
 
 }  // namespace itb::numeric

@@ -5,11 +5,14 @@
 #include <cstdint>
 #include <vector>
 
+#include "itb/numeric/colour/opencv_colour_constants.hpp"
 #include "itb/numeric/colour/opencv_lab_tables.hpp"
+#include "itb/numeric/colour/opencv_spline.hpp"
 
 // Port of OpenCV 5.1.0 modules/imgproc/src/color_lab.cpp (Apache-2.0): the scalar loop of RGB2Lab_f with
-// useInterpolation (sRGB, no custom coefficients or white point) and trilinearInterpolate. OpenCV runs this loop for
-// every pixel of an image one pixel wide; its SIMD loop needs 8 pixels in a row. cvRound is std::lrint (half to even).
+// useInterpolation (sRGB, no custom coefficients or white point) and trilinearInterpolate, and the scalar loop of
+// Lab2RGBfloat (sRGB, RGB order: blueIdx 2). OpenCV runs these loops for every pixel of an image one pixel wide; its
+// SIMD loops need 8 pixels in a row (for Lab -> RGB they give other bits). cvRound is std::lrint (half to even).
 
 namespace itb::numeric {
 namespace {
@@ -102,9 +105,76 @@ float to_unit_float(int fixed_point) {
     return (static_cast<float>(fixed_point) * 1.0F) / FIXED_POINT_ONE;
 }
 
+// Lab -> RGB (Lab2RGBfloat), all in float with OpenCV's literals.
+constexpr float DARK_LIGHTNESS_LIMIT = 8.0F;    // lThresh: (6/29)^3 * (29/3)^3
+constexpr float DARK_LIGHTNESS_SCALE = 903.3F;  // (29/3)^3, as OpenCV writes it
+constexpr float LINEAR_SLOPE = 7.787F;          // (29/3)^3 / (29 * 4), as OpenCV writes it
+constexpr float LINEAR_OFFSET = 16.0F / 116.0F;
+constexpr float CUBE_LIMIT = 6.0F / 29.0F;  // fThresh
+constexpr float LIGHTNESS_OFFSET = 16.0F;
+constexpr float LIGHTNESS_SCALE = 116.0F;
+constexpr float GREEN_RED_SCALE = 500.0F;
+constexpr float BLUE_YELLOW_SCALE = 200.0F;
+constexpr float GAMMA_SPLINE_SCALE = 1024.0F;  // GammaTabScale: the spline's knots are 1/1024 apart
+
+/// One row of OpenCV's XYZ -> RGB matrix, each column times the white point's X, Y or Z, in float.
+struct RgbRow {
+    float x_weight{0.0F};
+    float y_weight{0.0F};
+    float z_weight{0.0F};
+};
+
+constexpr RgbRow scaled_rgb_row(std::size_t row) {
+    return {
+        .x_weight = static_cast<float>(OPENCV_XYZ_TO_SRGB_D65.at(matrix_place(row, 0)) * OPENCV_D65_WHITE.at(0)),
+        .y_weight = static_cast<float>(OPENCV_XYZ_TO_SRGB_D65.at(matrix_place(row, 1)) * OPENCV_D65_WHITE.at(1)),
+        .z_weight = static_cast<float>(OPENCV_XYZ_TO_SRGB_D65.at(matrix_place(row, 2)) * OPENCV_D65_WHITE.at(2)),
+    };
+}
+
+/// X, Y, Z divided by the white point.
+struct RelativeXyz {
+    float x_value{0.0F};
+    float y_value{0.0F};
+    float z_value{0.0F};
+};
+
+/// The inverse of the CIE Lab f for X and Z: cubed above 6/29, linear below.
+float inverse_lab_function(float value) {
+    return value <= CUBE_LIMIT ? (value - LINEAR_OFFSET) / LINEAR_SLOPE : value * value * value;
+}
+
+/// OpenCV's Lab -> XYZ / white of Lab2RGBfloat.
+RelativeXyz relative_xyz_of_lab(const LabFloat& lab) {
+    float y_value = 0.0F;
+    float y_function = 0.0F;
+    if (lab.lightness <= DARK_LIGHTNESS_LIMIT) {
+        y_value = lab.lightness / DARK_LIGHTNESS_SCALE;
+        y_function = (LINEAR_SLOPE * y_value) + LINEAR_OFFSET;
+    } else {
+        y_function = (lab.lightness + LIGHTNESS_OFFSET) / LIGHTNESS_SCALE;
+        y_value = y_function * y_function * y_function;
+    }
+    return {
+        .x_value = inverse_lab_function((lab.green_red / GREEN_RED_SCALE) + y_function),
+        .y_value = y_value,
+        .z_value = inverse_lab_function(y_function - (lab.blue_yellow / BLUE_YELLOW_SCALE)),
+    };
+}
+
+float apply_rgb_row(const RgbRow& row, const RelativeXyz& xyz) {
+    return (row.x_weight * xyz.x_value) + (row.y_weight * xyz.y_value) + (row.z_weight * xyz.z_value);
+}
+
+/// Clipped linear channel -> gamma-encoded channel through OpenCV's spline.
+float encode_channel(const std::vector<float>& spline, float linear) {
+    return interpolate_cubic_spline(spline, clip_to_unit_range(linear) * GAMMA_SPLINE_SCALE);
+}
+
 }  // namespace
 
-OpenCvLabConverter::OpenCvLabConverter() : rgb_to_lab_table_(build_rgb_to_lab_table()) {}
+OpenCvLabConverter::OpenCvLabConverter()
+    : rgb_to_lab_table_(build_rgb_to_lab_table()), linear_to_srgb_spline_(build_linear_to_srgb_spline()) {}
 
 LabFloat OpenCvLabConverter::rgb_to_lab(RgbFloat rgb) const {
     const FixedPointLab lab = interpolate(rgb_to_lab_table_, {
@@ -116,6 +186,18 @@ LabFloat OpenCvLabConverter::rgb_to_lab(RgbFloat rgb) const {
         .lightness = to_unit_float(lab.lightness) * LIGHTNESS_RANGE,
         .green_red = (to_unit_float(lab.green_red) * COLOUR_AXIS_RANGE) - COLOUR_AXIS_OFFSET,
         .blue_yellow = (to_unit_float(lab.blue_yellow) * COLOUR_AXIS_RANGE) - COLOUR_AXIS_OFFSET,
+    };
+}
+
+RgbFloat OpenCvLabConverter::lab_to_rgb(LabFloat lab) const {
+    constexpr RgbRow RED_ROW = scaled_rgb_row(0);
+    constexpr RgbRow GREEN_ROW = scaled_rgb_row(1);
+    constexpr RgbRow BLUE_ROW = scaled_rgb_row(2);
+    const RelativeXyz xyz = relative_xyz_of_lab(lab);
+    return {
+        .red = encode_channel(linear_to_srgb_spline_, apply_rgb_row(RED_ROW, xyz)),
+        .green = encode_channel(linear_to_srgb_spline_, apply_rgb_row(GREEN_ROW, xyz)),
+        .blue = encode_channel(linear_to_srgb_spline_, apply_rgb_row(BLUE_ROW, xyz)),
     };
 }
 
