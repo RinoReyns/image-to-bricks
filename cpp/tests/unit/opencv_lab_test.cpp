@@ -12,7 +12,7 @@
 #include "itb/numeric/colour/opencv_lab_tables.hpp"
 
 // Expected values: OpenCV's own applyGamma (softfloat.cpp built alone) and cv2.cvtColor of OpenCV 5.0 / 5.1 (whose Lab
-// code differs only by refactoring), 2026-12-12.
+// code differs only by refactoring), 2026-12-12 (RGB -> Lab) and 2026-12-13 (Lab -> RGB).
 
 namespace {
 
@@ -94,6 +94,61 @@ TEST(OpenCvLabConverter, ClipsChannelsOutsideZeroToOneAndTakesNanAsOne) {
     const RgbFloat outside{.red = -0.5F, .green = 2.0F, .blue = std::numeric_limits<float>::quiet_NaN()};
     expect_lab(converter.rgb_to_lab(outside),
                {.lightness = 91.11328125F, .green_red = -48.09375F, .blue_yellow = -14.125F});
+}
+
+void expect_rgb(const RgbFloat& actual, const RgbFloat& expected) {
+    EXPECT_EQ(actual.red, expected.red);
+    EXPECT_EQ(actual.green, expected.green);
+    EXPECT_EQ(actual.blue, expected.blue);
+}
+
+TEST(OpenCvLinearToSrgb, DarkValuesAreTimes1292) {
+    EXPECT_EQ(itb::numeric::opencv_linear_to_srgb(0.0F), 0.0F);
+    EXPECT_EQ(itb::numeric::opencv_linear_to_srgb(0.003F), static_cast<float>(static_cast<double>(0.003F) * 12.92));
+}
+
+TEST(OpenCvLinearToSrgb, BrighterValuesInvertTheGamma) {
+    EXPECT_EQ(itb::numeric::opencv_linear_to_srgb(1.0F), 1.0F);
+    EXPECT_NEAR(itb::numeric::opencv_linear_to_srgb(itb::numeric::opencv_srgb_to_linear(0.5F)), 0.5F, 1e-6F);
+}
+
+TEST(LinearToSrgbSpline, HasOneSegmentPerStepOf1Over1024) {
+    const std::vector<float> spline = itb::numeric::build_linear_to_srgb_spline();
+    EXPECT_EQ(spline.size(), std::size_t{1024} * 4);
+    EXPECT_EQ(spline.at(0), 0.0F);
+    EXPECT_EQ(spline.at(std::size_t{512} * 4), itb::numeric::opencv_linear_to_srgb(0.5F));
+}
+
+TEST(OpenCvLabToRgb, GivesCvtColorsValuesForBlackWhiteAndGrey) {
+    const OpenCvLabConverter converter;
+    expect_rgb(converter.lab_to_rgb({}), {});
+    expect_rgb(converter.lab_to_rgb({.lightness = 100.0F}), {.red = 1.0F, .green = 1.0F, .blue = 0.999999762F});
+    expect_rgb(converter.lab_to_rgb({.lightness = 50.0F}),
+               {.red = 0.466326714F, .green = 0.466326594F, .blue = 0.466326475F});
+}
+
+TEST(OpenCvLabToRgb, DarkLightnessIsLinear) {
+    const OpenCvLabConverter converter;
+    expect_rgb(converter.lab_to_rgb({.lightness = 5.0F}),
+               {.red = 0.0660265386F, .green = 0.0660265014F, .blue = 0.0660264716F});
+}
+
+TEST(OpenCvLabToRgb, TakesThePrimariesBack) {
+    const OpenCvLabConverter converter;
+    expect_rgb(converter.lab_to_rgb({.lightness = 53.2409668F, .green_red = 80.09375F, .blue_yellow = 67.203125F}),
+               {.red = 1.0F, .green = 3.14591816e-05F, .blue = 0.0F});
+    expect_rgb(converter.lab_to_rgb({.lightness = 87.7380371F, .green_red = -86.1875F, .blue_yellow = 83.171875F}),
+               {.red = 0.0F, .green = 1.0F, .blue = 0.000389153254F});
+    expect_rgb(converter.lab_to_rgb({.lightness = 32.2937012F, .green_red = 79.1875F, .blue_yellow = -107.859375F}),
+               {.red = 0.000112122434F, .green = 0.0F, .blue = 0.999960363F});
+}
+
+TEST(OpenCvLabToRgb, ClipsColoursOutsideTheGamut) {
+    const OpenCvLabConverter converter;
+    expect_rgb(converter.lab_to_rgb({.lightness = -10.0F}), {});
+    expect_rgb(converter.lab_to_rgb({.lightness = 120.0F}), {.red = 1.0F, .green = 1.0F, .blue = 1.0F});
+    expect_rgb(converter.lab_to_rgb({.lightness = 60.0F, .green_red = 150.0F, .blue_yellow = -150.0F}),
+               {.red = 0.878619313F, .green = 0.0F, .blue = 1.0F});
 }
 
 }  // namespace

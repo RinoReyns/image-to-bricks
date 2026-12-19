@@ -15,7 +15,7 @@ flowchart TB
         direction LR
         core["core<br/>options, consts, grid<br/>model + model file<br/>stock CSV loading"]
         mesh["mesh<br/>GLB loading (cgltf)"]
-        numeric["numeric<br/>floor division, pairwise sum<br/>unique, bincount, convolve<br/>label, dilate, erode, fill<br/>EDT indices, gaussian filter<br/>random: numpy RandomState,<br/>CPython Random, area ** 1.5<br/>colour: OpenCV RGB->Lab"]
+        numeric["numeric<br/>floor division, pairwise sum<br/>unique, bincount, convolve<br/>label, dilate, erode, fill<br/>EDT indices, gaussian filter<br/>random: numpy RandomState,<br/>CPython Random, area ** 1.5<br/>colour: OpenCV Lab both ways,<br/>float and uint8"]
     end
     lib --> cli["itb command<br/>loads a GLB"]
     lib --> unit["Unit tests<br/>synthetic data"]
@@ -37,7 +37,7 @@ flowchart TB
 |---|---|---|---|
 | `itb::core` | `cpp/src/core`, `cpp/include/itb/core` | `consts.py`, `model.py` (part), `options.py`, `stock.py` (part) | units and the colour palette, `Grid3D<T>` (indexed [z, y, x]), `itb::Error`, `PlacedBrick` / `Accent` / `LegoModel` and their JSON text, the build options (`options.hpp`, header only), the CSV reader and the stock loader (`csv_reader`, `stock`, `ordered_counter.hpp`) |
 | `itb::mesh` | `cpp/src/mesh`, `cpp/include/itb/mesh` | `mesh/loading.py` (part) | GLB loading, bounding box |
-| `itb::numeric` | `cpp/src/numeric`, `cpp/include/itb/numeric` | numpy / scipy as the package calls them | identical results: `floor_div` / `floor_mod`, `pairwise_sum`, `count_values` / `bincount`, `convolve`, `label`, `binary_dilation` / `binary_erosion` / `binary_fill_holes`, `distance_transform_edt_indices`, `gaussian_filter` (within 1e-12, DEVIATIONS.md D1; see "Numeric replicas"); in `random/`: `LegacyRandomState` (numpy `RandomState`), `PythonRandom` (CPython `random.Random`), `random_double_53bit`; `power_three_halves` (Python's `area ** 1.5`); in `colour/`: `OpenCvLabConverter` (OpenCV's `cvtColor` RGB->Lab of float pixels), `opencv_cube_root` / `opencv_power` (OpenCV's own soft maths), `opencv_srgb_to_linear` / `build_rgb_to_lab_table` (OpenCV's Lab tables) |
+| `itb::numeric` | `cpp/src/numeric`, `cpp/include/itb/numeric` | numpy / scipy as the package calls them | identical results: `floor_div` / `floor_mod`, `pairwise_sum`, `count_values` / `bincount`, `convolve`, `label`, `binary_dilation` / `binary_erosion` / `binary_fill_holes`, `distance_transform_edt_indices`, `gaussian_filter` (within 1e-12, DEVIATIONS.md D1; see "Numeric replicas"); in `random/`: `LegacyRandomState` (numpy `RandomState`), `PythonRandom` (CPython `random.Random`), `random_double_53bit`; `power_three_halves` (Python's `area ** 1.5`); in `colour/`: `OpenCvLabConverter` (OpenCV's `cvtColor` RGB->Lab and Lab->RGB of float pixels), `OpenCvByteLabConverter` (RGB->Lab of uint8 pixels), `opencv_cube_root` / `opencv_power` (OpenCV's own soft maths), `build_cubic_spline` / `interpolate_cubic_spline` (OpenCV's gamma spline), `opencv_srgb_to_linear` / `opencv_linear_to_srgb` and the table builders (OpenCV's Lab tables), the D65 constants (`opencv_colour_constants.hpp`) |
 | `itb::cli` | `cpp/apps/itb`, `cpp/include/itb/cli` | `cli.py` (part) | the code of the program `itb` |
 
 `core` is a folder, not a namespace: its content mirrors modules at the top of the Python package, so it lives in
@@ -111,7 +111,7 @@ No instructions are written.
 | `option_defaults.json` (in `parity_data`, next to the case folders) | the defaults of the build options (see "Build options"); written by `option_defaults.py` |
 | `numeric/<function>.json` (in `parity_data`, next to the case folders) | seeded random arrays and what numpy / scipy computed from them, for the exact copies only, in the stage-file form (`inputs_after` is empty); written by `numeric_fixtures.py` (see "Numeric replicas") |
 | `random/<replica>.json` (in `parity_data`, next to the case folders) | the first 10 000 draws of the random replicas and Python's `area ** 1.5`, in the stage-file form; written by `random_fixtures.py` (see "Numeric replicas", P2.4) |
-| `colour/<conversion>.json` (in `parity_data`, next to the case folders) | the sha256 of full tables of the OpenCV colour conversions and seeded samples, in the stage-file form; written by `colour_fixtures.py` (see "Numeric replicas", P2.5) |
+| `colour/<conversion>.json` (in `parity_data`, next to the case folders) | the sha256 of full tables of the OpenCV colour conversions and seeded samples, in the stage-file form: `rgb_to_lab`, `lab_to_rgb`, `rgb_to_lab_bytes`; written by `colour_fixtures.py` (see "Numeric replicas", P2.5) |
 
 An array equal to an earlier one of the same case is stored once, under the earlier name. The JSON forms of dicts,
 slices, meshes and the stock are listed at the top of `cpp/tools/parity/stage_encoding.py`. Folders of the recording
@@ -333,8 +333,47 @@ colours (0 .. 255 / 255), as sha256|tables differing|0|0`, `... of 1 000 000 see
 differing|0|0` and `... of 4096 seeded region means ...|elements not bit-identical|0|0`. About 2 s in Release and 18 s
 in a gcc Debug build. `tests/test_cpp_colour_fixtures.py` also hashes `cv2.cvtColor` of the 2^24 colours and of the
 drawn half steps directly. Expected values of the
-unit tests come from OpenCV's own `softfloat.cpp`, built alone (no OpenCV library). P2.5b adds float Lab->RGB and
-uint8 RGB->Lab.
+unit tests come from OpenCV's own `softfloat.cpp`, built alone (no OpenCV library).
+
+Float Lab->RGB (P2.5b): `OpenCvLabConverter::lab_to_rgb(LabFloat)` is `cv2.cvtColor(pixel, cv2.COLOR_LAB2RGB)` of a
+float32 pixel as `palette_matching.enhance_colors` calls it (one pixel per row, so OpenCV's scalar `Lab2RGBfloat` loop;
+the SIMD loop gives other bits on 9 265 916 of the 2^24 boosted colours). In float with OpenCV's literals: L <= 8 gives
+Y = L / 903.3 and f(Y) = 7.787 Y + 16/116, else f(Y) = (L + 16) / 116 and Y = f^3; f(X) = a / 500 + f(Y),
+f(Z) = f(Y) - b / 200, each cubed above 6/29 and (f - 16/116) / 7.787 below; then OpenCV's XYZ->sRGB matrix with each
+column times the D65 white, rounded to float, added X, Y, Z in that order; each channel clipped to 0 .. 1 (NaN gives
+1) and gamma-encoded by OpenCV's spline (`build_linear_to_srgb_spline`: `applyInvGamma`, `opencv_linear_to_srgb`, in
+double with `opencv_power(x, 1 / 2.4)`, at the 1025 knots 0, 1/1024, .., 1; `splineBuild` solved in float in OpenCV's
+order, `build_cubic_spline`) at `linear * 1024` (`interpolate_cubic_spline`: segment of the integer part,
+`((d t + c) t + b) t + a`). Any finite L, a, b works (out-of-gamut colours clip). Around the call, `enhance_colors`
+also lifts L with numpy's float32 `** 0.85` (P4.2), multiplies a and b by float32(1.3), and turns the result into uint8
+with `* 255 + 0.5`, clip and truncation (P4).
+
+uint8 RGB->Lab (P2.5b, `colour/opencv_lab_bytes.hpp`): `OpenCvByteLabConverter::rgb_to_lab(RgbByte)` is OpenCV's
+`RGB2Lab_b` as `surface_cleanup.denoise_voxel_colors` calls it (reached only through `USE_DENOISE = False`, ported as
+agreed). Integers only: linear light from `build_srgb_to_linear_byte_table` (`sRGBGammaTab_b`, 256 entries
+`round(2040 * applyGamma(v / 255))`), X, Y, Z / white with the coefficients `round(4096 * matrix / white)`
+(`build_rgb_to_xyz_byte_coefficients`: 1777, 1541, 778 / 871, 2929, 296 / 73, 448, 3575) and `CV_DESCALE(.., 12)`,
+their f from `build_lab_cube_root_byte_table` (`LabCbrtTab_b`, 3072 entries `round(2^15 * f(i / 2040))`), then
+`L = CV_DESCALE(296 f(Y) - 1336934, 15)`, `a = CV_DESCALE(500 (f(X) - f(Y)) + 128 * 2^15, 15)`, `b` with 200 and
+f(Y) - f(Z), each saturated to 0 .. 255. `CV_DESCALE` is an arithmetic shift, written as `floor_div` (a and b can be
+negative before it in principle; clang-tidy 23 refuses `>>` of a signed value). OpenCV's SIMD loops do the same integer
+operations, so the result does not depend on the image shape (checked on all 2^24 colours). After the call the package
+computes float32 `np.hypot(a - 128, b - 128)` (the platform's `hypotf`: P4).
+
+Parity (P2.5b): `colour_fixtures.py` writes `colour/lab_to_rgb.json` (sha256 of R, G, B as little-endian float32 of
+the Lab of all 2^24 whole colours with a and b times `SAT_BOOST` in float32, L left as it is because of the `** 0.85`;
+sha256 of 1 000 000 Lab colours drawn with `RandomState(20261214).uniform`, all L in -20 .. 120, then all a, then all b
+in -200 .. 200, as float32, drawn again in C++ with `LegacyRandomState`; 360 edge colours, every combination of L in
+{-1, 0, 1e-6, 8 - 1 ulp, 8, 8 + 1 ulp, 50, about 100 - 1e-5, 100, about 100 + 1e-5} and a, b in {-500, -128, 0, 60, 127, 500},
+stored with their RGB) and `colour/rgb_to_lab_bytes.json` (sha256 of the uint8 L, a, b of all 2^24 colours). Both call
+`cv2.cvtColor` through helpers with the package's shape, dtype and code (`package_lab_to_rgb`,
+`package_rgb_to_lab_bytes`); `test_cpp_colour_fixtures.py` checks with `mock.patch.object(cv2, "cvtColor", wraps=...)`
+that `enhance_colors` and `denoise_voxel_colors` still call OpenCV that way. C++ metrics (tolerance 0): `Lab->RGB float of
+the Lab of all 256^3 whole colours with a, b x 1.3 (float32), as sha256|tables differing`, `Lab->RGB float of
+1 000 000 seeded Lab colours ...|sample sets differing`, `Lab->RGB float of 360 edge colours ...|elements not
+bit-identical`, `RGB->Lab uint8 of all 256^3 colours, as sha256|tables differing`. All seven colour tests: about 5 s in
+Release, 55 s in a gcc Debug build (cloud, 2026-12-13). Only the edge grid sees a change of the `L <= 8` test to
+`L < 8`; only the full uint8 table sees one cube-root entry off by one (planted defects).
 
 ## Parity metrics
 

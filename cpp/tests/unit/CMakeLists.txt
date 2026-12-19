@@ -13,7 +13,9 @@ itb_add_test(
         label_test.cpp
         legacy_random_state_test.cpp
         model_json_test.cpp
+        opencv_lab_bytes_test.cpp
         opencv_lab_test.cpp
+        opencv_spline_test.cpp
         opencv_soft_math_test.cpp
         morphology_test.cpp
         ordered_counter_test.cpp

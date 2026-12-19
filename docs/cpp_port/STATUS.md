@@ -414,7 +414,7 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - E0 for all three conversions, no deviation: OpenCV builds its Lab tables with its own softfloat and runs integer /
   IEEE float operations per pixel.
 
-## P2.5a OpenCV RGB->Lab float (2026-12-12, Opus 5.5): done in the cloud, files on the PC, waiting for the user's PR
+## P2.5a OpenCV RGB->Lab float (2026-12-12, Opus 5.5): done, merged (#47, `main` `04789c1`)
 - Branch `cpp/p2-5a-lab-float` (from `main` `6208eaa`). Model rule PLAN 2.6: P2.5 is Opus; this session is Opus 5.5.
 - Call sites (grep of `image_to_bricks` without `images_to_model`): `palette_matching.rgb_to_lab` (float32
   `rgb / 255.0`, `COLOR_RGB2LAB`; inputs: whole 0 .. 255 values from surface colours, palette and single cells; half
@@ -460,6 +460,50 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   Android, iOS, clang-tidy 23, gersemi, gcovr, Doxygen. PC 2026-12-13: `make_stage_fixtures.py --check` with the
   pinned opencv-python 5.1.0.95 up to date (the hashes recorded with the cloud's OpenCV 5.0.0 hold).
 
+## P2.5b OpenCV Lab->RGB float and uint8 RGB->Lab (2026-12-13, Opus 5.5): done in the cloud, files on the PC, waiting for the user's PR
+- Branch `cpp/p2-5b-lab-inverse-bytes` (from `main` `04789c1`). Model rule PLAN 2.6: P2.5 is Opus; this session is Opus
+  5.5. Scope agreed with the user 2026-12-13 (as proposed, short version).
+- Call sites: `enhance_colors`: `cv2.cvtColor(lab.reshape(-1, 1, 3).astype(float32), COLOR_LAB2RGB)` after
+  `rgb_to_lab`, the float32 `** 0.85` of L (P4.2) and `lab[:, 1:] *= 1.3` (numpy 2: float32 times float32(1.3), not in
+  double; checked); after it `* 255 + 0.5`, clip, uint8 (P4). `denoise_voxel_colors`: uint8
+  `cvtColor(current.reshape(-1, 1, 3), COLOR_RGB2LAB)`, then float32 and `np.hypot(a - 128, b - 128)` (the platform's
+  `hypotf`: check the 256^2 integer pairs on the PC when P4 ports it).
+- Sources: OpenCV tag 5.1.0 (sparse clone) `color_lab.cpp`: `Lab2RGBfloat` (scalar loop), `splineBuild`,
+  `splineInterpolate`, `applyInvGamma`, `createLabTabs` (`sRGBInvGammaTab`, `sRGBGammaTab_b`, `LabCbrtTab_b`),
+  `RGB2Lab_b`; the same text in 5.0.0 (the cloud's cv2). Shape: float Lab->RGB one pixel per row and wide rows differ on
+  9 265 916 of the 2^24 boosted colours (scalar loop ported); uint8 RGB->Lab gives the same bytes for both shapes.
+- E0, no deviation: before any test, the C++ code gave cv2's bits on all 2^24 boosted colours, 2 000 000 random Lab
+  colours (L -20 .. 120, a, b -200 .. 200) and edge values (Lab->RGB), and all 2^24 colours (uint8), at the first try.
+- Code: `opencv_spline` (`build_cubic_spline`, `interpolate_cubic_spline`), `opencv_colour_constants.hpp` (D65 and both
+  matrices, moved out of `opencv_lab_tables.cpp`), `opencv_lab_tables` + `opencv_linear_to_srgb`,
+  `build_linear_to_srgb_spline`, `build_srgb_to_linear_byte_table`, `build_lab_cube_root_byte_table`,
+  `build_rgb_to_xyz_byte_coefficients`; `OpenCvLabConverter::lab_to_rgb`; `opencv_lab_bytes` (`RgbByte`, `LabByte`,
+  `OpenCvByteLabConverter`). `CV_DESCALE` as `floor_div` (no signed `>>`). THIRD_PARTY_NOTICES.md: the ported parts.
+- Fixtures (`colour_fixtures.py`): `lab_to_rgb` (sha256 of the boosted whole-colour table, sha256 of 1 000 000 drawn
+  Lab colours, seed 20261214, 360 edge colours with their RGB; 9 KB) and `rgb_to_lab_bytes` (sha256 of all 2^24 uint8
+  colours); `rgb_to_lab` unchanged. Written in the cloud with OpenCV 5.0.0 (same Lab code): the user runs `--check`
+  with the pinned 5.1.0.95 on the PC.
+- Tests: parity `ColourFixture.*` 4 new (tables differing 0, sample sets differing 0, elements not bit-identical 0,
+  tables differing 0); unit `CubicSpline.*` 6, `OpenCvLinearToSrgb.*` 2, `LinearToSrgbSpline.*` 1, `OpenCvLabToRgb.*`
+  4, byte tables and converter 5; Python `test_cpp_colour_fixtures.py` 11/11 (cv2 directly on every table and sample
+  set, and `mock.patch.object(cv2, "cvtColor", wraps=...)` checks that the package calls OpenCV with the tool's shape).
+- Test expected values changed: one. `OpenCvLabToRgb.TakesThePrimariesBack`, red of the blue primary,
+  `0.00011212243F` (8 digits, named the neighbouring float) -> `0.000112122434F`, from cv2's value
+  0.00011212243407499045. No code changed for a test.
+- Rule added (user, 2026-12-19): a failing test means fix the code; expected values only from the reference (PLAN 2.2,
+  `docs/CLEAN_CODE_SKILL.md` section 6).
+- Planted defects: spline `b` with the c terms swapped (3 parity + 6 unit tests fail); matrix row added right to left
+  (3 parity + 3 unit); one cube-root byte entry + 1 (only the full uint8 table); `L <= 8` as `L < 8` (only the edge
+  grid); the tool's Lab->RGB reshaped `(1, -1, 3)` (5 Python tests), its uint8 call reshaped (only the call-shape test).
+- Debug time (cloud, gcc Debug): colour tests 55 s (RGB->Lab table 20.6 s, Lab->RGB table 23.6 s, uint8 table 7.8 s,
+  the rest 3 s); Release 5 s. MSVC Debug estimated from P2.5a's ratio: about 190 s for all seven colour tests (user
+  times it on the PC).
+- Cloud: linux-gcc / linux-clang (Release + Debug) 299/299, linux-sanitize (GCC) 299/299, linux-coverage 299/299 (raw
+  gcov lines: opencv_spline 98 %, opencv_lab_bytes 100 %, opencv_lab 100 %, opencv_lab_tables 96 %), clang-tidy 18.1.3
+  on every new and changed file, clang-format 18, source rules, ruff, ruff format, mypy (only the known
+  `palette_matching.py` stub error), vulture 2.16. Not run: Windows, macOS, Android, iOS, clang-tidy 23, gersemi, gcovr,
+  Doxygen, `make_stage_fixtures.py --check` (no trimesh in the cloud), the full Python suite.
+
 ## State
 - P0.1-P0.7 merged; Gate P0 passed. Docs PR "Gate P0 follow-ups" = #28.
 - P1.1 (#30), P1.2 (#31), P1.3 (#34) merged, CI green. Gate P1 passed (2026-12-06). Gate P1 docs + P1.4 merged.
@@ -469,9 +513,11 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - Docs change `docs/cpp_port/CHECK_LESSONS.md` + this STATUS.md + CLAUDE.md pointers merged (#44, `main` `6208eaa`).
 - Dependabot PRs #21, #23, #32, #33 closed (2026-12-06); `dependabot.yml` TODO and "update all dependencies" stay
   open (see Decisions 2026-12-06).
-- P2.5a written to the PC 2026-12-12 (branch `cpp/p2-5a-lab-float`), waiting for the user's commit / PR.
-- Next: P2.5b (Opus; float Lab->RGB of `enhance_colors`, uint8 RGB->Lab with its gamma and cube-root tables), then
-  Gate P2 (Opus). Every step also updates the module diagram when it adds a module (PLAN 2.5 item 4).
+- P2.5a merged (#47, `main` `04789c1`, CI green).
+- P2.5b written to the PC 2026-12-13 (branch `cpp/p2-5b-lab-inverse-bytes`), waiting for the user's commit / PR.
+- Next: Gate P2 (Opus). Every step also updates the module diagram when it adds a module (PLAN 2.5 item 4).
+- For P4 (`denoise_voxel_colors`, if ever ported into the pipeline): float32 `np.hypot` of the uint8 Lab uses the
+  platform's `hypotf`; check all 256^2 integer pairs on the PC first.
 - For P4.2: run `notes/cpp_port/powf_check_windows.py` on the PC before deciding how `enhance_colors`' `** 0.85` is
   ported.
 - For P3.1: `load_mesh` reads one mesh node with one triangle list only; cgltf keeps node transforms in float32

@@ -2,8 +2,10 @@ itb_add_module(
     numeric
     SOURCES
         colour/opencv_lab.cpp
+        colour/opencv_lab_bytes.cpp
         colour/opencv_lab_tables.cpp
         colour/opencv_soft_math.cpp
+        colour/opencv_spline.cpp
         convolve.cpp
         distance_transform.cpp
         gaussian_filter.cpp

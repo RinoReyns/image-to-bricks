@@ -47,6 +47,8 @@ others, so code that passes there can still fail in CI.
 - **Test size**: gtest macros count into `readability-function-cognitive-complexity`; split a test with many EXPECTs.
 - **No recursion** (`misc-no-recursion`): walk with a stack or a list of cells to visit. Nesting depth at most 3: split
   the inner loop into a function or fold conditions into one `while`.
+- **NaN guards** (`readability-simplify-boolean-expr`, P2.5b): it rewrites `!(x >= 0 && x <= n)` by De Morgan into
+  `x < 0 || x > n`, which lets NaN through. Write the NaN test out: `std::isnan(x) || x < 0 || x > n`.
 - **Includes** (`misc-include-cleaner`): include what you name, e.g. `<optional>` for `std::nullopt`,
   `<nlohmann/json_fwd.hpp>` next to `json.hpp` when `nlohmann::json` is named; drop includes nothing uses any more.
 - **Enums** `enum class X : std::uint8_t` (`performance-enum-size`). **Statics**: no static `std::vector<std::string>`
@@ -87,6 +89,12 @@ others, so code that passes there can still fail in CI.
 - **The call shape is part of the result** (P2.5a): OpenCV's `cvtColor` runs a SIMD loop for 8 or more pixels in a row
   and a scalar loop otherwise; for float Lab->RGB the two differ in the last bits. Record fixtures with the shape the
   package passes (`reshape(-1, 1, 3)`) and port the loop that shape reaches.
+
+- **Thresholds need edge values** (P2.5b): `L <= 8` changed to `L < 8` in Lab->RGB passed the full 2^24 table and a
+  million random samples; only a grid of edge values (8 and one float step either side) failed. Put the exact
+  thresholds of the ported code into a small fixture next to the hashes.
+- **Expected floats in tests**: write them with 9 significant digits (`%.9g` of the float32); 8 digits can name the
+  neighbouring float.
 
 ## Python tools and tests (ruff, mypy, vulture)
 

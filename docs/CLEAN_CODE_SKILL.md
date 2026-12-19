@@ -55,6 +55,7 @@ A reader must understand what a name means WITHOUT reading its body or its call 
 - Tests are small, named for the behaviour, one concept each, no dependence on test order or on files outside `tests/`.
 - Invariants to assert where relevant: cells and visible colours unchanged by repair / cleanup, stock ledger == recount of final pieces, no loose pieces, exact cover (no overlap, no gap), deterministic output for a fixed seed.
 - Run the whole test suite (see `tests/README.txt`) after ANY change to the pipeline modules, `stability`, `tie_repair`, `stock`, `cleanup`, `l_pieces`. Report the result (N passed). Never leave a failing or skipped test without saying why.
+- **A failing test means the code is wrong until shown otherwise.** Fix the code. Change a test's expected value or re-record a fixture only when that value contradicts the reference (the agreed behaviour; for the C++ port the Python package / numpy / scipy / OpenCV on the reference platform), and take the new value from that reference, never from the code's output. Name every such change in the answer: which test, old and new value, where the new value comes from. A looser comparison (a tolerance, a skipped case) needs the user's yes.
 
 ## 7. Refactoring rules
 - **Behaviour first**: a refactor must not change output. Prove it: same piece list / inventory CSV on the synthetic fixtures (and on the saved `*_model.pkl` of the last real run when available) before and after.
