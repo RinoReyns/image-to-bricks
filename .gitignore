@@ -312,6 +312,9 @@ private/
 # Test fixtures and README images may be committed on purpose.
 !tests/fixtures/**
 !docs/**
+# Synthetic GLB files of the C++ loader tests, written by cpp/tools/parity/mesh_fixtures.py (tiny, no third-party data).
+!cpp/tests/parity_data/mesh/
+!cpp/tests/parity_data/mesh/*.glb
 
 # --- Local-only regression references (never on GitHub) ---------------
 # Third-party / copyrighted models used as local golden tests.
