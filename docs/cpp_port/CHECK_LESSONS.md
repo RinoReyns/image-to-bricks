@@ -89,12 +89,14 @@ others, so code that passes there can still fail in CI.
 - **The call shape is part of the result** (P2.5a): OpenCV's `cvtColor` runs a SIMD loop for 8 or more pixels in a row
   and a scalar loop otherwise; for float Lab->RGB the two differ in the last bits. Record fixtures with the shape the
   package passes (`reshape(-1, 1, 3)`) and port the loop that shape reaches.
-
 - **Thresholds need edge values** (P2.5b): `L <= 8` changed to `L < 8` in Lab->RGB passed the full 2^24 table and a
   million random samples; only a grid of edge values (8 and one float step either side) failed. Put the exact
   thresholds of the ported code into a small fixture next to the hashes.
 - **Expected floats in tests**: write them with 9 significant digits (`%.9g` of the float32); 8 digits can name the
   neighbouring float.
+- **A max-error metric must not skip NaN** (Gate P2): `std::max(largest, std::abs(expected - actual))` keeps `largest`
+  when the difference is NaN (`largest < NaN` is false), so C++ output with NaN passed the gaussian metric and its
+  `EXPECT_LE`. Count a NaN difference (and a differing size) as infinite; plant a NaN to see the test fail.
 
 ## Python tools and tests (ruff, mypy, vulture)
 

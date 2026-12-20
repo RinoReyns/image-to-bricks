@@ -45,5 +45,19 @@ jobs:
         run: cmake --build --preset ${{ matrix.preset }}
         working-directory: cpp
       - name: Test on the simulator
+        id: device_tests
         if: matrix.run_on_simulator
-        run: python3 cpp/tools/run_ios_simulator_tests.py
+        shell: bash  # with pipefail: the step ends with the exit code of the tests, not of tee
+        run: python3 cpp/tools/run_ios_simulator_tests.py 2>&1 | tee "$RUNNER_TEMP/device_tests.log"
+      # The metric lines of the parity tests as a table in the job summary (docs/cpp_port/ARCHITECTURE.md, "Parity
+      # metrics"). No metric line at all fails the step.
+      - name: Parity report
+        if: matrix.run_on_simulator && (success() || failure()) && steps.device_tests.outcome != 'skipped'
+        run: |
+          status=0
+          python3 cpp/tools/parity/report.py "cpp/build/${{ matrix.preset }}" --log "$RUNNER_TEMP/device_tests.log" \
+            || status=$?
+          if [ -f "cpp/build/${{ matrix.preset }}/parity_report.md" ]; then
+            cat "cpp/build/${{ matrix.preset }}/parity_report.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$status"

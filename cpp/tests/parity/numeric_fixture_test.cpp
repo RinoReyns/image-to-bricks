@@ -9,11 +9,13 @@
 
 #include <algorithm>
 #include <array>
+#include <bit>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
 #include <functional>
+#include <limits>
 #include <nlohmann/json.hpp>
 #include <numeric>
 #include <optional>
@@ -188,6 +190,21 @@ struct FilterDifferences {
     std::size_t differing_shapes{0};  ///< calls whose result has another number of elements
 };
 
+/// The error of one element: 0 for the same bits, infinity when the difference is not a number (a NaN on one side:
+/// std::max would skip it, and the metric would pass), else the absolute difference.
+double element_error(double expected, double actual) {
+    if (std::bit_cast<std::uint64_t>(expected) == std::bit_cast<std::uint64_t>(actual)) {
+        return 0.0;
+    }
+    const double error = std::abs(expected - actual);
+    return std::isnan(error) ? std::numeric_limits<double>::infinity() : error;
+}
+
+/// The error the metric reports: infinity when a call gave another number of elements, so the metric fails with it.
+double reported_error(const FilterDifferences& differences) {
+    return differences.differing_shapes > 0 ? std::numeric_limits<double>::infinity() : differences.largest_error;
+}
+
 itb::numeric::BoundaryMode boundary_mode_named(std::string_view name) {
     using itb::numeric::BoundaryMode;
     constexpr auto MODES = std::to_array<std::pair<std::string_view, BoundaryMode>>({
@@ -237,7 +254,7 @@ void add_filter_differences(const Fixture& fixture, std::size_t index, FilterDif
     differences.not_identical += count_not_bit_identical(expected, actual);
     for (std::size_t place = 0; place < expected.size(); ++place) {
         differences.largest_error =
-            std::max(differences.largest_error, std::abs(expected.at(place) - actual.at(place)));
+            std::max(differences.largest_error, element_error(expected.at(place), actual.at(place)));
     }
 }
 
@@ -249,7 +266,7 @@ void print_filter_metrics(const FilterDifferences& differences) {
         .case_name = "-",
         .what = WHAT,
         .metric = "max abs error",
-        .value = differences.largest_error,
+        .value = reported_error(differences),
         .tolerance = GAUSSIAN_FILTER_TOLERANCE,
     });
     itb::parity::print_metric_line({
@@ -278,7 +295,7 @@ TEST(NumericFixture, GaussianFilterIsWithin1e12OfScipy) {
     print_filter_metrics(differences);
     EXPECT_FALSE(fixture.inputs().at("calls").empty());
     EXPECT_EQ(differences.differing_shapes, 0U);
-    EXPECT_LE(differences.largest_error, GAUSSIAN_FILTER_TOLERANCE);
+    EXPECT_LE(reported_error(differences), GAUSSIAN_FILTER_TOLERANCE);
 }
 
 }  // namespace
