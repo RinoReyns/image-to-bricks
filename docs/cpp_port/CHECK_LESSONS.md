@@ -98,6 +98,13 @@ others, so code that passes there can still fail in CI.
   when the difference is NaN (`largest < NaN` is false), so C++ output with NaN passed the gaussian metric and its
   `EXPECT_LE`. Count a NaN difference (and a differing size) as infinite; plant a NaN to see the test fail.
 
+## Docs
+
+- **Docs do not repeat pinned versions.** Name the file that holds the pin (`requirements-dev.in`, the submodule in
+  `cpp/third_party/`, the workflow file) so a Dependabot bump does not leave a stale number behind. Dated entries
+  (STATUS.md, "Decisions" and the review sections) record what was true that day and stay as they are. A version
+  stays in a doc only when the number itself is the rule (a tolerance, "clang-tidy 18 locally, the CI pin is newer").
+
 ## Python tools and tests (ruff, mypy, vulture)
 
 - **vulture 2.16** (pre-commit, whole project, 60 % confidence): no NamedTuple field or attribute that is only written,
