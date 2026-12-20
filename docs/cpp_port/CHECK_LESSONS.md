@@ -9,6 +9,14 @@ Why CI finds more: CI runs the pinned clang tools (clang-tidy / clang-format 23)
 Doxygen, gersemi and vulture. A cloud session usually has clang-tidy 18, gcc / clang with libstdc++ and none of the
 others, so code that passes there can still fail in CI.
 
+**Run the pinned clang-tidy in the cloud** (found in P3.1a: tidy 18 passed code that CI's tidy 23 rejected, three CI
+rounds): PyPI is usually reachable, so install the version that `requirements-dev.in` pins into a throw-away folder and
+run it with the project's `.clang-tidy` on every changed source and test file before saying they are clean:
+`pip install --target /tmp/ct23 clang-tidy==<version of requirements-dev.in> --break-system-packages`, then
+`PYTHONPATH=/tmp/ct23 /tmp/ct23/bin/clang-tidy -p <build folder with compile_commands.json> --quiet <file>`. A file
+that includes headers outside the compile database needs `-- -std=c++20 -I include`. Tests have the magic-number checks
+off (`PLAN.md` 5.6). The install is per session: a new session installs it again.
+
 ## clang-tidy 23
 
 - **Trailing comma** in every multi-line braced initializer, also designated initializers and the last member of a
@@ -33,6 +41,14 @@ others, so code that passes there can still fail in CI.
   P2.5a): `1U << bits` cast to `int` for constants; for values that are never negative, `/` and `%` by the power of
   two; for a signed value that can be negative (OpenCV's `steps >> 6`, `steps & 63`), mask the `std::uint32_t` cast
   and divide the rest exactly.
+
+- **`[]` on a `std::span` is flagged too** (`cppcoreguidelines-pro-bounds-avoid-unchecked-container-access`): after the
+  bounds check use `span.subspan(index, 1).front()`; for a vector or JSON value `.at(index)`. Test helpers that compare
+  sequences take `const std::vector&` and use `.at()`.
+- **A trailing comma costs lines**: a braced list with a trailing comma is formatted one element per line, so a
+  function that held a few such lists can pass the 30-line limit (`readability-function-size`); split it first.
+- **Test helpers count as functions for `bugprone-easily-swappable-parameters`**: a helper `scaling(double x, double y,
+  double z)` fails like library code; take a `Point` or a small struct.
 
 ## clang-tidy (both versions)
 
@@ -72,6 +88,9 @@ others, so code that passes there can still fail in CI.
   else it counts as undocumented.
 - Every documented member with a return type needs `@return`, trivial getters too.
 
+- A struct member, a constructor parameter and a return value are documented in private headers (`src/**/*.hpp`) too,
+  and in `include/`: Doxygen reads both (`///<` after the member).
+
 ## Formatting
 
 - Never run clang-format on CMake files (gersemi formats them).
@@ -97,6 +116,22 @@ others, so code that passes there can still fail in CI.
 - **A max-error metric must not skip NaN** (Gate P2): `std::max(largest, std::abs(expected - actual))` keeps `largest`
   when the difference is NaN (`largest < NaN` is false), so C++ output with NaN passed the gaussian metric and its
   `EXPECT_LE`. Count a NaN difference (and a differing size) as infinite; plant a NaN to see the test fail.
+- **numpy matrix products are fused** (P3.1a): OpenBLAS adds the products of `np.dot` / `@` with fused multiply-add, so a
+  plain `a*b + c*d` loop differs in the last bit (1 ulp in one test case). Use `std::fma` for every product after the
+  first (the compile flag `-ffp-contract=off` keeps the compiler from doing it for us). numpy's `einsum` of 4 values
+  adds `(a0 + a2) + (a1 + a3)`.
+- **`util.allclose` of trimesh is peak-to-peak** (`ptp(a - b)`), not `max(abs(a - b))`: copy the rule that the library
+  has, not the one its name suggests (P3.1a).
+- **Partial designated initializers** (`Type{.a = 1}`) trip gcc `-Wmissing-field-initializers` unless every other member
+  has a default initializer, and `{}` initializers trip clang-tidy `readability-redundant-member-init`: build such test
+  values with a helper or by assigning fields.
+
+- **A new fixture type needs a `.gitignore` exception** (P3.1a): `*.glb` is ignored except under `tests/fixtures/**`,
+  so `git add -A` skipped the 12 synthetic GLB files; CI then failed with "missing (not committed)". After recording
+  fixtures run `git status` and check that every new fixture file is listed; `git check-ignore -v <file>` names the rule.
+- **A test that reads a new file of `tests/fixtures/public` needs its name in `TEST_DATA_FILE_NAMES`** of
+  `cpp/tools/run_android_tests.py` (the device has only the listed files): the golden `frog.glb` and `bear.glb` were
+  missing on Android. `tests/test_cpp_android_tests.py` builds the expected push order from that list.
 
 ## Docs
 

@@ -554,6 +554,20 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   and edge tests). P4 (k-means), P5 (packing) and P7 (PDF) are of the same kind, so 4-6 weeks for Part A is no longer
   realistic; a fairer guess is 2-3 more months at the current pace.
 
+## P3.1a GLB loading (2026-12-20, Sonnet 5.5): done, PR open (branch `cpp/p3-1a-glb-loading`)
+- Scope agreed with the user: P3.1 split in P3.1a (the loader) and P3.1b (`rotate_mesh`, `scale_mesh`); JPEG textures
+  rejected (stb's JPEG differs from Pillow by up to 3 levels, PNG matched); transforms in float64 without a deviation;
+  stb_image pinned to one commit as an exception to the tag rule (it has no tags; alternatives were a tagged PNG
+  decoder or textures in P4.1).
+- What was built: see the PLAN.md Status row and ARCHITECTURE.md ("What the loader copies from trimesh").
+- Evidence (cloud, gcc): the three golden models and all 12 synthetic cases (`parity_data/mesh/`) are bit-identical to
+  Python's output (cloud numpy 2.5.3). `parent_child` was 1 ulp off with a plain sum loop; numpy's BLAS fuses the
+  products, so `std::fma` is used (CHECK_LESSONS.md).
+- Not verified: numpy 2.2.6 on the PC (the committed fixtures come from there). If a case is not bit-identical on the
+  PC, stop: the fix needs a deviation (user's yes, an Opus job).
+- User actions: add the stb submodule and pin it; run `make_stage_fixtures.py` (new `parity_data/mesh/`), then
+  `--check`; Windows build + tests, `report.py`, pre-commit.
+
 ## State
 - P0.1-P0.7 merged; Gate P0 passed. Docs PR "Gate P0 follow-ups" = #28.
 - P1.1 (#30), P1.2 (#31), P1.3 (#34) merged, CI green. Gate P1 passed (2026-12-06). Gate P1 docs + P1.4 merged.
@@ -572,14 +586,15 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - Docs rule (2026-12-20): docs name the file that holds a pin instead of repeating the version (CHECK_LESSONS.md,
   "Docs"; ARCHITECTURE.md "Pinned versions").
 - New plan item CI1 (CI speed, Sonnet, any time after Gate P2; PLAN.md section 6): measure, then fix the biggest cost.
-- Next: P3.1 GLB loading (Sonnet), then P3.2 voxelising (Opus). Every step also updates the module diagram when it adds
+- P3.1a (GLB loading) done in the cloud, PR open (2026-12-20).
+- Next: P3.1b rotate / scale (Sonnet), then P3.2 voxelising (Opus). Every step also updates the module diagram when it adds
   a module (PLAN 2.5 item 4).
 - For P4 (`denoise_voxel_colors`, if ever ported into the pipeline): float32 `np.hypot` of the uint8 Lab uses the
   platform's `hypotf`; check all 256^2 integer pairs on the PC first.
 - For P4.2: run `notes/cpp_port/powf_check_windows.py` on the PC before deciding how `enhance_colors`' `** 0.85` is
   ported.
-- For P3.1: `load_mesh` reads one mesh node with one triangle list only; cgltf keeps node transforms in float32
-  (trimesh float64). In PLAN.md 4.3.
+- For P3.1b: `rotate_mesh` pivots on `np.average` / matrix products (BLAS fuses products: use `std::fma` as in
+  `transform.cpp`) and `np.deg2rad`; check the trig functions against the PC's numpy first.
 - For P5: `choices` must be called for every uncovered cell of a random draw, also with a single option (one `random()`
   each); the weights come from `power_three_halves`.
 - Small later cleanup: both device test runners have their own `run_command_in_console` (a shared helper would be a

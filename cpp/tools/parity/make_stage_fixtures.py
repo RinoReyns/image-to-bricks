@@ -2,7 +2,8 @@
 the inputs and outputs of its stages to cpp/tests/parity_data/<case>/ (format: stage_encoding.py). Next to the stage
 `build_model` it writes the final model as the model file `build_model.model.json` (format: model_json.py), which the
 C++ parity test compares with its own model file byte for byte. Next to the case folders it writes the defaults of the
-build options, `option_defaults.json` (format: option_defaults.py), the folder `numeric` with the seeded arrays of
+build options, `option_defaults.json` (format: option_defaults.py), the folder `mesh` with the synthetic GLB files of
+the loader and what trimesh loads from them (mesh_fixtures.py), the folder `numeric` with the seeded arrays of
 the numpy / scipy replicas (numeric_fixtures.py), the folder `random` with the draws of the random replicas
 (random_fixtures.py) and the folder `colour` with the tables of the OpenCV colour conversions (colour_fixtures.py).
 
@@ -31,6 +32,7 @@ import support
 import test_golden_builds
 from parity.colour_fixtures import write_colour_fixtures
 from parity.fixture_compare import describe_stale_fixtures
+from parity.mesh_fixtures import write_mesh_fixtures
 from parity.numeric_fixtures import write_numeric_fixtures
 from parity.option_defaults import write_option_defaults_file
 from parity.random_fixtures import write_random_fixtures
@@ -107,8 +109,9 @@ def verify_recorded_build(case: dict[str, object], work_dir: Path) -> None:
 
 def record_all_cases(destination: Path) -> None:
     """Record every public golden case into destination/<case>/, the option defaults into destination, the numeric
-    fixtures into destination/numeric/, the random ones into destination/random/ and the colour ones into
-    destination/colour/; fails when the installed libraries are not the ones the goldens were frozen with."""
+    fixtures into destination/numeric/, the GLB cases into destination/mesh/, the random ones into destination/random/
+    and the colour ones into destination/colour/; fails when the installed libraries are not the ones the goldens were
+    frozen with."""
     for case in test_golden_builds.load_cases(str(FIXTURES_DIR)):
         test_golden_builds.fail_if_frozen_elsewhere(case, str(FIXTURES_DIR))
         print(f"recording {case['name']} ...", flush=True)
@@ -118,6 +121,7 @@ def record_all_cases(destination: Path) -> None:
             write_final_model_file(destination / str(case["name"]))
             verify_recorded_build(case, Path(work_dir))
     write_option_defaults_file(destination)
+    write_mesh_fixtures(destination)
     write_numeric_fixtures(destination)
     write_random_fixtures(destination)
     write_colour_fixtures(destination)

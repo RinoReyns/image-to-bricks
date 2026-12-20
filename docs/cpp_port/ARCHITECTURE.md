@@ -14,7 +14,7 @@ flowchart TB
     subgraph lib["C++ library itb (cpp/, C++20)"]
         direction LR
         core["core<br/>options, consts, grid<br/>model + model file<br/>stock CSV loading"]
-        mesh["mesh<br/>GLB loading (cgltf)"]
+        mesh["mesh<br/>GLB loading (cgltf, json, stb PNG)<br/>node transforms, colours, texture"]
         numeric["numeric<br/>floor division, pairwise sum<br/>unique, bincount, convolve<br/>label, dilate, erode, fill<br/>EDT indices, gaussian filter<br/>random: numpy RandomState,<br/>CPython Random, area ** 1.5<br/>colour: OpenCV Lab both ways,<br/>float and uint8"]
     end
     lib --> cli["itb command<br/>loads a GLB"]
@@ -36,7 +36,7 @@ flowchart TB
 | Module (target) | Folder | Python source | Contents |
 |---|---|---|---|
 | `itb::core` | `cpp/src/core`, `cpp/include/itb/core` | `consts.py`, `model.py` (part), `options.py`, `stock.py` (part) | units and the colour palette, `Grid3D<T>` (indexed [z, y, x]), `itb::Error`, `PlacedBrick` / `Accent` / `LegoModel` and their JSON text, the build options (`options.hpp`, header only), the CSV reader and the stock loader (`csv_reader`, `stock`, `ordered_counter.hpp`) |
-| `itb::mesh` | `cpp/src/mesh`, `cpp/include/itb/mesh` | `mesh/loading.py` (part) | GLB loading, bounding box |
+| `itb::mesh` | `cpp/src/mesh`, `cpp/include/itb/mesh` | `mesh/loading.py` (`load_mesh`), trimesh's glTF loader and `apply_transform` | `load_mesh` (`glb_loading.hpp`): the scene node's transform in float64, vertex colours, texture coordinates, base colour factor and PNG texture (`triangle_mesh.hpp`: `TriangleMesh`, `Material`, `TextureImage`); `compute_bounds`; `Matrix4`, `multiply`, `multiply_chain`, `apply_transform` (`transform.hpp`: shared with rotate / scale, P3.1b); `NodeTransform`, `local_matrix`, `scene_matrix` (`node_transform.hpp`); `decode_png_texture` (`texture.hpp`); private: `gltf_json.hpp` (the numbers of the GLB's JSON in double) |
 | `itb::numeric` | `cpp/src/numeric`, `cpp/include/itb/numeric` | numpy / scipy as the package calls them | identical results: `floor_div` / `floor_mod`, `pairwise_sum`, `count_values` / `bincount`, `convolve`, `label`, `binary_dilation` / `binary_erosion` / `binary_fill_holes`, `distance_transform_edt_indices`, `gaussian_filter` (within 1e-12, DEVIATIONS.md D1; see "Numeric replicas"); in `random/`: `LegacyRandomState` (numpy `RandomState`), `PythonRandom` (CPython `random.Random`), `random_double_53bit`; `power_three_halves` (Python's `area ** 1.5`); in `colour/`: `OpenCvLabConverter` (OpenCV's `cvtColor` RGB->Lab and Lab->RGB of float pixels), `OpenCvByteLabConverter` (RGB->Lab of uint8 pixels), `opencv_cube_root` / `opencv_power` (OpenCV's own soft maths), `build_cubic_spline` / `interpolate_cubic_spline` (OpenCV's gamma spline), `opencv_srgb_to_linear` / `opencv_linear_to_srgb` and the table builders (OpenCV's Lab tables), the D65 constants (`opencv_colour_constants.hpp`) |
 | `itb::cli` | `cpp/apps/itb`, `cpp/include/itb/cli` | `cli.py` (part) | the code of the program `itb` |
 
@@ -56,6 +56,38 @@ reads, checks the node parents for loops and rejects sparse and compressed acces
 newer release before reading more data with it. Dependabot may propose untagged commits of cgltf's default branch:
 merge only a release tag.
 
+### What the loader copies from trimesh (P3.1a)
+
+`load_mesh` reproduces the vertices that `image_to_bricks.mesh.loading.load_mesh` returns, bit for bit (E0):
+
+- **Scene walk:** only nodes reached from the nodes of the default scene count (no `scenes` means no nodes). The walk is
+  last-in-first-out; a node reached twice is an error (cgltf refuses most of them already while parsing); more than one
+  mesh node, or a mesh with more than one triangle list, is refused instead of dropped.
+- **Node transform in float64** from the numbers of the JSON text (cgltf keeps float32, so `gltf_json.cpp` reads the
+  JSON itself): `matrix`, then `translation`, `rotation` (normalised as trimesh's `quaternion_matrix` does, the squared
+  norm summed in numpy's order for four values) and `scale`, each multiplied on the right; the matrices of the path are
+  dropped when `max |m - I| <= 1e-8` and multiplied in `np.linalg.multi_dot` order (from the right).
+- **`apply_transform`:** nothing happens when the spread (`ptp`) of `matrix - I` is below 1e-8 (trimesh's `util.allclose`
+  is peak to peak, not max-abs); the winding is reversed when the linear part has a spread of 1e-6 or more and a
+  negative determinant (a mirror).
+- **Fused multiply-add:** `np.dot` of 4x4 matrices and of a matrix with a point goes through OpenBLAS, whose kernels add
+  the products with fused multiply-add. `multiply` and `apply_transform` use `std::fma` for every product after the
+  first, which gives the same bits (the nested parent / child case differed by one unit in the last place without it).
+  The project's `-ffp-contract=off` stays: the fusing is written out, not left to the compiler.
+- **Colours and material:** `COLOR_0` (normalised 8-bit RGB or RGBA; RGB gets alpha 255) only for a mesh without a
+  material; with a material the mesh has `TEXCOORD_0` (V flipped in float32, then widened), the base colour factor
+  (`round(clip(f * 255))`, ties to even) and the base colour texture. Refused with a clear error instead of reading it
+  differently from Python: JPEG and any non-PNG image, 16-bit PNG, images behind a URI, textures with extensions (WebP),
+  `KHR_materials_pbrSpecularGlossiness`, triangle strips, colours of another type or count.
+
+### stb_image
+
+stb has no release tags, so `cpp/third_party/stb` is pinned to one commit, the exception to the rule that submodules
+are release tags (user's choice, 2026-12-20). The pin is the commit the submodule records; Dependabot may propose newer
+ones: check what changed in `stb_image.h` before merging. `cpp/third_party/stb_image_implementation.cpp` compiles only the
+PNG decoder, from memory, with a size limit (`itb::stb`). stb's PNG output equals Pillow's pixels for 8-bit PNG;
+its JPEG decoder differs from Pillow by up to 3 levels in a few percent of the values, so JPEG is not read.
+
 ## Test data
 
 Tests find their files through two compile definitions (CMake cache paths): `ITB_TEST_DATA_DIR` (the public files of
@@ -68,7 +100,7 @@ the Python tests) and `ITB_PARITY_DATA_DIR` (the parity fixtures).
 | iOS simulator | the folders of the checkout | nothing to copy: the simulator shares the Mac's file system |
 
 A test that reads a new file of `tests/fixtures/public` needs its name in `TEST_DATA_FILE_NAMES` (now `robot.glb`,
-`model_json_example.json` and `stock.csv`).
+`frog.glb`, `bear.glb`, `model_json_example.json` and `stock.csv`).
 
 ## Model file
 
@@ -576,7 +608,6 @@ The tools come from `requirements-dev.txt`. `requirements-dev.txt` is compiled o
 
 | Item | Newest found | Step |
 |---|---|---|
-| stb | commit 6b5799bae8a1 (no tags) | P3.1 |
 | nanoflann | v1.10.0 | P4.1 |
 | CLI11 | v2.7.2 | P8.1 |
 | libharu | v2.4.6 | P7.4 |

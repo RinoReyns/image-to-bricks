@@ -1,30 +1,11 @@
 #ifndef ITB_MESH_GLB_LOADING_HPP
 #define ITB_MESH_GLB_LOADING_HPP
 
-#include <array>
-#include <cstddef>
 #include <filesystem>
-#include <vector>
+
+#include "itb/mesh/triangle_mesh.hpp"
 
 namespace itb::mesh {
-
-/// A position as x, y, z, in the units of the file.
-using Point = std::array<double, 3>;
-
-/// The three corners of a triangle, as indices into the vertices of its mesh.
-using Triangle = std::array<std::size_t, 3>;
-
-/// A triangle mesh. Every index of every triangle is below the number of vertices.
-struct TriangleMesh {
-    std::vector<Point> vertices;      ///< vertex positions, the scene node's transform applied
-    std::vector<Triangle> triangles;  ///< faces, in the order of the file
-};
-
-/// An axis-aligned bounding box.
-struct Bounds {
-    Point lower;  ///< smallest x, y and z
-    Point upper;  ///< largest x, y and z
-};
 
 /// Loads the mesh of a GLB (or glTF) file with the transform of its scene node and of that node's parents applied, as
 /// load_mesh of the Python package. For now the file must hold exactly one mesh node with one triangle list.
