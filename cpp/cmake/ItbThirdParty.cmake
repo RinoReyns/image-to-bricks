@@ -18,6 +18,15 @@ add_library(itb::cgltf ALIAS itb_cgltf)
 target_include_directories(itb_cgltf SYSTEM PUBLIC "${ITB_THIRD_PARTY_DIR}/cgltf")
 target_compile_features(itb_cgltf PRIVATE cxx_std_20)
 
+# stb_image is header-only: one source of ours compiles it, into its own target. The stb repository has no release
+# tags, so the submodule is pinned to one commit: the exception to the tag rule (the commit is the one the submodule
+# records).
+itb_require_submodule(stb/stb_image.h)
+add_library(itb_stb STATIC "${ITB_THIRD_PARTY_DIR}/stb_image_implementation.cpp")
+add_library(itb::stb ALIAS itb_stb)
+target_include_directories(itb_stb SYSTEM PUBLIC "${ITB_THIRD_PARTY_DIR}/stb")
+target_compile_features(itb_stb PRIVATE cxx_std_20)
+
 # nlohmann/json is header-only: the single header, without its CMake files.
 itb_require_submodule(json/single_include/nlohmann/json.hpp)
 add_library(itb_json INTERFACE)

@@ -97,6 +97,15 @@ others, so code that passes there can still fail in CI.
 - **A max-error metric must not skip NaN** (Gate P2): `std::max(largest, std::abs(expected - actual))` keeps `largest`
   when the difference is NaN (`largest < NaN` is false), so C++ output with NaN passed the gaussian metric and its
   `EXPECT_LE`. Count a NaN difference (and a differing size) as infinite; plant a NaN to see the test fail.
+- **numpy matrix products are fused** (P3.1a): OpenBLAS adds the products of `np.dot` / `@` with fused multiply-add, so a
+  plain `a*b + c*d` loop differs in the last bit (1 ulp in one test case). Use `std::fma` for every product after the
+  first (the compile flag `-ffp-contract=off` keeps the compiler from doing it for us). numpy's `einsum` of 4 values
+  adds `(a0 + a2) + (a1 + a3)`.
+- **`util.allclose` of trimesh is peak-to-peak** (`ptp(a - b)`), not `max(abs(a - b))`: copy the rule that the library
+  has, not the one its name suggests (P3.1a).
+- **Partial designated initializers** (`Type{.a = 1}`) trip gcc `-Wmissing-field-initializers` unless every other member
+  has a default initializer, and `{}` initializers trip clang-tidy `readability-redundant-member-init`: build such test
+  values with a helper or by assigning fields.
 
 ## Docs
 

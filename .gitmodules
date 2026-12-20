@@ -11,3 +11,6 @@
 [submodule "cpp/third_party/picosha2"]
 	path = cpp/third_party/picosha2
 	url = https://github.com/okdshin/PicoSHA2.git
+[submodule "cpp/third_party/stb"]
+	path = cpp/third_party/stb
+	url = https://github.com/nothings/stb.git

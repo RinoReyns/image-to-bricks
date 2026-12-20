@@ -18,6 +18,7 @@ itb_add_test(
         opencv_spline_test.cpp
         opencv_soft_math_test.cpp
         morphology_test.cpp
+        node_transform_test.cpp
         ordered_counter_test.cpp
         pairwise_sum_test.cpp
         power_three_halves_test.cpp
@@ -25,6 +26,8 @@ itb_add_test(
         random_double_test.cpp
         stock_test.cpp
         structure_test.cpp
+        texture_test.cpp
+        transform_test.cpp
         unique_test.cpp
     DEPENDS itb::cli itb::core itb::json itb::mesh itb::numeric
 )

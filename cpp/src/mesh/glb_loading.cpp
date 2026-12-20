@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <array>
 #include <cstddef>
+#include <cstdint>
 #include <filesystem>
 #include <format>
 #include <fstream>
@@ -14,9 +15,14 @@
 #include <memory>
 #include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
+#include "gltf_json.hpp"
 #include "itb/core/error.hpp"
+#include "itb/mesh/texture.hpp"
+#include "itb/mesh/transform.hpp"
+#include "itb/mesh/triangle_mesh.hpp"
 
 // cgltf 1.15 has published integer overflows in cgltf_validate() and out-of-bounds accesses in
 // cgltf_accessor_unpack_floats(): neither is called. The checks cgltf_validate() would make for what is read here are
@@ -26,12 +32,10 @@ namespace itb::mesh {
 namespace {
 
 constexpr std::size_t CORNERS_PER_TRIANGLE = 3;
-constexpr std::size_t MATRIX_SIDE = 4;  // transforms are 4x4, stored column by column
-constexpr std::size_t MATRIX_ELEMENTS = MATRIX_SIDE * MATRIX_SIDE;
-constexpr std::size_t TRANSLATION_START = 3 * MATRIX_SIDE;  // first element of the fourth column
+constexpr std::size_t MAXIMUM_COMPONENTS = 4;  // RGBA
+constexpr std::uint8_t MAXIMUM_CHANNEL = 255;
 
 using GltfData = std::unique_ptr<cgltf_data, decltype(&cgltf_free)>;
-using Matrix = std::array<cgltf_float, MATRIX_ELEMENTS>;
 
 void require(bool is_met, const char* problem) {
     if (!is_met) {
@@ -57,32 +61,6 @@ GltfData parse_gltf(const std::vector<char>& content, const std::filesystem::pat
     return data;
 }
 
-const cgltf_node& find_mesh_node(const cgltf_data& data) {
-    const cgltf_node* mesh_node = nullptr;
-    std::size_t primitive_count = 0;
-    for (const cgltf_node& node : std::span(data.nodes, data.nodes_count)) {
-        if (node.mesh != nullptr) {
-            mesh_node = &node;
-            primitive_count += node.mesh->primitives_count;
-        }
-    }
-    require(primitive_count > 0, "the file holds no mesh");
-    require(primitive_count == 1, "the file holds more than one mesh part; only one can be read so far");
-    return *mesh_node;
-}
-
-/// cgltf follows the parents of a node without end when they form a loop, and parsing does not reject that.
-Matrix compute_world_transform(const cgltf_node& node, std::size_t node_count) {
-    std::size_t chain_length = 0;
-    for (const cgltf_node* ancestor = &node; ancestor != nullptr; ancestor = ancestor->parent) {
-        ++chain_length;
-        require(chain_length <= node_count, "the scene nodes form a loop");
-    }
-    Matrix transform{};
-    cgltf_node_transform_world(&node, transform.data());
-    return transform;
-}
-
 bool lies_inside_its_buffer(const cgltf_accessor& accessor) {
     const cgltf_buffer_view& view = *accessor.buffer_view;
     if (view.offset > view.buffer->size || view.size > view.buffer->size - view.offset) {
@@ -105,19 +83,6 @@ void require_readable(const cgltf_accessor& accessor) {
     require(lies_inside_its_buffer(accessor), "an accessor reaches outside its buffer");
 }
 
-Point transform_point(const Matrix& transform, const std::array<cgltf_float, 3>& position) {
-    Point result{};
-    for (std::size_t row = 0; row < result.size(); ++row) {
-        auto sum = static_cast<double>(transform.at(TRANSLATION_START + row));
-        for (std::size_t column = 0; column < position.size(); ++column) {
-            const auto factor = static_cast<double>(transform.at((MATRIX_SIDE * column) + row));
-            sum += factor * static_cast<double>(position.at(column));
-        }
-        result.at(row) = sum;
-    }
-    return result;
-}
-
 const cgltf_accessor& find_positions(const cgltf_primitive& primitive) {
     const cgltf_accessor* positions = cgltf_find_accessor(&primitive, cgltf_attribute_type_position, 0);
     require(positions != nullptr, "the mesh has no vertex positions");
@@ -127,14 +92,15 @@ const cgltf_accessor& find_positions(const cgltf_primitive& primitive) {
     return *positions;
 }
 
-std::vector<Point> read_vertices(const cgltf_accessor& positions, const Matrix& transform) {
+std::vector<Point> read_vertices(const cgltf_accessor& positions) {
     std::vector<Point> vertices;
     vertices.reserve(positions.count);
     for (std::size_t index = 0; index < positions.count; ++index) {
         std::array<cgltf_float, 3> position{};
         require(cgltf_accessor_read_float(&positions, index, position.data(), position.size()) != 0,
                 "a vertex position cannot be read");
-        vertices.push_back(transform_point(transform, position));
+        vertices.push_back({static_cast<double>(position.at(0)), static_cast<double>(position.at(1)),
+                            static_cast<double>(position.at(2))});
     }
     return vertices;
 }
@@ -164,13 +130,92 @@ std::vector<Triangle> read_triangles(const cgltf_primitive& primitive, std::size
     return triangles;
 }
 
-TriangleMesh read_mesh(const cgltf_data& data) {
-    const cgltf_node& node = find_mesh_node(data);
-    const cgltf_primitive& primitive = *node.mesh->primitives;
-    const Matrix transform = compute_world_transform(node, data.nodes_count);
+/// The COLOR_0 of the primitive as trimesh reads it: 8-bit normalised RGB or RGBA, one per vertex.
+std::vector<Rgba> read_vertex_colours(const cgltf_primitive& primitive, std::size_t vertex_count) {
+    const cgltf_accessor* colours = cgltf_find_accessor(&primitive, cgltf_attribute_type_color, 0);
+    if (colours == nullptr) {
+        return {};
+    }
+    require(colours->component_type == cgltf_component_type_r_8u && colours->normalized != 0 &&
+                (colours->type == cgltf_type_vec3 || colours->type == cgltf_type_vec4),
+            "vertex colours must be normalised 8-bit RGB or RGBA");
+    require(colours->count == vertex_count, "the number of vertex colours differs from the number of vertices");
+    require_readable(*colours);
+    const std::size_t components = cgltf_num_components(colours->type);
+    std::vector<Rgba> result(vertex_count, Rgba{0, 0, 0, MAXIMUM_CHANNEL});
+    for (std::size_t index = 0; index < vertex_count; ++index) {
+        std::array<cgltf_uint, MAXIMUM_COMPONENTS> values{};
+        require(cgltf_accessor_read_uint(colours, index, values.data(), components) != 0,
+                "a vertex colour cannot be read");
+        for (std::size_t channel = 0; channel < components; ++channel) {
+            result.at(index).at(channel) = static_cast<std::uint8_t>(values.at(channel));
+        }
+    }
+    return result;
+}
+
+/// TEXCOORD_0 with V flipped to count from the bottom, in float32 as trimesh does before it widens to double.
+std::vector<TextureCoordinate> read_texture_coordinates(const cgltf_primitive& primitive, std::size_t vertex_count) {
+    const cgltf_accessor* coordinates = cgltf_find_accessor(&primitive, cgltf_attribute_type_texcoord, 0);
+    if (coordinates == nullptr) {
+        return {};
+    }
+    require(coordinates->type == cgltf_type_vec2 && coordinates->component_type == cgltf_component_type_r_32f,
+            "texture coordinates must be two 32-bit floats");
+    require(coordinates->count == vertex_count,
+            "the number of texture coordinates differs from the number of vertices");
+    require_readable(*coordinates);
+    std::vector<TextureCoordinate> result;
+    result.reserve(vertex_count);
+    for (std::size_t index = 0; index < vertex_count; ++index) {
+        std::array<cgltf_float, 2> coordinate{};
+        require(cgltf_accessor_read_float(coordinates, index, coordinate.data(), coordinate.size()) != 0,
+                "a texture coordinate cannot be read");
+        result.push_back({static_cast<double>(coordinate.at(0)), static_cast<double>(1.0F - coordinate.at(1))});
+    }
+    return result;
+}
+
+/// The bytes of an image that the file stores in a buffer view; images behind a URI are not read.
+std::span<const std::uint8_t> image_bytes(const cgltf_data& data, std::size_t image_index) {
+    const std::span<const cgltf_image> images(data.images, data.images_count);
+    require(image_index < images.size(), "an image is missing");
+    const cgltf_buffer_view* view = images[image_index].buffer_view;
+    require(view != nullptr && view->buffer != nullptr && view->buffer->data != nullptr,
+            "a texture image must be stored inside the file");
+    require(view->offset <= view->buffer->size && view->size <= view->buffer->size - view->offset,
+            "a texture image reaches outside its buffer");
+    const std::span<const std::uint8_t> buffer(static_cast<const std::uint8_t*>(view->buffer->data),
+                                               view->buffer->size);
+    return buffer.subspan(view->offset, view->size);
+}
+
+Material read_material(const cgltf_data& data, const MaterialSource& source) {
+    Material material;
+    material.base_colour_factor = source.base_colour_factor;
+    if (source.base_colour_image.has_value()) {
+        material.base_colour_texture = decode_png_texture(image_bytes(data, *source.base_colour_image));
+    }
+    return material;
+}
+
+TriangleMesh read_mesh(const cgltf_data& data, const GltfJson& json) {
+    const SceneMesh scene_mesh = json.scene_mesh();
+    const std::span<const cgltf_mesh> meshes(data.meshes, data.meshes_count);
+    require(scene_mesh.mesh_index < meshes.size(), "a mesh is missing");
+    const cgltf_mesh& mesh_part = meshes[scene_mesh.mesh_index];
+    require(mesh_part.primitives_count == 1, "the mesh holds more than one part; only one can be read so far");
+    const cgltf_primitive& primitive = *mesh_part.primitives;
     TriangleMesh mesh;
-    mesh.vertices = read_vertices(find_positions(primitive), transform);
+    mesh.vertices = read_vertices(find_positions(primitive));
     mesh.triangles = read_triangles(primitive, mesh.vertices.size());
+    if (const auto source = json.material_of(scene_mesh.mesh_index)) {
+        mesh.material = read_material(data, *source);
+        mesh.texture_coordinates = read_texture_coordinates(primitive, mesh.vertices.size());
+    } else {
+        mesh.vertex_colours = read_vertex_colours(primitive, mesh.vertices.size());
+    }
+    apply_transform(mesh, scene_mesh.transform);
     return mesh;
 }
 
@@ -186,7 +231,9 @@ void extend_bounds(Bounds& bounds, const Point& point) {
 TriangleMesh load_mesh(const std::filesystem::path& glb_path) {
     try {
         const std::vector<char> content = read_file(glb_path);
-        return read_mesh(*parse_gltf(content, glb_path));
+        const GltfData data = parse_gltf(content, glb_path);
+        const GltfJson json(std::string_view(data->json, data->json_size));
+        return read_mesh(*data, json);
     } catch (const Error& error) {
         throw Error(std::format("{}: {}", glb_path.string(), error.what()));
     }

@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
-FIXTURE_SUFFIXES = (".bin", ".json")
+FIXTURE_SUFFIXES = (".bin", ".json", ".glb")
 FLOAT64_DTYPE = "<f8"  # stage_encoding writes arrays little-endian
 # Fixture arrays compared value by value within a tolerance instead of byte for byte: their values come from numpy's
 # exp, whose last bit differs between platforms (docs/cpp_port/DEVIATIONS.md D1; the user's decision 2026-12-08).
