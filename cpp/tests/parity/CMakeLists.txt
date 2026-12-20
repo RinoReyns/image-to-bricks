@@ -7,6 +7,7 @@ itb_add_test(
         fixture_test.cpp
         fixture_data_test.cpp
         metric.cpp
+        mesh_edit_fixture_test.cpp
         mesh_fixture_test.cpp
         metric_test.cpp
         model_fixture_test.cpp

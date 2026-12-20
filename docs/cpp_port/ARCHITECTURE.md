@@ -14,7 +14,7 @@ flowchart TB
     subgraph lib["C++ library itb (cpp/, C++20)"]
         direction LR
         core["core<br/>options, consts, grid<br/>model + model file<br/>stock CSV loading"]
-        mesh["mesh<br/>GLB loading (cgltf, json, stb PNG)<br/>node transforms, colours, texture"]
+        mesh["mesh<br/>GLB loading (cgltf, json, stb PNG)<br/>node transforms, colours, texture<br/>centroid, rotate, scale"]
         numeric["numeric<br/>floor division, pairwise sum<br/>unique, bincount, convolve<br/>label, dilate, erode, fill<br/>EDT indices, gaussian filter<br/>random: numpy RandomState,<br/>CPython Random, area ** 1.5<br/>colour: OpenCV Lab both ways,<br/>float and uint8"]
     end
     lib --> cli["itb command<br/>loads a GLB"]
@@ -36,7 +36,7 @@ flowchart TB
 | Module (target) | Folder | Python source | Contents |
 |---|---|---|---|
 | `itb::core` | `cpp/src/core`, `cpp/include/itb/core` | `consts.py`, `model.py` (part), `options.py`, `stock.py` (part) | units and the colour palette, `Grid3D<T>` (indexed [z, y, x]), `itb::Error`, `PlacedBrick` / `Accent` / `LegoModel` and their JSON text, the build options (`options.hpp`, header only), the CSV reader and the stock loader (`csv_reader`, `stock`, `ordered_counter.hpp`) |
-| `itb::mesh` | `cpp/src/mesh`, `cpp/include/itb/mesh` | `mesh/loading.py` (`load_mesh`), trimesh's glTF loader and `apply_transform` | `load_mesh` (`glb_loading.hpp`): the scene node's transform in float64, vertex colours, texture coordinates, base colour factor and PNG texture (`triangle_mesh.hpp`: `TriangleMesh`, `Material`, `TextureImage`); `compute_bounds`; `Matrix4`, `multiply`, `multiply_chain`, `apply_transform` (`transform.hpp`: shared with rotate / scale, P3.1b); `NodeTransform`, `local_matrix`, `scene_matrix` (`node_transform.hpp`); `decode_png_texture` (`texture.hpp`); private: `gltf_json.hpp` (the numbers of the GLB's JSON in double) |
+| `itb::mesh` | `cpp/src/mesh`, `cpp/include/itb/mesh` | `mesh/loading.py` (`load_mesh`), trimesh's glTF loader and `apply_transform` | `load_mesh` (`glb_loading.hpp`): the scene node's transform in float64, vertex colours, texture coordinates, base colour factor and PNG texture (`triangle_mesh.hpp`: `TriangleMesh`, `Material`, `TextureImage`); `compute_bounds`; `Matrix4`, `multiply`, `multiply_chain`, `apply_transform` (`transform.hpp`); `compute_centroid` (`centroid.hpp`), `rotation_matrix_about_point` (`rotation_matrix.hpp`), `rotate_mesh`, `scale_mesh` (`mesh_edits.hpp`); `NodeTransform`, `local_matrix`, `scene_matrix` (`node_transform.hpp`); `decode_png_texture` (`texture.hpp`); private: `gltf_json.hpp` (the numbers of the GLB's JSON in double) |
 | `itb::numeric` | `cpp/src/numeric`, `cpp/include/itb/numeric` | numpy / scipy as the package calls them | identical results: `floor_div` / `floor_mod`, `pairwise_sum`, `count_values` / `bincount`, `convolve`, `label`, `binary_dilation` / `binary_erosion` / `binary_fill_holes`, `distance_transform_edt_indices`, `gaussian_filter` (within 1e-12, DEVIATIONS.md D1; see "Numeric replicas"); in `random/`: `LegacyRandomState` (numpy `RandomState`), `PythonRandom` (CPython `random.Random`), `random_double_53bit`; `power_three_halves` (Python's `area ** 1.5`); in `colour/`: `OpenCvLabConverter` (OpenCV's `cvtColor` RGB->Lab and Lab->RGB of float pixels), `OpenCvByteLabConverter` (RGB->Lab of uint8 pixels), `opencv_cube_root` / `opencv_power` (OpenCV's own soft maths), `build_cubic_spline` / `interpolate_cubic_spline` (OpenCV's gamma spline), `opencv_srgb_to_linear` / `opencv_linear_to_srgb` and the table builders (OpenCV's Lab tables), the D65 constants (`opencv_colour_constants.hpp`) |
 | `itb::cli` | `cpp/apps/itb`, `cpp/include/itb/cli` | `cli.py` (part) | the code of the program `itb` |
 
@@ -79,6 +79,23 @@ merge only a release tag.
   (`round(clip(f * 255))`, ties to even) and the base colour texture. Refused with a clear error instead of reading it
   differently from Python: JPEG and any non-PNG image, 16-bit PNG, images behind a URI, textures with extensions (WebP),
   `KHR_materials_pbrSpecularGlossiness`, triangle strips, colours of another type or count.
+
+### What rotate and scale copy from trimesh (P3.1b)
+
+`rotate_mesh` and `scale_mesh` reproduce `image_to_bricks.mesh.loading`; the numpy details that decide the last bit:
+
+- **Centroid:** the pivot is computed once, on the unrotated mesh. Centre of a triangle `((a + b) + c) / 3`, area
+  `sqrt((c0^2 + c1^2) + c2^2) / 2` of the unfused cross product of `(v1 - v0)` and `(v2 - v1)`. `np.average` is a
+  sequential sum of centre times area over the pairwise `np.sum` of the areas (`numeric::pairwise_sum`); a total area of 0
+  gives the plain mean of the centres.
+- **Rotation matrix:** built as trimesh's `rotation_matrix` (`cos` on the diagonal, plus the outer product times
+  `1 - cos`, plus the skew matrix of `direction * sin`); the translation is `pivot - M3x3 * pivot` where the matrix-vector
+  product is the fused order second, first, third (found by `notes/cpp_port/rotate_check_windows.py`). Angles in
+  degrees times `pi / 180` (equal to `np.deg2rad`); an angle equal to 0 is skipped. X, then Y, then Z, each through
+  `apply_transform`.
+- **Sine and cosine:** `std::sin` / `std::cos`, deviation D2 (1e-9 mm for angles that are not multiples of 90 degrees).
+- **Scale:** the larger of the X and Y extent (Python `max`) goes to `target * STUD_MM`; Z is stretched by the same factor
+  times `STUD_MM / PLATE_MM`; then the lower bound moves to the origin (a second `compute_bounds`).
 
 ### stb_image
 
