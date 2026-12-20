@@ -36,9 +36,9 @@ Matrix4 scale_matrix(const std::array<double, 3>& scale) {
     return matrix;
 }
 
-/// `quaternion_matrix` of trimesh for a quaternion as w, x, y, z. The squared norm is summed as numpy's einsum does
-/// for four values: the first and third, plus the second and fourth.
-Matrix4 quaternion_matrix(std::array<double, QUATERNION_SIZE> quaternion) {
+/// The quaternion scaled so that its squared norm is 2, as trimesh does (a quaternion of tiny norm is left as it is).
+/// The squared norm is summed as numpy's einsum does for four values: the first and third, plus the second and fourth.
+std::array<double, QUATERNION_SIZE> scaled_quaternion(std::array<double, QUATERNION_SIZE> quaternion) {
     const double norm = ((quaternion.at(0) * quaternion.at(0)) + (quaternion.at(2) * quaternion.at(2))) +
                         ((quaternion.at(1) * quaternion.at(1)) + (quaternion.at(3) * quaternion.at(3)));
     if (!(norm < SMALL_NORM)) {
@@ -47,6 +47,12 @@ Matrix4 quaternion_matrix(std::array<double, QUATERNION_SIZE> quaternion) {
             component *= factor;
         }
     }
+    return quaternion;
+}
+
+/// `quaternion_matrix` of trimesh for a quaternion as w, x, y, z.
+Matrix4 quaternion_matrix(const std::array<double, QUATERNION_SIZE>& given) {
+    const std::array<double, QUATERNION_SIZE> quaternion = scaled_quaternion(given);
     const auto product = [&quaternion](std::size_t first, std::size_t second) {
         return quaternion.at(first) * quaternion.at(second);
     };
