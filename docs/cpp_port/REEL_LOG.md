@@ -13,7 +13,7 @@ what happened, the numbers, and what to record.
 |---|---|---|---|---|
 | R1 | Gate P0: five platforms green | skipped | | |
 | R2 | Warnings-as-errors catches something | skipped | | |
-| R3 | Gate P2: Python and C++ print the same hash | waiting | | |
+| R3 | Gate P2: Python and C++ print the same hash | ready to record (2026-12-19) | | |
 | R4 | Gate P6: speed, Python vs C++ | waiting | | |
 | R5 | Gate P7: first PDF made by C++ | waiting | | |
 | R6 | P9.4: bear built on an Android phone | waiting | | |
@@ -53,6 +53,30 @@ material stays here and can be reused in a later reel (R7, R8).
 - To record (user): nothing (R2 skipped).
 - On-screen text idea: "I broke my own code on purpose. Would the checks notice?"
 - Caption draft: say that the errors were planted on purpose (PLAN.md 7.1); follow the skill's caption recipe.
+
+### 2026-12-19 R3 Python and C++ give the same answer for all 16 777 216 colours
+- Step: Gate P2 | Commit: `main` `7698991` + the Gate P2 PR (branch `cpp/gate-p2`: the C++ test prints its hash)
+- What happened: the package turns colours into Lab with OpenCV's `cvtColor`. Python hashes the Lab of every whole
+  RGB colour (256^3 = 16 777 216); the C++ port hashes its own Lab of the same colours, compares with the hash Python
+  recorded, and prints it. Same hex string, bit for bit, on Windows, Linux, macOS, Android and iOS (CI).
+- Real numbers (cloud, linux-gcc Release, 2026-12-19): both print
+  `816e0c9b73e351350b449bab2d5d1d745b1f4089c283487be4528ed53ff306f2`; Python about 2 s, the C++ test about 3 s (it also
+  builds OpenCV's Lab table from OpenCV's own soft float maths first). Re-time on the PC when filming.
+- Raw material: `private/reel_material/R3/cloud_run.log`
+- To record (user): Git Bash in the repo root, after building `windows-msvc` Release from the Gate P2 branch
+  (`cd cpp`, `cmake --preset windows-msvc`, `cmake --build --preset windows-msvc`, `cd ..`); split the terminal, left pane:
+  ```
+  PS1='$ '; source .venv/Scripts/activate; clear
+  time python -c "import sys; sys.path.insert(0, 'cpp/tools'); from parity.colour_fixtures import COLOUR_TABLES, lab_table_sha256; print('Python sha256 of the RGB->Lab table:', lab_table_sha256(COLOUR_TABLES[0]))"
+  ```
+  right pane:
+  ```
+  PS1='$ '; clear
+  time cpp/build/windows-msvc/test_programs/Release/itb_parity_tests.exe --gtest_filter=ColourFixture.RgbToLabOfEveryWholeColourHasPythonsSha256
+  ```
+- On-screen text idea: "16,777,216 colours. Python vs my C++ port. Same hash."
+- Caption draft: say that C++ reproduces OpenCV's colour conversion of the package (ported OpenCV code, Apache-2.0,
+  credited) and that the hash covers every 8-bit RGB colour; follow the skill's caption recipe.
 
 ## Potential reel subjects
 

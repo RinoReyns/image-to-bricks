@@ -19,12 +19,12 @@ flowchart TB
     end
     lib --> cli["itb command<br/>loads a GLB"]
     lib --> unit["Unit tests<br/>synthetic data"]
-    lib --> parity["Parity tests<br/>Python vs C++, 0 differing"]
+    lib --> parity["Parity tests<br/>Python vs C++, 0 differing<br/>(gaussian filter within 1e-12, D1)"]
     fixtures -.-> parity
-    subgraph ci["CI on every PR, plus tidy, sanitizers, coverage, Doxygen"]
+    subgraph ci["CI on every PR, plus tidy, sanitizers, coverage, Doxygen,<br/>parity report in every test job"]
         direction LR
         windows["Windows<br/>MSVC"]
-        linux["Linux<br/>gcc, clang"]
+        linux["Linux<br/>gcc, clang<br/>x86_64 and arm64"]
         macos["macOS<br/>Intel"]
         android["Android<br/>emulator"]
         ios["iOS<br/>simulator"]
@@ -302,7 +302,8 @@ equal its input bit for bit on one platform only, and the encoder then stores it
 the arrays) or k * 2^-18; truncate 4, 1.5 or 2.75; radius given in a third of the calls. Inputs `calls` (`values`
 float64, `sigmas`, `mode`, `cval`, `truncate`, `radius` or null), output `filtered` (float64). Metrics (D1):
 `PARITY|P2 numeric|-|gaussian_filter of seeded float64 arrays (2D and 3D, every mode)|max abs error|<value>|1e-12` and the
-same with `elements not bit-identical|<count>|info`. The outputs come from numpy's `exp`, which differs between platforms (the CI runner's
+same with `elements not bit-identical|<count>|info`. A NaN difference (one side NaN) and a call with another number of
+elements make the error `inf`, so the metric fails (Gate P2: `std::max` alone skipped a NaN). The outputs come from numpy's `exp`, which differs between platforms (the CI runner's
 Linux numpy against the PC's): `--check` (`fixture_compare.py`, `FLOAT64_TOLERANCE_BY_NAME_PREFIX`) compares
 `numeric/gaussian_filter.output.*.bin` value by value within 1e-12 and everything else byte for byte (the user's choice,
 2026-12-08); `test_cpp_numeric_fixtures.py` compares them with scipy within 1e-12 too. The tolerance does not see a change in the order of the additions
@@ -330,7 +331,8 @@ seeded region means (float32 sum / cell count, `map_regions_to_lego`) with their
 (511^3) took 10 min in an MSVC Debug build, so it became samples (user, 2026-12-12). The C++ test `ColourFixture.*`
 (`colour_fixture_test.cpp`) hashes the same bytes with picosha2: `PARITY|P2 colour|-|RGB->Lab float of all 256^3 whole
 colours (0 .. 255 / 255), as sha256|tables differing|0|0`, `... of 1 000 000 seeded half-step colours ...|sample sets
-differing|0|0` and `... of 4096 seeded region means ...|elements not bit-identical|0|0`. About 2 s in Release and 18 s
+differing|0|0` and `... of 4096 seeded region means ...|elements not bit-identical|0|0`. The whole-colour test also prints
+its hash (`C++ sha256 of the RGB->Lab table: ...`), the hex string `colour_fixtures.py` records (reel R3). About 2 s in Release and 18 s
 in a gcc Debug build. `tests/test_cpp_colour_fixtures.py` also hashes `cv2.cvtColor` of the 2^24 colours and of the
 drawn half steps directly. Expected values of the
 unit tests come from OpenCV's own `softfloat.cpp`, built alone (no OpenCV library).
@@ -396,11 +398,17 @@ python cpp/tools/parity/report.py cpp/build/<preset>
 ```
 
 writes the table `cpp/build/<preset>/parity_report.md` (phase, case, what, metric, value, tolerance, result `ok` / `FAIL` /
-`info`, and the totals) for the gate messages. `--log FILE` reads another log, such as one saved from CI. Exit code 0:
+`info`, and the totals) for the gate messages. `--log FILE` reads another log, such as the saved output of the Android or iOS test runner (CI does that). Exit code 0:
 every metric within its tolerance; 1: one outside; 2: no log, no metric line or a malformed line. The tests of the format
 are `ParityMetric.*` (C++, `metric_test.cpp`) and `tests/test_cpp_parity_report.py`; both use the same sample line.
 `count_not_bit_identical` (`metric.hpp`) counts the float64 positions whose bits differ, for the metrics "... not
 bit-identical" and "draws differing" (P2.4 moved it there from `numeric_fixture_test.cpp`).
+
+In CI (since Gate P2) every job that runs the tests writes this table into its job summary: the desktop jobs after
+each `ctest` run (Release and Debug; `ctest` itself shows the output of failed tests only), the Android and iOS jobs
+from the saved output of their runner (`--log`). A run without any metric line fails that step. `report.py` does not
+know yet which metrics a run must print: a test that is filtered out or stops before its metric line is not noticed
+(PLAN.md P8.2).
 
 ## Build
 
@@ -416,7 +424,8 @@ bit-identical" and "draws differing" (P2.4 moved it there from `numeric_fixture_
 - Presets (`cpp/CMakePresets.json`): `windows-msvc`, `linux-gcc`, `linux-clang`, `macos`, each also as `-debug`;
   the Linux checks `linux-tidy`, `linux-sanitize` and `linux-coverage`; `android-arm64` and `android-x86_64`;
   `ios-device` and `ios-simulator`. Build trees: `cpp/build/<preset>/`, test programs in
-  `cpp/build/<preset>/test_programs/` (iOS: in its subfolder `Release/`).
+  `cpp/build/<preset>/test_programs/`; the multi-config generators put them one folder deeper, per configuration
+  (`windows-msvc`: `test_programs/Release/` and `test_programs/Debug/`; iOS: `test_programs/Release/`).
 
 First checkout: `git submodule update --init --recursive` (nlohmann/json is marked `shallow`: its history is large). Then, in `cpp/`:
 
@@ -441,7 +450,8 @@ a required check of a skipped workflow stays pending.
 `cpp_parity.yml` (on `ubuntu-24.04`, Python 3.12, `requirements.txt`) runs `make_stage_fixtures.py --check`. When it
 fails, the fixtures recorded on the runner are attached to the run as the artifact `parity_data`.
 
-`cpp_desktop.yml` configures, builds and tests Release and Debug:
+`cpp_desktop.yml` configures, builds and tests Release and Debug, and after each test run writes the parity report
+into the job summary (see "Parity metrics"):
 
 | Runner | Preset |
 |---|---|
@@ -484,14 +494,14 @@ Coverage counts `cpp/src` and `cpp/include`; the branches the compiler adds for 
 | Job | What it runs |
 |---|---|
 | `android-arm64` | configure and build (no tests: the x86_64 runner cannot run an arm64 emulator) |
-| `android-x86_64` | configure, build, then `cpp/tools/run_android_tests.py` on an API 28 emulator with KVM (`reactivecircus/android-emulator-runner`) |
+| `android-x86_64` | configure, build, then `cpp/tools/run_android_tests.py` on an API 28 emulator with KVM (`reactivecircus/android-emulator-runner`; its output is saved to a file and then printed), then the parity report of that output into the job summary |
 
 `cpp_ios.yml` (on `macos-26-intel`, Xcode 26.6 chosen with `DEVELOPER_DIR`):
 
 | Job | What it runs |
 |---|---|
 | `ios-device` | configure and build, arm64, unsigned (no tests: the runner has no iPhone) |
-| `ios-simulator` | configure, build, then `cpp/tools/run_ios_simulator_tests.py` on an iPhone simulator of the newest installed iOS (x86_64 half of the universal build) |
+| `ios-simulator` | configure, build, then `cpp/tools/run_ios_simulator_tests.py` on an iPhone simulator of the newest installed iOS (x86_64 half of the universal build; output also saved with `tee`), then the parity report of that output into the job summary |
 
 - Intel, because GitHub has too few macOS arm64 runners (user's decision 2026-12-05). Xcode 27 is offered on arm64
   runners only (preview image). Apple's arm64 simulator is therefore not tested in CI.
@@ -579,7 +589,7 @@ The tools come from `requirements-dev.txt`. `requirements-dev.txt` is compiled o
 
 | Platform | State |
 |---|---|
-| Linux (GCC, Clang) | built and tested, in CI with clang-tidy, sanitizers and coverage |
+| Linux (GCC, Clang; x86_64 and arm64) | built and tested, in CI with clang-tidy, sanitizers and coverage (x86_64); arm64 with Clang, Release and Debug |
 | Windows (MSVC) | built and tested by the user, in CI |
 | macOS (arm64, x86_64) | in CI; arm64 is compiled only (universal build), tests run on x86_64; arm64 tests come back with `macos-latest` (at the latest gate P8) |
 | Android (arm64-v8a, x86_64) | in CI; tests run on the x86_64 emulator only, no real phone yet (P9.4) |
