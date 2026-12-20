@@ -14,6 +14,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
+#include <iostream>
 #include <nlohmann/json.hpp>
 #include <string>
 #include <string_view>
@@ -131,8 +132,10 @@ TEST(ColourFixture, RgbToLabOfEveryWholeColourHasPythonsSha256) {
     const OpenCvLabConverter converter;
     std::size_t tables_differing = 0;
     for (std::size_t index = 0; index < tables.size(); ++index) {
-        tables_differing +=
-            lab_table_sha256(converter, tables.at(index)) == recorded_hashes.at(index).get<std::string>() ? 0U : 1U;
+        const std::string table_hash = lab_table_sha256(converter, tables.at(index));
+        // The hash itself, so a run shows the same hex string as the Python side (reel R3, REEL_LOG.md).
+        std::cout << "C++ sha256 of the RGB->Lab table: " << table_hash << '\n';
+        tables_differing += table_hash == recorded_hashes.at(index).get<std::string>() ? 0U : 1U;
     }
     itb::parity::print_metric_line({
         .phase = "P2 colour",
