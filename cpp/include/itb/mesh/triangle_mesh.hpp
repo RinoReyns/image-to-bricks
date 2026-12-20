@@ -23,8 +23,8 @@ using TextureCoordinate = std::array<double, 2>;
 
 /// An 8-bit RGB image, the first row at the top.
 struct TextureImage {
-    std::size_t width = 0;
-    std::size_t height = 0;
+    std::size_t width = 0;          ///< pixels per row
+    std::size_t height = 0;         ///< number of rows
     std::vector<std::uint8_t> rgb;  ///< three bytes per pixel, row by row
 };
 

@@ -100,7 +100,7 @@ the Python tests) and `ITB_PARITY_DATA_DIR` (the parity fixtures).
 | iOS simulator | the folders of the checkout | nothing to copy: the simulator shares the Mac's file system |
 
 A test that reads a new file of `tests/fixtures/public` needs its name in `TEST_DATA_FILE_NAMES` (now `robot.glb`,
-`model_json_example.json` and `stock.csv`).
+`frog.glb`, `bear.glb`, `model_json_example.json` and `stock.csv`).
 
 ## Model file
 

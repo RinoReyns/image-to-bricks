@@ -16,9 +16,9 @@ inline constexpr std::size_t NODE_MATRIX_ELEMENT_COUNT = 16;
 /// The transform entries of a glTF node, as written in the file (numbers as the JSON text gives them, in double).
 struct NodeTransform {
     std::optional<std::array<double, NODE_MATRIX_ELEMENT_COUNT>> matrix;  ///< column by column, as glTF stores it
-    std::optional<std::array<double, 3>> translation;
-    std::optional<std::array<double, 4>> rotation;  ///< quaternion as x, y, z, w
-    std::optional<std::array<double, 3>> scale;
+    std::optional<std::array<double, 3>> translation;                     ///< x, y, z
+    std::optional<std::array<double, 4>> rotation;                        ///< quaternion as x, y, z, w
+    std::optional<std::array<double, 3>> scale;                           ///< x, y, z factors
 };
 
 /// The matrix that takes the points of a node to those of its parent, as the glTF loader of trimesh makes it in
