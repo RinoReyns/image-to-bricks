@@ -1,0 +1,53 @@
+{
+ "function": "trimesh.transformations.rotation_matrix",
+ "inputs": {
+  "angle_radians": {
+   "array": "rotation_matrices.angle_radians.bin",
+   "dtype": "float64",
+   "shape": [
+    48
+   ]
+  },
+  "axis_index": {
+   "array": "rotation_matrices.axis_index.bin",
+   "dtype": "int64",
+   "shape": [
+    48
+   ]
+  },
+  "pivot": {
+   "array": "rotation_matrices.pivot.bin",
+   "dtype": "float64",
+   "shape": [
+    48,
+    3
+   ]
+  }
+ },
+ "inputs_after": {},
+ "output": {
+  "matrices": {
+   "array": "rotation_matrices.matrices.bin",
+   "dtype": "float64",
+   "shape": [
+    48,
+    4,
+    4
+   ]
+  },
+  "sines": {
+   "array": "rotation_matrices.sines.bin",
+   "dtype": "float64",
+   "shape": [
+    48
+   ]
+  },
+  "cosines": {
+   "array": "rotation_matrices.cosines.bin",
+   "dtype": "float64",
+   "shape": [
+    48
+   ]
+  }
+ }
+}

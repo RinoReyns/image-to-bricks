@@ -568,6 +568,37 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - User actions: add the stb submodule and pin it; run `make_stage_fixtures.py` (new `parity_data/mesh/`), then
   `--check`; Windows build + tests, `report.py`, pre-commit.
 
+## P3.1b rotate_mesh and scale_mesh (2026-12-20, Sonnet 5.5): built in the cloud, waiting for the user's runs and for deviation D2
+- Scope: `itb::mesh::rotate_mesh` (about the centroid, X then Y then Z) and `scale_mesh` (target studs, Z stretch,
+  moved to the origin) from `image_to_bricks/mesh/loading.py`. What was built: see the PLAN.md Status row and
+  ARCHITECTURE.md ("What rotate and scale copy from trimesh").
+- Checks on the PC (`notes/cpp_port/rotate_check_windows.py`, results in `rotate_check_windows_result.txt`):
+  `np.deg2rad(x) == x * (pi / 180)`; the PC's `np.sin` / `np.cos` equal Python's `math` (Windows UCRT); `np.dot` of the
+  3x3 and the point is matched by exactly one fused order (second, first, third product); `np.average` is a sequential
+  numerator over the pairwise `np.sum` of the weights.
+- **Deviation D2 (user: "yes, option 1", 2026-12-20):** the library uses `std::sin` / `std::cos`, so a rotation by an
+  angle that is not a multiple of 90 degrees can differ from numpy by at most 1 ulp of the sine / cosine (about 1e-14 mm
+  in the vertices); tolerance 1e-9 mm, the PLAN 4.2.1 fallback. Multiples of 90 degrees are bit-identical everywhere.
+  **The DEVIATIONS.md entry D2 and the final PLAN 4.2.1 wording are an Opus job: not written.** Until then P3.1b is not
+  done. Trig cases carry the `trig_` prefix (`fixture_compare.py` tolerances 1e-9 for `trig_` and `rotation_matrices.`).
+- Validation added (the Python code has none; only invalid inputs change): `rotate_mesh` refuses a non-finite angle;
+  `scale_mesh` refuses a target below 1 stud, a zero or non-finite horizontal extent and a mesh without triangles
+  (`itb::Error`). No DEVIATIONS entry planned; the user decides.
+- Evidence (cloud, gcc `-Werror`, cloud numpy 2.5.3 + trimesh 5.2.2 recording): golden rotate, scale and chain for robot,
+  frog and bear, 11 `mesh_edits` cases and 48 rotation matrices bit-identical (max abs error 0); unit 312 and parity 73
+  passed; pinned clang-tidy and clang-format (versions in `requirements-dev.in`) clean on every changed C++ file; ruff and
+  mypy clean on the new Python. Planted defects caught: fused-order of the matrix product (two variants), sequential
+  denominator, unweighted mean, wrong Z stretch, no translation, rotation order Z-Y-X, flipped skew sign.
+- Lesson: a tolerance hides last-bit defects. The 1e-9 trig cases could not see the matrix product order, so the exact
+  part is tested separately: `mesh_rotation/rotation_matrices.json` feeds numpy's recorded sines and cosines and is
+  compared bit for bit (CHECK_LESSONS.md).
+- Not verified: MSVC, macOS, Android, iOS, the real recording on numpy 2.2.6 (new folders `parity_data/mesh_edits/`
+  and `parity_data/mesh_rotation/`), `test_cpp_mesh_edit_fixtures.py::test_committed_fixtures_are_what_the_tool_writes`
+  fails until they are recorded. If a bit-identical case differs on the PC, stop: that needs a decision.
+- Later cleanup: a few small helpers are repeated in the three new unit tests.
+- User actions: the commands in the final message (record fixtures, `--check`, build and test, `report.py`, pre-commit,
+  PR). The P3.1a merge numbers (CI run id) are still to be pasted: the P3.1a header and State line say "PR open".
+
 ## State
 - P0.1-P0.7 merged; Gate P0 passed. Docs PR "Gate P0 follow-ups" = #28.
 - P1.1 (#30), P1.2 (#31), P1.3 (#34) merged, CI green. Gate P1 passed (2026-12-06). Gate P1 docs + P1.4 merged.
@@ -587,14 +618,14 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   "Docs"; ARCHITECTURE.md "Pinned versions").
 - New plan item CI1 (CI speed, Sonnet, any time after Gate P2; PLAN.md section 6): measure, then fix the biggest cost.
 - P3.1a (GLB loading) done in the cloud, PR open (2026-12-20).
-- Next: P3.1b rotate / scale (Sonnet), then P3.2 voxelising (Opus). Every step also updates the module diagram when it adds
+- P3.1b (rotate / scale) built in the cloud (2026-12-20), waiting for the user's runs and the D2 entry (Opus).
+- Next: P3.2 voxelising (Opus). Every step also updates the module diagram when it adds
   a module (PLAN 2.5 item 4).
 - For P4 (`denoise_voxel_colors`, if ever ported into the pipeline): float32 `np.hypot` of the uint8 Lab uses the
   platform's `hypotf`; check all 256^2 integer pairs on the PC first.
 - For P4.2: run `notes/cpp_port/powf_check_windows.py` on the PC before deciding how `enhance_colors`' `** 0.85` is
   ported.
-- For P3.1b: `rotate_mesh` pivots on `np.average` / matrix products (BLAS fuses products: use `std::fma` as in
-  `transform.cpp`) and `np.deg2rad`; check the trig functions against the PC's numpy first.
+- For P3.2: the mesh is rotated and scaled by `itb::mesh::rotate_mesh` / `scale_mesh` (P3.1b); D2 sets its tolerance.
 - For P5: `choices` must be called for every uncovered cell of a random draw, also with a single option (one `random()`
   each); the weights come from `power_three_halves`.
 - Small later cleanup: both device test runners have their own `run_command_in_console` (a shared helper would be a

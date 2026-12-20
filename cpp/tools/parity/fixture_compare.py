@@ -8,10 +8,11 @@ import numpy as np
 FIXTURE_SUFFIXES = (".bin", ".json", ".glb")
 FLOAT64_DTYPE = "<f8"  # stage_encoding writes arrays little-endian
 # Fixture arrays compared value by value within a tolerance instead of byte for byte: their values come from numpy's
-# exp, whose last bit differs between platforms (docs/cpp_port/DEVIATIONS.md D1; the user's decision 2026-12-08).
+# exp, whose last bit differs between platforms (docs/cpp_port/DEVIATIONS.md D1; the user's decision 2026-12-08), or
+# from its sine and cosine, which differ the same way (D2; mesh_edit_fixtures.py: `trig_` cases, `rotation_matrices`).
 # Prefix of the file name (without its folder: the trees compared may be parity_data or parity_data/numeric) -> largest
 # accepted absolute difference of one float64 value.
-FLOAT64_TOLERANCE_BY_NAME_PREFIX = {"gaussian_filter.output.": 1e-12}
+FLOAT64_TOLERANCE_BY_NAME_PREFIX = {"gaussian_filter.output.": 1e-12, "trig_": 1e-9, "rotation_matrices.": 1e-9}
 
 
 def list_fixture_files(root: Path) -> set[str]:

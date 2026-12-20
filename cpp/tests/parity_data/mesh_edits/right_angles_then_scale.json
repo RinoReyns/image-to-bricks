@@ -1,0 +1,32 @@
+{
+ "function": "image_to_bricks.mesh.loading.rotate_mesh, then scale_mesh",
+ "inputs": {
+  "glb_folder": "mesh",
+  "glb_name": "trs_exact.glb",
+  "rotation_degrees": [
+   0.0,
+   270.0,
+   90.0
+  ],
+  "target_studs_xy": 5
+ },
+ "inputs_after": {},
+ "output": {
+  "vertices_after_rotate": {
+   "array": "right_angles_then_scale.output.vertices_after_rotate.bin",
+   "dtype": "float64",
+   "shape": [
+    30,
+    3
+   ]
+  },
+  "vertices_after_scale": {
+   "array": "right_angles_then_scale.output.vertices_after_scale.bin",
+   "dtype": "float64",
+   "shape": [
+    30,
+    3
+   ]
+  }
+ }
+}

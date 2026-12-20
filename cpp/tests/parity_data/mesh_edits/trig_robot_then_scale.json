@@ -1,0 +1,32 @@
+{
+ "function": "image_to_bricks.mesh.loading.rotate_mesh, then scale_mesh",
+ "inputs": {
+  "glb_folder": "public",
+  "glb_name": "robot.glb",
+  "rotation_degrees": [
+   90.0,
+   0.0,
+   30.0
+  ],
+  "target_studs_xy": 40
+ },
+ "inputs_after": {},
+ "output": {
+  "vertices_after_rotate": {
+   "array": "trig_robot_then_scale.output.vertices_after_rotate.bin",
+   "dtype": "float64",
+   "shape": [
+    16272,
+    3
+   ]
+  },
+  "vertices_after_scale": {
+   "array": "trig_robot_then_scale.output.vertices_after_scale.bin",
+   "dtype": "float64",
+   "shape": [
+    16272,
+    3
+   ]
+  }
+ }
+}

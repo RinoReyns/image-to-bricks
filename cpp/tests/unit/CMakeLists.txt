@@ -1,6 +1,7 @@
 itb_add_test(
     itb_unit_tests
     SOURCES
+        centroid_test.cpp
         command_line_test.cpp
         consts_test.cpp
         convolve_test.cpp
@@ -12,6 +13,7 @@ itb_add_test(
         integer_division_test.cpp
         label_test.cpp
         legacy_random_state_test.cpp
+        mesh_edits_test.cpp
         model_json_test.cpp
         opencv_lab_bytes_test.cpp
         opencv_lab_test.cpp
@@ -24,6 +26,7 @@ itb_add_test(
         power_three_halves_test.cpp
         python_random_test.cpp
         random_double_test.cpp
+        rotation_matrix_test.cpp
         stock_test.cpp
         structure_test.cpp
         texture_test.cpp

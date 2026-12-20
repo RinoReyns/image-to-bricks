@@ -152,3 +152,13 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
 - **Fixtures of platform-dependent results** (numpy `exp`, `log`, `power`, `pow`, `standard_normal`) differ between the
   PC and Linux: draw inputs as integers (plus `np.ldexp`), record outputs that depend on such functions on the Windows
   PC, and keep the cloud's numpy version in mind (it may be newer than the pin).
+
+## Mesh transforms (P3.1b)
+
+- **A tolerance hides last-bit defects.** Cases that are compared within 1e-9 (D2) cannot show a wrong order of the fused
+  products. Test the exact part on its own: feed the recorded numpy sines and cosines to the matrix builder and compare
+  bit for bit (`mesh_rotation/rotation_matrices.json`). Plant the defect once to see that the test fails.
+- **`np.average` is not a plain sum.** The numerator is sequential and the denominator is numpy's pairwise sum
+  (checked for n up to 100 000); a sequential denominator is off by about 1e-14.
+- **Windows and Linux libm differ.** The UCRT and glibc `sin` / `cos` differ in the last bit for about 1775 of 27 921
+  angles (multiples of 90 degrees agree). Record trig fixtures on the PC and keep a tolerance (D2) for the others.
