@@ -41,13 +41,13 @@ constexpr double INFINITE_ERROR = std::numeric_limits<double>::infinity();
 
 /// The largest |expected - actual| over all values; infinite when the sizes differ or a difference is NaN (a NaN is
 /// never "no error").
-double max_abs_error(std::span<const double> expected, std::span<const double> actual) {
+double max_abs_error(const std::vector<double>& expected, const std::vector<double>& actual) {
     if (expected.size() != actual.size()) {
         return INFINITE_ERROR;
     }
     double largest = 0.0;
     for (std::size_t index = 0; index < expected.size(); ++index) {
-        const double error = std::abs(expected[index] - actual[index]);
+        const double error = std::abs(expected.at(index) - actual.at(index));
         if (std::isnan(error)) {
             return INFINITE_ERROR;
         }
@@ -57,11 +57,11 @@ double max_abs_error(std::span<const double> expected, std::span<const double> a
 }
 
 /// How many integers differ, plus every value of the longer list when the lengths differ.
-std::size_t count_differing(std::span<const std::int64_t> expected, std::span<const std::int64_t> actual) {
+std::size_t count_differing(const std::vector<std::int64_t>& expected, const std::vector<std::int64_t>& actual) {
     const std::size_t common = std::min(expected.size(), actual.size());
     std::size_t differing = std::max(expected.size(), actual.size()) - common;
     for (std::size_t index = 0; index < common; ++index) {
-        differing += expected[index] == actual[index] ? 0U : 1U;
+        differing += expected.at(index) == actual.at(index) ? 0U : 1U;
     }
     return differing;
 }

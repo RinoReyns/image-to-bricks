@@ -109,7 +109,7 @@ Matrix4 multiply_chain(std::span<const Matrix4> chain) {
     // chain is multiplied from the right: a * (b * (c * ...))
     Matrix4 product = chain.back();
     for (std::size_t index = chain.size() - 1; index > 0; --index) {
-        product = multiply(chain[index - 1], product);
+        product = multiply(chain.subspan(index - 1, 1).front(), product);
     }
     return product;
 }

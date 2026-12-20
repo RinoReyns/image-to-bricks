@@ -51,12 +51,24 @@ Matrix4 quaternion_matrix(std::array<double, QUATERNION_SIZE> quaternion) {
         return quaternion.at(first) * quaternion.at(second);
     };
     Matrix4 matrix = identity_matrix();
-    matrix.at(0) = {(1.0 - product(2, 2)) - product(3, 3), product(1, 2) - product(3, 0), product(1, 3) + product(2, 0),
-                    0.0};
-    matrix.at(1) = {product(1, 2) + product(3, 0), (1.0 - product(1, 1)) - product(3, 3), product(2, 3) - product(1, 0),
-                    0.0};
-    matrix.at(2) = {product(1, 3) - product(2, 0), product(2, 3) + product(1, 0), (1.0 - product(1, 1)) - product(2, 2),
-                    0.0};
+    matrix.at(0) = {
+        (1.0 - product(2, 2)) - product(3, 3),
+        product(1, 2) - product(3, 0),
+        product(1, 3) + product(2, 0),
+        0.0,
+    };
+    matrix.at(1) = {
+        product(1, 2) + product(3, 0),
+        (1.0 - product(1, 1)) - product(3, 3),
+        product(2, 3) - product(1, 0),
+        0.0,
+    };
+    matrix.at(2) = {
+        product(1, 3) - product(2, 0),
+        product(2, 3) + product(1, 0),
+        (1.0 - product(1, 1)) - product(2, 2),
+        0.0,
+    };
     return matrix;
 }
 

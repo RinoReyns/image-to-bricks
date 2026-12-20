@@ -99,8 +99,11 @@ std::vector<Point> read_vertices(const cgltf_accessor& positions) {
         std::array<cgltf_float, 3> position{};
         require(cgltf_accessor_read_float(&positions, index, position.data(), position.size()) != 0,
                 "a vertex position cannot be read");
-        vertices.push_back({static_cast<double>(position.at(0)), static_cast<double>(position.at(1)),
-                            static_cast<double>(position.at(2))});
+        vertices.push_back({
+            static_cast<double>(position.at(0)),
+            static_cast<double>(position.at(1)),
+            static_cast<double>(position.at(2)),
+        });
     }
     return vertices;
 }
@@ -180,7 +183,7 @@ std::vector<TextureCoordinate> read_texture_coordinates(const cgltf_primitive& p
 std::span<const std::uint8_t> image_bytes(const cgltf_data& data, std::size_t image_index) {
     const std::span<const cgltf_image> images(data.images, data.images_count);
     require(image_index < images.size(), "an image is missing");
-    const cgltf_buffer_view* view = images[image_index].buffer_view;
+    const cgltf_buffer_view* view = images.subspan(image_index, 1).front().buffer_view;
     require(view != nullptr && view->buffer != nullptr && view->buffer->data != nullptr,
             "a texture image must be stored inside the file");
     require(view->offset <= view->buffer->size && view->size <= view->buffer->size - view->offset,
@@ -203,7 +206,7 @@ TriangleMesh read_mesh(const cgltf_data& data, const GltfJson& json) {
     const SceneMesh scene_mesh = json.scene_mesh();
     const std::span<const cgltf_mesh> meshes(data.meshes, data.meshes_count);
     require(scene_mesh.mesh_index < meshes.size(), "a mesh is missing");
-    const cgltf_mesh& mesh_part = meshes[scene_mesh.mesh_index];
+    const cgltf_mesh& mesh_part = meshes.subspan(scene_mesh.mesh_index, 1).front();
     require(mesh_part.primitives_count == 1, "the mesh holds more than one part; only one can be read so far");
     const cgltf_primitive& primitive = *mesh_part.primitives;
     TriangleMesh mesh;

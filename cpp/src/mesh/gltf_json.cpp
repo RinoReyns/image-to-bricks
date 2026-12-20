@@ -46,7 +46,7 @@ std::optional<std::array<double, Count>> read_numbers(const Json& object, const 
     require(found->is_array() && found->size() == Count, std::format("\"{}\" must hold {} numbers", key, Count));
     std::array<double, Count> numbers{};
     for (std::size_t index = 0; index < Count; ++index) {
-        const Json& number = (*found)[index];
+        const Json& number = found->at(index);
         require(number.is_number(), std::format("\"{}\" must hold numbers only", key));
         numbers.at(index) = number.get<double>();
     }
@@ -54,10 +54,12 @@ std::optional<std::array<double, Count>> read_numbers(const Json& object, const 
 }
 
 NodeTransform read_node_transform(const Json& node) {
-    return {.matrix = read_numbers<NODE_MATRIX_ELEMENT_COUNT>(node, "matrix"),
-            .translation = read_numbers<TRANSLATION_ELEMENTS>(node, "translation"),
-            .rotation = read_numbers<ROTATION_ELEMENTS>(node, "rotation"),
-            .scale = read_numbers<TRANSLATION_ELEMENTS>(node, "scale")};
+    return {
+        .matrix = read_numbers<NODE_MATRIX_ELEMENT_COUNT>(node, "matrix"),
+        .translation = read_numbers<TRANSLATION_ELEMENTS>(node, "translation"),
+        .rotation = read_numbers<ROTATION_ELEMENTS>(node, "rotation"),
+        .scale = read_numbers<TRANSLATION_ELEMENTS>(node, "scale"),
+    };
 }
 
 std::size_t read_index(const Json& value, std::size_t bound, const char* what) {
@@ -138,8 +140,10 @@ std::optional<SceneMesh> mesh_of_node(const Json& document, std::size_t node_ind
     if (named == node.end()) {
         return std::nullopt;
     }
-    return SceneMesh{.mesh_index = read_index(*named, list_of(document, "meshes").size(), "a mesh"),
-                     .transform = scene_matrix(path)};
+    return SceneMesh{
+        .mesh_index = read_index(*named, list_of(document, "meshes").size(), "a mesh"),
+        .transform = scene_matrix(path),
+    };
 }
 
 /// Queues the children of a node; each continues the path of its parent.

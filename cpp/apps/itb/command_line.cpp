@@ -7,6 +7,7 @@
 
 #include "itb/core/error.hpp"
 #include "itb/mesh/glb_loading.hpp"
+#include "itb/mesh/triangle_mesh.hpp"
 
 namespace itb::cli {
 namespace {

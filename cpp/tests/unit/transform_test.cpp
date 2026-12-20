@@ -32,24 +32,24 @@ TriangleMesh make_triangle() {
     return make_mesh({{0.0, 0.0, 0.0}, {1.0, 0.0, 0.0}, {0.0, 2.0, 0.0}}, {{0, 1, 2}});
 }
 
-Matrix4 scaling(double x, double y, double z) {
+Matrix4 scaling(const Point& factors) {
     Matrix4 matrix = identity_matrix();
-    matrix.at(0).at(0) = x;
-    matrix.at(1).at(1) = y;
-    matrix.at(2).at(2) = z;
+    matrix.at(0).at(0) = factors.at(0);
+    matrix.at(1).at(1) = factors.at(1);
+    matrix.at(2).at(2) = factors.at(2);
     return matrix;
 }
 
-Matrix4 translation(double x, double y, double z) {
+Matrix4 translation(const Point& offset) {
     Matrix4 matrix = identity_matrix();
-    matrix.at(0).at(3) = x;
-    matrix.at(1).at(3) = y;
-    matrix.at(2).at(3) = z;
+    matrix.at(0).at(3) = offset.at(0);
+    matrix.at(1).at(3) = offset.at(1);
+    matrix.at(2).at(3) = offset.at(2);
     return matrix;
 }
 
 TEST(Transform, MultiplyingByTheIdentityChangesNothing) {
-    const Matrix4 matrix = translation(1.5, -2.0, 0.25);
+    const Matrix4 matrix = translation({1.5, -2.0, 0.25});
     EXPECT_EQ(multiply(matrix, identity_matrix()), matrix);
     EXPECT_EQ(multiply(identity_matrix(), matrix), matrix);
 }
@@ -75,15 +75,18 @@ TEST(Transform, AVertexIsMovedWithFusedMultiplyAddToo) {
 }
 
 TEST(Transform, TheProductIsTheMatrixOfTheRightHandTransformFirst) {
-    const Matrix4 product = multiply(translation(10.0, 0.0, 0.0), scaling(2.0, 2.0, 2.0));
+    const Matrix4 product = multiply(translation({10.0, 0.0, 0.0}), scaling({2.0, 2.0, 2.0}));
     TriangleMesh mesh = make_triangle();
     apply_transform(mesh, product);
     EXPECT_EQ(mesh.vertices.at(1), (Point{12.0, 0.0, 0.0}));
 }
 
 TEST(Transform, AChainIsMultipliedFromTheRight) {
-    const std::array<Matrix4, 3> chain = {translation(0.1, 0.2, 0.3), scaling(0.7, 1.1, 1.3),
-                                          translation(0.01, 0.02, 0.03)};
+    const std::array<Matrix4, 3> chain = {
+        translation({0.1, 0.2, 0.3}),
+        scaling({0.7, 1.1, 1.3}),
+        translation({0.01, 0.02, 0.03}),
+    };
     EXPECT_EQ(multiply_chain(chain), multiply(chain.at(0), multiply(chain.at(1), chain.at(2))));
 }
 
@@ -93,33 +96,33 @@ TEST(Transform, AnEmptyChainIsTheIdentity) {
 
 TEST(Transform, ATranslationMovesTheVerticesAndKeepsTheWinding) {
     TriangleMesh mesh = make_triangle();
-    apply_transform(mesh, translation(5.0, 6.0, 7.0));
+    apply_transform(mesh, translation({5.0, 6.0, 7.0}));
     EXPECT_EQ(mesh.vertices.at(2), (Point{5.0, 8.0, 7.0}));
     EXPECT_EQ(mesh.triangles, (std::vector<Triangle>{{0, 1, 2}}));
 }
 
 TEST(Transform, AMirrorReversesTheCornersOfEveryTriangle) {
     TriangleMesh mesh = make_triangle();
-    apply_transform(mesh, scaling(-1.0, 1.0, 1.0));
+    apply_transform(mesh, scaling({-1.0, 1.0, 1.0}));
     EXPECT_EQ(mesh.vertices.at(1), (Point{-1.0, 0.0, 0.0}));
     EXPECT_EQ(mesh.triangles, (std::vector<Triangle>{{2, 1, 0}}));
 }
 
 TEST(Transform, TwoMirrorsKeepTheWinding) {
     TriangleMesh mesh = make_triangle();
-    apply_transform(mesh, scaling(-1.0, -1.0, 1.0));
+    apply_transform(mesh, scaling({-1.0, -1.0, 1.0}));
     EXPECT_EQ(mesh.triangles, (std::vector<Triangle>{{0, 1, 2}}));
 }
 
 TEST(Transform, AMatrixWithinTheToleranceOfTheIdentityChangesNothing) {
     TriangleMesh mesh = make_triangle();
-    apply_transform(mesh, translation(4e-9, 0.0, 0.0));
+    apply_transform(mesh, translation({4e-9, 0.0, 0.0}));
     EXPECT_EQ(mesh.vertices, make_triangle().vertices);
 }
 
 TEST(Transform, ASlightMirrorOfTheSizeOfTheToleranceStillMovesTheVertices) {
     TriangleMesh mesh = make_triangle();
-    apply_transform(mesh, scaling(-1.0, 1.0, 1.0));
+    apply_transform(mesh, scaling({-1.0, 1.0, 1.0}));
     EXPECT_NE(mesh.vertices, make_triangle().vertices);
 }
 
@@ -139,7 +142,7 @@ TEST(Transform, ASpreadBelowTheToleranceIsNotAChangeEvenIfOneEntryIsFarOff) {
 
 TEST(Transform, NotANumberInTheMatrixReachesTheVertices) {
     TriangleMesh mesh = make_triangle();
-    apply_transform(mesh, translation(std::nan(""), 0.0, 0.0));
+    apply_transform(mesh, translation({std::nan(""), 0.0, 0.0}));
     EXPECT_TRUE(std::isnan(mesh.vertices.at(0).at(0)));
 }
 
