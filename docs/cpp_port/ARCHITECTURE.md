@@ -569,9 +569,7 @@ The tools come from `requirements-dev.txt`. `requirements-dev.txt` is compiled o
 | cgltf | v1.15 (submodule) |
 | nlohmann/json | v3.12.0 (submodule, shallow; single header; `itb::core` writes and reads the model file with it, the tests read the fixtures with it) |
 | picosha2 | v1.0.1 (submodule; single header; target `itb::picosha2`, used by the parity tests only) |
-| clang-format (PyPI wheel) | 23.1.5 (`requirements-dev.in`) |
-| clang-tidy (PyPI wheel) | 23.1.6 (`requirements-dev.in`) |
-| gersemi | 0.29.2 (`requirements-dev.in`) |
+| clang-format, clang-tidy, gersemi (PyPI wheels) | the pins are in `requirements-dev.in` (compiled to `requirements-dev.txt`); this document does not repeat them |
 | gcovr, Doxygen | the Ubuntu 24.04 packages (CI only, not pinned here) |
 
 ## Versions checked on 2026-12-03, pinned by the step that adds them

@@ -565,8 +565,13 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   open (see Decisions 2026-12-06).
 - P2.5a merged (#47, `main` `04789c1`, CI green).
 - P2.5b merged (#48, `main` `7698991`, CI green 2026-12-19).
-- Gate P2 passed (2026-12-19); its PR (branch `cpp/gate-p2`): the gaussian metric fix, the CI parity report, the R3 hash
-  line, docs.
+- Gate P2 passed (2026-12-19); its PR #55 (branch `cpp/gate-p2`: the gaussian metric fix, the CI parity report, the R3
+  hash line, docs) is merged, CI green (2026-12-20).
+- Dependabot (2026-12-20): #51 (tqdm), #52 (clang-tidy 23.1.7) and #53 (gersemi 0.30.0) merged; #49 (json, an untagged
+  commit), #50 (mypy + ruff) and #54 (trimesh) closed, the last two for the planned "update all dependencies" step.
+- Docs rule (2026-12-20): docs name the file that holds a pin instead of repeating the version (CHECK_LESSONS.md,
+  "Docs"; ARCHITECTURE.md "Pinned versions").
+- New plan item CI1 (CI speed, Sonnet, any time after Gate P2; PLAN.md section 6): measure, then fix the biggest cost.
 - Next: P3.1 GLB loading (Sonnet), then P3.2 voxelising (Opus). Every step also updates the module diagram when it adds
   a module (PLAN 2.5 item 4).
 - For P4 (`denoise_voxel_colors`, if ever ported into the pipeline): float32 `np.hypot` of the uint8 Lab uses the

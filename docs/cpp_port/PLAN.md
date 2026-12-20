@@ -32,6 +32,7 @@ in the same commit as the step.
 | P2.5a | done | branch `cpp/p2-5a-lab-float` | Opus (Opus 5.5) | `itb::numeric` colour (`include/itb/numeric/colour/`, `src/numeric/colour/`, 4.3): `opencv_cube_root` / `opencv_power` (OpenCV's own softfloat `cbrt`, and `pow` with its `exp` / `log` and their tables, Apache-2.0), `opencv_srgb_to_linear` + `build_rgb_to_lab_table` (OpenCV's `applyGamma` and its 33^3 int16 Lab table), `OpenCvLabConverter::rgb_to_lab` (OpenCV's scalar `RGB2Lab_f` loop with fixed-point trilinear interpolation; the package passes images one pixel wide, so OpenCV never runs its SIMD loop); grep of `image_to_bricks`: three call sites (float RGB->Lab in `rgb_to_lab`, float Lab->RGB in `enhance_colors`, uint8 RGB->Lab in `denoise_voxel_colors`, reached only through the constant `USE_DENOISE = False`); E0 on every platform, no deviation; scope agreed with the user 2026-12-12 (all three paths, picosha2 now, half steps first as a full table, then 1 000 000 samples, split a / b, Windows `powf` script now); picosha2 v1.0.1 submodule (tests only for now); fixture reader reads float32; fixture `parity_data/colour/rgb_to_lab` (`colour_fixtures.py`, called by `make_stage_fixtures.py`, 99 KB in 3 files: sha256 of the 256^3 whole-colour table and of 1 000 000 half-step colours drawn with numpy `RandomState` (C++: `LegacyRandomState`; the full 511^3 table took 607 s in MSVC Debug, so samples, user 2026-12-12), 4096 seeded region means), parity `ColourFixture.*`: tables differing 0, sample sets differing 0, elements not bit-identical 0; planted defect (blue / red order of an XYZ row) fails the table and the half-step samples, not the region means; Python test `test_cpp_colour_fixtures.py` 5/5; cloud: linux-gcc / linux-clang (Release + Debug), clang-tidy 18.1.3 on the new files, linux-sanitize (GCC), linux-coverage 274/274 (raw gcov lines of the new files 97-100 %), source rules, ruff, mypy (only the known `palette_matching.py` stub error); colour tests 1.8 s Release, 17.6 s gcc Debug; PC: windows-msvc Release + Debug passed (first version); not run in the cloud: Windows, macOS, Android, iOS, gcovr, Doxygen, gersemi, vulture, clang-tidy 23 |
 | P2.5b | done | branch `cpp/p2-5b-lab-inverse-bytes` | Opus (Opus 5.5) | `OpenCvLabConverter::lab_to_rgb` (OpenCV's scalar `Lab2RGBfloat` loop; one pixel per row, the SIMD loop differs on 9 265 916 of the 2^24 boosted colours) with `build_linear_to_srgb_spline` (`applyInvGamma` with `opencv_power`, `splineBuild` in float: `opencv_spline`), `OpenCvByteLabConverter::rgb_to_lab` (OpenCV's `RGB2Lab_b`: `sRGBGammaTab_b`, `LabCbrtTab_b`, fixed-point coefficients, `CV_DESCALE` as `floor_div`), D65 and the matrices in `opencv_colour_constants.hpp`; scope agreed with the user 2026-12-13; E0 on every platform, no deviation (cv2's bits on all 2^24 colours of both paths before the tests); fixtures `colour/lab_to_rgb` (sha256 of the Lab of the 2^24 whole colours with a, b x float32(1.3), sha256 of 1 000 000 `RandomState` Lab colours incl. out of gamut and L outside 0 .. 100, 360 edge colours) and `colour/rgb_to_lab_bytes` (sha256 of all 2^24 colours); Python test checks that `enhance_colors` / `denoise_voxel_colors` call OpenCV with the tool's shape (`mock.patch.object`); planted defects (spline, matrix order, one cube-root entry, `L < 8`, call shape) each fail a test; cloud: linux-gcc / linux-clang (Release + Debug), linux-sanitize (GCC), linux-coverage 299/299, clang-tidy 18.1.3 on the changed files, source rules, ruff, mypy, vulture; colour tests 5 s Release, 55 s gcc Debug; not run in the cloud: Windows, macOS, Android, iOS, clang-tidy 23, gersemi, gcovr, Doxygen, `--check` |
 | Gate P2 | done | `main` `7698991`; branch `cpp/gate-p2` | Opus (Opus 5.5) | CI green on `main` (run 50527963528, read from the GitHub API): every P2 replica E0 against its fixtures on Windows x64, Linux x86_64 + arm64, macOS x86_64, the Android x86_64 emulator and the iOS x86_64 simulator, `gaussian_filter` <= 1e-12 (D1); macOS / Android arm64 and the iOS device are compiled only; 24 metrics (23 ok, 1 info) on linux-gcc; fixed in the gate PR (user's yes 2026-12-19): the gaussian metric skipped a NaN difference (`std::max`) and did not count a differing size (planted NaN: old code passed, new fails), CI writes the parity report of every test run into the job summary (it showed no metrics before: ctest prints failed tests only), the R3 test prints its C++ hash, docs (4.2.1 rows, ARCHITECTURE); moved to P8.2: a list of expected metrics, the stock loading note (copied by hand into the test); progress re-estimated (STATUS) |
+| CI1 | not started | | Sonnet | CI speed: measure the per-step times, then fix the biggest cost (section 6, "CI speed") |
 | M0.1 | not started | | Opus | Part B, tracked in MODEL_PLAN.md |
 
 Allowed states: `not started`, `in progress`, `done`, `blocked (see Notes)`. Model: the model that did the step
@@ -154,7 +155,7 @@ required model:
 
 | Model | Steps |
 |---|---|
-| **Sonnet** | P0.1-P0.7, P0 checks bite, P1.1-P1.4, P2.1, P2.2, P3.1, P3.3, P6 (except stability), P7.1-P7.3, P7.5, P8.1, P8.3, P9.1-P9.4, P10; MODEL_PLAN M3, M8 |
+| **Sonnet** | P0.1-P0.7, P0 checks bite, P1.1-P1.4, P2.1, P2.2, P3.1, P3.3, P6 (except stability), P7.1-P7.3, P7.5, P8.1, P8.3, P9.1-P9.4, P10, CI1; MODEL_PLAN M3, M8 |
 | **Opus** | P2.3-P2.5 (SciPy, random and OpenCV replicas), P3.2 (voxelising), P4.1-P4.3 (colours, k-means), P5 (all packing steps), P6 stability, P7.4 (PDF), P8.2 (full parity), every gate review (end of each phase), every entry in `DEVIATIONS.md`; MODEL_PLAN M0-M2, M4-M7, M9 |
 
 Rules:
@@ -693,6 +694,21 @@ inclusion tests), `build_order`, `owned_layers`.
   Android phone).
 - **Gate P9:** both test apps build in CI; instrumentation / XCTest green; the user has run one build on a real
   Android phone.
+
+### CI speed (CI1, any time after Gate P2, about 1 day)
+A full CI run sometimes takes about 20 minutes. Not part of any gate; it must not block P3.1.
+- **Measure first:** read the per-step times of the last few runs of every workflow from the GitHub REST API
+  (`actions/runs/<id>/jobs`, no login needed) and write the slowest jobs and steps into STATUS.md. Known so far (run
+  50527963528): test steps only (Windows Debug 3 min, iOS simulator 5 min 55 s, Android emulator 1 min 26 s); the
+  build steps are not measured yet.
+- **Then fix the biggest cost, one change at a time, and measure again.** Candidates, most likely first: a compiler
+  cache (ccache, sccache on Windows); caches for pip, the Android SDK / emulator image and the Xcode simulator
+  runtime; path filters so a docs-only or Python-only PR skips the Android, iOS and MSVC Debug jobs (the `cpp-passed`
+  job must still report); a `concurrency` group that cancels a superseded run; Debug and Release as parallel jobs.
+- **Needs the user's decision:** running the iOS simulator and the Android emulator only on `main` and on request
+  for PRs (faster, but later feedback). No change to what the five platforms test.
+- Workflow changes go to `notes/cpp_port/github/workflows/`; the user copies them to `.github/workflows/`.
+- **Done when:** the times before and after are in STATUS.md and `cpp-passed` still needs every job that tests.
 
 ### P10 Finish (2 days)
 - README section "C++ version" (build per platform with the presets, the `itb` command, the mobile test apps).
