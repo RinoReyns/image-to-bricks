@@ -364,7 +364,7 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - Docs: Status row P2.3d, PLAN 4.2.1 row (gaussian 1e-12, pairwise_sum stays 0), Gate P2 note, ARCHITECTURE (diagram
   box, Modules table, Numeric replicas table + fixture), REEL_LOG entry, DEVIATIONS.md D1.
 
-## P2.4 random replicas (2026-12-08 .. 12, Opus 5.5): done, merged (CI green 2026-12-12)
+## P2.4 random replicas (2026-12-08 .. 12, Opus 5.5): done, merged (#43, CI green 2026-12-12)
 - Branch `cpp/p2-4-random` (from `main` `93c3a04`). Three commits: feature, trailing comma, `std::ranges::upper_bound`
   (both clang-tidy 23, CHECK_LESSONS.md); vulture failed in pre-commit before the first commit (two unused attributes,
   fixed before committing).
@@ -460,7 +460,7 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   Android, iOS, clang-tidy 23, gersemi, gcovr, Doxygen. PC 2026-12-13: `make_stage_fixtures.py --check` with the
   pinned opencv-python 5.1.0.95 up to date (the hashes recorded with the cloud's OpenCV 5.0.0 hold).
 
-## P2.5b OpenCV Lab->RGB float and uint8 RGB->Lab (2026-12-13, Opus 5.5): done in the cloud, files on the PC, waiting for the user's PR
+## P2.5b OpenCV Lab->RGB float and uint8 RGB->Lab (2026-12-13, Opus 5.5): done, merged (#48, `main` `7698991`, 2026-12-19)
 - Branch `cpp/p2-5b-lab-inverse-bytes` (from `main` `04789c1`). Model rule PLAN 2.6: P2.5 is Opus; this session is Opus
   5.5. Scope agreed with the user 2026-12-13 (as proposed, short version).
 - Call sites: `enhance_colors`: `cv2.cvtColor(lab.reshape(-1, 1, 3).astype(float32), COLOR_LAB2RGB)` after
@@ -503,19 +503,72 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   on every new and changed file, clang-format 18, source rules, ruff, ruff format, mypy (only the known
   `palette_matching.py` stub error), vulture 2.16. Not run: Windows, macOS, Android, iOS, clang-tidy 23, gersemi, gcovr,
   Doxygen, `make_stage_fixtures.py --check` (no trimesh in the cloud), the full Python suite.
+- CI (2026-12-19, #48 and the push to `main`, run 50527963528): every job green, so also Windows, macOS, Android, iOS,
+  clang-tidy 23, gersemi, gcovr, Doxygen and `--check` with the pinned opencv-python 5.1.0.95 (the hashes recorded with
+  OpenCV 5.0.0 hold). Whole `ctest` runs in that run (unit + parity tests): windows-msvc Release 18 s, Debug 3 min 3 s
+  (the estimate was about 190 s for the colour tests alone); macos (x86_64) 8 s / 1 min 34 s; linux-gcc 5 s / 45 s;
+  linux-clang 6 s / 38 s, on arm64 7 s / 1 min 15 s; the Android emulator step (boot included) 1 min 26 s; the iOS simulator step 5 min 55 s (the slowest test run; job
+  limit 45 min).
+
+## Gate P2 review (2026-12-19, Opus 5.5): PASSED
+- `main` at `7698991` (P2.5b, #48); CI on `main` green (run 50527963528, read from the GitHub API: every job success,
+  `cpp-passed` success; the last job, ios-simulator, ended 19:22 UTC).
+- What CI runs (read from the workflows): both test programs (`itb_unit_tests`, `itb_parity_tests`) on Windows x64
+  (MSVC, Release + Debug), Linux x86_64 (gcc and clang Release + Debug, plus tidy, sanitize, coverage) and arm64 (clang
+  Release + Debug), macOS x86_64 (the x86_64 half of the universal build, Release + Debug), the Android x86_64 emulator
+  (API 28) and the iOS x86_64 simulator (Release). Compiled only: macOS arm64, Android arm64, iOS device. `--check` runs
+  on Linux only (`cpp_parity.yml`).
+- Every P2 replica E0 against its fixtures on all five platforms: options, stock, `pairwise_sum`, `label`, EDT indices,
+  the random replicas, `area ** 1.5` and the seven colour checks all have tolerance 0; `gaussian_filter` max abs error
+  <= 1e-12 (D1). Every metric line has a matching `EXPECT`, so a green run means every metric within its tolerance.
+  The integer helpers (`//`, `%`, unique, bincount, convolve, morphology, fill) are proven by unit tests only (PLAN 5.1,
+  the user's decision), which also run everywhere.
+- report.py on a linux-gcc run (cloud, after the fixes below): 24 metrics, 23 ok, 1 info (options 5, stock 3, numeric
+  5 of which gaussian has 2, random 4, colour 7); gaussian max abs error 7.1e-15, 83 elements not bit-identical (glibc).
+- Pins match the repo: submodules picosha2 v1.0.1 (`161cb3f`), googletest v1.18.0 (`063de7e`), json v3.12.0
+  (`55f9368`), cgltf v1.15 (`360db1a`); numpy 2.2.6, scipy 1.18.1, opencv-python 5.1.0.95 in `requirements.txt`. Every
+  header of `include/itb/numeric` is in the module table of ARCHITECTURE.md.
+- Findings, settled with the user (2026-12-19), fixed in the Gate P2 PR:
+  1. The gaussian metric missed a NaN: `std::max(largest, std::abs(e - a))` skips a NaN difference, so C++ output with
+     NaN passed the metric and the `EXPECT_LE` (shown by a planted NaN: old code passed, new code fails with `inf`). Now
+     a NaN difference counts as infinite, and a call with another number of elements makes the metric `inf` too (it
+     failed only a separate `EXPECT` before). Test code only; CHECK_LESSONS.md.
+  2. CI never showed the metrics: `ctest` prints the output of failed tests only, no workflow ran `report.py`, and the
+     Android / iOS logs carry timestamps that `report.py --log` does not read. Now every desktop test run and the
+     Android / iOS runs write the report into the job summary; a run without any metric line fails that step (user's
+     yes: in this PR, as P1.4 went into the Gate P1 PR).
+  3. Docs: PLAN 4.2.1 rows (options, stock, pairwise metric name, the seven colour metrics), Status row, ARCHITECTURE
+     (diagram: Linux arm64 and the gaussian exception; Platforms; test programs of Visual Studio in `Release/` /
+     `Debug/`; CI report steps), this file's P2.4 / P2.5b headers and State.
+  4. Reel R3: `ColourFixture.RgbToLabOfEveryWholeColourHasPythonsSha256` prints the C++ hash (`C++ sha256 of the
+     RGB->Lab table: 816e0c9b...`), the same text the Python one-liner of REEL_LOG.md prints (user's yes: test-only).
+- Moved to later steps (in PLAN.md): report.py does not know which metrics to expect (a filtered-out test that prints
+  nothing still gives "all ok"; the new CI step only catches "no metric at all"): a list of expected metrics with
+  P8.2. The stock loading note `PYTHON_NOTES_OF_STOCK_CSV` is copied from Python's output by hand, not recorded, so
+  `--check` does not see a changed text: covered by the P8 log comparison. Apple and Android arm64 never run the tests:
+  D1 (`std::exp` of Apple's libm and bionic on arm64) is unverified there until `macos-latest` returns (Gate P8) and a
+  real phone runs them (P9.4).
+- Progress (re-check promised after Gate P2): Part A about 23 % by planned effort (P0-P2, about 10 of about 44 days).
+  P0 and P1 took 4 calendar days for about 7 planned; P2 took 13 calendar days (work on about 6 of them) for 3-4
+  planned, because the exact numerics grew (P2.3 split in four, `gaussian_filter` added, P2.5 split in two, full-table
+  and edge tests). P4 (k-means), P5 (packing) and P7 (PDF) are of the same kind, so 4-6 weeks for Part A is no longer
+  realistic; a fairer guess is 2-3 more months at the current pace.
 
 ## State
 - P0.1-P0.7 merged; Gate P0 passed. Docs PR "Gate P0 follow-ups" = #28.
 - P1.1 (#30), P1.2 (#31), P1.3 (#34) merged, CI green. Gate P1 passed (2026-12-06). Gate P1 docs + P1.4 merged.
 - P2.1 merged (#36, `main` `424aab4`). P2.2 merged (#37, `main` `520df92`).
 - P2.3a (#38), P2.3b (#39), P2.3c (#40), module diagram docs (#41), P2.3d (#42, `main` `93c3a04`) merged, CI green.
-- P2.4 merged (CI green, 2026-12-12).
+- P2.4 merged (#43, CI green, 2026-12-12).
 - Docs change `docs/cpp_port/CHECK_LESSONS.md` + this STATUS.md + CLAUDE.md pointers merged (#44, `main` `6208eaa`).
 - Dependabot PRs #21, #23, #32, #33 closed (2026-12-06); `dependabot.yml` TODO and "update all dependencies" stay
   open (see Decisions 2026-12-06).
 - P2.5a merged (#47, `main` `04789c1`, CI green).
-- P2.5b written to the PC 2026-12-13 (branch `cpp/p2-5b-lab-inverse-bytes`), waiting for the user's commit / PR.
-- Next: Gate P2 (Opus). Every step also updates the module diagram when it adds a module (PLAN 2.5 item 4).
+- P2.5b merged (#48, `main` `7698991`, CI green 2026-12-19).
+- Gate P2 passed (2026-12-19); its PR (branch `cpp/gate-p2`): the gaussian metric fix, the CI parity report, the R3 hash
+  line, docs.
+- Next: P3.1 GLB loading (Sonnet), then P3.2 voxelising (Opus). Every step also updates the module diagram when it adds
+  a module (PLAN 2.5 item 4).
 - For P4 (`denoise_voxel_colors`, if ever ported into the pipeline): float32 `np.hypot` of the uint8 Lab uses the
   platform's `hypotf`; check all 256^2 integer pairs on the PC first.
 - For P4.2: run `notes/cpp_port/powf_check_windows.py` on the PC before deciding how `enhance_colors`' `** 0.85` is
@@ -536,8 +589,10 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - Cloud sessions: package installs refused (account network setting), dl.google.com refused, git clone from GitHub
   works (public repo, read-only via `add_repo`; clone with `GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1`, then
   `git submodule update --init --depth 1`), but the GitHub API of the repo (`gh api`) is not enabled unless `add_repo`
-  grants it: the agent cannot read PRs or CI logs, so the user pastes errors. `git ls-remote` / `git fetch` of `main`
-  works, so the agent can see whether a PR was merged. The cloud has no gcovr, doxygen, gersemi: coverage is counted
+  grants it: the agent cannot read PRs or CI logs, so the user pastes errors. WebFetch of the public REST API
+  (`api.github.com/repos/RinoReyns/image-to-bricks/actions/runs/<run>/jobs`) works without a login: job and step
+  results and times (Gate P2); job logs need a login. Since Gate P2 the parity report is in each job's summary.
+  `git ls-remote` / `git fetch` of `main` works, so the agent can see whether a PR was merged. The cloud has no gcovr, doxygen, gersemi: coverage is counted
   from raw gcov data (configure linux-coverage with `-DITB_GCOVR_EXECUTABLE=/bin/true`); vulture runs from a clone of its
   `v2.16` tag (`PYTHONPATH=<clone> python -m vulture`). linux-sanitize: configure with `-DCMAKE_CXX_COMPILER=g++` in the
   cloud. The cloud has no libc++ headers (clang builds use libstdc++). The cloud Python (3.13) has numpy (2.5.3, newer
