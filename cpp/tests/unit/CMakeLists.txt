@@ -1,12 +1,14 @@
 itb_add_test(
     itb_unit_tests
     SOURCES
+        cell_range_test.cpp
         centroid_test.cpp
         command_line_test.cpp
         consts_test.cpp
         convolve_test.cpp
         csv_reader_test.cpp
         distance_transform_test.cpp
+        downsample_test.cpp
         gaussian_filter_test.cpp
         glb_loading_test.cpp
         grid_test.cpp
@@ -26,6 +28,7 @@ itb_add_test(
         power_three_halves_test.cpp
         python_random_test.cpp
         random_double_test.cpp
+        reconnect_test.cpp
         rotation_matrix_test.cpp
         stock_test.cpp
         structure_test.cpp
@@ -34,5 +37,6 @@ itb_add_test(
         transform_test.cpp
         unique_test.cpp
         voxel_matrix_test.cpp
+        voxelize_test.cpp
     DEPENDS itb::cli itb::core itb::json itb::mesh itb::numeric
 )

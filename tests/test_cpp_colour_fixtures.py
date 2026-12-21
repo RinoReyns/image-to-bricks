@@ -173,3 +173,7 @@ def test_denoise_voxel_colors_converts_as_the_fixture_tool_does() -> None:
     with recorded_cvt_color_calls() as tool_calls:
         package_rgb_to_lab_bytes(np.zeros((5, 3), dtype=np.uint8))
     assert package_calls == tool_calls == [((1, 3), "uint8", cv2.COLOR_RGB2LAB)]
+
+
+if __name__ == "__main__":
+    support.run_tests(globals())

@@ -10,11 +10,11 @@ module, a test program or a platform updates this diagram and the table below (P
 ```mermaid
 flowchart TB
     python["Python package<br/>the reference"] --> tools["Parity tools<br/>recorder, report.py"]
-    tools --> fixtures["Parity fixtures<br/>stages, numeric, random, colour,<br/>mesh, voxels, golden models"]
+    tools --> fixtures["Parity fixtures<br/>stages, numeric, random, colour,<br/>mesh, voxels, voxel grids,<br/>golden models"]
     subgraph lib["C++ library itb (cpp/, C++20)"]
         direction LR
         core["core<br/>options, consts, grid<br/>model + model file<br/>stock CSV loading"]
-        mesh["mesh<br/>GLB loading (cgltf, json, stb PNG)<br/>node transforms, colours, texture<br/>centroid, rotate, scale<br/>subdivide, voxelise, fill"]
+        mesh["mesh<br/>GLB loading (cgltf, json, stb PNG)<br/>node transforms, colours, texture<br/>centroid, rotate, scale<br/>subdivide, voxelise, fill<br/>downsample, reconnect<br/>hollow, surface"]
         numeric["numeric<br/>floor division, pairwise sum<br/>unique, bincount, convolve<br/>label, dilate, erode, fill<br/>EDT indices, gaussian filter<br/>random: numpy RandomState,<br/>CPython Random, area ** 1.5<br/>colour: OpenCV Lab both ways,<br/>float and uint8"]
     end
     lib --> cli["itb command<br/>loads a GLB"]
@@ -35,8 +35,8 @@ flowchart TB
 
 | Module (target) | Folder | Python source | Contents |
 |---|---|---|---|
-| `itb::core` | `cpp/src/core`, `cpp/include/itb/core` | `consts.py`, `model.py` (part), `options.py`, `stock.py` (part) | units and the colour palette, `Grid3D<T>` (indexed [z, y, x]), `itb::Error`, `PlacedBrick` / `Accent` / `LegoModel` and their JSON text, the build options (`options.hpp`, header only), the CSV reader and the stock loader (`csv_reader`, `stock`, `ordered_counter.hpp`) |
-| `itb::mesh` | `cpp/src/mesh`, `cpp/include/itb/mesh` | `mesh/loading.py` (`load_mesh`), trimesh's glTF loader and `apply_transform`; trimesh's `voxelized(pitch).fill()` (called by `mesh/voxelize.py`) | `load_mesh` (`glb_loading.hpp`): the scene node's transform in float64, vertex colours, texture coordinates, base colour factor and PNG texture (`triangle_mesh.hpp`: `TriangleMesh`, `Material`, `TextureImage`); `compute_bounds`; `Matrix4`, `multiply`, `multiply_chain`, `apply_transform` (`transform.hpp`); `compute_centroid` (`centroid.hpp`), `rotation_matrix_about_point` (`rotation_matrix.hpp`), `rotate_mesh`, `scale_mesh` (`mesh_edits.hpp`); `NodeTransform`, `local_matrix`, `scene_matrix` (`node_transform.hpp`); `decode_png_texture` (`texture.hpp`); `subdivide_to_size` (`subdivide.hpp`: `TriangleSurface`, `SubdivisionLimits`); `voxelize_subdivide`, `fill_voxel_holes` (`voxel_matrix.hpp`: `VoxelMatrix`, axis order [x, y, z]); private: `gltf_json.hpp` (the numbers of the GLB's JSON in double) |
+| `itb::core` | `cpp/src/core`, `cpp/include/itb/core` | `consts.py`, `model.py` (part), `options.py`, `stock.py` (part) | units and the colour palette, `Grid3D<T>` (indexed [z, y, x]), `itb::Error`, `PlacedBrick` / `Accent` / `LegoModel` and their JSON text, the build options (`options.hpp`, header only), `clip_cell_range` (`cell_range.hpp`: Python slice bounds of a box range), the CSV reader and the stock loader (`csv_reader`, `stock`, `ordered_counter.hpp`) |
+| `itb::mesh` | `cpp/src/mesh`, `cpp/include/itb/mesh` | `mesh/loading.py` (`load_mesh`), trimesh's glTF loader and `apply_transform`; trimesh's `voxelized(pitch).fill()` (called by `mesh/voxelize.py`); `mesh/voxelize.py` | `load_mesh` (`glb_loading.hpp`): the scene node's transform in float64, vertex colours, texture coordinates, base colour factor and PNG texture (`triangle_mesh.hpp`: `TriangleMesh`, `Material`, `TextureImage`); `compute_bounds`; `Matrix4`, `multiply`, `multiply_chain`, `apply_transform` (`transform.hpp`); `compute_centroid` (`centroid.hpp`), `rotation_matrix_about_point` (`rotation_matrix.hpp`), `rotate_mesh`, `scale_mesh` (`mesh_edits.hpp`); `NodeTransform`, `local_matrix`, `scene_matrix` (`node_transform.hpp`); `decode_png_texture` (`texture.hpp`); `subdivide_to_size` (`subdivide.hpp`: `TriangleSurface`, `SubdivisionLimits`); `voxelize_subdivide`, `fill_voxel_holes` (`voxel_matrix.hpp`: `VoxelMatrix`, axis order [x, y, z]); `reconnect_pieces` (`reconnect.hpp`); `downsample_voxels` (`downsample.hpp`); `voxelize_mesh`, `hollow_to_shell`, `surface_mask` (`voxelize.hpp`: `VoxelizedMesh`); private: `gltf_json.hpp` (the numbers of the GLB's JSON in double), `cell_index.hpp` (cell indices and the matrix spanning them, shared by voxelising and downsampling) |
 | `itb::numeric` | `cpp/src/numeric`, `cpp/include/itb/numeric` | numpy / scipy as the package calls them | identical results: `floor_div` / `floor_mod`, `pairwise_sum`, `count_values` / `bincount`, `convolve`, `label`, `binary_dilation` / `binary_erosion` / `binary_fill_holes`, `distance_transform_edt_indices`, `gaussian_filter` (within 1e-12, DEVIATIONS.md D1; see "Numeric replicas"); in `random/`: `LegacyRandomState` (numpy `RandomState`), `PythonRandom` (CPython `random.Random`), `random_double_53bit`; `power_three_halves` (Python's `area ** 1.5`); in `colour/`: `OpenCvLabConverter` (OpenCV's `cvtColor` RGB->Lab and Lab->RGB of float pixels), `OpenCvByteLabConverter` (RGB->Lab of uint8 pixels), `opencv_cube_root` / `opencv_power` (OpenCV's own soft maths), `build_cubic_spline` / `interpolate_cubic_spline` (OpenCV's gamma spline), `opencv_srgb_to_linear` / `opencv_linear_to_srgb` and the table builders (OpenCV's Lab tables), the D65 constants (`opencv_colour_constants.hpp`) |
 | `itb::cli` | `cpp/apps/itb`, `cpp/include/itb/cli` | `cli.py` (part) | the code of the program `itb` |
 
@@ -121,6 +121,38 @@ deviation): only `+ - * /`, square roots and rounding half to even, so no platfo
   vertex that is not finite or too far out for an index, a triangle naming a missing vertex, a matrix too large for
   `std::size_t` are `itb::Error` (user's yes 2026-12-21).
 
+### What downsampling and hollowing copy from voxelize.py (P3.2b)
+
+`downsample_voxels`, `reconnect_pieces`, `voxelize_mesh`, `hollow_to_shell` and `surface_mask` reproduce
+`image_to_bricks/mesh/voxelize.py` (E0, no deviation): integer counts, float64 products and comparisons, rounding half
+to even.
+
+- **Coarse cells:** each filled fine cell (C order, numpy's `argwhere`) goes to `rint((origin + i * fine_pitch) /
+  pitch)`, each step its own float64 as in numpy; N = `round(pitch / fine_pitch)` (half to even); a count is compared
+  as float64 with `threshold * N^3` (`counts >= needed`).
+- **Early returns:** an empty fine matrix gives one empty cell at origin 0; no thin threshold, or a thin threshold at or
+  above the threshold without a box, gives the thick cells (written as Python compares, `!(thin >= threshold && no
+  box)`, so NaN does not return early).
+- **Thin rule:** a cell passes with `thin_threshold * N^3`, inside the box (in the coarse grid [z, y, x], each range
+  clipped by `clip_cell_range` as a Python slice) with `min(box_threshold, thin_threshold) * N^3` when the box has its
+  own threshold; a passing cell is kept only when no thick cell is among its 26 neighbours (`binary_dilation` with the
+  cube).
+- **Reconnect:** Python's `_reconnect` loop in [x, y, z]: pieces of the kept cells labelled each round (six face
+  neighbours, C order); in the first piece of the passing cells (by label) that holds two or more kept pieces, the
+  biggest one (the higher label on a tie, Python's `max((size, label))`) is searched breadth-first from all its cells in
+  C order, stepping only into that passing piece in `FACE_STEPS` order (+x, -x, +y, -y, +z, -z); the first kept cell of
+  another piece ends the search and the path is kept; at most `MAX_RECONNECT_ROUNDS` rounds.
+- **voxelize_mesh:** with supersample N > 1 voxelise and fill at `pitch / N`, downsample, pitch `(pitch, pitch,
+  pitch)`; otherwise voxelise and fill at the pitch, pitch from the matrix; then [x, y, z] -> [z, y, x]. The fine cell
+  count of Python's log line is returned (`VoxelizedMesh::fine_cell_count`); the CLI prints the lines (P8.1).
+- **hollow_to_shell:** `binary_erosion` with the (1, 3, 3) cross, `max(1, shell)` times, cells outside the grid empty;
+  a cell stays inside only when the layers above and below are filled; Python's `hollow=False` returns the grid, so
+  that case has no call.
+- **surface_mask:** a filled cell with an empty or missing face neighbour.
+- **Checks the Python code does not make:** a pitch or fine pitch that is not finite or not above 0, a ratio that
+  rounds to 0 fine cells per axis or is above 2^17 (N^3 must stay exact), and a cell too far out for an index are
+  `itb::Error` (user's yes 2026-12-21).
+
 ### stb_image
 
 stb has no release tags, so `cpp/third_party/stb` is pinned to one commit, the exception to the rule that submodules
@@ -184,6 +216,7 @@ No instructions are written.
 | `option_defaults.json` (in `parity_data`, next to the case folders) | the defaults of the build options (see "Build options"); written by `option_defaults.py` |
 | `numeric/<function>.json` (in `parity_data`, next to the case folders) | seeded random arrays and what numpy / scipy computed from them, for the exact copies only, in the stage-file form (`inputs_after` is empty); written by `numeric_fixtures.py` (see "Numeric replicas") |
 | `random/<replica>.json` (in `parity_data`, next to the case folders) | the first 10 000 draws of the random replicas and Python's `area ** 1.5`, in the stage-file form; written by `random_fixtures.py` (see "Numeric replicas", P2.4) |
+| `voxel_grids/<case>.json` (in `parity_data`, next to the case folders) | seeded grids and small meshes and what `voxelize.py` makes of them (`_reconnect`, `downsample_voxels`, `voxelize_mesh`, `voxels_to_lego_units`, `surface_mask`; the JSON's `function` names it), in the stage-file form; written by `voxel_grid_fixtures.py` (P3.2b) |
 | `colour/<conversion>.json` (in `parity_data`, next to the case folders) | the sha256 of full tables of the OpenCV colour conversions and seeded samples, in the stage-file form: `rgb_to_lab`, `lab_to_rgb`, `rgb_to_lab_bytes`; written by `colour_fixtures.py` (see "Numeric replicas", P2.5) |
 
 An array equal to an earlier one of the same case is stored once, under the earlier name. The JSON forms of dicts,

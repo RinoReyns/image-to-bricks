@@ -1,0 +1,71 @@
+{
+ "function": "image_to_bricks.mesh.voxelize.downsample_voxels",
+ "inputs": {
+  "fine": {
+   "array": "downsample_box_start_after_stop.in.fine.bin",
+   "dtype": "bool",
+   "shape": [
+    12,
+    10,
+    12
+   ]
+  },
+  "fine_origin": {
+   "array": "downsample_box_start_after_stop.in.fine_origin.bin",
+   "dtype": "float64",
+   "shape": [
+    3
+   ]
+  },
+  "fine_pitch": 4.0,
+  "pitch": 8.0,
+  "voxel": {
+   "supersample": 2,
+   "threshold": 0.5,
+   "thin_threshold": 0.25,
+   "box": [
+    {
+     "slice": [
+      5,
+      2,
+      null
+     ]
+    },
+    {
+     "slice": [
+      0,
+      5,
+      null
+     ]
+    },
+    {
+     "slice": [
+      0,
+      6,
+      null
+     ]
+    }
+   ],
+   "box_threshold": 0.125
+  }
+ },
+ "inputs_after": {},
+ "output": [
+  {
+   "array": "downsample_box_start_after_stop.out.0.bin",
+   "dtype": "bool",
+   "shape": [
+    6,
+    5,
+    6
+   ]
+  },
+  {
+   "array": "downsample_box_start_after_stop.out.1.bin",
+   "dtype": "float64",
+   "shape": [
+    3
+   ]
+  }
+ ]
+}

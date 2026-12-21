@@ -1,0 +1,33 @@
+{
+ "function": "image_to_bricks.mesh.voxelize._reconnect",
+ "inputs": {
+  "final": {
+   "array": "reconnect_seed_65.in.final.bin",
+   "dtype": "bool",
+   "shape": [
+    7,
+    6,
+    8
+   ]
+  },
+  "allowed": {
+   "array": "reconnect_seed_65.in.allowed.bin",
+   "dtype": "bool",
+   "shape": [
+    7,
+    6,
+    8
+   ]
+  }
+ },
+ "inputs_after": {},
+ "output": {
+  "array": "reconnect_seed_65.out.bin",
+  "dtype": "bool",
+  "shape": [
+   7,
+   6,
+   8
+  ]
+ }
+}

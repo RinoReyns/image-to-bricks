@@ -170,3 +170,20 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
   depend on it (counts, the triangles as corner positions turned to their smallest corner and sorted) and compare that.
 - **A limit compared with `>` needs a case exactly on it.** Planting `>=` for the edge length passed every case until
   one had an edge of exactly half the pitch (`edge_exactly_half_pitch`, pitch 8, side 4).
+
+## Downsampling (P3.2b)
+
+- **Choose cases with Python mutants first.** Swapping two search steps of `_reconnect` changed none of the first
+  seeded grids; a mutated copy of the Python function over 300 seeds found the grids that show it (seeds 55 and 65),
+  and the same for the size tie. Then plant the defect in C++ to confirm.
+- **Plant each threshold on its own.** One shared `count >= needed` comparison hides which threshold a case covers:
+  plant `>` per threshold (`std::nextafter` on one needed count) and make sure each fails a case.
+- **Some branches cannot be seen.** The path cell that is the reached target is already kept, and a thin threshold at
+  or above the threshold adds nothing: dropping either changes no grid. Say so instead of hunting for a case.
+- **A planted defect must compile.** A plant that leaves a function or parameter unused fails the `-Werror` build, and
+  the old test program then reports the previous plant: check the build result of every plant.
+- **A test file needs its runner line.** `tests/run_all.py` runs each file as a script, so a file of `test_*` functions
+  without `if __name__ == "__main__": support.run_tests(globals())` calls none and still "passes" (three `test_cpp_*`
+  files did, P3.1b to P3.2a). End every new test file with it and see its "N passed" line once.
+- **Hand-written trimesh meshes for fixtures:** `trimesh.util.concatenate` is typed as returning `Geometry` (mypy
+  fails); build the `Trimesh` from stacked vertices and offset faces with `process=False`.

@@ -36,6 +36,12 @@ namespace itb::parity {
 /// @throws itb::Error as read_build_options.
 [[nodiscard]] LayeredBaseOptions read_layered_base_options(const nlohmann::json& json);
 
+/// Reads the voxel options from the JSON form of a Python `VoxelOptions`.
+/// @param json the object, as a stage fixture holds it in "voxel".
+/// @return the options.
+/// @throws itb::Error as read_build_options.
+[[nodiscard]] VoxelOptions read_voxel_options(const nlohmann::json& json);
+
 /// Counts the values in which two JSON values differ: every key that only one object has, every list place that only
 /// one list has, and every pair of different numbers, strings, booleans or nulls. Numbers compare by value, so 15 and
 /// 15.0 are equal.

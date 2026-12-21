@@ -1,15 +1,19 @@
 itb_add_module(
     mesh
     SOURCES
+        cell_index.cpp
         centroid.cpp
+        downsample.cpp
         glb_loading.cpp
         gltf_json.cpp
         mesh_edits.cpp
         node_transform.cpp
+        reconnect.cpp
         rotation_matrix.cpp
         subdivide.cpp
         texture.cpp
         transform.cpp
         voxel_matrix.cpp
+        voxelize.cpp
 )
 target_link_libraries(itb_mesh PRIVATE itb::cgltf itb::json itb::numeric itb::stb)

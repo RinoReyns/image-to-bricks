@@ -13,6 +13,7 @@
 #include <filesystem>
 #include <nlohmann/json.hpp>
 #include <span>
+#include <string>
 #include <string_view>
 #include <utility>
 #include <vector>
@@ -79,6 +80,9 @@ public:
 
     /// What the call returned.
     [[nodiscard]] const nlohmann::json& output() const;
+
+    /// The recorded function, such as "image_to_bricks.mesh.voxelize.surface_mask".
+    [[nodiscard]] std::string function() const;
 
     /// The array that entry names, with any number of dimensions.
     template <FixtureElement T>
