@@ -708,6 +708,8 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   commit), #50 (mypy + ruff) and #54 (trimesh) closed, the last two for the planned "update all dependencies" step.
 - Docs rule (2026-12-20): docs name the file that holds a pin instead of repeating the version (CHECK_LESSONS.md,
   "Docs"; ARCHITECTURE.md "Pinned versions").
+- New plan item FX1 (user, 2026-12-21: too many test vector files; Sonnet, after Gate P3, before P4; PLAN.md section 6,
+  "Fixture packing"): pack `parity_data` (937 files, 9.7 MB) into far fewer files for all phases and keep every case.
 - New plan item CI1 (CI speed, Sonnet, any time after Gate P2; PLAN.md section 6): measure, then fix the biggest cost.
 - P3.1a merged (#57, `main` `b0056c7`, C++ CI run 50672731147, green, 2026-12-20).
 - P3.1b merged (#58, `main` `3f41a8f`, C++ CI run 50678112166, green, 2026-12-20); DEVIATIONS.md D2 and the PLAN 4.2.1
@@ -717,8 +719,8 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   `main` `e0a81d2`, C++ CI run 50892599722, green, 2026-12-21).
 - P3.3 (`thicken_thin`, `widen_joints`, `thicken_sheets`, `add_prop`, `drop_cells_in_boxes`, `ground_overhangs`) built in
   the cloud (2026-12-21), waiting for the user's runs; `fix_gaps_and_pinholes` moved to P4.3.
-- Next: Gate P3 (Opus), after P3.3 is merged. Every step also updates the module diagram when it adds a module (PLAN 2.5
-  item 4).
+- Next: Gate P3 (Opus), after P3.3 is merged, then FX1 (Sonnet), then P4. Every step also
+  updates the module diagram when it adds a module (PLAN 2.5 item 4).
 - For P4 (`denoise_voxel_colors`, if ever ported into the pipeline): float32 `np.hypot` of the uint8 Lab uses the
   platform's `hypotf`; check all 256^2 integer pairs on the PC first.
 - For P4.2: run `notes/cpp_port/powf_check_windows.py` on the PC before deciding how `enhance_colors`' `** 0.85` is

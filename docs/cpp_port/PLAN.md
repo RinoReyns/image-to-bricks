@@ -38,6 +38,7 @@ in the same commit as the step.
 | P3.2b | done | #61, `main` `e0a81d2`, C++ CI run 50892599722; branch `cpp/p3-2b-voxelize-downsample` | Opus (Opus 5.5) | `itb::mesh::reconnect_pieces` (`reconnect.hpp`: `_reconnect`, `_join_two_pieces`, `_path_to_target` on trimesh's [x, y, z]: pieces labelled in C order, the first allowed piece with two or more kept pieces, the biggest piece (higher label on a tie) searched breadth-first from all its cells in `FACE_STEPS` order, `MAX_RECONNECT_ROUNDS`), `downsample_voxels` (`downsample.hpp`: coarse index `rint((origin + i * fine_pitch) / pitch)`, counts compared as float64 with `t * N^3`, the early returns, the thin rule with the cube dilation, the box with `min(box_threshold, thin_threshold)`), `voxelize_mesh`, `hollow_to_shell` (Python `voxels_to_lego_units` with `hollow=True`), `surface_mask` (`voxelize.hpp`: `VoxelizedMesh` with the fine cell count), core `clip_cell_range` (`cell_range.hpp`: Python slice bounds of `--voxel-box`), private `cell_index.hpp` shared with `voxel_matrix.cpp` (refactor only); checks for invalid inputs (pitch, ratio rounding to 0 or above 2^17, a cell too far out; user's yes 2026-12-21, no DEVIATIONS entry); one PR (user 2026-12-21); no deviation (E0); golden: `downsample_voxels.json`, `voxelize_mesh.json`, `voxels_to_lego_units.json`, `surface_mask.json` of robot, frog, bear; synthetic `parity_data/voxel_grids/` (`voxel_grid_fixtures.py`, 52 cases, about 80 KB): seeded reconnect grids, counts exactly on each threshold, every early return and box bound, half-cell ties, a decimal pitch, an empty grid, `voxelize_mesh` with supersample 1 and 3, shells -1 to 3, surfaces; parity `VoxelGridFixture.*` 99 metrics, all 0; shared parity helpers `grid_checks.hpp`, `Fixture::function`, `read_voxel_options`; planted defects caught (STATUS.md, P3.2b); cloud: unit 358 + parity 81 (gcc and clang Release, gcc Debug), linux-sanitize (gcc) the new tests, clang-tidy and clang-format of `requirements-dev.in` on a clang database, source rules, ruff, mypy, vulture, `test_cpp_voxel_grid_fixtures.py` 9/9 with the libraries of `requirements.in`; not run: MSVC, macOS, Android, iOS, the recording on the PC |
 | P3.3 | built in the cloud, waiting for the user's runs | branch `cpp/p3-3-shape-edits` | Opus (Opus 5.6) | user's override of 2.6 (2026-12-21, "yes, go on opus"; the table asks for Sonnet); `itb::mesh`: `thicken_thin`, `widen_joints`, `thicken_sheets` (`thin_parts.hpp`), `add_prop` (`prop.hpp`), `drop_cells_in_boxes` (`drop_cells.hpp`), `ground_overhangs` with the list of its fills (`ground_overhangs.hpp`), private `filled_cells.hpp`; the layer range of `thicken_thin` / `widen_joints` is compared as plain numbers, every other box range is a Python slice (`clip_cell_range`); `fix_gaps_and_pinholes` moved to P4.3 and the printed lines with `format_box` to P8.1 (user's yes 2026-12-21); a post more than twice as wide as the grid is an `itb::Error` (Python: IndexError; user's yes); E0, no deviation; fixture `parity_data/shape_edits/` (`shape_edit_fixtures.py`: 77 cases, 171 files, 113 KB), parity `ShapeEditFixture.*` 116 metrics, all 0, incl. `ground_overhangs` of the golden robot; planted defects caught (STATUS.md, P3.3); one PR (user: no split), 381 lines of library code without comments; cloud: unit 383 + parity 83 (gcc and clang Release), linux-sanitize (gcc) the new tests, clang-tidy and clang-format of `requirements-dev.in` on a clang database, source rules, gersemi, ruff, mypy, vulture, `test_cpp_shape_edit_fixtures.py` 8/8 with the libraries of `requirements.in`; not run: MSVC, macOS, Android, iOS, the recording on the PC |
 | CI1 | not started | | Sonnet | CI speed: measure the per-step times, then fix the biggest cost (section 6, "CI speed") |
+| FX1 | not started | | Sonnet | fixture packing: the arrays and cases of `parity_data` in far fewer files, every case kept (section 6, "Fixture packing"); after Gate P3, before P4 |
 | M0.1 | not started | | Opus | Part B, tracked in MODEL_PLAN.md |
 
 Allowed states: `not started`, `in progress`, `done`, `blocked (see Notes)`. Model: the model that did the step
@@ -160,7 +161,7 @@ required model:
 
 | Model | Steps |
 |---|---|
-| **Sonnet** | P0.1-P0.7, P0 checks bite, P1.1-P1.4, P2.1, P2.2, P3.1, P3.3, P6 (except stability), P7.1-P7.3, P7.5, P8.1, P8.3, P9.1-P9.4, P10, CI1; MODEL_PLAN M3, M8 |
+| **Sonnet** | P0.1-P0.7, P0 checks bite, P1.1-P1.4, P2.1, P2.2, P3.1, P3.3, P6 (except stability), P7.1-P7.3, P7.5, P8.1, P8.3, P9.1-P9.4, P10, CI1, FX1; MODEL_PLAN M3, M8 |
 | **Opus** | P2.3-P2.5 (SciPy, random and OpenCV replicas), P3.2 (voxelising), P4.1-P4.3 (colours, k-means), P5 (all packing steps), P6 stability, P7.4 (PDF), P8.2 (full parity), every gate review (end of each phase), every entry in `DEVIATIONS.md`; MODEL_PLAN M0-M2, M4-M7, M9 |
 
 Rules:
@@ -712,6 +713,21 @@ inclusion tests), `build_order`, `owned_layers`.
   Android phone).
 - **Gate P9:** both test apps build in CI; instrumentation / XCTest green; the user has run one build on a real
   Android phone.
+
+### Fixture packing (FX1, after Gate P3, before P4)
+`cpp/tests/parity_data` holds 937 files (9.7 MB) after P3.3, because every case has its own JSON file and every array its
+own `.bin` file: `numeric` 237, `voxel_grids` 195, `shape_edits` 171, `voxels` 105, robot + frog + bear 103, the others
+126. The three golden cases are about 70 % of the bytes, so this step is about the number of files, not the size.
+- **Pack, do not drop:** far fewer files for all phases, for example one file per ported function that holds all its
+  cases and arrays. Every case, value and tolerance stays (user, 2026-12-21).
+- **Propose the format first** and wait for the user's yes. It must keep: at most 1 MiB per file (the pre-commit limit),
+  `make_stage_fixtures.py --check` with the tolerances of D1 and D2 (`fixture_compare.py` finds them by file name
+  today), a failure message that names the case, and the copy to the Android device. The GLB files that a loader test
+  reads stay files.
+- A refactor only: no library code, no new case, no changed value. The later phases (P4 on) write the new format.
+- **Done when:** the number of cases and of metric lines per test is the same before and after, every value is the same
+  as before the packing, a planted defect per test program still fails, and the file counts before and after are in
+  STATUS.md.
 
 ### CI speed (CI1, any time after Gate P2, about 1 day)
 A full CI run sometimes takes about 20 minutes. Not part of any gate; it must not block P3.1.
