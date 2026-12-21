@@ -162,3 +162,11 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
   (checked for n up to 100 000); a sequential denominator is off by about 1e-14.
 - **Windows and Linux libm differ.** The UCRT and glibc `sin` / `cos` differ in the last bit for about 1775 of 27 921
   angles (multiples of 90 degrees agree). Record trig fixtures on the PC and keep a tolerance (D2) for the others.
+
+## Voxelising (P3.2a)
+
+- **Compare a canonical form when the reference numbers things by hash.** trimesh numbers the midpoints of
+  `subdivide_to_size` in the order of numpy's row hashes; a port cannot and need not copy that. Record what does not
+  depend on it (counts, the triangles as corner positions turned to their smallest corner and sorted) and compare that.
+- **A limit compared with `>` needs a case exactly on it.** Planting `>=` for the edge length passed every case until
+  one had an edge of exactly half the pitch (`edge_exactly_half_pitch`, pitch 8, side 4).

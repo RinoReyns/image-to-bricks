@@ -599,6 +599,32 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - User actions: the commands in the final message (record fixtures, `--check`, build and test, `report.py`, pre-commit,
   PR).
 
+## P3.2a voxelising the surface (2026-12-21, Opus 5.5): built in the cloud, waiting for the user's runs
+- Model rule PLAN 2.6: P3.2 is Opus; this session is Opus 5.5. Scope agreed with the user (2026-12-21, "go" on the
+  proposal): P3.2 split in P3.2a (trimesh's `voxelized(pitch).fill()`) and P3.2b (`downsample_voxels` with the thin
+  rule, box and reconnect, `voxelize_mesh`, `voxels_to_lego_units`, `surface_mask`); `VoxelMatrix` keeps trimesh's
+  [x, y, z] order; a core helper `clip_cell_range` for `--voxel-box` comes with P3.2b; checks for invalid inputs; the
+  library prints no log lines (the CLI prints them in P8.1).
+- What was built: see the PLAN.md Status row and ARCHITECTURE.md ("What the voxeliser copies from trimesh").
+- Findings: trimesh 5.2.2's `subdivide_to_size` is the shared-midpoint version (templates for 1, 2, 3 cut sides; the
+  2-cut diagonal with `<=`; `ValueError` after 10 rounds). The order of its distinct edges follows numpy's row hashes;
+  it changes only the numbers of the midpoints, so C++ sorts the edges and the parity test compares canonical triangles.
+  Nothing calls a platform library: E0 everywhere, no deviation. The trimesh of `requirements.in` with numpy 2.2.6 in
+  the cloud (Linux) gives exactly the fine matrices recorded on the PC for robot, frog and bear.
+- Evidence (cloud, gcc `-Werror`): golden fine matrices and origins of robot, frog, bear and all 18 `voxels/` cases
+  identical (88 metric lines, all 0); unit 333 + parity 76 passed; linux-sanitize (gcc) unit 333 + `VoxelFixture` 3/3;
+  clang-tidy and clang-format of `requirements-dev.in` clean on every changed C++ file (clang compile database);
+  source rules; ruff, ruff format, vulture clean; mypy: no finding in the new files; `test_cpp_voxel_fixtures.py` 6/6.
+- Planted defects, each fails the parity test: `<` for the diagonal tie, `std::round` for `std::nearbyint`, the one-cut
+  winding, fill with the cube structure, and `>=` for the edge limit; the last passed every case until the case
+  `edge_exactly_half_pitch` was added (CHECK_LESSONS.md).
+- Fixture cases chosen with trimesh first: a sliver needs 10 rounds with a 1000 mm side and 11 with 1300 mm (the
+  diagonals of two-cut triangles take one more round than the long side alone).
+- Not verified: MSVC, macOS, Android, iOS, the recording on the PC (`parity_data/voxels/` is the cloud's recording with
+  the pinned numpy, scipy and trimesh; `--check` on the PC must find it current).
+- User actions: the commands in the final message (record fixtures, `--check`, build and test, `report.py`, pre-commit,
+  PR).
+
 ## State
 - P0.1-P0.7 merged; Gate P0 passed. Docs PR "Gate P0 follow-ups" = #28.
 - P1.1 (#30), P1.2 (#31), P1.3 (#34) merged, CI green. Gate P1 passed (2026-12-06). Gate P1 docs + P1.4 merged.
@@ -620,8 +646,9 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - P3.1a merged (#57, `main` `b0056c7`, C++ CI run 50672731147, green, 2026-12-20).
 - P3.1b merged (#58, `main` `3f41a8f`, C++ CI run 50678112166, green, 2026-12-20); DEVIATIONS.md D2 and the PLAN 4.2.1
   P3 mesh row written 2026-12-21 (docs PR, Opus).
-- Next: P3.2 voxelising (Opus). Every step also updates the module diagram when it adds
-  a module (PLAN 2.5 item 4).
+- P3.2 split (user 2026-12-21): P3.2a (trimesh's voxelising and fill) built in the cloud (2026-12-21), waiting for the
+  user's runs; P3.2b (downsampling, `voxelize_mesh`, hollow, surface) not started.
+- Next: P3.2b (Opus). Every step also updates the module diagram when it adds a module (PLAN 2.5 item 4).
 - For P4 (`denoise_voxel_colors`, if ever ported into the pipeline): float32 `np.hypot` of the uint8 Lab uses the
   platform's `hypotf`; check all 256^2 integer pairs on the PC first.
 - For P4.2: run `notes/cpp_port/powf_check_windows.py` on the PC before deciding how `enhance_colors`' `** 0.85` is
@@ -629,6 +656,10 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - For P3.2: the mesh is rotated and scaled by `itb::mesh::rotate_mesh` / `scale_mesh` (P3.1b); D2 sets its tolerance.
 - For P5: `choices` must be called for every uncovered cell of a random draw, also with a single option (one `random()`
   each); the weights come from `power_three_halves`.
+- Cloud sanitizers (2026-12-21): the cloud's clang has no ASan runtime, and with g++ 13 the P3.1b test
+  `rotation_matrix_test.cpp` trips `-Warray-bounds` / `-Wstringop-overread` false positives under ASan; for a local
+  run only, configure linux-sanitize with `-DCMAKE_CXX_COMPILER=g++ "-DCMAKE_CXX_FLAGS=-Wno-array-bounds
+  -Wno-stringop-overread"` (CI's clang job is not affected).
 - Small later cleanup: both device test runners have their own `run_command_in_console` (a shared helper would be a
   refactor-only change). `read_file_bytes` and the JSON file reader exist twice in `tests/parity` (model and options
   tests): a shared helper would also be refactor-only. `convolve.cpp` has its own `is_inside` / offset code that

@@ -17,6 +17,7 @@ itb_add_test(
         random_fixture_test.cpp
         stock_fixture_test.cpp
         stock_json.cpp
+        voxel_fixture_test.cpp
     DEPENDS itb::core itb::json itb::mesh itb::numeric itb::picosha2
 )
 target_include_directories(itb_parity_tests PRIVATE "${PROJECT_SOURCE_DIR}/tests")

@@ -29,8 +29,10 @@ itb_add_test(
         rotation_matrix_test.cpp
         stock_test.cpp
         structure_test.cpp
+        subdivide_test.cpp
         texture_test.cpp
         transform_test.cpp
         unique_test.cpp
+        voxel_matrix_test.cpp
     DEPENDS itb::cli itb::core itb::json itb::mesh itb::numeric
 )
