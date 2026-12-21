@@ -1,0 +1,54 @@
+{
+ "function": "image_to_bricks.mesh.drop_cells.drop_cells_in_boxes",
+ "inputs": {
+  "grid": {
+   "array": "drop_cells_no_box.in.grid.bin",
+   "dtype": "bool",
+   "shape": [
+    6,
+    7,
+    8
+   ]
+  },
+  "boxes": [
+   [
+    {
+     "slice": [
+      4,
+      2,
+      null
+     ]
+    },
+    {
+     "slice": [
+      0,
+      7,
+      null
+     ]
+    },
+    {
+     "slice": [
+      0,
+      8,
+      null
+     ]
+    }
+   ]
+  ]
+ },
+ "inputs_after": {},
+ "output": [
+  {
+   "array": "drop_cells_no_box.in.grid.bin",
+   "dtype": "bool",
+   "shape": [
+    6,
+    7,
+    8
+   ]
+  },
+  [
+   []
+  ]
+ ]
+}

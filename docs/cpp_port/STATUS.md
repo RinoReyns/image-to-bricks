@@ -625,7 +625,7 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - User actions: the commands in the final message (record fixtures, `--check`, build and test, `report.py`, pre-commit,
   PR).
 
-## P3.2b voxelising, part 2 (2026-12-21, Opus 5.5): built in the cloud, waiting for the user's runs
+## P3.2b voxelising, part 2 (2026-12-21, Opus 5.5): done, merged (#61, `main` `e0a81d2`, C++ CI run 50892599722)
 - Model rule PLAN 2.6: P3.2 is Opus; this session is Opus 5.5. P3.2a's CI run 50876844808 read from the GitHub API
   first: success. Scope agreed with the user (2026-12-21): all of P3.2b in one PR (about 2 200 changed lines, user's
   choice over a split in three), synthetic cases in the new folder `parity_data/voxel_grids/`, the library returns only
@@ -659,6 +659,38 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - User actions: the commands in the final message (record fixtures, `--check`, build and test, `report.py`, pre-commit,
   PR).
 
+## P3.3 shape edits (2026-12-21, Opus 5.6): built in the cloud, waiting for the user's runs
+- Model rule PLAN 2.6: P3.3 is Sonnet; the session ran Opus 5.6, stopped and asked; the user's override for this step
+  (2026-12-21): "yes, go on opus". Scope agreed with the user (2026-12-21): `fix_gaps_and_pinholes` moves to P4.3 (it
+  calls `open_gaps`, `fill_pinholes`, `join_corners` and `fill_from_nearest`, which are not ported yet); the printed
+  lines and `format_box` come with P8.1; an oversized post is refused without a DEVIATIONS entry (Python crashes there);
+  one PR, no split.
+- What was built: see the PLAN.md Status row and ARCHITECTURE.md ("What the shape edits copy from Python").
+- Findings: `thicken_thin` and `widen_joints` compare the layer range of their box as plain numbers (`-2:5` starts at
+  layer 0, `0:-1` is empty), while their rows and columns and every other box are Python slices. The golden builds reach
+  only `ground_overhangs`: on the robot the other fixes of `fix_gaps_and_pinholes` change no cell, so its recorded grid
+  is `ground_overhangs(grid, 2, 3)` alone (63 cells). The only floats are the distances of `add_prop` (exact IEEE
+  arithmetic, the same steps as numpy). E0 everywhere, no deviation.
+- Branches no test can see: the order of the four side neighbours, the `inside_box` test of the joint cell (the part is
+  inside already), the order of the parts of a layer (each reads and fills only its own cells), measuring gaps and
+  columns in the original or the filled grid, `0 < gap`, and the upper bound test of `add_prop`.
+- Evidence (cloud, gcc and clang `-Werror`, Release): all 77 `shape_edits/` cases and the golden robot identical (116
+  metric lines, all 0); unit 383 + parity 83 passed; linux-sanitize (gcc) the new unit and parity tests passed;
+  clang-tidy and clang-format of `requirements-dev.in` clean on every changed C++ file (clang compile database); source
+  rules, gersemi, ruff, ruff format, mypy, vulture clean; every `test_cpp_*.py` passed (`test_cpp_shape_edit_fixtures.py`
+  8/8) with the libraries of `requirements.in`.
+- Planted defects, 25, each fails a parity test: a negative layer start and stop read as slices, the part limit with
+  `>=` and one higher, joints of two studs, the lowest layer pair skipped, parts joined at corners, a missing side
+  neighbour, the wrong sheet direction and sheet test, only parts on top, the post not moved inside the grid, another
+  distance, hanging cells of every layer, no stop at filled cells, the mean by a reciprocal, dropped cells put back or
+  listed twice, the gap and column limits each on its own and one higher, the wrong column for a fill, box bounds off by
+  one at either end, rows clipped with the columns' range. Cases were chosen with Python mutants first (post grids 71 and
+  280 hold ties that only rounding breaks).
+- Not verified: MSVC, macOS, Android, iOS, the recording on the PC (the numbers above come from a recording in the cloud
+  with the pinned numpy, scipy and trimesh; the committed `parity_data/shape_edits/` is recorded on the PC).
+- User actions: the commands in the final message (record fixtures, `--check`, build and test, `report.py`, pre-commit,
+  PR).
+
 ## State
 - P0.1-P0.7 merged; Gate P0 passed. Docs PR "Gate P0 follow-ups" = #28.
 - P1.1 (#30), P1.2 (#31), P1.3 (#34) merged, CI green. Gate P1 passed (2026-12-06). Gate P1 docs + P1.4 merged.
@@ -681,10 +713,12 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - P3.1b merged (#58, `main` `3f41a8f`, C++ CI run 50678112166, green, 2026-12-20); DEVIATIONS.md D2 and the PLAN 4.2.1
   P3 mesh row written 2026-12-21 (docs PR, Opus).
 - P3.2 split (user 2026-12-21): P3.2a (trimesh's voxelising and fill) merged (#60, `main` `5e9e3c5`, C++ CI run
-  50876844808, green, 2026-12-21); P3.2b (reconnect, downsampling, `voxelize_mesh`, hollow, surface) built in the cloud
-  (2026-12-21), waiting for the user's runs.
-- Next: P3.3 (`shape_edits`, `drop_cells`, `ground_overhangs`; Sonnet), then Gate P3 (Opus). Every step also updates
-  the module diagram when it adds a module (PLAN 2.5 item 4).
+  50876844808, green, 2026-12-21); P3.2b (reconnect, downsampling, `voxelize_mesh`, hollow, surface) merged (#61,
+  `main` `e0a81d2`, C++ CI run 50892599722, green, 2026-12-21).
+- P3.3 (`thicken_thin`, `widen_joints`, `thicken_sheets`, `add_prop`, `drop_cells_in_boxes`, `ground_overhangs`) built in
+  the cloud (2026-12-21), waiting for the user's runs; `fix_gaps_and_pinholes` moved to P4.3.
+- Next: Gate P3 (Opus), after P3.3 is merged. Every step also updates the module diagram when it adds a module (PLAN 2.5
+  item 4).
 - For P4 (`denoise_voxel_colors`, if ever ported into the pipeline): float32 `np.hypot` of the uint8 Lab uses the
   platform's `hypotf`; check all 256^2 integer pairs on the PC first.
 - For P4.2: run `notes/cpp_port/powf_check_windows.py` on the PC before deciding how `enhance_colors`' `** 0.85` is
@@ -696,6 +730,7 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   `rotation_matrix_test.cpp` trips `-Warray-bounds` / `-Wstringop-overread` false positives under ASan; for a local
   run only, configure linux-sanitize with `-DCMAKE_CXX_COMPILER=g++ "-DCMAKE_CXX_FLAGS=-Wno-array-bounds
   -Wno-stringop-overread"` (CI's clang job is not affected).
+- Small later cleanup: `voxelize.cpp` has its own `is_filled`, which `filled_cells.hpp` (P3.3) now covers: refactor-only.
 - Small later cleanup: both device test runners have their own `run_command_in_console` (a shared helper would be a
   refactor-only change). `read_file_bytes` and the JSON file reader exist twice in `tests/parity` (model and options
   tests): a shared helper would also be refactor-only. `convolve.cpp` has its own `is_inside` / offset code that

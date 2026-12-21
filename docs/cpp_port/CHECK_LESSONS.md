@@ -187,3 +187,15 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
   files did, P3.1b to P3.2a). End every new test file with it and see its "N passed" line once.
 - **Hand-written trimesh meshes for fixtures:** `trimesh.util.concatenate` is typed as returning `Geometry` (mypy
   fails); build the `Trimesh` from stacked vertices and offset faces with `process=False`.
+
+## Shape edits (P3.3)
+
+- **A box is not always a Python slice.** `thicken_thin` and `widen_joints` compare `box[0].start <= z < box[0].stop`, so
+  a negative layer means something else than in `grid[box]`. Read how each axis of a box is used before calling
+  `clip_cell_range`, and give negative bounds a case per function.
+- **A golden stage can cover one function of several.** `fix_gaps_and_pinholes` runs four fixes; on the robot three of
+  them change nothing. Compute that with Python first, then compare the stage with the one ported function.
+- **Three nested loops with an `if` are too deep** (`readability-function-size`, nesting 3): loop over the offsets of the
+  grid with `unravel_index`, or move the inner loop into a helper that returns the cells.
+- **Float ties need a case that only rounding breaks.** Three hanging cells can be equally far from their mean on paper
+  and differ in the last bit; without such a grid a distance computed another way passes.

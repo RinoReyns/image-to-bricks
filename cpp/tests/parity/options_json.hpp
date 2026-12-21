@@ -42,6 +42,12 @@ namespace itb::parity {
 /// @throws itb::Error as read_build_options.
 [[nodiscard]] VoxelOptions read_voxel_options(const nlohmann::json& json);
 
+/// Reads a box from its JSON form, a list of three slices.
+/// @param json the list, as a stage fixture holds it in "box".
+/// @return the box.
+/// @throws itb::Error as read_build_options.
+[[nodiscard]] Box read_box(const nlohmann::json& json);
+
 /// Counts the values in which two JSON values differ: every key that only one object has, every list place that only
 /// one list has, and every pair of different numbers, strings, booleans or nulls. Numbers compare by value, so 15 and
 /// 15.0 are equal.

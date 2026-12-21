@@ -1,0 +1,28 @@
+{
+ "function": "image_to_bricks.mesh.shape_edits.thicken_thin",
+ "inputs": {
+  "grid": {
+   "array": "thicken_thin_no_box.in.grid.bin",
+   "dtype": "bool",
+   "shape": [
+    6,
+    7,
+    8
+   ]
+  },
+  "box": null
+ },
+ "inputs_after": {},
+ "output": [
+  {
+   "array": "thicken_thin_no_box.out.0.bin",
+   "dtype": "bool",
+   "shape": [
+    6,
+    7,
+    8
+   ]
+  },
+  152
+ ]
+}

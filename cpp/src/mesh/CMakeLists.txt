@@ -4,14 +4,19 @@ itb_add_module(
         cell_index.cpp
         centroid.cpp
         downsample.cpp
+        drop_cells.cpp
+        filled_cells.cpp
         glb_loading.cpp
         gltf_json.cpp
+        ground_overhangs.cpp
         mesh_edits.cpp
         node_transform.cpp
+        prop.cpp
         reconnect.cpp
         rotation_matrix.cpp
         subdivide.cpp
         texture.cpp
+        thin_parts.cpp
         transform.cpp
         voxel_matrix.cpp
         voxelize.cpp
