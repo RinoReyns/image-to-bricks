@@ -1,0 +1,87 @@
+{
+ "function": "image_to_bricks.mesh.voxelize.voxelize_mesh",
+ "inputs": {
+  "mesh": {
+   "vertices": {
+    "array": "voxelize_supersample_3_with_box.in.mesh.vertices.bin",
+    "dtype": "float64",
+    "shape": [
+     16,
+     3
+    ]
+   },
+   "faces": {
+    "array": "voxelize_supersample_3_with_box.in.mesh.faces.bin",
+    "dtype": "int64",
+    "shape": [
+     24,
+     3
+    ]
+   },
+   "vertex_colours": {
+    "array": "voxelize_supersample_3_with_box.in.mesh.vertex_colours.bin",
+    "dtype": "uint8",
+    "shape": [
+     16,
+     4
+    ]
+   }
+  },
+  "pitch": 8.0,
+  "voxel": {
+   "supersample": 3,
+   "threshold": 0.4,
+   "thin_threshold": 0.4,
+   "box": [
+    {
+     "slice": [
+      0,
+      4,
+      null
+     ]
+    },
+    {
+     "slice": [
+      0,
+      6,
+      null
+     ]
+    },
+    {
+     "slice": [
+      -2,
+      9,
+      null
+     ]
+    }
+   ],
+   "box_threshold": 0.02
+  }
+ },
+ "inputs_after": {},
+ "output": [
+  {
+   "array": "voxelize_supersample_3_with_box.out.0.bin",
+   "dtype": "bool",
+   "shape": [
+    7,
+    4,
+    6
+   ]
+  },
+  {
+   "array": "voxelize_supersample_3_with_box.out.1.bin",
+   "dtype": "float64",
+   "shape": [
+    3
+   ]
+  },
+  {
+   "array": "voxelize_supersample_3_with_box.out.2.bin",
+   "dtype": "float64",
+   "shape": [
+    3
+   ]
+  }
+ ]
+}

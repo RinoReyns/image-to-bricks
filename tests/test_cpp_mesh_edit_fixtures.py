@@ -69,3 +69,7 @@ def test_the_rotation_matrix_fixture_is_written() -> None:
     folder = _write_fresh("mesh_rotation") / MESH_ROTATION_FOLDER_NAME
     record = json.loads((folder / "rotation_matrices.json").read_text())
     assert len(record["output"]) > 0
+
+
+if __name__ == "__main__":
+    support.run_tests(globals())

@@ -1,0 +1,49 @@
+{
+ "function": "image_to_bricks.mesh.voxelize.downsample_voxels",
+ "inputs": {
+  "fine": {
+   "array": "downsample_half_cell_ties.in.fine.bin",
+   "dtype": "bool",
+   "shape": [
+    9,
+    8,
+    10
+   ]
+  },
+  "fine_origin": {
+   "array": "downsample_half_cell_ties.in.fine_origin.bin",
+   "dtype": "float64",
+   "shape": [
+    3
+   ]
+  },
+  "fine_pitch": 4.0,
+  "pitch": 8.0,
+  "voxel": {
+   "supersample": 2,
+   "threshold": 0.5,
+   "thin_threshold": 0.25,
+   "box": null,
+   "box_threshold": null
+  }
+ },
+ "inputs_after": {},
+ "output": [
+  {
+   "array": "downsample_half_cell_ties.out.0.bin",
+   "dtype": "bool",
+   "shape": [
+    5,
+    5,
+    5
+   ]
+  },
+  {
+   "array": "downsample_half_cell_ties.in.fine_origin.bin",
+   "dtype": "float64",
+   "shape": [
+    3
+   ]
+  }
+ ]
+}

@@ -100,6 +100,10 @@ const nlohmann::json& Fixture::output() const {
     return record_.at("output");
 }
 
+std::string Fixture::function() const {
+    return record_.at("function").get<std::string>();
+}
+
 Fixture::StoredArray Fixture::load_array(const nlohmann::json& entry, std::span<const std::string_view> dtypes,
                                          std::size_t element_size) const {
     ArrayEntry parsed = parse_entry(entry, json_path_);

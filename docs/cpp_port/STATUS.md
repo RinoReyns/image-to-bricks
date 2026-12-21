@@ -599,7 +599,7 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - User actions: the commands in the final message (record fixtures, `--check`, build and test, `report.py`, pre-commit,
   PR).
 
-## P3.2a voxelising the surface (2026-12-21, Opus 5.5): built in the cloud, waiting for the user's runs
+## P3.2a voxelising the surface (2026-12-21, Opus 5.5): done, merged (#60, `main` `5e9e3c5`, C++ CI run 50876844808)
 - Model rule PLAN 2.6: P3.2 is Opus; this session is Opus 5.5. Scope agreed with the user (2026-12-21, "go" on the
   proposal): P3.2 split in P3.2a (trimesh's `voxelized(pitch).fill()`) and P3.2b (`downsample_voxels` with the thin
   rule, box and reconnect, `voxelize_mesh`, `voxels_to_lego_units`, `surface_mask`); `VoxelMatrix` keeps trimesh's
@@ -625,6 +625,40 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - User actions: the commands in the final message (record fixtures, `--check`, build and test, `report.py`, pre-commit,
   PR).
 
+## P3.2b voxelising, part 2 (2026-12-21, Opus 5.5): built in the cloud, waiting for the user's runs
+- Model rule PLAN 2.6: P3.2 is Opus; this session is Opus 5.5. P3.2a's CI run 50876844808 read from the GitHub API
+  first: success. Scope agreed with the user (2026-12-21): all of P3.2b in one PR (about 2 200 changed lines, user's
+  choice over a split in three), synthetic cases in the new folder `parity_data/voxel_grids/`, the library returns only
+  the count that cannot be counted afterwards (fine cells of `voxelize_mesh`), checks for invalid inputs without a
+  DEVIATIONS entry (they change only inputs Python crashes on or turns to garbage).
+- What was built: see the PLAN.md Status row and ARCHITECTURE.md ("What downsampling and hollowing copy from
+  voxelize.py").
+- Findings: only robot reconnects pieces (2 joins), none of the goldens has a size tie or a box. Three branches give
+  the same grid either way, so no test can tell them apart: the path cell that is the reached target (already kept),
+  and the early return for a thin threshold at or above the threshold without a box (the thin rule then adds nothing).
+  Nothing calls a platform library: E0 everywhere, no deviation.
+- Evidence (cloud, gcc and clang `-Werror`, Release + gcc Debug): golden `downsample_voxels`, `voxelize_mesh`,
+  `voxels_to_lego_units`, `surface_mask` of robot, frog, bear and all 52 `voxel_grids/` cases identical (99 metric
+  lines, all 0); unit 358 + parity 81 passed; linux-sanitize (gcc) the new unit tests and `VoxelGridFixture` passed;
+  clang-tidy and clang-format of `requirements-dev.in` clean on every changed C++ file (clang compile database; the
+  two findings of `fixture.hpp` linted alone are on `main` too); source rules; ruff, ruff format, mypy, vulture clean;
+  `test_cpp_voxel_grid_fixtures.py` 9/9 with numpy, scipy and trimesh of `requirements.in`. Voxel parity tests take
+  33 s in gcc Debug.
+- Planted defects, each fails a parity test: `>` for the threshold, the thin threshold and the box threshold (each on
+  its own), face instead of cube dilation, the size tie to the lower label, search steps 0/1 and 4/5 swapped, search
+  from the region cells of the main piece only, path cells not kept, no `min` of the box threshold, the box axes
+  swapped, no negative wrap of a slice bound, `std::round` for `std::nearbyint`, a 3D cross for the erosion, one
+  erosion for every shell, the skin ignoring the grid border, the early return ignoring the box, a box without its own
+  threshold used. Cases were chosen with Python mutants first (seeded reconnect grids 55 and 65 show the step order).
+- Found on the way: `test_cpp_voxel_fixtures.py`, `test_cpp_colour_fixtures.py` and `test_cpp_mesh_edit_fixtures.py`
+  have no `if __name__ == "__main__": support.run_tests(globals())`, so `tests/run_all.py` runs them as scripts that
+  define tests and call none (they "pass" without running). Fixed in this PR (user's yes 2026-12-21): the block added to
+  all three; in the cloud voxel 6/6, colour 11/11, mesh edits 5/5.
+- Not verified: MSVC, macOS, Android, iOS, the recording on the PC (`parity_data/voxel_grids/` is the cloud's
+  recording with the pinned numpy, scipy and trimesh; `--check` on the PC must find it current).
+- User actions: the commands in the final message (record fixtures, `--check`, build and test, `report.py`, pre-commit,
+  PR).
+
 ## State
 - P0.1-P0.7 merged; Gate P0 passed. Docs PR "Gate P0 follow-ups" = #28.
 - P1.1 (#30), P1.2 (#31), P1.3 (#34) merged, CI green. Gate P1 passed (2026-12-06). Gate P1 docs + P1.4 merged.
@@ -646,9 +680,11 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - P3.1a merged (#57, `main` `b0056c7`, C++ CI run 50672731147, green, 2026-12-20).
 - P3.1b merged (#58, `main` `3f41a8f`, C++ CI run 50678112166, green, 2026-12-20); DEVIATIONS.md D2 and the PLAN 4.2.1
   P3 mesh row written 2026-12-21 (docs PR, Opus).
-- P3.2 split (user 2026-12-21): P3.2a (trimesh's voxelising and fill) built in the cloud (2026-12-21), waiting for the
-  user's runs; P3.2b (downsampling, `voxelize_mesh`, hollow, surface) not started.
-- Next: P3.2b (Opus). Every step also updates the module diagram when it adds a module (PLAN 2.5 item 4).
+- P3.2 split (user 2026-12-21): P3.2a (trimesh's voxelising and fill) merged (#60, `main` `5e9e3c5`, C++ CI run
+  50876844808, green, 2026-12-21); P3.2b (reconnect, downsampling, `voxelize_mesh`, hollow, surface) built in the cloud
+  (2026-12-21), waiting for the user's runs.
+- Next: P3.3 (`shape_edits`, `drop_cells`, `ground_overhangs`; Sonnet), then Gate P3 (Opus). Every step also updates
+  the module diagram when it adds a module (PLAN 2.5 item 4).
 - For P4 (`denoise_voxel_colors`, if ever ported into the pipeline): float32 `np.hypot` of the uint8 Lab uses the
   platform's `hypotf`; check all 256^2 integer pairs on the PC first.
 - For P4.2: run `notes/cpp_port/powf_check_windows.py` on the PC before deciding how `enhance_colors`' `** 0.85` is

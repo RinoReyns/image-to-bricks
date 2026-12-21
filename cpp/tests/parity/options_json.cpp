@@ -503,6 +503,12 @@ LayeredBaseOptions read_layered_base_options(const Json& json) {
     return options;
 }
 
+VoxelOptions read_voxel_options(const Json& json) {
+    VoxelOptions options;
+    read_value(json, options);
+    return options;
+}
+
 std::size_t count_differing_values(const Json& expected, const Json& actual) {
     std::size_t differing = 0;
     std::vector<JsonPair> unvisited;

@@ -66,3 +66,7 @@ def test_the_two_windings_of_the_two_cut_triangle_take_different_diagonals() -> 
     along_a_q = (folder / "two_long_sides_cut_a_q.output.subdivided_triangles.bin").read_bytes()
     along_p_c = (folder / "two_long_sides_cut_p_c.output.subdivided_triangles.bin").read_bytes()
     assert along_a_q != along_p_c
+
+
+if __name__ == "__main__":
+    support.run_tests(globals())

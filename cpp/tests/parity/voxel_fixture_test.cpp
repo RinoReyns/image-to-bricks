@@ -13,7 +13,6 @@
 #include <cstdint>
 #include <filesystem>
 #include <iterator>
-#include <limits>
 #include <nlohmann/json.hpp>
 #include <string>
 #include <string_view>
@@ -25,6 +24,7 @@
 #include "itb/mesh/triangle_mesh.hpp"
 #include "itb/mesh/voxel_matrix.hpp"
 #include "parity/fixture.hpp"
+#include "parity/grid_checks.hpp"
 #include "parity/metric.hpp"
 
 namespace {
@@ -36,6 +36,8 @@ using itb::mesh::TriangleMesh;
 using itb::mesh::TriangleSurface;
 using itb::mesh::VoxelMatrix;
 using itb::parity::Fixture;
+using itb::parity::read_mesh;
+using itb::parity::to_values;
 using Json = nlohmann::json;
 
 constexpr std::string_view PARITY_DATA_DIR = ITB_PARITY_DATA_DIR;
@@ -45,83 +47,18 @@ constexpr std::array<std::string_view, 3> GOLDEN_CASES = {"robot", "frog", "bear
 constexpr std::size_t MINIMUM_VOXEL_CASES = 18;
 constexpr std::size_t AXIS_COUNT = 3;
 constexpr double EDGE_FACTOR = 2.0;  // trimesh's: no edge longer than half the pitch
-constexpr double INFINITE_DIFFERENCE = std::numeric_limits<double>::infinity();
 
 /// A triangle as its three corner positions, one after the other.
 using TriangleCorners = std::array<double, 9>;
 
-/// The cells whose values differ; infinite when the shapes differ.
-double count_cells_differing(const Grid3D<std::uint8_t>& expected, const Grid3D<std::uint8_t>& actual) {
-    if (!(expected.shape() == actual.shape())) {
-        return INFINITE_DIFFERENCE;
-    }
-    std::size_t differing = 0;
-    for (std::size_t index = 0; index < expected.values().size(); ++index) {
-        differing += expected.values().subspan(index, 1).front() != actual.values().subspan(index, 1).front() ? 1U : 0U;
-    }
-    return static_cast<double>(differing);
-}
-
-/// The values that are not bit-identical; infinite when the numbers of values differ.
-double count_values_not_bit_identical(const std::vector<double>& expected, const std::vector<double>& actual) {
-    if (expected.size() != actual.size()) {
-        return INFINITE_DIFFERENCE;
-    }
-    return static_cast<double>(itb::parity::count_not_bit_identical(expected, actual));
-}
-
 void check_cells(std::string_view case_name, std::string_view what, const Grid3D<std::uint8_t>& expected,
                  const Grid3D<std::uint8_t>& actual) {
-    const double differing = count_cells_differing(expected, actual);
-    itb::parity::print_metric_line({
-        .phase = PHASE,
-        .case_name = case_name,
-        .what = what,
-        .metric = "cells differing",
-        .value = differing,
-        .tolerance = 0.0,
-    });
-    EXPECT_EQ(differing, 0.0) << case_name << ": " << what;
+    itb::parity::check_cells({.phase = PHASE, .case_name = case_name}, what, expected, actual);
 }
 
 void check_values(std::string_view case_name, std::string_view what, const std::vector<double>& expected,
                   const std::vector<double>& actual) {
-    const double not_identical = count_values_not_bit_identical(expected, actual);
-    itb::parity::print_metric_line({
-        .phase = PHASE,
-        .case_name = case_name,
-        .what = what,
-        .metric = "values not bit-identical",
-        .value = not_identical,
-        .tolerance = 0.0,
-    });
-    EXPECT_EQ(not_identical, 0.0) << case_name << ": " << what;
-}
-
-std::vector<Triangle> read_triangles(const Fixture& fixture, const Json& array_entry) {
-    const std::vector<std::array<std::int64_t, 3>> rows = fixture.read_rows<std::int64_t, 3>(array_entry);
-    std::vector<Triangle> triangles;
-    triangles.reserve(rows.size());
-    for (const std::array<std::int64_t, 3>& row : rows) {
-        triangles.push_back({
-            static_cast<std::size_t>(row.at(0)),
-            static_cast<std::size_t>(row.at(1)),
-            static_cast<std::size_t>(row.at(2)),
-        });
-    }
-    return triangles;
-}
-
-/// The mesh of a JSON object with the arrays "vertices" and "faces".
-TriangleMesh read_mesh(const Fixture& fixture, const Json& mesh_entry) {
-    TriangleMesh mesh;
-    mesh.vertices = fixture.read_rows<double, 3>(mesh_entry.at("vertices"));
-    mesh.triangles = read_triangles(fixture, mesh_entry.at("faces"));
-    return mesh;
-}
-
-std::vector<double> to_values(const Point& point) {
-    return {point.at(0), point.at(1), point.at(2)};
+    itb::parity::check_values({.phase = PHASE, .case_name = case_name}, what, expected, actual);
 }
 
 TEST(VoxelFixture, VoxelizeSubdivideThenFillGivesTheFineMatrixOfTheGoldenBuilds) {
