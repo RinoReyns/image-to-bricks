@@ -1,0 +1,61 @@
+{
+ "function": "trimesh Trimesh.voxelized(pitch), then VoxelGrid.fill()",
+ "inputs": {
+  "vertices": {
+   "array": "closed_box.inputs.vertices.bin",
+   "dtype": "float64",
+   "shape": [
+    26,
+    3
+   ]
+  },
+  "faces": {
+   "array": "closed_box.inputs.faces.bin",
+   "dtype": "int64",
+   "shape": [
+    48,
+    3
+   ]
+  },
+  "pitch": 2.6666666666666665
+ },
+ "inputs_after": {},
+ "output": {
+  "subdivided_vertex_count": 1458,
+  "subdivided_triangle_count": 2912,
+  "subdivided_triangles": {
+   "array": "closed_box.output.subdivided_triangles.bin",
+   "dtype": "float64",
+   "shape": [
+    2912,
+    3,
+    3
+   ]
+  },
+  "surface": {
+   "array": "closed_box.output.surface.bin",
+   "dtype": "bool",
+   "shape": [
+    6,
+    6,
+    6
+   ]
+  },
+  "origin": {
+   "array": "closed_box.output.origin.bin",
+   "dtype": "float64",
+   "shape": [
+    3
+   ]
+  },
+  "filled": {
+   "array": "closed_box.output.filled.bin",
+   "dtype": "bool",
+   "shape": [
+    6,
+    6,
+    6
+   ]
+  }
+ }
+}

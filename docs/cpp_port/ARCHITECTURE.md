@@ -10,11 +10,11 @@ module, a test program or a platform updates this diagram and the table below (P
 ```mermaid
 flowchart TB
     python["Python package<br/>the reference"] --> tools["Parity tools<br/>recorder, report.py"]
-    tools --> fixtures["Parity fixtures<br/>stages, numeric, random, colour,<br/>golden models"]
+    tools --> fixtures["Parity fixtures<br/>stages, numeric, random, colour,<br/>mesh, voxels, golden models"]
     subgraph lib["C++ library itb (cpp/, C++20)"]
         direction LR
         core["core<br/>options, consts, grid<br/>model + model file<br/>stock CSV loading"]
-        mesh["mesh<br/>GLB loading (cgltf, json, stb PNG)<br/>node transforms, colours, texture<br/>centroid, rotate, scale"]
+        mesh["mesh<br/>GLB loading (cgltf, json, stb PNG)<br/>node transforms, colours, texture<br/>centroid, rotate, scale<br/>subdivide, voxelise, fill"]
         numeric["numeric<br/>floor division, pairwise sum<br/>unique, bincount, convolve<br/>label, dilate, erode, fill<br/>EDT indices, gaussian filter<br/>random: numpy RandomState,<br/>CPython Random, area ** 1.5<br/>colour: OpenCV Lab both ways,<br/>float and uint8"]
     end
     lib --> cli["itb command<br/>loads a GLB"]
@@ -36,7 +36,7 @@ flowchart TB
 | Module (target) | Folder | Python source | Contents |
 |---|---|---|---|
 | `itb::core` | `cpp/src/core`, `cpp/include/itb/core` | `consts.py`, `model.py` (part), `options.py`, `stock.py` (part) | units and the colour palette, `Grid3D<T>` (indexed [z, y, x]), `itb::Error`, `PlacedBrick` / `Accent` / `LegoModel` and their JSON text, the build options (`options.hpp`, header only), the CSV reader and the stock loader (`csv_reader`, `stock`, `ordered_counter.hpp`) |
-| `itb::mesh` | `cpp/src/mesh`, `cpp/include/itb/mesh` | `mesh/loading.py` (`load_mesh`), trimesh's glTF loader and `apply_transform` | `load_mesh` (`glb_loading.hpp`): the scene node's transform in float64, vertex colours, texture coordinates, base colour factor and PNG texture (`triangle_mesh.hpp`: `TriangleMesh`, `Material`, `TextureImage`); `compute_bounds`; `Matrix4`, `multiply`, `multiply_chain`, `apply_transform` (`transform.hpp`); `compute_centroid` (`centroid.hpp`), `rotation_matrix_about_point` (`rotation_matrix.hpp`), `rotate_mesh`, `scale_mesh` (`mesh_edits.hpp`); `NodeTransform`, `local_matrix`, `scene_matrix` (`node_transform.hpp`); `decode_png_texture` (`texture.hpp`); private: `gltf_json.hpp` (the numbers of the GLB's JSON in double) |
+| `itb::mesh` | `cpp/src/mesh`, `cpp/include/itb/mesh` | `mesh/loading.py` (`load_mesh`), trimesh's glTF loader and `apply_transform`; trimesh's `voxelized(pitch).fill()` (called by `mesh/voxelize.py`) | `load_mesh` (`glb_loading.hpp`): the scene node's transform in float64, vertex colours, texture coordinates, base colour factor and PNG texture (`triangle_mesh.hpp`: `TriangleMesh`, `Material`, `TextureImage`); `compute_bounds`; `Matrix4`, `multiply`, `multiply_chain`, `apply_transform` (`transform.hpp`); `compute_centroid` (`centroid.hpp`), `rotation_matrix_about_point` (`rotation_matrix.hpp`), `rotate_mesh`, `scale_mesh` (`mesh_edits.hpp`); `NodeTransform`, `local_matrix`, `scene_matrix` (`node_transform.hpp`); `decode_png_texture` (`texture.hpp`); `subdivide_to_size` (`subdivide.hpp`: `TriangleSurface`, `SubdivisionLimits`); `voxelize_subdivide`, `fill_voxel_holes` (`voxel_matrix.hpp`: `VoxelMatrix`, axis order [x, y, z]); private: `gltf_json.hpp` (the numbers of the GLB's JSON in double) |
 | `itb::numeric` | `cpp/src/numeric`, `cpp/include/itb/numeric` | numpy / scipy as the package calls them | identical results: `floor_div` / `floor_mod`, `pairwise_sum`, `count_values` / `bincount`, `convolve`, `label`, `binary_dilation` / `binary_erosion` / `binary_fill_holes`, `distance_transform_edt_indices`, `gaussian_filter` (within 1e-12, DEVIATIONS.md D1; see "Numeric replicas"); in `random/`: `LegacyRandomState` (numpy `RandomState`), `PythonRandom` (CPython `random.Random`), `random_double_53bit`; `power_three_halves` (Python's `area ** 1.5`); in `colour/`: `OpenCvLabConverter` (OpenCV's `cvtColor` RGB->Lab and Lab->RGB of float pixels), `OpenCvByteLabConverter` (RGB->Lab of uint8 pixels), `opencv_cube_root` / `opencv_power` (OpenCV's own soft maths), `build_cubic_spline` / `interpolate_cubic_spline` (OpenCV's gamma spline), `opencv_srgb_to_linear` / `opencv_linear_to_srgb` and the table builders (OpenCV's Lab tables), the D65 constants (`opencv_colour_constants.hpp`) |
 | `itb::cli` | `cpp/apps/itb`, `cpp/include/itb/cli` | `cli.py` (part) | the code of the program `itb` |
 
@@ -96,6 +96,30 @@ merge only a release tag.
 - **Sine and cosine:** `std::sin` / `std::cos`, deviation D2 (1e-9 mm for angles that are not multiples of 90 degrees).
 - **Scale:** the larger of the X and Y extent (Python `max`) goes to `target * STUD_MM`; Z is stretched by the same factor
   times `STUD_MM / PLATE_MM`; then the lower bound moves to the origin (a second `compute_bounds`).
+
+### What the voxeliser copies from trimesh (P3.2a)
+
+`voxelize_subdivide` and `fill_voxel_holes` reproduce trimesh 5.2.2 `Trimesh.voxelized(pitch).fill()` (E0, no
+deviation): only `+ - * /`, square roots and rounding half to even, so no platform library decides a bit.
+
+- **Subdividing** (`remesh.subdivide_to_size`, max edge `pitch / 2`, at most 10 rounds, else `itb::Error` as trimesh's
+  `ValueError`): each round finds the distinct edges, cuts every edge whose length `sqrt((dx^2 + dy^2) + dz^2)` is above
+  the limit (not equal) at `(a + b) / 2`, and replaces each triangle by a template: one cut side `[a, p, c]`,
+  `[p, b, c]`; two cut sides the corner `[p, b, q]` plus the rest cut along `a-q` when its squared length is `<=` that
+  of `p-c`; three cut sides the four triangles of trimesh's `subdivide`. Triangles are stacked as trimesh does (whole,
+  one cut, two-cut corners, first halves, second halves, three cut).
+- **Edge order:** trimesh orders the distinct edges by numpy's row hashes; C++ sorts them. That changes only which
+  number a midpoint gets, never a position, a template or a count, and only the set of marked cells reaches the
+  matrix. The parity test compares the triangles as corner positions in a canonical order
+  (`voxel_fixtures.py`, `_canonical_triangles`).
+- **Marking:** every vertex, also one no triangle uses, marks `round(vertex / pitch)` (`std::nearbyint`); the matrix
+  spans the marked cells, its origin is the smallest index times the pitch.
+- **Axis order:** `VoxelMatrix` keeps trimesh's [x, y, z] (`GridShape::layers` counts x), because `downsample_voxels`
+  (P3.2b) labels pieces and walks cells in that order; `voxelize_mesh` transposes to [z, y, x] at the end, as Python.
+- **Fill:** `numeric::binary_fill_holes` with the six face neighbours (scipy's default structure).
+- **Checks the Python code does not make:** a pitch that is not finite or not above 0, a mesh without vertices, a
+  vertex that is not finite or too far out for an index, a triangle naming a missing vertex, a matrix too large for
+  `std::size_t` are `itb::Error` (user's yes 2026-12-21).
 
 ### stb_image
 

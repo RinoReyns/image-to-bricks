@@ -5,9 +5,10 @@ C++ parity test compares with its own model file byte for byte. Next to the case
 build options, `option_defaults.json` (format: option_defaults.py), the folder `mesh` with the synthetic GLB files of
 the loader and what trimesh loads from them (mesh_fixtures.py), the folder `mesh_edits` with the vertices after
 `rotate_mesh` and `scale_mesh` and the folder `mesh_rotation` with trimesh's rotation matrices
-(mesh_edit_fixtures.py), the folder `numeric` with the seeded arrays of
-the numpy / scipy replicas (numeric_fixtures.py), the folder `random` with the draws of the random replicas
-(random_fixtures.py) and the folder `colour` with the tables of the OpenCV colour conversions (colour_fixtures.py).
+(mesh_edit_fixtures.py), the folder `voxels` with trimesh's voxel matrices of small synthetic meshes
+(voxel_fixtures.py), the folder `numeric` with the seeded arrays of the numpy / scipy replicas (numeric_fixtures.py),
+the folder `random` with the draws of the random replicas (random_fixtures.py) and the folder `colour` with the tables
+of the OpenCV colour conversions (colour_fixtures.py).
 
 Run from anywhere, with the pinned packages of requirements.txt:
 
@@ -42,6 +43,7 @@ from parity.random_fixtures import write_random_fixtures
 from parity.stage_encoding import FixtureEncoder
 from parity.stage_model import write_final_model_file
 from parity.stage_recording import StageRecorder, Target
+from parity.voxel_fixtures import write_voxel_fixtures
 
 from image_to_bricks import cli, pipeline
 from image_to_bricks.instructions.outputs_handler import load_model, save_model
@@ -113,8 +115,9 @@ def verify_recorded_build(case: dict[str, object], work_dir: Path) -> None:
 def record_all_cases(destination: Path) -> None:
     """Record every public golden case into destination/<case>/, the option defaults into destination, the numeric
     fixtures into destination/numeric/, the GLB cases into destination/mesh/, the mesh edits into
-    destination/mesh_edits/ and destination/mesh_rotation/, the random ones into destination/random/ and the colour
-    ones into destination/colour/; fails when the installed libraries are not the ones the goldens were frozen with."""
+    destination/mesh_edits/ and destination/mesh_rotation/, the voxel cases into destination/voxels/, the random ones
+    into destination/random/ and the colour ones into destination/colour/; fails when the installed libraries are not
+    the ones the goldens were frozen with."""
     for case in test_golden_builds.load_cases(str(FIXTURES_DIR)):
         test_golden_builds.fail_if_frozen_elsewhere(case, str(FIXTURES_DIR))
         print(f"recording {case['name']} ...", flush=True)
@@ -127,6 +130,7 @@ def record_all_cases(destination: Path) -> None:
     write_mesh_fixtures(destination)
     write_mesh_edit_fixtures(destination, FIXTURES_DIR)
     write_rotation_matrix_fixture(destination)
+    write_voxel_fixtures(destination)
     write_numeric_fixtures(destination)
     write_random_fixtures(destination)
     write_colour_fixtures(destination)
