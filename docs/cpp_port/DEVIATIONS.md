@@ -47,3 +47,38 @@ everything except the `exp` is an exact copy.
 Linux numpy recorded 5 of the 33 outputs with other last bits than the PC's. `--check` now compares the
 `gaussian_filter` output arrays within 1e-12 and every other file byte for byte (`fixture_compare.py`). Proposed and not
 taken: weights from a correctly rounded exp in the fixture tool (would keep `--check` byte-exact).
+
+## D2 (accepted by the user 2026-12-20, P3.1b): `rotate_mesh` uses the platform's `sin` and `cos`
+
+**What.** `image_to_bricks.mesh.loading.rotate_mesh` turns the mesh with trimesh's `rotation_matrix`, which takes
+`np.sin` and `np.cos` of the angle in radians. Everything around them (`np.deg2rad`, the matrix, the fused products of
+`np.dot`, the area-weighted centroid) is exact IEEE arithmetic that C++ repeats bit for bit. The sine and cosine are
+not: no standard requires them to be correctly rounded, and the libraries differ in the last bit.
+
+- numpy 2.2.6 on Windows (the reference PC) gives the same bits as Python's `math`, i.e. the UCRT, on all 27 921
+  angles checked; 1759 of them are not correctly rounded.
+- C++ `std::sin` / `std::cos` are the UCRT on Windows, glibc on Linux, Apple's libm on macOS / iOS, bionic on Android.
+  glibc and the UCRT differ on about 1775 of the 27 921 angles. They agree on every multiple of 90 degrees.
+
+**So:** a rotation by an angle that is not a multiple of 90 degrees can differ from numpy by at most 1 ulp of a sine or
+cosine, about 1e-14 mm in the vertices. Rotations by multiples of 90 degrees (every golden case: `--rotate-x 90`) are
+bit-identical on every platform.
+
+**Decision (user, 2026-12-20, "yes, option 1"):** `std::sin` / `std::cos`; tolerance max abs error <= 1e-9 mm for the
+vertices after a rotation by other angles (the fallback of PLAN 4.2.1); 0 (bit-identical) for multiples of 90 degrees.
+The other options offered that day were not recorded.
+
+**Tests that show it:** `MeshEditFixture.EveryRotationCaseGivesThePythonVertices` and
+`MeshEditFixture.EveryScaleCaseGivesThePythonVertices`: cases whose name starts with `trig_` have the tolerance 1e-9 mm
+(the test fails when the prefix and the angles disagree), all others 0 and 0 elements not bit-identical.
+`MeshEditFixture.StdSineAndCosineAreWithinAUnitInTheLastPlaceOfNumpys` prints the error of `std::sin` / `std::cos`
+against numpy's recorded values (tolerance 1e-15) and the elements not bit-identical (info). The exact part is checked
+on its own: `MeshEditFixture.RotationMatricesFromNumpysSineAndCosineAreTrimeshsBitForBit` feeds numpy's recorded sines
+and cosines to the matrix builder and compares bit for bit.
+
+**Fixture check:** the trig fixtures are recorded on the PC; another platform's numpy may write other last bits, so
+`make_stage_fixtures.py --check` compares the float64 arrays of the `trig_` cases and of `rotation_matrices` within
+1e-9 (`fixture_compare.py`), every other file byte for byte.
+
+**Evidence:** `notes/cpp_port/rotate_check_windows.py` on the PC, results in
+`notes/cpp_port/rotate_check_windows_result.txt`; STATUS.md, section "P3.1b".

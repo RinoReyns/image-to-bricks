@@ -554,7 +554,7 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   and edge tests). P4 (k-means), P5 (packing) and P7 (PDF) are of the same kind, so 4-6 weeks for Part A is no longer
   realistic; a fairer guess is 2-3 more months at the current pace.
 
-## P3.1a GLB loading (2026-12-20, Sonnet 5.5): done, PR open (branch `cpp/p3-1a-glb-loading`)
+## P3.1a GLB loading (2026-12-20, Sonnet 5.5): done, merged (#57, `main` `b0056c7`, C++ CI run 50672731147)
 - Scope agreed with the user: P3.1 split in P3.1a (the loader) and P3.1b (`rotate_mesh`, `scale_mesh`); JPEG textures
   rejected (stb's JPEG differs from Pillow by up to 3 levels, PNG matched); transforms in float64 without a deviation;
   stb_image pinned to one commit as an exception to the tag rule (it has no tags; alternatives were a tagged PNG
@@ -568,7 +568,7 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - User actions: add the stb submodule and pin it; run `make_stage_fixtures.py` (new `parity_data/mesh/`), then
   `--check`; Windows build + tests, `report.py`, pre-commit.
 
-## P3.1b rotate_mesh and scale_mesh (2026-12-20, Sonnet 5.5): built in the cloud, waiting for the user's runs and for deviation D2
+## P3.1b rotate_mesh and scale_mesh (2026-12-20, Sonnet 5.5): done, merged (#58, `main` `3f41a8f`, C++ CI run 50678112166)
 - Scope: `itb::mesh::rotate_mesh` (about the centroid, X then Y then Z) and `scale_mesh` (target studs, Z stretch,
   moved to the origin) from `image_to_bricks/mesh/loading.py`. What was built: see the PLAN.md Status row and
   ARCHITECTURE.md ("What rotate and scale copy from trimesh").
@@ -579,8 +579,8 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - **Deviation D2 (user: "yes, option 1", 2026-12-20):** the library uses `std::sin` / `std::cos`, so a rotation by an
   angle that is not a multiple of 90 degrees can differ from numpy by at most 1 ulp of the sine / cosine (about 1e-14 mm
   in the vertices); tolerance 1e-9 mm, the PLAN 4.2.1 fallback. Multiples of 90 degrees are bit-identical everywhere.
-  **The DEVIATIONS.md entry D2 and the final PLAN 4.2.1 wording are an Opus job: not written.** Until then P3.1b is not
-  done. Trig cases carry the `trig_` prefix (`fixture_compare.py` tolerances 1e-9 for `trig_` and `rotation_matrices.`).
+  The DEVIATIONS.md entry D2 and the final PLAN 4.2.1 wording were written by Opus on 2026-12-21 (docs PR). Trig
+  cases carry the `trig_` prefix (`fixture_compare.py` tolerances 1e-9 for `trig_` and `rotation_matrices.`).
 - Validation added (the Python code has none; only invalid inputs change): `rotate_mesh` refuses a non-finite angle;
   `scale_mesh` refuses a target below 1 stud, a zero or non-finite horizontal extent and a mesh without triangles
   (`itb::Error`). No DEVIATIONS entry planned; the user decides.
@@ -597,7 +597,7 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   fails until they are recorded. If a bit-identical case differs on the PC, stop: that needs a decision.
 - Later cleanup: a few small helpers are repeated in the three new unit tests.
 - User actions: the commands in the final message (record fixtures, `--check`, build and test, `report.py`, pre-commit,
-  PR). The P3.1a merge numbers (CI run id) are still to be pasted: the P3.1a header and State line say "PR open".
+  PR).
 
 ## State
 - P0.1-P0.7 merged; Gate P0 passed. Docs PR "Gate P0 follow-ups" = #28.
@@ -617,8 +617,9 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - Docs rule (2026-12-20): docs name the file that holds a pin instead of repeating the version (CHECK_LESSONS.md,
   "Docs"; ARCHITECTURE.md "Pinned versions").
 - New plan item CI1 (CI speed, Sonnet, any time after Gate P2; PLAN.md section 6): measure, then fix the biggest cost.
-- P3.1a (GLB loading) done in the cloud, PR open (2026-12-20).
-- P3.1b (rotate / scale) built in the cloud (2026-12-20), waiting for the user's runs and the D2 entry (Opus).
+- P3.1a merged (#57, `main` `b0056c7`, C++ CI run 50672731147, green, 2026-12-20).
+- P3.1b merged (#58, `main` `3f41a8f`, C++ CI run 50678112166, green, 2026-12-20); DEVIATIONS.md D2 and the PLAN 4.2.1
+  P3 mesh row written 2026-12-21 (docs PR, Opus).
 - Next: P3.2 voxelising (Opus). Every step also updates the module diagram when it adds
   a module (PLAN 2.5 item 4).
 - For P4 (`denoise_voxel_colors`, if ever ported into the pipeline): float32 `np.hypot` of the uint8 Lab uses the
