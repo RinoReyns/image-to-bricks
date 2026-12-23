@@ -112,8 +112,10 @@ code is allowed only under `cpp/tools/` (parity tools) and must pass the project
 
 ### 2.3 Where you work
 - **The user's machines:**
-  - **Windows PC: main development.** The user builds (`windows-msvc` preset), runs the tests and commits here.
-    Every step must build and pass on Windows before the user commits.
+  - **Windows PC: main development.** The user commits and pushes here. Every step must build and pass on Windows:
+    CI's `windows-msvc` job (Release + Debug, parity report in its summary) is that check (user, 2026-12-23). Ask
+    for a local run only when it is a must: recording fixtures from Python (they come from the PC only), `--check`
+    after a recording, and fixing an MSVC failure that needs quick turns. Say why when you ask.
   - **Linux: GitHub CI** (user's decision 2026-12-03). CI runs `linux-gcc`, `linux-clang`, and from P0.4 on
     `linux-tidy`, `linux-sanitize` and `linux-coverage`. A step needs no run on the user's Linux machine.
   - **Linux machine with an NVIDIA GPU: only for what CI cannot do:** GPU jobs (CUDA, Vulkan on the desktop, the
@@ -148,8 +150,9 @@ code is allowed only under `cpp/tools/` (parity tools) and must pass the project
    showing.
 4. Update `docs/cpp_port/ARCHITECTURE.md`: the section of every changed module, and the module diagram and table at
    the top ("Modules") when the step adds, removes or renames a module, a test program or a platform.
-5. Give the user: the files changed, the commands to check **on Windows** (build + tests, before the commit), the
-   branch + commit command, the PR title + text (Linux is checked by CI on that PR), commands for the Linux GPU
+5. Give the user: the files changed, the commands that must run on the PC (only the must-haves of 2.3: recording,
+   `--check`, `pre-commit run --all-files`; no local build or test run otherwise, CI's `windows-msvc` job checks
+   them), the branch + commit command, the PR title + text (Linux is checked by CI on that PR), commands for the Linux GPU
    machine only when the step needs it (2.3), and the next step with its required model (2.6). Short answer.
 6. Update `docs/cpp_port/STATUS.md` (public: the step's section, decisions, State) and, only for private notes,
    `private/project_docs/cpp_port_status_private.md` (git-ignored, never committed). Never the claude.ai Project.

@@ -755,7 +755,8 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   `main` `e0a81d2`, C++ CI run 50892599722, green, 2026-12-21).
 - P3.3 (`thicken_thin`, `widen_joints`, `thicken_sheets`, `add_prop`, `drop_cells_in_boxes`, `ground_overhangs`) merged
   (#62, `main` `ddabf9e`, C++ CI run 51395558509, green, 2026-12-23); `fix_gaps_and_pinholes` moved to P4.3.
-- Gate P3 passed (2026-12-23); its PR (branch `cpp/gate-p3`: the chained golden voxel test, docs).
+- Gate P3 passed (2026-12-23); its PR (branch `cpp/gate-p3`: the chained golden voxel test, docs, and PLAN 2.3 / 2.5:
+  no local Windows build unless it is a must, user 2026-12-23).
 - Next: FX1 (Sonnet), then P4 (Opus). Every step also
   updates the module diagram when it adds a module (PLAN 2.5 item 4).
 - For P4 (`denoise_voxel_colors`, if ever ported into the pipeline): float32 `np.hypot` of the uint8 Lab uses the
@@ -777,8 +778,9 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - CI choices: Windows job on `windows-2022` (`windows-latest` now has Visual Studio 2026, the preset needs 2022);
   `ubuntu-24.04`, `ubuntu-24.04-arm`; `macos-15-intel` (macOS 15 images unsupported from November 2027 at the latest),
   `macos-26-intel` (iOS). gcovr and Doxygen from apt. A stuck CI run: restart with an empty commit.
-- Windows commands: the presets live in `cpp/` (`cd cpp` before `cmake --preset windows-msvc`); give the commands with
-  that `cd`.
+- Windows commands: only the must-haves (user, 2026-12-23; PLAN 2.3, 2.5 item 5): recording fixtures, `--check`,
+  pre-commit, git. CI's `windows-msvc` job (Release + Debug) replaces the local build and tests. When a local build is
+  a must (an MSVC failure), the presets live in `cpp/` (`cd cpp` before `cmake --preset windows-msvc`).
 - Cloud sessions: package installs refused (account network setting), dl.google.com refused, git clone from GitHub
   works (public repo, read-only via `add_repo`; clone with `GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1`, then
   `git submodule update --init --depth 1`), but the GitHub API of the repo (`gh api`) is not enabled unless `add_repo`
