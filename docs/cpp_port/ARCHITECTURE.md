@@ -176,6 +176,17 @@ added cells are not returned: they are the difference of the filled cells.
 - **ground_overhangs:** gaps and columns are measured in the given grid; the fills keep Python's order and name the layer
   of the column cell whose colour they take (for P4.3).
 
+### The voxel steps chained (Gate P3)
+
+Every parity test above starts each stage from Python's recorded input. `VoxelChainFixture`
+(`cpp/tests/parity/voxel_chain_fixture_test.cpp`) runs the voxel steps of `build_model` for the golden models on the
+outputs of the C++ steps before them: `load_mesh` of the GLB file, `rotate_mesh`, `scale_mesh`, `voxelize_mesh` (pitch `STUD_MM`),
+`ground_overhangs` when it is on, then `surface_mask` and `hollow_to_shell` of that grid. The inputs come from
+`build_model.json` (build input and options), the expected grids from the stage files of the same case. A golden case
+that turns on a step the chain does not run (thickening, sheets, prop, drop boxes, the cape gap) fails the test. The
+P4.3 fixes of `fix_gaps_and_pinholes` are not run: they change no cell in the golden builds, which the recorded grid
+after that stage shows.
+
 ### stb_image
 
 stb has no release tags, so `cpp/third_party/stb` is pinned to one commit, the exception to the rule that submodules

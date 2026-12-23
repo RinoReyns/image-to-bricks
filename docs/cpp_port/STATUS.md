@@ -659,7 +659,7 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - User actions: the commands in the final message (record fixtures, `--check`, build and test, `report.py`, pre-commit,
   PR).
 
-## P3.3 shape edits (2026-12-21, Opus 5.6): built in the cloud, waiting for the user's runs
+## P3.3 shape edits (2026-12-21, Opus 5.6): done, merged (#62, `main` `ddabf9e`, C++ CI run 51395558509)
 - Model rule PLAN 2.6: P3.3 is Sonnet; the session ran Opus 5.6, stopped and asked; the user's override for this step
   (2026-12-21): "yes, go on opus". Scope agreed with the user (2026-12-21): `fix_gaps_and_pinholes` moves to P4.3 (it
   calls `open_gaps`, `fill_pinholes`, `join_corners` and `fill_from_nearest`, which are not ported yet); the printed
@@ -691,6 +691,42 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - User actions: the commands in the final message (record fixtures, `--check`, build and test, `report.py`, pre-commit,
   PR).
 
+## Gate P3 review (2026-12-23, Opus 5.5): PASSED
+- Model rule PLAN 2.6: every gate review is Opus; this session is Opus 5.5. `main` at `ddabf9e` (P3.3, #62, seen with
+  `git ls-remote`); C++ CI on `main` green (run 51395558509, read from the GitHub API: 16 of 16 jobs success,
+  `cpp-passed` success; the last job, ios-simulator, ended 17:55 UTC).
+- The gate: "the voxel grids of all three golden cases E0" (PLAN 6, P3; 4.2.1 rows "P3 mesh" and "P3 voxels"). For
+  robot, frog and bear, each with tolerance 0 and an `EXPECT` per metric line, run in CI on Windows x64, Linux x86_64
+  + arm64, macOS x86_64, the Android x86_64 emulator and the iOS x86_64 simulator (compiled only: macOS arm64, Android
+  arm64, iOS device):
+  1. `load_mesh`, `rotate_mesh`, `scale_mesh`: vertices bit-identical; the goldens turn by 90 degrees about X only, so
+     D2 (1e-9 for other angles) never applies to them.
+  2. trimesh's matrix after voxelising and fill, `downsample_voxels`, the grid, origin and pitch of `voxelize_mesh`:
+     0 differing.
+  3. The grid after `fix_gaps_and_pinholes`: robot = `ground_overhangs(grid, 2, 3)` alone, 0 cells differing; frog and
+     bear: the recorded output is the input file (the stage changes nothing).
+  4. `surface_mask` and the shell (`voxels_to_lego_units`): 0 differing.
+- The stages chain: the fixture writer stores an array once by its sha256 (`stage_encoding.py`), so each stage's
+  input is the same file as the previous stage's output (load -> rotate -> scale -> voxelize -> fix -> surface / shell).
+- Added in the gate PR (user's yes 2026-12-23, test-only, as P1.4 and the Gate P2 fixes): the parity test
+  `VoxelChainFixture.TheGlbFileGivesTheVoxelGridsOfTheGoldenBuilds` (`voxel_chain_fixture_test.cpp`) runs the voxel
+  steps of `build_model` in C++ on their own outputs: the GLB file, the rotation, target studs, hollow flag and options
+  of `build_model.json`, `voxelize_mesh` with `STUD_MM`, `ground_overhangs` when it is on, `surface_mask` and the shell.
+  It refuses a golden case that turns on a step it does not run (thickening, sheets, prop, drop boxes, the cape gap).
+  18 metric lines, all 0. Planted defects, each fails it: X and Y angles swapped, target studs + 1, no
+  `ground_overhangs`, its minimum column = its maximum gap, the surface of the shell instead of the grid.
+- Scope: `fix_gaps_and_pinholes` moved to P4.3 (user, 2026-12-21). Its P4.3 fixes are on in two goldens (robot:
+  `open_gaps`, `fill_pinholes` 3, `join_corners` 3; bear: `fill_pinholes` 3) but change no cell there, which the
+  recorded grids show. So the C++ voxel path gives the golden voxel grids, not yet every option; P4.3 adds the rest.
+  Not a deviation: no value differs.
+- Evidence (cloud): linux-gcc and linux-clang Release 468/468, gcc Debug and gcc linux-sanitize the new test passed
+  (18 s in gcc Debug, 1.4 s Release); clang-tidy and clang-format of `requirements-dev.in` clean on the new file (clang
+  compile database, `-DCMAKE_CXX_SCAN_FOR_MODULES=OFF`), gersemi on the changed CMakeLists.txt, source rules 0 findings.
+  Not run in the cloud: MSVC, macOS, Android, iOS (CI on the PR), gcovr, Doxygen.
+- Pins match the repo: submodules googletest, cgltf, json, picosha2 at the tags named in ARCHITECTURE.md, stb at commit
+  `2186693`. No new fixture files: `parity_data` unchanged (FX1 counts start from the 937 files of P3.3).
+- No new trap for CHECK_LESSONS.md.
+
 ## State
 - P0.1-P0.7 merged; Gate P0 passed. Docs PR "Gate P0 follow-ups" = #28.
 - P1.1 (#30), P1.2 (#31), P1.3 (#34) merged, CI green. Gate P1 passed (2026-12-06). Gate P1 docs + P1.4 merged.
@@ -717,9 +753,11 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - P3.2 split (user 2026-12-21): P3.2a (trimesh's voxelising and fill) merged (#60, `main` `5e9e3c5`, C++ CI run
   50876844808, green, 2026-12-21); P3.2b (reconnect, downsampling, `voxelize_mesh`, hollow, surface) merged (#61,
   `main` `e0a81d2`, C++ CI run 50892599722, green, 2026-12-21).
-- P3.3 (`thicken_thin`, `widen_joints`, `thicken_sheets`, `add_prop`, `drop_cells_in_boxes`, `ground_overhangs`) built in
-  the cloud (2026-12-21), waiting for the user's runs; `fix_gaps_and_pinholes` moved to P4.3.
-- Next: Gate P3 (Opus), after P3.3 is merged, then FX1 (Sonnet), then P4. Every step also
+- P3.3 (`thicken_thin`, `widen_joints`, `thicken_sheets`, `add_prop`, `drop_cells_in_boxes`, `ground_overhangs`) merged
+  (#62, `main` `ddabf9e`, C++ CI run 51395558509, green, 2026-12-23); `fix_gaps_and_pinholes` moved to P4.3.
+- Gate P3 passed (2026-12-23); its PR (branch `cpp/gate-p3`: the chained golden voxel test, docs, and PLAN 2.3 / 2.5:
+  no local Windows build unless it is a must, user 2026-12-23).
+- Next: FX1 (Sonnet), then P4 (Opus). Every step also
   updates the module diagram when it adds a module (PLAN 2.5 item 4).
 - For P4 (`denoise_voxel_colors`, if ever ported into the pipeline): float32 `np.hypot` of the uint8 Lab uses the
   platform's `hypotf`; check all 256^2 integer pairs on the PC first.
@@ -740,8 +778,9 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - CI choices: Windows job on `windows-2022` (`windows-latest` now has Visual Studio 2026, the preset needs 2022);
   `ubuntu-24.04`, `ubuntu-24.04-arm`; `macos-15-intel` (macOS 15 images unsupported from November 2027 at the latest),
   `macos-26-intel` (iOS). gcovr and Doxygen from apt. A stuck CI run: restart with an empty commit.
-- Windows commands: the presets live in `cpp/` (`cd cpp` before `cmake --preset windows-msvc`); give the commands with
-  that `cd`.
+- Windows commands: only the must-haves (user, 2026-12-23; PLAN 2.3, 2.5 item 5): recording fixtures, `--check`,
+  pre-commit, git. CI's `windows-msvc` job (Release + Debug) replaces the local build and tests. When a local build is
+  a must (an MSVC failure), the presets live in `cpp/` (`cd cpp` before `cmake --preset windows-msvc`).
 - Cloud sessions: package installs refused (account network setting), dl.google.com refused, git clone from GitHub
   works (public repo, read-only via `add_repo`; clone with `GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1`, then
   `git submodule update --init --depth 1`), but the GitHub API of the repo (`gh api`) is not enabled unless `add_repo`
