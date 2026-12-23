@@ -70,10 +70,17 @@ jobs:
         with:
           submodules: recursive
           persist-credentials: false
+      - name: ccache
+        uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: quality-sanitize
+          max-size: 300M
+      - name: Use ccache for the compiler calls
+        run: echo "CMAKE_CXX_COMPILER_LAUNCHER=ccache" >> "$GITHUB_ENV"
       - name: Configure
         run: cmake --preset linux-sanitize
       - name: Build
-        run: cmake --build --preset linux-sanitize
+        run: cmake --build --preset linux-sanitize --parallel
       - name: Test
         run: ctest --preset linux-sanitize
 
@@ -94,10 +101,17 @@ jobs:
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends gcovr
           gcovr --version
+      - name: ccache
+        uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: quality-coverage
+          max-size: 300M
+      - name: Use ccache for the compiler calls
+        run: echo "CMAKE_CXX_COMPILER_LAUNCHER=ccache" >> "$GITHUB_ENV"
       - name: Configure
         run: cmake --preset linux-coverage
       - name: Build
-        run: cmake --build --preset linux-coverage
+        run: cmake --build --preset linux-coverage --parallel
       - name: Test
         run: ctest --preset linux-coverage
       - name: Coverage report and minimum

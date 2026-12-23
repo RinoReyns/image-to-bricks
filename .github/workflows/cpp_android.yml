@@ -35,14 +35,24 @@ jobs:
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK_VERSION" > /dev/null
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+      # Compiler cache: the Ninja build recompiles only the files a push changed (restored from main for a pull request).
+      - name: ccache
+        uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: android-${{ matrix.preset }}
+          max-size: 300M
+      - name: Use ccache for the compiler calls
+        run: echo "CMAKE_CXX_COMPILER_LAUNCHER=ccache" >> "$GITHUB_ENV"
       - name: CMake version
         run: cmake --version
       - name: Configure
         run: cmake --preset ${{ matrix.preset }}
         working-directory: cpp
       - name: Build
-        run: cmake --build --preset ${{ matrix.preset }}
+        run: cmake --build --preset ${{ matrix.preset }} --parallel
         working-directory: cpp
+      - name: ccache statistics
+        run: ccache --show-stats
       - name: Enable KVM (hardware acceleration of the emulator)
         if: matrix.run_on_emulator
         run: |
@@ -51,9 +61,26 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Test on the emulator
+        id: device_tests
         if: matrix.run_on_emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ env.EMULATOR_API_LEVEL }}
           arch: x86_64
-          script: python3 cpp/tools/run_android_tests.py --preset ${{ matrix.preset }}
+          # One line (the runner starts each line in its own sh): the output goes to a file for report.py, then to the
+          # log, and the step ends with the exit code of the tests.
+          script: >-
+            python3 cpp/tools/run_android_tests.py --preset ${{ matrix.preset }} > "$RUNNER_TEMP/device_tests.log" 2>&1;
+            status=$?; cat "$RUNNER_TEMP/device_tests.log"; exit $status
+      # The metric lines of the parity tests as a table in the job summary (docs/cpp_port/ARCHITECTURE.md, "Parity
+      # metrics"). No metric line at all fails the step.
+      - name: Parity report
+        if: matrix.run_on_emulator && (success() || failure()) && steps.device_tests.outcome != 'skipped'
+        run: |
+          status=0
+          python3 cpp/tools/parity/report.py "cpp/build/${{ matrix.preset }}" --log "$RUNNER_TEMP/device_tests.log" \
+            || status=$?
+          if [ -f "cpp/build/${{ matrix.preset }}/parity_report.md" ]; then
+            cat "cpp/build/${{ matrix.preset }}/parity_report.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$status"

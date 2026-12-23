@@ -856,3 +856,27 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   go to the user; `.git/refs` can be read to see branch heads. Before editing a file on the PC, re-stage it (pre-commit
   may have changed it) and write with the mtime guard.
 - Later small change: the "keep pip 26.0.1" note in CLAUDE.md is stale.
+
+## CI1 CI speed (Sonnet 5.5, 2026-12-23)
+- Measured before (C++ CI run #99 on `main`, P3.1b, job times from the run page; step times need a login): ios-simulator
+  11 min 55 s, macos (Intel) 8 min 45 s, windows-msvc 7 min 19 s, ios-device 5 min 49 s, linux-tidy 5 min 0 s,
+  android-x86_64 3 min 34 s, linux-gcc 3 min 36 s, linux-sanitize 3 min 19 s, linux-clang arm64 / x86_64 3 min 8 s /
+  2 min 48 s, linux-coverage 2 min 7 s, android-arm64 1 min 23 s, parity fixtures 40 s, doxygen 19 s, format 15 s. The
+  jobs run in parallel, so the wall time is the slowest job: the iOS simulator job.
+- Changes (workflows in `notes/cpp_port/github/workflows/`, copied by the user): `cpp_ci.yml` gets a `changes` job; for a
+  pull request the build, quality, Android and iOS jobs run only when `cpp/**`, `.gitmodules`, `.pre-commit-config.yaml`,
+  `cpp_*.yml`, `requirements-dev.*` changed, the parity job only when its inputs changed (the push-path list of
+  `cpp_ci.yml`, minus docs); every other event runs everything. `cpp-passed` needs `changes` and requires `success` of
+  a selected job and `skipped` of the others, nothing else. `cpp_desktop.yml`: Release and Debug are separate jobs
+  (10 instead of 5), `--parallel` on every build. ccache (Ninja builds: Linux, macOS, Android, sanitize, coverage;
+  not tidy, not the Visual Studio generator). `cpp_ios.yml`: the simulator boots while the build runs. `ci.yml`
+  (Python): a pull request that changes only docs, `*.md`, C++ sources / headers / CMake files skips every step after the
+  path check; the job still reports.
+- Not changed (user, 2026-12-23): iOS simulator and Android emulator stay on every pull request. No change to the
+  parity checks, tolerances or what each platform tests.
+- Known limits: ccache cannot cache a compile with two `-arch` flags, so the universal macOS and the iOS simulator
+  builds (arm64 + x86_64) gain nothing from it; the Visual Studio generator ignores a compiler launcher (an Xcode
+  launcher is unverified). Open options that change presets, not workflows: build only x86_64 for the iOS simulator on
+  the Intel runner, or move windows-msvc to Ninja + sccache.
+- After: not measured yet. The user copies the workflows, pushes, and reads the job times of the first run (cold cache)
+  and of a second run (warm cache); both go here.
