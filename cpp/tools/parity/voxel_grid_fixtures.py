@@ -6,11 +6,10 @@ the threshold with and without a box, a box without its own threshold, box bound
 empty, counts exactly on each threshold, fine cells half a coarse cell from a centre (round half to even), a thin cell
 that touches a thick one only at a corner, `voxelize_mesh` without supersampling, and shells of 0, 1, 2 and 3 cells.
 
-Each case is `cpp/tests/parity_data/voxel_grids/<case>.json` in the stage-file form of stage_encoding.py, with its
-arrays next to it; "function" names the Python function. Grids are seeded integer draws and the meshes have integer
-corners, so the inputs are exact and the outputs use only exact arithmetic and rounding half to even: the same on every
-platform. make_stage_fixtures.py writes them, so `--check` finds stale ones.
-"""
+Each case `<case>` of `cpp/tests/parity_data/voxel_grids/cases.json` is in the stage-file form of stage_encoding.py,
+with its arrays in the blob files next to it; "function" names the Python function. Grids are seeded integer draws and
+the meshes have integer corners, so the inputs are exact and the outputs use only exact arithmetic and rounding half to
+even: the same on every platform. make_stage_fixtures.py writes them, so `--check` finds stale ones."""
 
 import contextlib
 import io
@@ -22,6 +21,7 @@ from typing import NamedTuple
 import numpy as np
 import trimesh
 from numpy.typing import NDArray
+from parity.fixture_pack import FixturePackWriter
 from parity.stage_encoding import FixtureEncoder
 
 from image_to_bricks.mesh import voxelize
@@ -284,8 +284,9 @@ def write_voxel_grid_fixtures(parity_data_dir: Path) -> Path:
     """Write parity_data_dir/voxel_grids/ (which must not exist yet); returns that folder."""
     folder = parity_data_dir / VOXEL_GRIDS_FOLDER_NAME
     folder.mkdir(parents=True)
+    pack = FixturePackWriter(folder)
     for name, case in cases().items():
-        encoder = FixtureEncoder(folder, {})
+        encoder = FixtureEncoder(pack, {})
         record = {
             "function": case.function,
             "inputs": {key: encoder.encode(value, f"{name}.in.{key}") for key, value in case.inputs.items()},
@@ -293,4 +294,5 @@ def write_voxel_grid_fixtures(parity_data_dir: Path) -> Path:
             "output": encoder.encode(case.output, f"{name}.out"),
         }
         encoder.write_stage(name, record)
+    pack.finish()
     return folder

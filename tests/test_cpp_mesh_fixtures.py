@@ -13,6 +13,7 @@ import support
 sys.path.insert(0, os.path.join(support.PROJECT_DIR, "cpp", "tools"))
 
 from parity.fixture_compare import describe_stale_fixtures
+from parity.fixture_pack import MAX_FIXTURE_FILE_BYTES, PACK_FILE_NAME
 from parity.mesh_fixtures import (
     GLB_MAGIC,
     MESH_FOLDER_NAME,
@@ -22,7 +23,7 @@ from parity.mesh_fixtures import (
     _grid_uv,
     write_mesh_fixtures,
 )
-from parity.stage_encoding import MAX_FIXTURE_FILE_BYTES, read_fixture_array, read_stage_record
+from parity.stage_encoding import read_fixture_array, read_stage_record
 
 COMMITTED_PARITY_DATA = Path(support.PROJECT_DIR) / "cpp" / "tests" / "parity_data"
 
@@ -48,14 +49,14 @@ def test_two_runs_write_the_same_bytes() -> None:
     assert describe_stale_fixtures(_write_fresh("mesh_first"), _write_fresh("mesh_second")) == []
 
 
-def test_every_case_has_a_glb_a_stage_file_with_lf_line_ends_and_files_under_the_size_limit() -> None:
+def test_every_case_has_a_glb_and_is_in_the_pack_with_lf_line_ends_and_files_under_the_size_limit() -> None:
     folder = _write_fresh("mesh_files")
     for case in _cases():
         assert (folder / f"{case}.glb").read_bytes().startswith(GLB_MAGIC)
         record = read_stage_record(folder, case)
         assert list(record) == ["function", "inputs", "inputs_after", "output"]
         assert record["inputs"] == {"glb_path": f"{case}.glb"}
-        assert b"\r" not in (folder / f"{case}.json").read_bytes()
+    assert b"\r" not in (folder / PACK_FILE_NAME).read_bytes()
     assert all(path.stat().st_size <= MAX_FIXTURE_FILE_BYTES for path in folder.iterdir())
 
 

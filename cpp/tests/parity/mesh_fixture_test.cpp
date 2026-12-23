@@ -197,16 +197,9 @@ std::filesystem::path mesh_folder() {
     return std::filesystem::path(PARITY_DATA_DIR) / MESH_FOLDER;
 }
 
-/// The names of the synthetic cases, in order: the stems of the stage files of the folder.
+/// The names of the synthetic cases, in order.
 std::vector<std::string> list_mesh_cases() {
-    std::vector<std::string> names;
-    for (const auto& file : std::filesystem::directory_iterator(mesh_folder())) {
-        if (file.path().extension() == ".json") {
-            names.push_back(file.path().stem().string());
-        }
-    }
-    std::ranges::sort(names);
-    return names;
+    return Fixture::case_names(mesh_folder());
 }
 
 TriangleMesh load_golden_mesh(std::string_view case_name) {
@@ -218,11 +211,11 @@ TriangleMesh load_synthetic_mesh(const std::string& case_name) {
 }
 
 Fixture read_golden_fixture(std::string_view case_name) {
-    return Fixture(std::filesystem::path(PARITY_DATA_DIR) / case_name / "load_mesh.json");
+    return {std::filesystem::path(PARITY_DATA_DIR) / case_name, "load_mesh"};
 }
 
 Fixture read_synthetic_fixture(const std::string& case_name) {
-    return Fixture(mesh_folder() / (case_name + ".json"));
+    return {mesh_folder(), case_name};
 }
 
 TEST(MeshFixture, LoadMeshGivesThePythonVerticesBitForBit) {

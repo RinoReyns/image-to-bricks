@@ -242,21 +242,26 @@ package, with recording wrappers around the functions in its list `RECORDED_FUNC
 `cpp/tests/parity_data/<case>/` (committed). The build must give the golden fingerprint, so recording changes nothing.
 No instructions are written.
 
+Every folder of `parity_data` is one pack (FX1, 2026-12-23: 937 files became 46; `fixture_pack.py`): `cases.json` and
+a few `arrays.<n>.bin`. The 12 GLB files of `mesh/`, the three `build_model.model.json` and `option_defaults.json` stay
+single files.
+
 | File | Contents |
 |---|---|
-| `<function>.json` (`<function>_2.json` for a second call) | `function`, `inputs` (every parameter, defaults included, before the call), `inputs_after` (only those the call changed in place), `output` |
-| `<function>.<path>.bin` | one numpy array, raw, little-endian, C order; the JSON entry `{"array", "dtype", "shape"}` names it |
-| `build_model.model.json` | the final model of the stage `build_model` as a model file (see "Model file"); not a stage file: the C++ tests that list stage files skip names ending in `.model.json` |
+| `cases.json` | `{"format": "itb-fixture-pack-1", "arrays": {name: {"file", "offset", "size"}}, "cases": {name: record}}`, cases and arrays sorted by name, one line per array; a record has `function`, `inputs` (every parameter, defaults included, before the call), `inputs_after` (only those the call changed in place), `output`; the case of a golden folder is the stage (`<function>`, `<function>_2` for a second call) |
+| `arrays.<n>.bin` | the raw arrays (numpy, little-endian, C order) one after the other in the order of their names, each at a multiple of 8 bytes; a new file starts before one would pass 1 MiB. A record names an array by `{"array": name, "dtype", "shape"}`; the name is `<case>.<path>`, the former file name without `.bin` |
+| `build_model.model.json` | the final model of the stage `build_model` as a model file (see "Model file"); not a pack file: a single file, compared byte for byte |
 | `option_defaults.json` (in `parity_data`, next to the case folders) | the defaults of the build options (see "Build options"); written by `option_defaults.py` |
-| `numeric/<function>.json` (in `parity_data`, next to the case folders) | seeded random arrays and what numpy / scipy computed from them, for the exact copies only, in the stage-file form (`inputs_after` is empty); written by `numeric_fixtures.py` (see "Numeric replicas") |
-| `random/<replica>.json` (in `parity_data`, next to the case folders) | the first 10 000 draws of the random replicas and Python's `area ** 1.5`, in the stage-file form; written by `random_fixtures.py` (see "Numeric replicas", P2.4) |
-| `voxel_grids/<case>.json` (in `parity_data`, next to the case folders) | seeded grids and small meshes and what `voxelize.py` makes of them (`_reconnect`, `downsample_voxels`, `voxelize_mesh`, `voxels_to_lego_units`, `surface_mask`; the JSON's `function` names it), in the stage-file form; written by `voxel_grid_fixtures.py` (P3.2b) |
-| `shape_edits/<case>.json` (in `parity_data`, next to the case folders) | seeded grids and grids of blocks and what `shape_edits.py`, `drop_cells.py` and `ground_overhangs.py` make of them (the JSON's `function` names it), in the stage-file form; written by `shape_edit_fixtures.py` (P3.3) |
-| `colour/<conversion>.json` (in `parity_data`, next to the case folders) | the sha256 of full tables of the OpenCV colour conversions and seeded samples, in the stage-file form: `rgb_to_lab`, `lab_to_rgb`, `rgb_to_lab_bytes`; written by `colour_fixtures.py` (see "Numeric replicas", P2.5) |
+| `numeric/` (in `parity_data`, next to the case folders; one case per function) | seeded random arrays and what numpy / scipy computed from them, for the exact copies only, in the stage-file form (`inputs_after` is empty); written by `numeric_fixtures.py` (see "Numeric replicas") |
+| `random/` (in `parity_data`, next to the case folders; one case per replica) | the first 10 000 draws of the random replicas and Python's `area ** 1.5`, in the stage-file form; written by `random_fixtures.py` (see "Numeric replicas", P2.4) |
+| `voxel_grids/` (in `parity_data`, next to the case folders; one case per synthetic case) | seeded grids and small meshes and what `voxelize.py` makes of them (`_reconnect`, `downsample_voxels`, `voxelize_mesh`, `voxels_to_lego_units`, `surface_mask`; the JSON's `function` names it), in the stage-file form; written by `voxel_grid_fixtures.py` (P3.2b) |
+| `shape_edits/` (in `parity_data`, next to the case folders; one case per synthetic case) | seeded grids and grids of blocks and what `shape_edits.py`, `drop_cells.py` and `ground_overhangs.py` make of them (the JSON's `function` names it), in the stage-file form; written by `shape_edit_fixtures.py` (P3.3) |
+| `colour/` (in `parity_data`, next to the case folders; one case per conversion) | the sha256 of full tables of the OpenCV colour conversions and seeded samples, in the stage-file form: `rgb_to_lab`, `lab_to_rgb`, `rgb_to_lab_bytes`; written by `colour_fixtures.py` (see "Numeric replicas", P2.5) |
 
-An array equal to an earlier one of the same case is stored once, under the earlier name. The JSON forms of dicts,
-slices, meshes and the stock are listed at the top of `cpp/tools/parity/stage_encoding.py`. Folders of the recording
-computer are written as `{fixtures}` and `{outdir}`. No file may exceed 1 MB.
+An array equal to an earlier one of the same encoder (one case or one folder) is stored once, under the earlier name.
+The JSON forms of dicts, slices, meshes and the stock are listed at the top of `cpp/tools/parity/stage_encoding.py`.
+Folders of the recording computer are written as `{fixtures}` and `{outdir}`. No file may exceed 1 MiB (an array above
+it, or a `cases.json` above it, is a `ValueError` of the writer; the fix is to split the folder).
 
 After a change of the Python pipeline, of a golden case or of a pinned library, record again from the repo root
 (`.venv` active) and commit the result:
@@ -266,15 +271,20 @@ python cpp/tools/parity/make_stage_fixtures.py
 python cpp/tools/parity/make_stage_fixtures.py --check
 ```
 
-`--check` compares every `.json` and `.bin` file byte for byte (except the `gaussian_filter` outputs: within 1e-12,
-see "Parity fixtures" and DEVIATIONS.md D1), so a stale model file or a stale `option_defaults.json`
-fails it like a stale stage.
+`--check` compares a pack case by case and array by array (not file by file, so the layout of the blobs does not
+matter): the same cases, the same records, every array byte for byte, except the float64 arrays of
+`FLOAT64_TOLERANCE_BY_NAME_PREFIX` (`gaussian_filter.output.*` within 1e-12, D1; `trig_*` and `rotation_matrices.*`
+within 1e-9, D2). Every other file is compared byte for byte, so a stale model file or a stale `option_defaults.json`
+fails it like a stale stage. A difference is one line that names the pack, the case and the array, for example
+`differs: numeric/cases.json: case gaussian_filter: array gaussian_filter.output.filtered.0`.
 
 The C++ parity tests (program `itb_parity_tests`, `cpp/tests/parity/`) read them with `itb::parity::Fixture`
-(`fixture.hpp`): scalars, lists and options as nlohmann/json values from `inputs()`, `inputs_after()` and `output()`;
+(`fixture.hpp`; `Fixture(folder, case_name)`, `Fixture::case_names(folder)`; the pack of a folder is parsed once, its
+blob files are read once when first needed): scalars, lists and options as nlohmann/json values from `inputs()`, `inputs_after()` and `output()`;
 arrays with `read_grid` (3 dimensions, `Grid3D<T>`), `read_vector`, `read_rows` (N x width) or `read_array` (any
-shape). Element types: `std::uint8_t` (dtypes `uint8` and `bool`), `std::int32_t`, `std::int64_t`, `float` (`float32`, P2.5), `double`. A dtype, shape or file
-size that does not fit is an `itb::Error` that starts with the path.
+shape). Element types: `std::uint8_t` (dtypes `uint8` and `bool`), `std::int32_t`, `std::int64_t`, `float` (`float32`, P2.5), `double`. A dtype, shape or
+size that does not fit, an array that is not in the index or lies past the end of its blob, and a case that is not in
+the pack are an `itb::Error` that starts with the path of `cases.json` and names the case (and the array).
 
 ## Build options
 
@@ -412,7 +422,7 @@ and `area ** 1.5 ...|values not bit-identical|0|0`. Planted defects fail them or
 
 `itb::unravel_index` (`grid.hpp`) gives the cell of a place in C order, `itb::ravel_index` the place of a cell.
 
-Parity (exact copies only): `cpp/tools/parity/numeric_fixtures.py` writes `cpp/tests/parity_data/numeric/<function>.json`
+Parity (exact copies only): `cpp/tools/parity/numeric_fixtures.py` writes the cases `<function>` of `cpp/tests/parity_data/numeric/cases.json`
 (P2.3a: `pairwise_sum`) from `np.random.RandomState(20261206)` (one stream per file; numpy keeps that stream unchanged
 between versions), with the outputs of the pinned numpy. The inputs are made from integer draws and exact float
 operations only (`np.ldexp` of 53-bit integer mantissas, exponents -80 to 80): `standard_normal` and `np.power` use the
@@ -446,7 +456,7 @@ float64, `sigmas`, `mode`, `cval`, `truncate`, `radius` or null), output `filter
 same with `elements not bit-identical|<count>|info`. A NaN difference (one side NaN) and a call with another number of
 elements make the error `inf`, so the metric fails (Gate P2: `std::max` alone skipped a NaN). The outputs come from numpy's `exp`, which differs between platforms (the CI runner's
 Linux numpy against the PC's): `--check` (`fixture_compare.py`, `FLOAT64_TOLERANCE_BY_NAME_PREFIX`) compares
-`numeric/gaussian_filter.output.*.bin` value by value within 1e-12 and everything else byte for byte (the user's choice,
+the arrays `gaussian_filter.output.*` of `numeric/cases.json` value by value within 1e-12 and everything else byte for byte (the user's choice,
 2026-12-08); `test_cpp_numeric_fixtures.py` compares them with scipy within 1e-12 too. The tolerance does not see a change in the order of the additions
 (about 1e-15); the throw-away fuzz did (0 differences against scipy with the same `exp`).
 
@@ -463,7 +473,7 @@ polynomial, mantissa cut, not rounded) and `pow` (its own `exp` / `log` with the
 `opencv_power` (`colour/opencv_soft_math.hpp`, domain: what the tables need; outside it an `itb::Error`). So the tables
 and every pixel are the same on every platform (E0, no deviation), given no contraction (`ItbFloatingPoint.cmake`).
 
-Parity: `colour_fixtures.py` writes `cpp/tests/parity_data/colour/rgb_to_lab.json` through the package's own
+Parity: `colour_fixtures.py` writes the case `rgb_to_lab` of `cpp/tests/parity_data/colour/cases.json` through the package's own
 `rgb_to_lab`, each value divided by 255 in float32: the sha256 of L, a, b (little-endian float32) of the full table of
 whole values 0 .. 255 per channel (2^24 colours, red slowest, blue fastest: surface, palette and single-cell colours)
 and of 1 000 000 half-step colours 0, 0.5, .. 255 (the medians of `cluster_to_lego`) drawn as

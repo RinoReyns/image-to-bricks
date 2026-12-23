@@ -188,6 +188,25 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
 - **Hand-written trimesh meshes for fixtures:** `trimesh.util.concatenate` is typed as returning `Geometry` (mypy
   fails); build the `Trimesh` from stacked vertices and offset faces with `process=False`.
 
+## Fixture packing (FX1)
+
+- **`return Fixture(a, b);` is a finding** (`modernize-return-braced-init-list`, clang-tidy 23): return `{a, b}` when
+  the constructor is not `explicit`.
+- **Two parameters that convert into each other are "easily swappable"** (`bugprone-easily-swappable-parameters`: two
+  `std::string_view`, or a string and a `string_view`): pass a small struct that holds one of them (here the
+  `ArrayEntry` of the array) instead of two texts.
+- **A call whose last argument is a designated initialiser over several lines needs the trailing comma**
+  (`readability-trailing-comma`): `.size = ...,` before the closing brace.
+- **A loop replaced by a helper can leave its include unused** (`misc-include-cleaner`: `<algorithm>` after the
+  `std::ranges::sort` loops moved into `Fixture::case_names`). Check the includes of every file the edit touched.
+- **The pack of a folder is read once per run** (`Fixture` keeps it): a unit test that writes packs must use a folder of
+  its own per test, or a later test reads the first one.
+- **Plant a defect where the writer cannot hide it.** The writer stores an equal array once, so an output array that is
+  also an input changes both and the test sees nothing; pick an output array that no input names. A 1-bit change of
+  `0.0` (last byte XOR 1) is about 1e-303 and stays under the 1e-12 of the gaussian arrays: flip the top exponent bit.
+- **A mechanical edit of many test files needs the linters afterwards.** The scripted edit left an empty `for` loop in
+  four Python tests; `ruff` and the run of every `tests/test_cpp_*.py` found it, so run both after such an edit.
+
 ## Shape edits (P3.3)
 
 - **A box is not always a Python slice.** `thicken_thin` and `widen_joints` compare `box[0].start <= z < box[0].stop`, so

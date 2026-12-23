@@ -64,8 +64,8 @@ void check_values(std::string_view case_name, std::string_view what, const std::
 TEST(VoxelFixture, VoxelizeSubdivideThenFillGivesTheFineMatrixOfTheGoldenBuilds) {
     for (const std::string_view case_name : GOLDEN_CASES) {
         const std::filesystem::path case_folder = std::filesystem::path(PARITY_DATA_DIR) / case_name;
-        const Fixture voxelize_stage(case_folder / "voxelize_mesh.json");
-        const Fixture downsample_stage(case_folder / "downsample_voxels.json");
+        const Fixture voxelize_stage(case_folder, "voxelize_mesh");
+        const Fixture downsample_stage(case_folder, "downsample_voxels");
         const TriangleMesh mesh = read_mesh(voxelize_stage, voxelize_stage.inputs().at("mesh"));
         const double fine_pitch = voxelize_stage.inputs().at("pitch").get<double>() /
                                   voxelize_stage.inputs().at("voxel").at("supersample").get<double>();
@@ -80,19 +80,11 @@ TEST(VoxelFixture, VoxelizeSubdivideThenFillGivesTheFineMatrixOfTheGoldenBuilds)
 }
 
 std::vector<std::string> list_voxel_cases() {
-    std::vector<std::string> names;
-    for (const auto& file :
-         std::filesystem::directory_iterator(std::filesystem::path(PARITY_DATA_DIR) / VOXELS_FOLDER)) {
-        if (file.path().extension() == ".json") {
-            names.push_back(file.path().stem().string());
-        }
-    }
-    std::ranges::sort(names);
-    return names;
+    return Fixture::case_names(std::filesystem::path(PARITY_DATA_DIR) / VOXELS_FOLDER);
 }
 
 Fixture read_voxel_case(const std::string& case_name) {
-    return Fixture(std::filesystem::path(PARITY_DATA_DIR) / VOXELS_FOLDER / (case_name + ".json"));
+    return {std::filesystem::path(PARITY_DATA_DIR) / VOXELS_FOLDER, case_name};
 }
 
 TriangleMesh read_case_mesh(const Fixture& fixture) {

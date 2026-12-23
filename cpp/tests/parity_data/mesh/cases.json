@@ -1,0 +1,448 @@
+{
+ "format": "itb-fixture-pack-1",
+ "arrays": {
+  "colours_rgb.output.faces": {"file": "arrays.0.bin", "offset": 0, "size": 960},
+  "colours_rgb.output.vertex_colours": {"file": "arrays.0.bin", "offset": 960, "size": 120},
+  "colours_rgb.output.vertices": {"file": "arrays.0.bin", "offset": 1080, "size": 720},
+  "colours_rgba.output.faces": {"file": "arrays.0.bin", "offset": 1800, "size": 960},
+  "colours_rgba.output.vertex_colours": {"file": "arrays.0.bin", "offset": 2760, "size": 120},
+  "colours_rgba.output.vertices": {"file": "arrays.0.bin", "offset": 2880, "size": 720},
+  "factor_without_texture.output.faces": {"file": "arrays.0.bin", "offset": 3600, "size": 960},
+  "factor_without_texture.output.material.base_colour_factor": {"file": "arrays.0.bin", "offset": 4560, "size": 4},
+  "factor_without_texture.output.texture_coordinates": {"file": "arrays.0.bin", "offset": 4568, "size": 480},
+  "factor_without_texture.output.vertices": {"file": "arrays.0.bin", "offset": 5048, "size": 720},
+  "matrix_blender.output.faces": {"file": "arrays.0.bin", "offset": 5768, "size": 960},
+  "matrix_blender.output.vertices": {"file": "arrays.0.bin", "offset": 6728, "size": 720},
+  "matrix_exact.output.faces": {"file": "arrays.0.bin", "offset": 7448, "size": 960},
+  "matrix_exact.output.vertices": {"file": "arrays.0.bin", "offset": 8408, "size": 720},
+  "mirror_x.output.faces": {"file": "arrays.0.bin", "offset": 9128, "size": 960},
+  "mirror_x.output.vertices": {"file": "arrays.0.bin", "offset": 10088, "size": 720},
+  "node_outside_scene.output.faces": {"file": "arrays.0.bin", "offset": 10808, "size": 960},
+  "node_outside_scene.output.vertices": {"file": "arrays.0.bin", "offset": 11768, "size": 720},
+  "parent_child.output.faces": {"file": "arrays.0.bin", "offset": 12488, "size": 960},
+  "parent_child.output.vertices": {"file": "arrays.0.bin", "offset": 13448, "size": 720},
+  "texture.output.faces": {"file": "arrays.0.bin", "offset": 14168, "size": 960},
+  "texture.output.material.base_colour_factor": {"file": "arrays.0.bin", "offset": 15128, "size": 4},
+  "texture.output.material.base_colour_texture": {"file": "arrays.0.bin", "offset": 15136, "size": 192},
+  "texture.output.texture_coordinates": {"file": "arrays.0.bin", "offset": 15328, "size": 480},
+  "texture.output.vertices": {"file": "arrays.0.bin", "offset": 15808, "size": 720},
+  "texture_without_factor.output.faces": {"file": "arrays.0.bin", "offset": 16528, "size": 960},
+  "texture_without_factor.output.material.base_colour_texture": {"file": "arrays.0.bin", "offset": 17488, "size": 192},
+  "texture_without_factor.output.texture_coordinates": {"file": "arrays.0.bin", "offset": 17680, "size": 480},
+  "texture_without_factor.output.vertices": {"file": "arrays.0.bin", "offset": 18160, "size": 720},
+  "trs_decimal.output.faces": {"file": "arrays.0.bin", "offset": 18880, "size": 960},
+  "trs_decimal.output.vertices": {"file": "arrays.0.bin", "offset": 19840, "size": 720},
+  "trs_exact.output.faces": {"file": "arrays.0.bin", "offset": 20560, "size": 960},
+  "trs_exact.output.vertices": {"file": "arrays.0.bin", "offset": 21520, "size": 720}
+ },
+ "cases": {
+ "colours_rgb": {
+  "function": "image_to_bricks.mesh.loading.load_mesh",
+  "inputs": {
+   "glb_path": "colours_rgb.glb"
+  },
+  "inputs_after": {},
+  "output": {
+   "vertices": {
+    "array": "colours_rgb.output.vertices",
+    "dtype": "float64",
+    "shape": [
+     30,
+     3
+    ]
+   },
+   "faces": {
+    "array": "colours_rgb.output.faces",
+    "dtype": "int64",
+    "shape": [
+     40,
+     3
+    ]
+   },
+   "vertex_colours": {
+    "array": "colours_rgb.output.vertex_colours",
+    "dtype": "uint8",
+    "shape": [
+     30,
+     4
+    ]
+   },
+   "texture_coordinates": null,
+   "material": null
+  }
+ },
+ "colours_rgba": {
+  "function": "image_to_bricks.mesh.loading.load_mesh",
+  "inputs": {
+   "glb_path": "colours_rgba.glb"
+  },
+  "inputs_after": {},
+  "output": {
+   "vertices": {
+    "array": "colours_rgba.output.vertices",
+    "dtype": "float64",
+    "shape": [
+     30,
+     3
+    ]
+   },
+   "faces": {
+    "array": "colours_rgba.output.faces",
+    "dtype": "int64",
+    "shape": [
+     40,
+     3
+    ]
+   },
+   "vertex_colours": {
+    "array": "colours_rgba.output.vertex_colours",
+    "dtype": "uint8",
+    "shape": [
+     30,
+     4
+    ]
+   },
+   "texture_coordinates": null,
+   "material": null
+  }
+ },
+ "factor_without_texture": {
+  "function": "image_to_bricks.mesh.loading.load_mesh",
+  "inputs": {
+   "glb_path": "factor_without_texture.glb"
+  },
+  "inputs_after": {},
+  "output": {
+   "vertices": {
+    "array": "factor_without_texture.output.vertices",
+    "dtype": "float64",
+    "shape": [
+     30,
+     3
+    ]
+   },
+   "faces": {
+    "array": "factor_without_texture.output.faces",
+    "dtype": "int64",
+    "shape": [
+     40,
+     3
+    ]
+   },
+   "vertex_colours": null,
+   "texture_coordinates": {
+    "array": "factor_without_texture.output.texture_coordinates",
+    "dtype": "float64",
+    "shape": [
+     30,
+     2
+    ]
+   },
+   "material": {
+    "base_colour_factor": {
+     "array": "factor_without_texture.output.material.base_colour_factor",
+     "dtype": "uint8",
+     "shape": [
+      4
+     ]
+    },
+    "base_colour_texture": null
+   }
+  }
+ },
+ "matrix_blender": {
+  "function": "image_to_bricks.mesh.loading.load_mesh",
+  "inputs": {
+   "glb_path": "matrix_blender.glb"
+  },
+  "inputs_after": {},
+  "output": {
+   "vertices": {
+    "array": "matrix_blender.output.vertices",
+    "dtype": "float64",
+    "shape": [
+     30,
+     3
+    ]
+   },
+   "faces": {
+    "array": "matrix_blender.output.faces",
+    "dtype": "int64",
+    "shape": [
+     40,
+     3
+    ]
+   },
+   "vertex_colours": null,
+   "texture_coordinates": null,
+   "material": null
+  }
+ },
+ "matrix_exact": {
+  "function": "image_to_bricks.mesh.loading.load_mesh",
+  "inputs": {
+   "glb_path": "matrix_exact.glb"
+  },
+  "inputs_after": {},
+  "output": {
+   "vertices": {
+    "array": "matrix_exact.output.vertices",
+    "dtype": "float64",
+    "shape": [
+     30,
+     3
+    ]
+   },
+   "faces": {
+    "array": "matrix_exact.output.faces",
+    "dtype": "int64",
+    "shape": [
+     40,
+     3
+    ]
+   },
+   "vertex_colours": null,
+   "texture_coordinates": null,
+   "material": null
+  }
+ },
+ "mirror_x": {
+  "function": "image_to_bricks.mesh.loading.load_mesh",
+  "inputs": {
+   "glb_path": "mirror_x.glb"
+  },
+  "inputs_after": {},
+  "output": {
+   "vertices": {
+    "array": "mirror_x.output.vertices",
+    "dtype": "float64",
+    "shape": [
+     30,
+     3
+    ]
+   },
+   "faces": {
+    "array": "mirror_x.output.faces",
+    "dtype": "int64",
+    "shape": [
+     40,
+     3
+    ]
+   },
+   "vertex_colours": null,
+   "texture_coordinates": null,
+   "material": null
+  }
+ },
+ "node_outside_scene": {
+  "function": "image_to_bricks.mesh.loading.load_mesh",
+  "inputs": {
+   "glb_path": "node_outside_scene.glb"
+  },
+  "inputs_after": {},
+  "output": {
+   "vertices": {
+    "array": "node_outside_scene.output.vertices",
+    "dtype": "float64",
+    "shape": [
+     30,
+     3
+    ]
+   },
+   "faces": {
+    "array": "node_outside_scene.output.faces",
+    "dtype": "int64",
+    "shape": [
+     40,
+     3
+    ]
+   },
+   "vertex_colours": null,
+   "texture_coordinates": null,
+   "material": null
+  }
+ },
+ "parent_child": {
+  "function": "image_to_bricks.mesh.loading.load_mesh",
+  "inputs": {
+   "glb_path": "parent_child.glb"
+  },
+  "inputs_after": {},
+  "output": {
+   "vertices": {
+    "array": "parent_child.output.vertices",
+    "dtype": "float64",
+    "shape": [
+     30,
+     3
+    ]
+   },
+   "faces": {
+    "array": "parent_child.output.faces",
+    "dtype": "int64",
+    "shape": [
+     40,
+     3
+    ]
+   },
+   "vertex_colours": null,
+   "texture_coordinates": null,
+   "material": null
+  }
+ },
+ "texture": {
+  "function": "image_to_bricks.mesh.loading.load_mesh",
+  "inputs": {
+   "glb_path": "texture.glb"
+  },
+  "inputs_after": {},
+  "output": {
+   "vertices": {
+    "array": "texture.output.vertices",
+    "dtype": "float64",
+    "shape": [
+     30,
+     3
+    ]
+   },
+   "faces": {
+    "array": "texture.output.faces",
+    "dtype": "int64",
+    "shape": [
+     40,
+     3
+    ]
+   },
+   "vertex_colours": null,
+   "texture_coordinates": {
+    "array": "texture.output.texture_coordinates",
+    "dtype": "float64",
+    "shape": [
+     30,
+     2
+    ]
+   },
+   "material": {
+    "base_colour_factor": {
+     "array": "texture.output.material.base_colour_factor",
+     "dtype": "uint8",
+     "shape": [
+      4
+     ]
+    },
+    "base_colour_texture": {
+     "array": "texture.output.material.base_colour_texture",
+     "dtype": "uint8",
+     "shape": [
+      8,
+      8,
+      3
+     ]
+    }
+   }
+  }
+ },
+ "texture_without_factor": {
+  "function": "image_to_bricks.mesh.loading.load_mesh",
+  "inputs": {
+   "glb_path": "texture_without_factor.glb"
+  },
+  "inputs_after": {},
+  "output": {
+   "vertices": {
+    "array": "texture_without_factor.output.vertices",
+    "dtype": "float64",
+    "shape": [
+     30,
+     3
+    ]
+   },
+   "faces": {
+    "array": "texture_without_factor.output.faces",
+    "dtype": "int64",
+    "shape": [
+     40,
+     3
+    ]
+   },
+   "vertex_colours": null,
+   "texture_coordinates": {
+    "array": "texture_without_factor.output.texture_coordinates",
+    "dtype": "float64",
+    "shape": [
+     30,
+     2
+    ]
+   },
+   "material": {
+    "base_colour_factor": null,
+    "base_colour_texture": {
+     "array": "texture_without_factor.output.material.base_colour_texture",
+     "dtype": "uint8",
+     "shape": [
+      8,
+      8,
+      3
+     ]
+    }
+   }
+  }
+ },
+ "trs_decimal": {
+  "function": "image_to_bricks.mesh.loading.load_mesh",
+  "inputs": {
+   "glb_path": "trs_decimal.glb"
+  },
+  "inputs_after": {},
+  "output": {
+   "vertices": {
+    "array": "trs_decimal.output.vertices",
+    "dtype": "float64",
+    "shape": [
+     30,
+     3
+    ]
+   },
+   "faces": {
+    "array": "trs_decimal.output.faces",
+    "dtype": "int64",
+    "shape": [
+     40,
+     3
+    ]
+   },
+   "vertex_colours": null,
+   "texture_coordinates": null,
+   "material": null
+  }
+ },
+ "trs_exact": {
+  "function": "image_to_bricks.mesh.loading.load_mesh",
+  "inputs": {
+   "glb_path": "trs_exact.glb"
+  },
+  "inputs_after": {},
+  "output": {
+   "vertices": {
+    "array": "trs_exact.output.vertices",
+    "dtype": "float64",
+    "shape": [
+     30,
+     3
+    ]
+   },
+   "faces": {
+    "array": "trs_exact.output.faces",
+    "dtype": "int64",
+    "shape": [
+     40,
+     3
+    ]
+   },
+   "vertex_colours": null,
+   "texture_coordinates": null,
+   "material": null
+  }
+ }
+}
+}

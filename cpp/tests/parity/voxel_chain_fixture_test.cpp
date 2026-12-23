@@ -57,7 +57,7 @@ struct GoldenBuild {
 };
 
 Fixture read_golden_stage(std::string_view case_name, std::string_view stage) {
-    return Fixture(std::filesystem::path(PARITY_DATA_DIR) / case_name / (std::string(stage) + ".json"));
+    return {std::filesystem::path(PARITY_DATA_DIR) / case_name, stage};
 }
 
 GoldenBuild read_golden_build(std::string_view case_name) {

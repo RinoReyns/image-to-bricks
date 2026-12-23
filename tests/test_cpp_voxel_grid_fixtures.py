@@ -14,7 +14,8 @@ from numpy.typing import NDArray
 sys.path.insert(0, os.path.join(support.PROJECT_DIR, "cpp", "tools"))
 
 from parity.fixture_compare import describe_stale_fixtures
-from parity.stage_encoding import MAX_FIXTURE_FILE_BYTES, read_fixture_array, read_stage_record
+from parity.fixture_pack import MAX_FIXTURE_FILE_BYTES, PACK_FILE_NAME, read_pack
+from parity.stage_encoding import read_fixture_array, read_stage_record
 from parity.voxel_grid_fixtures import VOXEL_GRIDS_FOLDER_NAME, cases, write_voxel_grid_fixtures
 
 COMMITTED_VOXEL_GRIDS = Path(support.PROJECT_DIR) / "cpp" / "tests" / "parity_data" / VOXEL_GRIDS_FOLDER_NAME
@@ -65,10 +66,10 @@ def test_two_runs_write_the_same_bytes() -> None:
     assert describe_stale_fixtures(_fresh_folder(), second) == []
 
 
-def test_every_case_has_a_stage_file_with_lf_line_ends_and_files_under_the_size_limit() -> None:
+def test_every_case_is_in_the_pack_with_lf_line_ends_and_files_under_the_size_limit() -> None:
     folder = _fresh_folder()
-    for name in cases():
-        assert b"\r" not in (folder / f"{name}.json").read_bytes()
+    assert read_pack(folder).case_names == sorted(cases())
+    assert b"\r" not in (folder / PACK_FILE_NAME).read_bytes()
     assert all(path.stat().st_size <= MAX_FIXTURE_FILE_BYTES for path in folder.iterdir())
 
 

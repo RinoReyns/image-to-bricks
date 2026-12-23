@@ -1,6 +1,6 @@
 // The numpy / scipy replicas of itb::numeric whose results depend on the library's algorithm (numpy's float sum, the
 // region numbers of scipy's label, the nearest cells of scipy's distance_transform_edt, scipy's gaussian_filter),
-// against what the library computed from seeded random arrays (parity_data/numeric/<function>.json, written by
+// against what the library computed from seeded random arrays (the cases of parity_data/numeric, written by
 // cpp/tools/parity/numeric_fixtures.py). Bit for bit, except gaussian_filter: its weights come from std::exp, accepted
 // within 1e-12 (DEVIATIONS.md D1). Helpers whose results any correct implementation matches are proven by their unit
 // tests (PLAN.md 5.1).
@@ -44,7 +44,7 @@ constexpr std::string_view PARITY_DATA_DIR = ITB_PARITY_DATA_DIR;
 constexpr std::string_view NUMERIC_FOLDER = "numeric";
 
 Fixture read_numeric_fixture(std::string_view function_name) {
-    return Fixture(std::filesystem::path(PARITY_DATA_DIR) / NUMERIC_FOLDER / (std::string(function_name) + ".json"));
+    return {std::filesystem::path(PARITY_DATA_DIR) / NUMERIC_FOLDER, function_name};
 }
 
 TEST(NumericFixture, PairwiseSumIsNumpysSumBitForBit) {

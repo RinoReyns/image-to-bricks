@@ -8,9 +8,9 @@ default, the fixture uses 0). `make_stage_fixtures.py` writes the file and `--ch
 """
 
 import json
-import tempfile
 from pathlib import Path
 
+from parity.fixture_pack import FixturePackWriter
 from parity.stage_encoding import FixtureEncoder, write_fixture_file
 
 from image_to_bricks.base.base_packer import LayeredBaseOptions
@@ -22,10 +22,10 @@ JSON_INDENT_SPACES = 1  # the indentation of the stage files
 
 def encode_option_values(value: object) -> object:
     """The fixture JSON form of option values; TypeError when they hold an array, which has no place in options."""
-    with tempfile.TemporaryDirectory(prefix="bricks_options_") as folder:
-        encoded = FixtureEncoder(Path(folder), {}).encode(value, "options")
-        if any(Path(folder).iterdir()):
-            raise TypeError("option values must not hold arrays")
+    pack = FixturePackWriter(Path(OPTION_DEFAULTS_FILE_NAME))  # nothing is written: option values hold no arrays
+    encoded = FixtureEncoder(pack, {}).encode(value, "options")
+    if pack.array_count:
+        raise TypeError("option values must not hold arrays")
     return encoded
 
 

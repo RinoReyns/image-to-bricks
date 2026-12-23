@@ -5,13 +5,12 @@ scipy's gaussian_filter.
 Helpers whose results any correct implementation matches (`//`, `%`, unique, bincount, convolve, dilation / erosion,
 fill_holes) are proven by their C++ unit tests instead (docs/cpp_port/PLAN.md 5.1).
 
-Each function gets one file `cpp/tests/parity_data/numeric/<function>.json` in the stage-file form of
-stage_encoding.py ("function", "inputs", "inputs_after" (always empty), "output"), with its arrays in .bin files next to
-it. make_stage_fixtures.py writes them, so `--check` finds stale ones. The inputs come from `np.random.RandomState`,
-whose integer stream numpy keeps unchanged between versions. Only integer draws and exact float operations
-(`np.ldexp`) make the inputs: `standard_normal` and `np.power` go through the platform's log / exp and gave other bits
-on Windows than on Linux. So the files change only when the pinned numpy computes another output.
-"""
+Each function gets one case `<function>` in `cpp/tests/parity_data/numeric/cases.json`, in the stage-file form of
+stage_encoding.py ("function", "inputs", "inputs_after" (always empty), "output"), with its arrays in the blob files
+next to it. make_stage_fixtures.py writes them, so `--check` finds stale ones. The inputs come from
+`np.random.RandomState`, whose integer stream numpy keeps unchanged between versions. Only integer draws and exact float
+operations (`np.ldexp`) make the inputs: `standard_normal` and `np.power` go through the platform's log / exp and gave
+other bits on Windows than on Linux. So the files change only when the pinned numpy computes another output."""
 
 from collections.abc import Callable, Mapping
 from pathlib import Path
@@ -19,6 +18,7 @@ from typing import Any, NamedTuple
 
 import numpy as np
 from numpy.typing import NDArray
+from parity.fixture_pack import FixturePackWriter
 from parity.stage_encoding import FixtureEncoder
 from scipy import ndimage
 
@@ -256,10 +256,11 @@ def write_numeric_fixtures(parity_data_dir: Path) -> Path:
 def write_seeded_fixture_files(
     folder: Path, maker_by_file_name: Mapping[str, tuple[str, FixtureMaker]], input_seed: int
 ) -> None:
-    """One stage file <file name>.json per maker into folder (which must exist), with its arrays next to it; every
-    maker draws its inputs from its own np.random.RandomState(input_seed), so a new file changes no other."""
+    """One case <file name> per maker in the pack of folder (which must exist); every maker draws its inputs from its
+    own np.random.RandomState(input_seed), so a new case changes no other."""
+    pack = FixturePackWriter(folder)
     for file_name, (function_name, make_content) in maker_by_file_name.items():
-        encoder = FixtureEncoder(folder, {})
+        encoder = FixtureEncoder(pack, {})
         inputs, output = make_content(np.random.RandomState(input_seed))
         record = {
             "function": function_name,
@@ -268,6 +269,7 @@ def write_seeded_fixture_files(
             "output": _encode_by_name(encoder, output, f"{file_name}.output"),
         }
         encoder.write_stage(file_name, record)
+    pack.finish()
 
 
 def _encode_by_name(encoder: FixtureEncoder, value_by_name: Mapping[str, object], array_path: str) -> dict[str, object]:

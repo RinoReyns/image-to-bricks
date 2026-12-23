@@ -6,10 +6,10 @@ the final models recorded in cpp/tests/parity_data (no mesh library needed).
                                                           after changing the file format; the C++ test reads it too)
 """
 
+import copy
 import dataclasses
 import json
 import os
-import shutil
 import sys
 from pathlib import Path
 
@@ -19,8 +19,10 @@ import support
 sys.path.insert(0, os.path.join(support.PROJECT_DIR, "cpp", "tools"))
 
 from parity.compare_builds import EXIT_DIFFERENT, EXIT_EQUAL, EXIT_UNREADABLE, compare_model_with_case, main
+from parity.fixture_pack import FixturePackWriter, read_pack
 from parity.model_json import model_from_json_text, model_to_json_text
-from parity.stage_model import BUILD_MODEL_FIXTURE_NAME, MODEL_FILE_NAME, load_final_model, write_final_model_file
+from parity.stage_encoding import read_stage_record
+from parity.stage_model import BUILD_MODEL_STAGE_NAME, MODEL_FILE_NAME, load_final_model, write_final_model_file
 
 from image_to_bricks.model import LegoModel, PlacedBrick
 
@@ -123,13 +125,20 @@ def test_committed_model_files_have_the_golden_fingerprint() -> None:
         assert problems == [], f"{case_name}: {problems}"
 
 
-def _copy_stage_fixture_of_robot() -> Path:
+def _copy_stage_fixture_of_robot(base_margin: int | None = None) -> Path:
+    """A pack with the stage build_model of the robot (only the grid of its output as an array), optionally with
+    another base margin."""
     case_dir = Path(support.make_temp_dir("stage_model")) / "robot"
     case_dir.mkdir()
-    source_dir = PARITY_DATA_DIR / "robot"
-    shutil.copy(source_dir / BUILD_MODEL_FIXTURE_NAME, case_dir)
-    entry = json.loads((source_dir / BUILD_MODEL_FIXTURE_NAME).read_text(encoding="utf-8"))["output"]["grid"]
-    shutil.copy(source_dir / entry["array"], case_dir)
+    source = read_pack(PARITY_DATA_DIR / "robot")
+    record = copy.deepcopy(source.record_by_case[BUILD_MODEL_STAGE_NAME])
+    grid_entry = record["output"]["grid"]
+    if base_margin is not None:
+        record["output"]["base_margin"] = base_margin
+    writer = FixturePackWriter(case_dir)
+    writer.add_array(grid_entry["array"], source.read_array(grid_entry).tobytes())
+    writer.add_case(BUILD_MODEL_STAGE_NAME, record)
+    writer.finish()
     return case_dir
 
 
@@ -145,9 +154,8 @@ def test_model_file_is_written_next_to_the_stage_with_lf_line_ends_and_one_final
 
 
 def test_model_file_follows_the_stage_it_is_written_from() -> None:
-    case_dir = _copy_stage_fixture_of_robot()
-    stage_path = case_dir / BUILD_MODEL_FIXTURE_NAME
-    stage_path.write_text(stage_path.read_text(encoding="utf-8").replace('"base_margin": ', '"base_margin": 1', 1))
+    recorded_margin = read_stage_record(PARITY_DATA_DIR / "robot", BUILD_MODEL_STAGE_NAME)["output"]["base_margin"]
+    case_dir = _copy_stage_fixture_of_robot(base_margin=recorded_margin + 1)
     assert write_final_model_file(case_dir).read_bytes() != (PARITY_DATA_DIR / "robot" / MODEL_FILE_NAME).read_bytes()
 
 

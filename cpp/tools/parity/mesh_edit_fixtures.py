@@ -1,17 +1,17 @@
 """Parity fixtures of the C++ `rotate_mesh` and `scale_mesh` (`itb::mesh`, P3.1b): a GLB file, the angles and the stud
 count, and the vertices that `image_to_bricks.mesh.loading` gives after the rotation and after the scale. The three
-golden models are covered by the stage files of the golden cases (`rotate_mesh.json`, `scale_mesh.json`: 90 degrees
+golden models are covered by the stages of the golden cases (the cases `rotate_mesh` and `scale_mesh`: 90 degrees
 about X and 12 studs); these files add other angles, other stud counts, a mirrored and a non-uniformly scaled mesh, no
 rotation at all, and the robot turned and scaled the way a build with other options would.
 
-The folder `mesh_rotation` holds `rotation_matrices.json`: trimesh's `rotation_matrix(angle, axis, point=pivot)` for
+The folder `mesh_rotation` holds the case `rotation_matrices`: trimesh's `rotation_matrix(angle, axis, point=pivot)` for
 many angles, axes and pivots, with the numpy sine and cosine of each angle. The C++ test builds the matrix from those
 recorded sines and cosines, which makes it exact on every platform, and separately measures how far the platform's
 `std::sin` and `std::cos` are from them (D2).
 
-Each case is `cpp/tests/parity_data/mesh_edits/<case>.json` in the stage-file form of stage_encoding.py, with its arrays
-next to it. The input is a GLB file that the C++ test loads itself: of the folder `mesh` (mesh_fixtures.py) or of
-`tests/fixtures/public`. make_stage_fixtures.py writes them, so `--check` finds stale ones.
+Each case `<case>` of `cpp/tests/parity_data/mesh_edits/cases.json` is in the stage-file form of stage_encoding.py, with
+its arrays in the blob files next to it. The input is a GLB file that the C++ test loads itself: of the folder `mesh`
+(mesh_fixtures.py) or of `tests/fixtures/public`. make_stage_fixtures.py writes them, so `--check` finds stale ones.
 
 A case whose name starts with `trig_` turns by an angle that is no multiple of 90 degrees: numpy's sine and cosine are
 the C library's of the platform, and libraries differ in the last bit (docs/cpp_port/DEVIATIONS.md D2), so the vertices
@@ -25,6 +25,7 @@ from typing import NamedTuple
 
 import numpy as np
 from numpy.typing import NDArray
+from parity.fixture_pack import FixturePackWriter
 from parity.stage_encoding import FixtureEncoder
 from trimesh.transformations import rotation_matrix
 
@@ -131,11 +132,13 @@ def write_mesh_edit_fixtures(parity_data_dir: Path, public_fixtures_dir: Path) -
     first by write_mesh_fixtures) and of public_fixtures_dir; returns that folder."""
     folder = parity_data_dir / MESH_EDITS_FOLDER_NAME
     folder.mkdir(parents=True)
+    pack = FixturePackWriter(folder)
     for name, case in _cases().items():
         glb_path = _glb_path(case, parity_data_dir, public_fixtures_dir)
-        encoder = FixtureEncoder(folder, {})
+        encoder = FixtureEncoder(pack, {})
         record = _record_of(case, _vertices_of_each_step(case, glb_path), encoder, name)
         encoder.write_stage(name, record)
+    pack.finish()
     return folder
 
 
@@ -152,7 +155,8 @@ def write_rotation_matrix_fixture(parity_data_dir: Path) -> Path:
         rotation_matrix(angle, UNIT_AXES[axis], point=pivot)
         for angle, axis, pivot in zip(angles, axis_indices, pivots, strict=True)
     ]
-    encoder = FixtureEncoder(folder, {})
+    pack = FixturePackWriter(folder)
+    encoder = FixtureEncoder(pack, {})
     record = {
         "function": "trimesh.transformations.rotation_matrix",
         "inputs": {
@@ -168,4 +172,5 @@ def write_rotation_matrix_fixture(parity_data_dir: Path) -> Path:
         },
     }
     encoder.write_stage("rotation_matrices", record)
+    pack.finish()
     return folder

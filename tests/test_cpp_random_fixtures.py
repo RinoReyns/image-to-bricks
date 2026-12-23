@@ -17,8 +17,9 @@ support.stub_mesh_libraries()
 sys.path.insert(0, os.path.join(support.PROJECT_DIR, "cpp", "tools"))
 
 from parity.fixture_compare import describe_stale_fixtures
+from parity.fixture_pack import MAX_FIXTURE_FILE_BYTES, PACK_FILE_NAME
 from parity.random_fixtures import FULL_DRAW_COUNT, RANDOM_FIXTURE_MAKERS, RANDOM_FOLDER_NAME, write_random_fixtures
-from parity.stage_encoding import MAX_FIXTURE_FILE_BYTES, read_fixture_array, read_stage_record
+from parity.stage_encoding import read_fixture_array, read_stage_record
 
 from image_to_bricks.options import BaseOptions
 from image_to_bricks.packing.joint_retile import RETILE_MAX_CELLS, SIZE_WEIGHT_POWER, sample_tilings
@@ -39,13 +40,13 @@ def test_committed_fixtures_are_what_the_tool_writes() -> None:
     )
 
 
-def test_every_replica_has_a_stage_file_with_lf_line_ends_and_files_under_the_size_limit() -> None:
+def test_every_replica_is_in_the_pack_with_lf_line_ends_and_files_under_the_size_limit() -> None:
     folder = _write_fresh("random_files")
     for replica_file in RANDOM_FIXTURE_MAKERS:
         record = read_stage_record(folder, replica_file)
         assert list(record) == ["function", "inputs", "inputs_after", "output"]
         assert record["inputs_after"] == {}
-        assert b"\r" not in (folder / f"{replica_file}.json").read_bytes()
+    assert b"\r" not in (folder / PACK_FILE_NAME).read_bytes()
     assert all(path.stat().st_size <= MAX_FIXTURE_FILE_BYTES for path in folder.iterdir())
 
 
