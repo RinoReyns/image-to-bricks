@@ -1,0 +1,51 @@
+{
+ "function": "image_to_bricks.mesh.shape_edits.thicken_sheets",
+ "inputs": {
+  "grid": {
+   "array": "thicken_sheets_up_whole.in.grid.bin",
+   "dtype": "bool",
+   "shape": [
+    6,
+    7,
+    8
+   ]
+  },
+  "box": [
+   {
+    "slice": [
+     1,
+     4,
+     null
+    ]
+   },
+   {
+    "slice": [
+     2,
+     6,
+     null
+    ]
+   },
+   {
+    "slice": [
+     1,
+     5,
+     null
+    ]
+   }
+  ],
+  "direction": 1
+ },
+ "inputs_after": {},
+ "output": [
+  {
+   "array": "thicken_sheets_up_inside.out.0.bin",
+   "dtype": "bool",
+   "shape": [
+    6,
+    7,
+    8
+   ]
+  },
+  7
+ ]
+}

@@ -1,0 +1,59 @@
+{
+ "function": "image_to_bricks.mesh.shape_edits.add_prop",
+ "inputs": {
+  "grid": {
+   "array": "add_prop_wider_than_the_grid.in.grid.bin",
+   "dtype": "bool",
+   "shape": [
+    4,
+    2,
+    3
+   ]
+  },
+  "box": [
+   {
+    "slice": [
+     0,
+     4,
+     null
+    ]
+   },
+   {
+    "slice": [
+     0,
+     2,
+     null
+    ]
+   },
+   {
+    "slice": [
+     0,
+     3,
+     null
+    ]
+   }
+  ],
+  "size": 4
+ },
+ "inputs_after": {},
+ "output": [
+  {
+   "array": "add_prop_wider_than_the_grid.out.0.bin",
+   "dtype": "bool",
+   "shape": [
+    4,
+    2,
+    3
+   ]
+  },
+  {
+   "array": "add_prop_wider_than_the_grid.out.1.bin",
+   "dtype": "bool",
+   "shape": [
+    4,
+    2,
+    3
+   ]
+  }
+ ]
+}

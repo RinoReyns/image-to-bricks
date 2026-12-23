@@ -16,6 +16,7 @@ itb_add_test(
         options_fixture_test.cpp
         options_json.cpp
         random_fixture_test.cpp
+        shape_edit_fixture_test.cpp
         stock_fixture_test.cpp
         stock_json.cpp
         voxel_fixture_test.cpp

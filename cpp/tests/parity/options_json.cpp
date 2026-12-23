@@ -503,6 +503,12 @@ LayeredBaseOptions read_layered_base_options(const Json& json) {
     return options;
 }
 
+Box read_box(const nlohmann::json& json) {
+    Box box;
+    read_value(json, box);
+    return box;
+}
+
 VoxelOptions read_voxel_options(const Json& json) {
     VoxelOptions options;
     read_value(json, options);

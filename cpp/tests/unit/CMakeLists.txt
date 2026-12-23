@@ -9,9 +9,11 @@ itb_add_test(
         csv_reader_test.cpp
         distance_transform_test.cpp
         downsample_test.cpp
+        drop_cells_test.cpp
         gaussian_filter_test.cpp
         glb_loading_test.cpp
         grid_test.cpp
+        ground_overhangs_test.cpp
         integer_division_test.cpp
         label_test.cpp
         legacy_random_state_test.cpp
@@ -26,6 +28,7 @@ itb_add_test(
         ordered_counter_test.cpp
         pairwise_sum_test.cpp
         power_three_halves_test.cpp
+        prop_test.cpp
         python_random_test.cpp
         random_double_test.cpp
         reconnect_test.cpp
@@ -34,6 +37,7 @@ itb_add_test(
         structure_test.cpp
         subdivide_test.cpp
         texture_test.cpp
+        thin_parts_test.cpp
         transform_test.cpp
         unique_test.cpp
         voxel_matrix_test.cpp

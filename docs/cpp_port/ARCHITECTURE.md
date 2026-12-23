@@ -14,7 +14,7 @@ flowchart TB
     subgraph lib["C++ library itb (cpp/, C++20)"]
         direction LR
         core["core<br/>options, consts, grid<br/>model + model file<br/>stock CSV loading"]
-        mesh["mesh<br/>GLB loading (cgltf, json, stb PNG)<br/>node transforms, colours, texture<br/>centroid, rotate, scale<br/>subdivide, voxelise, fill<br/>downsample, reconnect<br/>hollow, surface"]
+        mesh["mesh<br/>GLB loading (cgltf, json, stb PNG)<br/>node transforms, colours, texture<br/>centroid, rotate, scale<br/>subdivide, voxelise, fill<br/>downsample, reconnect<br/>hollow, surface<br/>shape edits"]
         numeric["numeric<br/>floor division, pairwise sum<br/>unique, bincount, convolve<br/>label, dilate, erode, fill<br/>EDT indices, gaussian filter<br/>random: numpy RandomState,<br/>CPython Random, area ** 1.5<br/>colour: OpenCV Lab both ways,<br/>float and uint8"]
     end
     lib --> cli["itb command<br/>loads a GLB"]
@@ -36,7 +36,7 @@ flowchart TB
 | Module (target) | Folder | Python source | Contents |
 |---|---|---|---|
 | `itb::core` | `cpp/src/core`, `cpp/include/itb/core` | `consts.py`, `model.py` (part), `options.py`, `stock.py` (part) | units and the colour palette, `Grid3D<T>` (indexed [z, y, x]), `itb::Error`, `PlacedBrick` / `Accent` / `LegoModel` and their JSON text, the build options (`options.hpp`, header only), `clip_cell_range` (`cell_range.hpp`: Python slice bounds of a box range), the CSV reader and the stock loader (`csv_reader`, `stock`, `ordered_counter.hpp`) |
-| `itb::mesh` | `cpp/src/mesh`, `cpp/include/itb/mesh` | `mesh/loading.py` (`load_mesh`), trimesh's glTF loader and `apply_transform`; trimesh's `voxelized(pitch).fill()` (called by `mesh/voxelize.py`); `mesh/voxelize.py` | `load_mesh` (`glb_loading.hpp`): the scene node's transform in float64, vertex colours, texture coordinates, base colour factor and PNG texture (`triangle_mesh.hpp`: `TriangleMesh`, `Material`, `TextureImage`); `compute_bounds`; `Matrix4`, `multiply`, `multiply_chain`, `apply_transform` (`transform.hpp`); `compute_centroid` (`centroid.hpp`), `rotation_matrix_about_point` (`rotation_matrix.hpp`), `rotate_mesh`, `scale_mesh` (`mesh_edits.hpp`); `NodeTransform`, `local_matrix`, `scene_matrix` (`node_transform.hpp`); `decode_png_texture` (`texture.hpp`); `subdivide_to_size` (`subdivide.hpp`: `TriangleSurface`, `SubdivisionLimits`); `voxelize_subdivide`, `fill_voxel_holes` (`voxel_matrix.hpp`: `VoxelMatrix`, axis order [x, y, z]); `reconnect_pieces` (`reconnect.hpp`); `downsample_voxels` (`downsample.hpp`); `voxelize_mesh`, `hollow_to_shell`, `surface_mask` (`voxelize.hpp`: `VoxelizedMesh`); private: `gltf_json.hpp` (the numbers of the GLB's JSON in double), `cell_index.hpp` (cell indices and the matrix spanning them, shared by voxelising and downsampling) |
+| `itb::mesh` | `cpp/src/mesh`, `cpp/include/itb/mesh` | `mesh/loading.py` (`load_mesh`), trimesh's glTF loader and `apply_transform`; trimesh's `voxelized(pitch).fill()` (called by `mesh/voxelize.py`); `mesh/voxelize.py`; `mesh/shape_edits.py` (part), `mesh/drop_cells.py`, `mesh/ground_overhangs.py` | `load_mesh` (`glb_loading.hpp`): the scene node's transform in float64, vertex colours, texture coordinates, base colour factor and PNG texture (`triangle_mesh.hpp`: `TriangleMesh`, `Material`, `TextureImage`); `compute_bounds`; `Matrix4`, `multiply`, `multiply_chain`, `apply_transform` (`transform.hpp`); `compute_centroid` (`centroid.hpp`), `rotation_matrix_about_point` (`rotation_matrix.hpp`), `rotate_mesh`, `scale_mesh` (`mesh_edits.hpp`); `NodeTransform`, `local_matrix`, `scene_matrix` (`node_transform.hpp`); `decode_png_texture` (`texture.hpp`); `subdivide_to_size` (`subdivide.hpp`: `TriangleSurface`, `SubdivisionLimits`); `voxelize_subdivide`, `fill_voxel_holes` (`voxel_matrix.hpp`: `VoxelMatrix`, axis order [x, y, z]); `reconnect_pieces` (`reconnect.hpp`); `downsample_voxels` (`downsample.hpp`); `voxelize_mesh`, `hollow_to_shell`, `surface_mask` (`voxelize.hpp`: `VoxelizedMesh`); `thicken_thin`, `widen_joints`, `thicken_sheets` (`thin_parts.hpp`), `add_prop` (`prop.hpp`), `drop_cells_in_boxes` (`drop_cells.hpp`), `ground_overhangs` (`ground_overhangs.hpp`); private: `filled_cells.hpp` (reading cells and the cells of a box, shared by the shape edits), `gltf_json.hpp` (the numbers of the GLB's JSON in double), `cell_index.hpp` (cell indices and the matrix spanning them, shared by voxelising and downsampling) |
 | `itb::numeric` | `cpp/src/numeric`, `cpp/include/itb/numeric` | numpy / scipy as the package calls them | identical results: `floor_div` / `floor_mod`, `pairwise_sum`, `count_values` / `bincount`, `convolve`, `label`, `binary_dilation` / `binary_erosion` / `binary_fill_holes`, `distance_transform_edt_indices`, `gaussian_filter` (within 1e-12, DEVIATIONS.md D1; see "Numeric replicas"); in `random/`: `LegacyRandomState` (numpy `RandomState`), `PythonRandom` (CPython `random.Random`), `random_double_53bit`; `power_three_halves` (Python's `area ** 1.5`); in `colour/`: `OpenCvLabConverter` (OpenCV's `cvtColor` RGB->Lab and Lab->RGB of float pixels), `OpenCvByteLabConverter` (RGB->Lab of uint8 pixels), `opencv_cube_root` / `opencv_power` (OpenCV's own soft maths), `build_cubic_spline` / `interpolate_cubic_spline` (OpenCV's gamma spline), `opencv_srgb_to_linear` / `opencv_linear_to_srgb` and the table builders (OpenCV's Lab tables), the D65 constants (`opencv_colour_constants.hpp`) |
 | `itb::cli` | `cpp/apps/itb`, `cpp/include/itb/cli` | `cli.py` (part) | the code of the program `itb` |
 
@@ -153,6 +153,29 @@ to even.
   rounds to 0 fine cells per axis or is above 2^17 (N^3 must stay exact), and a cell too far out for an index are
   `itb::Error` (user's yes 2026-12-21).
 
+### What the shape edits copy from Python (P3.3)
+
+`shape_edits.py`, `drop_cells.py` and `ground_overhangs.py` of `image_to_bricks/mesh` (E0, no deviation), on the build's
+grid [z, y, x]. Not here: `fix_gaps_and_pinholes` (P4.3), the printed lines and `format_box` (P8.1). Python's counts of
+added cells are not returned: they are the difference of the filled cells.
+
+- **Boxes:** Python slices (`clip_cell_range`), except the layers of `thicken_thin` and `widen_joints`: Python compares
+  those as plain numbers, so a negative start means layer 0 and a negative stop selects nothing.
+- **thicken_thin:** a filled cell in no filled 2x2 block of its layer gets its four side neighbours, also outside the
+  box.
+- **widen_joints:** layer pairs from the top of the box down; in each pair first the parts of the upper layer, then those
+  of the lower one (`numeric::label` with the 2D cross, cells inside the box). A part of at most `MAX_JOINT_PART_STUDS`
+  cells that touches the other layer by exactly one stud fills the first empty cell in (y, x) order beside that stud.
+  Cells added by an earlier pair count for the later ones.
+- **thicken_sheets:** the sheet test uses the grid as given; a plate outside the grid is left out.
+- **add_prop:** the hanging cells of the lowest layer that has one; the nearest to their mean by `(y - mean_y)^2 +
+  (x - mean_x)^2` in float64, the first on a tie. The post is moved inside the grid. When it is wider than the grid
+  Python's start turns negative and wraps, which covers the whole axis up to twice its size; beyond that Python raises
+  an IndexError and C++ an `itb::Error` (user's yes 2026-12-21).
+- **drop_cells_in_boxes:** one box after the other; a cell in two boxes is listed for the first.
+- **ground_overhangs:** gaps and columns are measured in the given grid; the fills keep Python's order and name the layer
+  of the column cell whose colour they take (for P4.3).
+
 ### stb_image
 
 stb has no release tags, so `cpp/third_party/stb` is pinned to one commit, the exception to the rule that submodules
@@ -217,6 +240,7 @@ No instructions are written.
 | `numeric/<function>.json` (in `parity_data`, next to the case folders) | seeded random arrays and what numpy / scipy computed from them, for the exact copies only, in the stage-file form (`inputs_after` is empty); written by `numeric_fixtures.py` (see "Numeric replicas") |
 | `random/<replica>.json` (in `parity_data`, next to the case folders) | the first 10 000 draws of the random replicas and Python's `area ** 1.5`, in the stage-file form; written by `random_fixtures.py` (see "Numeric replicas", P2.4) |
 | `voxel_grids/<case>.json` (in `parity_data`, next to the case folders) | seeded grids and small meshes and what `voxelize.py` makes of them (`_reconnect`, `downsample_voxels`, `voxelize_mesh`, `voxels_to_lego_units`, `surface_mask`; the JSON's `function` names it), in the stage-file form; written by `voxel_grid_fixtures.py` (P3.2b) |
+| `shape_edits/<case>.json` (in `parity_data`, next to the case folders) | seeded grids and grids of blocks and what `shape_edits.py`, `drop_cells.py` and `ground_overhangs.py` make of them (the JSON's `function` names it), in the stage-file form; written by `shape_edit_fixtures.py` (P3.3) |
 | `colour/<conversion>.json` (in `parity_data`, next to the case folders) | the sha256 of full tables of the OpenCV colour conversions and seeded samples, in the stage-file form: `rgb_to_lab`, `lab_to_rgb`, `rgb_to_lab_bytes`; written by `colour_fixtures.py` (see "Numeric replicas", P2.5) |
 
 An array equal to an earlier one of the same case is stored once, under the earlier name. The JSON forms of dicts,

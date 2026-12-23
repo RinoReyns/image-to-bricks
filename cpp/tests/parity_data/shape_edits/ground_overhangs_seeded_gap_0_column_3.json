@@ -1,0 +1,29 @@
+{
+ "function": "image_to_bricks.mesh.ground_overhangs.ground_overhangs",
+ "inputs": {
+  "grid": {
+   "array": "ground_overhangs_seeded_gap_0_column_3.in.grid.bin",
+   "dtype": "bool",
+   "shape": [
+    6,
+    7,
+    8
+   ]
+  },
+  "max_gap": 0,
+  "min_column": 3
+ },
+ "inputs_after": {},
+ "output": [
+  {
+   "array": "ground_overhangs_seeded_gap_0_column_3.in.grid.bin",
+   "dtype": "bool",
+   "shape": [
+    6,
+    7,
+    8
+   ]
+  },
+  []
+ ]
+}

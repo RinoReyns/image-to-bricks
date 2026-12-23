@@ -1,0 +1,28 @@
+{
+ "function": "image_to_bricks.mesh.drop_cells.drop_cells_in_boxes",
+ "inputs": {
+  "grid": {
+   "array": "drop_cells_no_box.in.grid.bin",
+   "dtype": "bool",
+   "shape": [
+    6,
+    7,
+    8
+   ]
+  },
+  "boxes": []
+ },
+ "inputs_after": {},
+ "output": [
+  {
+   "array": "drop_cells_no_box.in.grid.bin",
+   "dtype": "bool",
+   "shape": [
+    6,
+    7,
+    8
+   ]
+  },
+  []
+ ]
+}
