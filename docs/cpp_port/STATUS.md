@@ -867,8 +867,8 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   pull request the build, quality, Android and iOS jobs run only when `cpp/**`, `.gitmodules`, `.pre-commit-config.yaml`,
   `cpp_*.yml`, `requirements-dev.*` changed, the parity job only when its inputs changed (the push-path list of
   `cpp_ci.yml`, minus docs); every other event runs everything. `cpp-passed` needs `changes` and requires `success` of
-  a selected job and `skipped` of the others, nothing else. `cpp_desktop.yml`: Release and Debug are separate jobs
-  (10 instead of 5), `--parallel` on every build. ccache (Ninja builds: Linux, macOS, Android, sanitize, coverage;
+  a selected job and `skipped` of the others, nothing else. `cpp_desktop.yml`: Release only (user, 2026-12-23: Debug on every
+  platform is not needed; Debug stays in linux-coverage, GCC), `--parallel` on every build. ccache (Ninja builds: Linux, macOS, Android, sanitize, coverage;
   not tidy, not the Visual Studio generator). `cpp_ios.yml`: the simulator boots while the build runs. `ci.yml`
   (Python): a pull request that changes only docs, `*.md`, C++ sources / headers / CMake files skips every step after the
   path check; the job still reports.
