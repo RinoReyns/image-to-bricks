@@ -38,19 +38,6 @@ jobs:
           xcodebuild -version
           cmake --version
           xcrun simctl list runtimes
-      # Boots the simulator now, so that it is ready when the build ends: the test script waits for a simulator that is
-      # booting and picks the same iPhone (it uses the same functions). A failed boot here is not an error: the script
-      # boots it again.
-      - name: Boot the simulator while the build runs
-        if: matrix.run_on_simulator
-        run: |
-          udid=$(python3 -c "
-          import sys
-          sys.path.insert(0, 'cpp/tools')
-          import run_ios_simulator_tests as tests
-          out = tests.read_command_output(['xcrun', 'simctl', 'list', 'devices', 'available', '--json'])
-          print(tests.choose_phone(tests.parse_phones(out)).udid)
-          ") && xcrun simctl boot "$udid" || echo "not booted here, the test script does it"
       - name: Configure
         run: cmake --preset ${{ matrix.preset }}
         working-directory: cpp

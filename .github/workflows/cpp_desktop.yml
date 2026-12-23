@@ -48,17 +48,18 @@ jobs:
       - uses: actions/setup-python@v7  # report.py, the parity report after the test run
         with:
           python-version: "3.12"
-      # Compiler cache for the Ninja builds (Linux, macOS): a rebuild compiles only the files a push changed. The cache is
+      # Compiler cache for the Linux builds: a rebuild compiles only the files a push changed. The cache is
       # saved by the run on main and by the run of each branch; a pull request restores the cache of main.
+      # Not on macOS: ccache cannot cache the two-architecture build, and installing it there built CMake from source (15 min).
       # The Visual Studio generator (Windows) ignores a compiler launcher, so that job has no cache.
       - name: ccache
-        if: runner.os != 'Windows'
+        if: runner.os == 'Linux'
         uses: hendrikmuhs/ccache-action@v1.2
         with:
           key: desktop-${{ matrix.runner }}-${{ matrix.preset }}
           max-size: 400M
       - name: Use ccache for the compiler calls
-        if: runner.os != 'Windows'
+        if: runner.os == 'Linux'
         shell: bash
         run: echo "CMAKE_CXX_COMPILER_LAUNCHER=ccache" >> "$GITHUB_ENV"
       - name: CMake version
@@ -83,5 +84,5 @@ jobs:
           fi
           exit "$status"
       - name: ccache statistics
-        if: runner.os != 'Windows' && always()
+        if: runner.os == 'Linux' && always()
         run: ccache --show-stats
