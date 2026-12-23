@@ -19,6 +19,7 @@ itb_add_test(
         shape_edit_fixture_test.cpp
         stock_fixture_test.cpp
         stock_json.cpp
+        voxel_chain_fixture_test.cpp
         voxel_fixture_test.cpp
         voxel_grid_fixture_test.cpp
     DEPENDS itb::core itb::json itb::mesh itb::numeric itb::picosha2
