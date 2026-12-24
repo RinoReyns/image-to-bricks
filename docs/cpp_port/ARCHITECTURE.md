@@ -10,17 +10,17 @@ module, a test program or a platform updates this diagram and the table below (P
 ```mermaid
 flowchart TB
     python["Python package<br/>the reference"] --> tools["Parity tools<br/>recorder, report.py"]
-    tools --> fixtures["Parity fixtures<br/>stages, numeric, random, colour,<br/>mesh, voxels, voxel grids,<br/>colour sampling, golden models"]
+    tools --> fixtures["Parity fixtures<br/>stages, numeric, random, colour,<br/>mesh, voxels, voxel grids,<br/>colour sampling, palette matching,<br/>golden models"]
     subgraph lib["C++ library itb (cpp/, C++20)"]
         direction LR
         core["core<br/>options, consts, grid<br/>model + model file<br/>stock CSV loading"]
         mesh["mesh<br/>GLB loading (cgltf, json, stb PNG)<br/>node transforms, colours, texture<br/>centroid, rotate, scale<br/>subdivide, voxelise, fill<br/>downsample, reconnect<br/>hollow, surface<br/>shape edits"]
-        numeric["numeric<br/>floor division, pairwise sum<br/>unique, bincount, convolve<br/>label, dilate, erode, fill<br/>EDT indices, gaussian filter<br/>random: numpy RandomState,<br/>CPython Random, area ** 1.5<br/>colour: OpenCV Lab both ways,<br/>float and uint8"]
-        colours["colours<br/>closest point on triangles<br/>barycentric weights<br/>nearest triangles (nanoflann)<br/>mesh colours, face points<br/>sampled RGB, fills"]
+        numeric["numeric<br/>floor division, pairwise sum<br/>unique, bincount, convolve<br/>label, dilate, erode, fill<br/>EDT indices, gaussian filter<br/>random: numpy RandomState,<br/>CPython Random, area ** 1.5<br/>colour: OpenCV Lab both ways,<br/>float and uint8<br/>OpenCV k-means and RNG"]
+        colours["colours<br/>closest point on triangles<br/>barycentric weights<br/>nearest triangles (nanoflann)<br/>mesh colours, face points<br/>sampled RGB, fills<br/>CIEDE2000, palette matching<br/>colour groups, regions"]
     end
     lib --> cli["itb command<br/>loads a GLB"]
     lib --> unit["Unit tests<br/>synthetic data"]
-    lib --> parity["Parity tests<br/>Python vs C++, 0 differing<br/>(gaussian filter within 1e-12, D1)"]
+    lib --> parity["Parity tests<br/>Python vs C++, 0 differing<br/>(gaussian filter within 1e-12, D1;<br/>CIEDE2000 within 1e-4, D4)"]
     fixtures -.-> parity
     subgraph ci["CI on every PR, plus tidy, sanitizers, coverage, Doxygen,<br/>parity report in every test job"]
         direction LR
@@ -38,8 +38,8 @@ flowchart TB
 |---|---|---|---|
 | `itb::core` | `cpp/src/core`, `cpp/include/itb/core` | `consts.py`, `model.py` (part), `options.py`, `stock.py` (part) | units and the colour palette, `Grid3D<T>` (indexed [z, y, x]), `itb::Error`, `PlacedBrick` / `Accent` / `LegoModel` and their JSON text, the build options (`options.hpp`, header only), `clip_cell_range` (`cell_range.hpp`: Python slice bounds of a box range), the CSV reader and the stock loader (`csv_reader`, `stock`, `ordered_counter.hpp`) |
 | `itb::mesh` | `cpp/src/mesh`, `cpp/include/itb/mesh` | `mesh/loading.py` (`load_mesh`), trimesh's glTF loader and `apply_transform`; trimesh's `voxelized(pitch).fill()` (called by `mesh/voxelize.py`); `mesh/voxelize.py`; `mesh/shape_edits.py` (part), `mesh/drop_cells.py`, `mesh/ground_overhangs.py` | `load_mesh` (`glb_loading.hpp`): the scene node's transform in float64, vertex colours, texture coordinates, base colour factor and PNG texture (`triangle_mesh.hpp`: `TriangleMesh`, `Material`, `TextureImage`); `compute_bounds`; `Matrix4`, `multiply`, `multiply_chain`, `apply_transform` (`transform.hpp`); `compute_centroid` (`centroid.hpp`), `rotation_matrix_about_point` (`rotation_matrix.hpp`), `rotate_mesh`, `scale_mesh` (`mesh_edits.hpp`); `NodeTransform`, `local_matrix`, `scene_matrix` (`node_transform.hpp`); `decode_png_texture` (`texture.hpp`); `subdivide_to_size` (`subdivide.hpp`: `TriangleSurface`, `SubdivisionLimits`); `voxelize_subdivide`, `fill_voxel_holes` (`voxel_matrix.hpp`: `VoxelMatrix`, axis order [x, y, z]); `reconnect_pieces` (`reconnect.hpp`); `downsample_voxels` (`downsample.hpp`); `voxelize_mesh`, `hollow_to_shell`, `surface_mask` (`voxelize.hpp`: `VoxelizedMesh`); `thicken_thin`, `widen_joints`, `thicken_sheets` (`thin_parts.hpp`), `add_prop` (`prop.hpp`), `drop_cells_in_boxes` (`drop_cells.hpp`), `ground_overhangs` (`ground_overhangs.hpp`); private: `filled_cells.hpp` (reading cells and the cells of a box, shared by the shape edits), `gltf_json.hpp` (the numbers of the GLB's JSON in double), `cell_index.hpp` (cell indices and the matrix spanning them, shared by voxelising and downsampling) |
-| `itb::numeric` | `cpp/src/numeric`, `cpp/include/itb/numeric` | numpy / scipy as the package calls them | identical results: `floor_div` / `floor_mod`, `pairwise_sum`, `count_values` / `bincount`, `convolve`, `label`, `binary_dilation` / `binary_erosion` / `binary_fill_holes`, `distance_transform_edt_indices`, `gaussian_filter` (within 1e-12, DEVIATIONS.md D1; see "Numeric replicas"); in `random/`: `LegacyRandomState` (numpy `RandomState`), `PythonRandom` (CPython `random.Random`), `random_double_53bit`; `power_three_halves` (Python's `area ** 1.5`); in `colour/`: `OpenCvLabConverter` (OpenCV's `cvtColor` RGB->Lab and Lab->RGB of float pixels), `OpenCvByteLabConverter` (RGB->Lab of uint8 pixels), `opencv_cube_root` / `opencv_power` (OpenCV's own soft maths), `build_cubic_spline` / `interpolate_cubic_spline` (OpenCV's gamma spline), `opencv_srgb_to_linear` / `opencv_linear_to_srgb` and the table builders (OpenCV's Lab tables), the D65 constants (`opencv_colour_constants.hpp`) |
-| `itb::colours` | `cpp/src/colours`, `cpp/include/itb/colours` | `colours/colour_sampling.py` (part: P4.1a, P4.1b); trimesh's `triangles.closest_point`; scipy's `cKDTree` as `_surface_sampler` uses it | `closest_point_on_triangle`, `barycentric_weights`, `NearestTriangleFinder` (nanoflann; equal distances in proxy order, D3); `MeshColours`, `SampledRgb` (`mesh_colours.hpp`); `face_sample_points`, `sample_surface_rgb`, `VoxelFrame` (`surface_sampling.hpp`); `fill_from_nearest` (template), `fill_missing_data` (`fill_from_nearest.hpp`) |
+| `itb::numeric` | `cpp/src/numeric`, `cpp/include/itb/numeric` | numpy / scipy as the package calls them | identical results: `floor_div` / `floor_mod`, `pairwise_sum`, `count_values` / `bincount`, `convolve`, `label`, `binary_dilation` / `binary_erosion` / `binary_fill_holes`, `distance_transform_edt_indices`, `gaussian_filter` (within 1e-12, DEVIATIONS.md D1; see "Numeric replicas"); in `random/`: `LegacyRandomState` (numpy `RandomState`), `PythonRandom` (CPython `random.Random`), `random_double_53bit`; `power_three_halves` (Python's `area ** 1.5`); in `colour/`: `OpenCvLabConverter` (OpenCV's `cvtColor` RGB->Lab and Lab->RGB of float pixels), `OpenCvByteLabConverter` (RGB->Lab of uint8 pixels), `opencv_cube_root` / `opencv_power` (OpenCV's own soft maths), `build_cubic_spline` / `interpolate_cubic_spline` (OpenCV's gamma spline), `opencv_srgb_to_linear` / `opencv_linear_to_srgb` and the table builders (OpenCV's Lab tables), the D65 constants (`opencv_colour_constants.hpp`); `opencv_kmeans`, `opencv_squared_distance`, `opencv_sum` (`opencv_kmeans.hpp`: OpenCV's `kmeans` with k-means++), `OpenCvRng` (`random/opencv_rng.hpp`: cv::RNG) |
+| `itb::colours` | `cpp/src/colours`, `cpp/include/itb/colours` | `colours/colour_sampling.py` (part: P4.1a, P4.1b), `colours/palette_matching.py` (P4.2); trimesh's `triangles.closest_point`; scipy's `cKDTree` as `_surface_sampler` uses it | `closest_point_on_triangle`, `barycentric_weights`, `NearestTriangleFinder` (nanoflann; equal distances in proxy order, D3); `MeshColours`, `SampledRgb` (`mesh_colours.hpp`); `face_sample_points`, `sample_surface_rgb`, `VoxelFrame` (`surface_sampling.hpp`); `fill_from_nearest` (template), `fill_missing_data` (`fill_from_nearest.hpp`); `ciede2000`, `PaletteMatcher` (`palette_lab.hpp`); `enhance_colours`, `cluster_to_lego`, `map_regions_to_lego` (`palette_matching.hpp`; within 1e-4 for distances, D4) |
 | `itb::cli` | `cpp/apps/itb`, `cpp/include/itb/cli` | `cli.py` (part) | the code of the program `itb` |
 
 `core` is a folder, not a namespace: its content mirrors modules at the top of the Python package, so it lives in
@@ -249,6 +249,40 @@ the mesh point closest to one of its exposed faces.
 
 Parity cases: `parity_data/surface_colours/` (`surface_colour_fixtures.py`) and the stage `_sample_surface_rgb` of the
 golden builds (recorded by `make_stage_fixtures.py`; the scipy k-d tree of the sampler is stored as its point count).
+
+## Palette matching (P4.2)
+
+`palette_matching.py` in C++: `itb::numeric::opencv_kmeans` with `OpenCvRng` (`numeric/opencv_kmeans.hpp`,
+`numeric/random/opencv_rng.hpp`) and, in `itb::colours`, `PaletteMatcher` and `ciede2000` (`palette_lab.hpp`),
+`enhance_colours`, `cluster_to_lego` and `map_regions_to_lego` (`palette_matching.hpp`; region growing in
+`region_growing.cpp`). Every step is float32 as numpy runs it.
+
+- **k-means (OpenCV 5.1.0 `kmeans`, `KMEANS_PP_CENTERS`, after `cv2.setRNGSeed(0)`):** cv::RNG is multiply-with-carry
+  (`state = low32(state) * 4164903690 + high32(state)`, seed 0 becomes all ones). Criteria: epsilon `max(eps, 0)^2`,
+  iterations clamped to 2 .. 100, K = 1 runs one attempt of 2 iterations. k-means++: first centre `next() % N`, then
+  per centre 3 candidates drawn with `next_double() * sum`, each scored by the sum of the new nearest distances (floats
+  added in blocks of 8, each block added to a double); the smallest sum wins. Distances are `normL2Sqr_`'s scalar
+  float loop. Lloyd steps: nearest centre (the first of equal distances), centres as float sums times `1 / count`, an
+  empty cluster takes the point of the biggest cluster farthest from that cluster's mean (the last of equal distances).
+  Compactness: `cv::sum` of the double distances in blocks of 4; the attempt with a smaller compactness (`<`) wins.
+  OpenCV reads a single row as one point per value, so fewer than 2 points is an `itb::Error` (Python fails too).
+- **Lab and distances:** `rgb_to_lab` divides float32 RGB by 255 and runs the P2.5 converter; `ciede2000` follows
+  Python's operation order with `std::` float functions (deviation D4: within 1e-4 of numpy). `nearest_colour_id`
+  takes the first palette colour with the smallest distance among the allowed ids.
+- **`enhance_colours`:** masked cells to Lab, L* clipped to 0 .. 100 and raised to 0.85 in double then rounded to
+  float (Python `_float32_power`), a* and b* times 1.3, back to RGB, `clip(v * 255 + 0.5, 0, 255)` truncated to uint8.
+- **`cluster_to_lego`:** features (L*, 2 a*, 2 b*) of the masked cells in C order; K = min(colour groups, distinct Lab
+  rows); per group the float32 of numpy's float64 median of each channel; groups biggest first, equal sizes by label
+  (Python `argsort(kind="stable")`); a dark neutral median (L* <= 52, chroma <= 20 by `hypot`) is Black when Black is
+  allowed, else the nearest allowed colour; with a colour limit the most used colours are kept (first used first among
+  equal counts) and the other groups are matched again among them.
+- **`map_regions_to_lego`:** regions grown breadth-first from each unvisited filled cell in C order over the 6 face
+  neighbours in Python's order, against the float32 running mean of the region before the cell's neighbours join;
+  the distance is OpenBLAS's `sdot` (float products, double sum) rounded to float, then the float square root. A
+  region smaller than `min_region_size` is coloured cell by cell.
+
+Parity cases: `parity_data/palette_matching/` (`palette_fixtures.py`) and the stages `enhance_colors` and
+`cluster_to_lego` of the golden builds robot, frog, bear and textured_robot.
 
 ## Test data
 

@@ -121,3 +121,34 @@ P4.1b (2026-12-24): `SurfaceColourFixture.GoldenBuildsSampleTheColoursOfPython` 
 frog and bear (recorded through `_sample_surface_rgb`) cell by cell: 0 differing. The synthetic sampling cases
 (`surface_colour_fixtures.py`) fail to record unless cKDTree's candidate lists equal the D3 lists for every face point,
 so their colours do not depend on the tie order.
+
+## D4 (accepted by the user 2026-12-24, P4.2): CIEDE2000 distances within 1e-4
+
+**What.** `ciede2000` of `image_to_bricks/colours/palette_matching.py` computes in float32 with numpy's float32
+`sin`, `cos`, `exp`, `arctan2`, `hypot` and `** 7`. On x86-64 numpy runs its own SIMD loops for some of these and, on
+Linux with AVX-512, Intel SVML for `arctan2` and `power` (`PORTABLE_NUMERICS.md`): neither is correctly rounded, and
+both differ from the platform's libm and from numpy on a CPU without AVX2. So the last bits of a distance depend on the
+CPU and OS that run Python.
+
+**C++:** `itb::colours::ciede2000` follows Python's operation order in float32 with `std::` float functions (the
+platform's libm). Everything else in the palette step is E0: `nearest_colour_id` takes the first of the smallest
+distances, as `np.argmin` does, and the ids it gives are compared exactly.
+
+**Measured (cloud, AVX-512, numpy of `requirements.in`, 2026-12-24):** of 5.6 million distances (200 000 colours
+against the palette), 1 206 954 are not bit-identical to numpy, largest relative error 1.48e-5; the nearest id differs
+for 0 of the 200 000 colours. With numpy's SIMD loops off (`NPY_DISABLE_CPU_FEATURES`) all 5.6 million are identical,
+so the C++ formula is numpy's scalar path.
+
+**Decision (user, 2026-12-24, decision card "Fix Python, accept D4"):** the distances are compared with the metric
+"max error / max(1, distance)" and tolerance 1e-4; palette ids, k-means labels and every colour grid stay E0. The same
+card changed Python where an exact result was possible: `enhance_colors` raises L* to 0.85 in float64 and rounds to
+float32 (`_float32_power`), and `cluster_to_lego` sorts the group sizes with `kind="stable"`. Not taken: copying SVML
+(not portable, and wrong for numpy without AVX-512), or computing CIEDE2000 in float64 in Python (changes the
+reference and still uses libm).
+
+**Tests that show it:** `PaletteFixture.EveryCaseGivesPythonsResult`, cases `ciede2000_*`: metric "max error /
+max(1, distance)" <= 1e-4 (measured up to 2.8e-6) and an info line "values not bit-identical"; the cases
+`nearest_*` (6 cases, ids differing 0) and the golden `cluster_to_lego` grids of robot, frog, bear and textured_robot
+(`PaletteFixture.GoldenBuildsEnhanceAndGroupTheColoursAsPython`, cells differing 0) show that the ids do not change.
+A colour exactly halfway between two palette colours could still pick another id on another platform; no fixture or
+golden build has one.

@@ -12,9 +12,11 @@ itb_add_module(
         integer_division.cpp
         label.cpp
         morphology.cpp
+        opencv_kmeans.cpp
         pairwise_sum.cpp
         power_three_halves.cpp
         random/legacy_random_state.cpp
+        random/opencv_rng.cpp
         random/python_random.cpp
         random/random_double.cpp
         structure.cpp

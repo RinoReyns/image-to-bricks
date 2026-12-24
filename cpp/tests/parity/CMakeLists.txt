@@ -3,6 +3,7 @@ itb_add_test(
     itb_parity_tests
     SOURCES
         colour_fixture_test.cpp
+        colour_grids.cpp
         colour_sampling_fixture_test.cpp
         fixture.cpp
         fixture_test.cpp
@@ -16,6 +17,7 @@ itb_add_test(
         numeric_fixture_test.cpp
         options_fixture_test.cpp
         options_json.cpp
+        palette_fixture_test.cpp
         random_fixture_test.cpp
         shape_edit_fixture_test.cpp
         stock_fixture_test.cpp

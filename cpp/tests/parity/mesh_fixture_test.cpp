@@ -7,7 +7,6 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
-#include <array>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -24,18 +23,19 @@
 #include "itb/mesh/glb_loading.hpp"
 #include "itb/mesh/triangle_mesh.hpp"
 #include "parity/fixture.hpp"
+#include "parity/golden_cases.hpp"
 #include "parity/metric.hpp"
 
 namespace {
 
 using itb::mesh::TriangleMesh;
 using itb::parity::Fixture;
+using itb::parity::GOLDEN_CASE_NAMES;
 using Json = nlohmann::json;
 
 constexpr std::string_view PARITY_DATA_DIR = ITB_PARITY_DATA_DIR;
 constexpr std::string_view TEST_DATA_DIR = ITB_TEST_DATA_DIR;
 constexpr std::string_view MESH_FOLDER = "mesh";
-constexpr std::array<std::string_view, 3> GOLDEN_CASES = {"robot", "frog", "bear"};
 constexpr std::size_t MINIMUM_MESH_CASES = 12;
 constexpr double INFINITE_ERROR = std::numeric_limits<double>::infinity();
 
@@ -219,24 +219,26 @@ Fixture read_synthetic_fixture(const std::string& case_name) {
 }
 
 TEST(MeshFixture, LoadMeshGivesThePythonVerticesBitForBit) {
-    for (const std::string_view case_name : GOLDEN_CASES) {
+    for (const std::string_view case_name : GOLDEN_CASE_NAMES) {
         check_vertices(case_name, "vertices after load_mesh", read_golden_fixture(case_name),
                        load_golden_mesh(case_name));
     }
 }
 
 TEST(MeshFixture, LoadMeshGivesThePythonFaces) {
-    for (const std::string_view case_name : GOLDEN_CASES) {
+    for (const std::string_view case_name : GOLDEN_CASE_NAMES) {
         check_faces(case_name, "faces after load_mesh", read_golden_fixture(case_name), load_golden_mesh(case_name));
     }
 }
 
 TEST(MeshFixture, LoadMeshGivesThePythonVertexColours) {
-    for (const std::string_view case_name : GOLDEN_CASES) {
+    for (const std::string_view case_name : GOLDEN_CASE_NAMES) {
         const Fixture fixture = read_golden_fixture(case_name);
-        const std::size_t differing = count_differing_vertex_colours(fixture, load_golden_mesh(case_name));
+        const TriangleMesh mesh = load_golden_mesh(case_name);
+        const std::size_t differing = count_differing_vertex_colours(fixture, mesh);
         print_integer_metric(case_name, "vertex colours after load_mesh", differing);
-        EXPECT_FALSE(read_integers(fixture, fixture.output().at("vertex_colours")).empty()) << case_name;
+        const bool is_textured = mesh.material.has_value();
+        EXPECT_EQ(read_integers(fixture, fixture.output().at("vertex_colours")).empty(), is_textured) << case_name;
         EXPECT_EQ(differing, 0U) << case_name;
     }
 }

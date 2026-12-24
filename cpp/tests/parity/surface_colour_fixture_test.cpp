@@ -7,6 +7,7 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -24,28 +25,32 @@
 #include "itb/colours/surface_sampling.hpp"
 #include "itb/core/consts.hpp"
 #include "itb/core/grid.hpp"
+#include "itb/mesh/glb_loading.hpp"
 #include "itb/mesh/triangle_mesh.hpp"
+#include "parity/colour_grids.hpp"
 #include "parity/fixture.hpp"
+#include "parity/golden_cases.hpp"
 #include "parity/grid_checks.hpp"
 #include "parity/metric.hpp"
 
 namespace {
 
 using itb::Grid3D;
-using itb::GridShape;
 using itb::colours::SampledRgb;
 using itb::mesh::Point;
 using itb::mesh::TriangleMesh;
+using itb::parity::count_differing_cells;
 using itb::parity::Fixture;
+using itb::parity::GOLDEN_CASE_NAMES;
+using itb::parity::read_colour_grid;
 using Json = nlohmann::json;
 
 constexpr std::string_view PARITY_DATA_DIR = ITB_PARITY_DATA_DIR;
+constexpr std::string_view TEST_DATA_DIR = ITB_TEST_DATA_DIR;
 constexpr std::string_view SURFACE_COLOURS_FOLDER = "surface_colours";
 constexpr std::string_view PHASE = "P4 colours";
-constexpr std::array<std::string_view, 3> GOLDEN_CASES = {"robot", "frog", "bear"};
 constexpr std::string_view GOLDEN_STAGE = "_sample_surface_rgb";
 constexpr std::size_t MINIMUM_CASES = 20;
-constexpr std::size_t RGB_CHANNELS = 3;
 
 using CaseCheck = void (*)(std::string_view case_name, const Fixture& fixture);
 
@@ -60,34 +65,6 @@ void expect_none(std::string_view case_name, std::string_view what, std::string_
         .tolerance = 0.0,
     });
     EXPECT_EQ(count, 0U) << case_name << ": " << what;
-}
-
-/// A [z, y, x, 3] uint8 array as a grid of colours.
-Grid3D<SampledRgb> read_colour_grid(const Fixture& fixture, const Json& entry) {
-    const itb::parity::FixtureArray<std::uint8_t> array = fixture.read_array<std::uint8_t>(entry);
-    EXPECT_EQ(array.shape.size(), 4U);
-    EXPECT_EQ(array.shape.back(), RGB_CHANNELS);
-    const GridShape shape{.layers = array.shape.at(0), .rows = array.shape.at(1), .columns = array.shape.at(2)};
-    std::vector<SampledRgb> colours(array.values.size() / RGB_CHANNELS);
-    for (std::size_t cell = 0; cell < colours.size(); ++cell) {
-        for (std::size_t channel = 0; channel < RGB_CHANNELS; ++channel) {
-            colours.at(cell).at(channel) = array.values.at((cell * RGB_CHANNELS) + channel);
-        }
-    }
-    return {shape, std::move(colours)};
-}
-
-template <typename Value>
-std::size_t count_cells_differing(const Grid3D<Value>& expected, const Grid3D<Value>& actual) {
-    if (!(expected.shape() == actual.shape())) {
-        return expected.values().size() + 1;
-    }
-    std::size_t differing = 0;
-    for (std::size_t offset = 0; offset < expected.values().size(); ++offset) {
-        const itb::GridIndex cell = itb::unravel_index(offset, expected.shape());
-        differing += expected.at(cell) == actual.at(cell) ? 0U : 1U;
-    }
-    return differing;
 }
 
 itb::mesh::TextureImage read_texture(const Fixture& fixture, const Json& entry) {
@@ -174,7 +151,7 @@ void check_sample(std::string_view case_name, const Fixture& fixture) {
         fixture.read_grid<std::uint8_t>(inputs.at("grid")), fixture.read_grid<std::uint8_t>(inputs.at("surface")), mesh,
         read_frame(fixture, inputs.at("origin"), inputs.at("pitch")));
     expect_none(case_name, "sampled colours", "cells differing",
-                count_cells_differing(read_colour_grid(fixture, fixture.output()), colours));
+                count_differing_cells(read_colour_grid(fixture, fixture.output()), colours));
 }
 
 std::optional<itb::Rgb> read_missing_rgb(const Json& entry) {
@@ -194,7 +171,7 @@ void check_missing(std::string_view case_name, const Fixture& fixture) {
         read_colour_grid(fixture, inputs.at("colours")), fixture.read_grid<std::uint8_t>(inputs.at("surface")),
         read_missing_rgb(inputs.at("missing_rgb")));
     expect_none(case_name, "colours after --missing-rgb", "cells differing",
-                count_cells_differing(read_colour_grid(fixture, fixture.output()), filled));
+                count_differing_cells(read_colour_grid(fixture, fixture.output()), filled));
 }
 
 void check_fill(std::string_view case_name, const Fixture& fixture) {
@@ -205,11 +182,11 @@ void check_fill(std::string_view case_name, const Fixture& fixture) {
     if (inputs.at("values").at("shape").size() == 4) {
         const Grid3D<SampledRgb> filled =
             itb::colours::fill_from_nearest(read_colour_grid(fixture, inputs.at("values")), source, target);
-        differing = count_cells_differing(read_colour_grid(fixture, fixture.output()), filled);
+        differing = count_differing_cells(read_colour_grid(fixture, fixture.output()), filled);
     } else {
         const Grid3D<std::uint8_t> filled =
             itb::colours::fill_from_nearest(fixture.read_grid<std::uint8_t>(inputs.at("values")), source, target);
-        differing = count_cells_differing(fixture.read_grid<std::uint8_t>(fixture.output()), filled);
+        differing = count_differing_cells(fixture.read_grid<std::uint8_t>(fixture.output()), filled);
     }
     expect_none(case_name, "filled values", "cells differing", differing);
 }
@@ -243,25 +220,58 @@ TEST(SurfaceColourFixture, EveryCaseGivesPythonsResult) {
     EXPECT_EQ(case_count_by_function.size(), checks.size()) << "every ported function has cases";
 }
 
-/// The golden mesh as the sampler of the recorded build holds it: vertices, faces, RGBA vertex colours.
-TriangleMesh read_golden_mesh(const Fixture& fixture) {
+/// The golden mesh as the sampler of the recorded build holds it: vertices, faces and RGBA vertex colours, or for a
+/// textured case the material and texture coordinates of its GLB file (rotating and scaling leave them unchanged).
+/// @param case_name the golden case, also the name of its GLB file.
+/// @param fixture the case's recorded `_sample_surface_rgb` call.
+/// @return the mesh the C++ sampler reads.
+TriangleMesh read_golden_mesh(std::string_view case_name, const Fixture& fixture) {
     const Json& mesh_entry = fixture.inputs().at("sampler").at("mesh");
     TriangleMesh mesh = itb::parity::read_mesh(fixture, mesh_entry);
-    mesh.vertex_colours = fixture.read_rows<std::uint8_t, 4>(mesh_entry.at("vertex_colours"));
+    if (mesh_entry.at("vertex_colours").is_null()) {
+        TriangleMesh loaded =
+            itb::mesh::load_mesh(std::filesystem::path(TEST_DATA_DIR) / (std::string(case_name) + ".glb"));
+        mesh.material = std::move(loaded.material);
+        mesh.texture_coordinates = std::move(loaded.texture_coordinates);
+    } else {
+        mesh.vertex_colours = fixture.read_rows<std::uint8_t, 4>(mesh_entry.at("vertex_colours"));
+    }
     return mesh;
 }
 
+/// How many texels of the loaded texture differ from the float32 texture the Python sampler held.
+/// @param fixture the case's recorded `_sample_surface_rgb` call.
+/// @param mesh the textured golden mesh.
+/// @return texel channels differing.
+std::size_t count_texture_values_differing(const Fixture& fixture, const TriangleMesh& mesh) {
+    const Grid3D<float> expected_texture =
+        fixture.read_grid<float>(fixture.inputs().at("sampler").at("colours").at("texture"));
+    const std::vector<float> expected(expected_texture.values().begin(), expected_texture.values().end());
+    if (!mesh.material.has_value() || !mesh.material->base_colour_texture.has_value()) {
+        return expected.size();
+    }
+    const std::vector<std::uint8_t>& loaded = mesh.material->base_colour_texture->rgb;
+    std::size_t differing = expected.size() == loaded.size() ? 0U : expected.size();
+    for (std::size_t index = 0; index < std::min(expected.size(), loaded.size()); ++index) {
+        differing += expected.at(index) == static_cast<float>(loaded.at(index)) ? 0U : 1U;
+    }
+    return differing;
+}
+
 TEST(SurfaceColourFixture, GoldenBuildsSampleTheColoursOfPython) {
-    for (const std::string_view case_name : GOLDEN_CASES) {
+    for (const std::string_view case_name : GOLDEN_CASE_NAMES) {
         const Fixture fixture(std::filesystem::path(PARITY_DATA_DIR) / case_name, GOLDEN_STAGE);
         const Json& inputs = fixture.inputs();
-        ASSERT_TRUE(inputs.at("sampler").at("colours").at("texture").is_null()) << case_name << ": vertex colours";
+        const TriangleMesh mesh = read_golden_mesh(case_name, fixture);
+        if (mesh.material.has_value()) {
+            expect_none(case_name, "texture of the sampler", "values differing",
+                        count_texture_values_differing(fixture, mesh));
+        }
         const Grid3D<SampledRgb> colours = itb::colours::sample_surface_rgb(
             fixture.read_grid<std::uint8_t>(inputs.at("grid")), fixture.read_grid<std::uint8_t>(inputs.at("surface")),
-            read_golden_mesh(fixture),
-            read_frame(fixture, inputs.at("frame").at("origin"), inputs.at("frame").at("pitch")));
+            mesh, read_frame(fixture, inputs.at("frame").at("origin"), inputs.at("frame").at("pitch")));
         expect_none(case_name, "sampled colours", "cells differing",
-                    count_cells_differing(read_colour_grid(fixture, fixture.output()), colours));
+                    count_differing_cells(read_colour_grid(fixture, fixture.output()), colours));
     }
 }
 

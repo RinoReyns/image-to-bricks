@@ -273,3 +273,32 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
   kernel would fail `--check` on them.
 - **Python fails on a mesh of one triangle** (`cKDTree.query(k=1)` returns no candidate axis, `_colour_batch` raises
   IndexError). The C++ code raises `itb::Error` there; the fixtures use at least two triangles.
+
+## Palette matching (P4.2)
+
+- **numpy's float32 maths is CPU-dependent on x86-64.** `sin`, `cos`, `exp`, `log` run numpy's own SIMD loops, and
+  on Linux with AVX-512 `arctan2` and `power` call SVML; none is correctly rounded. Test with
+  `NPY_DISABLE_CPU_FEATURES` (list in `PORTABLE_NUMERICS.md`): when the difference goes away, it is the CPU, not the
+  port. Where Python can be made exact (a float32 power in float64, rounded once), change Python; else a deviation (D4).
+- **`np.argsort` orders equal keys by CPU.** With AVX2 / AVX-512 the default quicksort is a SIMD sort with another tie
+  order (1283 of 2000 random cases). Any sort whose ties matter needs `kind="stable"`; random cases rarely put a cut
+  (the colour limit) between equal keys, so the fixture needs a case built for it (`cluster_equal_sizes_cut_by_the_limit`).
+- **`np.linalg.norm` of float32 vectors adds in double.** OpenBLAS `sdot`: float products, a double sum, rounded to
+  float, then `sqrtf`. The same under every kernel tested; a float sum in C++ fails `regions_*`.
+- **`np.degrees` / `np.radians` of float32 multiply by a float32 constant** `180f / pi_f` (computed in float), not by
+  the double constant rounded.
+- **OpenCV reads a single row as a column.** `cv2.kmeans` of a 1 x 3 array sees 3 one-value points; the C++ replica
+  refuses fewer than 2 points instead of copying it.
+- **k-means++ sums floats in blocks of 8 before the double.** A plain double sum passed every random case of the first
+  fixture; a seeded search found 40 points with K 16 where it picks other centres (`kmeans_float_blocks_of_the_centre_draw`).
+  The same planted defect is invisible on 900 or 3000 points: test the replica against `cv2.kmeans` on many small
+  inputs before trusting a fixture.
+- **A random golden texture does not test a barycentric change.** The textured golden case (`make_textured_fixture.py`)
+  puts every uv corner of a triangle on one texel corner, so the texel depends on the last bit of the barycentric sum;
+  only then did the inventory change between P4.1a's `np.dot` and the left-to-right sum.
+- **clang-tidy 23 on new code:** `[]` on a vector, array, map or span is flagged (219 findings in the first draft). Copy
+  a span into a vector once and use `.at()`; for a `std::map` counter use `try_emplace(key, 0).first->second`, because
+  `.at()` throws for a new key (a parity test failed with "map::at" after a mechanical `[]` -> `.at()` rewrite).
+- **The clang compile database needs `-DCMAKE_CXX_SCAN_FOR_MODULES=OFF`**: otherwise clang-tidy fails on every file
+  with "no such file or directory: '@...modmap'". The cloud's clang 18 has no ASan runtime: run linux-sanitize with
+  `-DCMAKE_CXX_COMPILER=g++ -DCMAKE_C_COMPILER=gcc`.

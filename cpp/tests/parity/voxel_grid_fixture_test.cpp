@@ -8,7 +8,6 @@
 
 #include <gtest/gtest.h>
 
-#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
@@ -25,6 +24,7 @@
 #include "itb/mesh/voxel_matrix.hpp"
 #include "itb/mesh/voxelize.hpp"
 #include "parity/fixture.hpp"
+#include "parity/golden_cases.hpp"
 #include "parity/grid_checks.hpp"
 #include "parity/options_json.hpp"
 
@@ -36,13 +36,13 @@ using itb::mesh::VoxelMatrix;
 using itb::parity::check_cells;
 using itb::parity::check_values;
 using itb::parity::Fixture;
+using itb::parity::GOLDEN_CASE_NAMES;
 using itb::parity::VoxelCheck;
 using Json = nlohmann::json;
 
 constexpr std::string_view PARITY_DATA_DIR = ITB_PARITY_DATA_DIR;
 constexpr std::string_view VOXEL_GRIDS_FOLDER = "voxel_grids";
 constexpr std::string_view PHASE = "P3 voxels";
-constexpr std::array<std::string_view, 3> GOLDEN_CASES = {"robot", "frog", "bear"};
 constexpr std::size_t MINIMUM_VOXEL_GRID_CASES = 48;
 constexpr std::string_view RECONNECT_FUNCTION = "image_to_bricks.mesh.voxelize._reconnect";
 constexpr std::string_view DOWNSAMPLE_FUNCTION = "image_to_bricks.mesh.voxelize.downsample_voxels";
@@ -126,7 +126,7 @@ std::map<std::string, StageCheck> checks_by_function() {
 }
 
 void check_golden_stage(std::string_view stage, StageCheck check) {
-    for (const std::string_view case_name : GOLDEN_CASES) {
+    for (const std::string_view case_name : GOLDEN_CASE_NAMES) {
         check({.phase = PHASE, .case_name = case_name}, read_golden_stage(case_name, stage));
     }
 }

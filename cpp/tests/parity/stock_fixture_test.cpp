@@ -16,6 +16,7 @@
 
 #include "itb/core/stock.hpp"
 #include "parity/fixture.hpp"
+#include "parity/golden_cases.hpp"
 #include "parity/metric.hpp"
 #include "parity/stock_json.hpp"
 
@@ -23,6 +24,7 @@ namespace {
 
 using itb::parity::count_differing_stock_entries;
 using itb::parity::Fixture;
+using itb::parity::GOLDEN_CASE_NAMES;
 using itb::parity::print_metric_line;
 using itb::parity::write_stock_ledgers;
 using Json = nlohmann::json;
@@ -31,7 +33,6 @@ constexpr std::string_view TEST_DATA_DIR = ITB_TEST_DATA_DIR;
 constexpr std::string_view PARITY_DATA_DIR = ITB_PARITY_DATA_DIR;
 constexpr std::string_view PHASE = "P2 stock";
 constexpr std::string_view FIXTURES_PLACEHOLDER = "{fixtures}/";
-constexpr auto GOLDEN_CASE_NAMES = std::to_array<std::string_view>({"robot", "frog", "bear"});
 
 /// What Python prints while it loads stock.csv (the run of `Stock.from_csv` on that file).
 constexpr auto PYTHON_NOTES_OF_STOCK_CSV = std::to_array<std::string_view>({

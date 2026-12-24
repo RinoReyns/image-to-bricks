@@ -6,8 +6,8 @@
     python tests/run_all.py --jobs 4       run 4 test processes at a time (default: number of CPU cores)
     python tests/run_all.py golden         only files whose name contains "golden"
 
-Exit code 1 if any file failed. Skipped golden cases (local model missing, frozen in another environment) are listed
-with their reason, so a skip is never mistaken for a pass.
+Exit code 1 if any file failed. Skipped cases (the local golden model in GitHub Actions, no GPU setup) are listed with
+their reason, so a skip is never mistaken for a pass.
 """
 
 import argparse

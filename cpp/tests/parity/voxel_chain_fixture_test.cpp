@@ -6,7 +6,6 @@
 
 #include <gtest/gtest.h>
 
-#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
@@ -23,6 +22,7 @@
 #include "itb/mesh/triangle_mesh.hpp"
 #include "itb/mesh/voxelize.hpp"
 #include "parity/fixture.hpp"
+#include "parity/golden_cases.hpp"
 #include "parity/grid_checks.hpp"
 #include "parity/options_json.hpp"
 
@@ -35,13 +35,13 @@ using itb::mesh::TriangleMesh;
 using itb::parity::check_cells;
 using itb::parity::check_values;
 using itb::parity::Fixture;
+using itb::parity::GOLDEN_CASE_NAMES;
 using itb::parity::VoxelCheck;
 using Json = nlohmann::json;
 
 constexpr std::string_view PARITY_DATA_DIR = ITB_PARITY_DATA_DIR;
 constexpr std::string_view TEST_DATA_DIR = ITB_TEST_DATA_DIR;
 constexpr std::string_view PHASE = "P3 voxels";
-constexpr std::array<std::string_view, 3> GOLDEN_CASES = {"robot", "frog", "bear"};
 constexpr std::size_t VOXELIZE_GRID_OUTPUT = 0;
 constexpr std::size_t VOXELIZE_ORIGIN_OUTPUT = 1;
 constexpr std::size_t VOXELIZE_PITCH_OUTPUT = 2;
@@ -133,7 +133,7 @@ void check_final_grids(const VoxelCheck& check, const Grid3D<std::uint8_t>& fixe
 }
 
 TEST(VoxelChainFixture, TheGlbFileGivesTheVoxelGridsOfTheGoldenBuilds) {
-    for (const std::string_view case_name : GOLDEN_CASES) {
+    for (const std::string_view case_name : GOLDEN_CASE_NAMES) {
         const GoldenBuild build = read_golden_build(case_name);
         const ShapeOptions& shape = build.options.shape;
         ASSERT_TRUE(uses_only_chained_shape_steps(shape, build.options.colour.carve_gap)) << case_name;

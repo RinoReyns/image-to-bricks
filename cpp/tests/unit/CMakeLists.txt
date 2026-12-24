@@ -21,6 +21,7 @@ itb_add_test(
         mesh_colours_test.cpp
         mesh_edits_test.cpp
         model_json_test.cpp
+        opencv_kmeans_test.cpp
         opencv_lab_bytes_test.cpp
         opencv_lab_test.cpp
         opencv_spline_test.cpp
@@ -29,6 +30,7 @@ itb_add_test(
         nearest_triangles_test.cpp
         node_transform_test.cpp
         ordered_counter_test.cpp
+        palette_matching_test.cpp
         pairwise_sum_test.cpp
         power_three_halves_test.cpp
         prop_test.cpp

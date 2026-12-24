@@ -24,6 +24,7 @@
 #include "itb/mesh/triangle_mesh.hpp"
 #include "itb/mesh/voxel_matrix.hpp"
 #include "parity/fixture.hpp"
+#include "parity/golden_cases.hpp"
 #include "parity/grid_checks.hpp"
 #include "parity/metric.hpp"
 
@@ -36,6 +37,7 @@ using itb::mesh::TriangleMesh;
 using itb::mesh::TriangleSurface;
 using itb::mesh::VoxelMatrix;
 using itb::parity::Fixture;
+using itb::parity::GOLDEN_CASE_NAMES;
 using itb::parity::read_mesh;
 using itb::parity::to_values;
 using Json = nlohmann::json;
@@ -43,7 +45,6 @@ using Json = nlohmann::json;
 constexpr std::string_view PARITY_DATA_DIR = ITB_PARITY_DATA_DIR;
 constexpr std::string_view VOXELS_FOLDER = "voxels";
 constexpr std::string_view PHASE = "P3 voxels";
-constexpr std::array<std::string_view, 3> GOLDEN_CASES = {"robot", "frog", "bear"};
 constexpr std::size_t MINIMUM_VOXEL_CASES = 18;
 constexpr std::size_t AXIS_COUNT = 3;
 constexpr double EDGE_FACTOR = 2.0;  // trimesh's: no edge longer than half the pitch
@@ -62,7 +63,7 @@ void check_values(std::string_view case_name, std::string_view what, const std::
 }
 
 TEST(VoxelFixture, VoxelizeSubdivideThenFillGivesTheFineMatrixOfTheGoldenBuilds) {
-    for (const std::string_view case_name : GOLDEN_CASES) {
+    for (const std::string_view case_name : GOLDEN_CASE_NAMES) {
         const std::filesystem::path case_folder = std::filesystem::path(PARITY_DATA_DIR) / case_name;
         const Fixture voxelize_stage(case_folder, "voxelize_mesh");
         const Fixture downsample_stage(case_folder, "downsample_voxels");

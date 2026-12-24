@@ -4,7 +4,6 @@
 
 #include <gtest/gtest.h>
 
-#include <array>
 #include <cstddef>
 #include <filesystem>
 #include <fstream>
@@ -15,6 +14,7 @@
 
 #include "itb/core/options.hpp"
 #include "parity/fixture.hpp"
+#include "parity/golden_cases.hpp"
 #include "parity/metric.hpp"
 #include "parity/options_json.hpp"
 
@@ -24,6 +24,7 @@ using itb::BuildOptions;
 using itb::LayeredBaseOptions;
 using itb::parity::count_differing_values;
 using itb::parity::Fixture;
+using itb::parity::GOLDEN_CASE_NAMES;
 using itb::parity::print_metric_line;
 using itb::parity::read_build_options;
 using itb::parity::read_layered_base_options;
@@ -33,7 +34,6 @@ using Json = nlohmann::json;
 
 constexpr std::string_view PARITY_DATA_DIR = ITB_PARITY_DATA_DIR;
 constexpr std::string_view PHASE = "P2 options";
-constexpr auto GOLDEN_CASE_NAMES = std::to_array<std::string_view>({"robot", "frog", "bear"});
 
 Json read_json_file(const std::filesystem::path& path) {
     std::ifstream stream(path, std::ios::binary);
