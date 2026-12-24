@@ -779,6 +779,52 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   small for a tolerance).
 - Next step: P4.1 (Opus). CI1 (Sonnet) is still open; it can run any time.
 
+## P4.1a colour sampling, part 1 (2026-12-24, Opus 5.5): done in the branch `cpp/p4-1a-closest-point`
+- Model rule PLAN 2.6: P4.1 needs Opus; the session ran Opus 5.5. Plan agreed with the user (2026-12-24, "go"): P4.1 in
+  two PRs, P4.1a (closest point, barycentric weights, the candidate triangles of the k-d tree) and P4.1b (face points,
+  colour lookup, best distance, `--missing-rgb`, `fill_from_nearest`, golden sampled RGB). The PLAN.md CI1 row is set
+  to done in the same branch (PR #64 was already merged).
+- What was built: see the PLAN.md Status row and ARCHITECTURE.md ("Colour sampling (P4.1a)").
+- Decision (user, 2026-12-24, decision card): deviation D3, equal squared distances of the k-d tree in proxy order
+  (DEVIATIONS.md D3, with the measurements on the golden models). Everything else E0.
+- Findings: trimesh's `closest_point` and `barycentric` are plain IEEE arithmetic except `np.dot` of two vectors, which
+  is OpenBLAS's `ddot` and depends on the CPU (see "Second CI run" below; first port: `fma` into a sum that starts at
+  +0.0, a first plain product gave -0.0 instead of 0.0 in 4385 of 300 000 fuzz cases). `np.dot(matrix, [1, 1, 1])` adds from the left without fused products. cKDTree's tree depends on
+  `std::nth_element` / `std::partition` of the C++ library scipy was built with. All three golden models use vertex
+  colours and no `--missing-rgb`.
+- Throw-away fuzz (cloud, pinned numpy 2.2.6 / scipy 1.18.1 / trimesh 5.2.2, OpenBLAS 0.3.29 AVX-512 kernel): 300 000
+  random and lattice triangles (2000 with A = B, 1000 with A = C, 1000 with all corners equal) and points: closest points
+  and barycentric weights not bit-identical 0. Candidates: the face sample points of robot, frog and bear and 3000
+  lattice points, lists differing from the D3 order 0.
+- Planted defects (each fails the parity test): the corner A, corner B and corner C limits, the edge AB (start, end and
+  area) and edge BC (area) limits, the degenerate-determinant limit, `ddot` without `fma` and starting at -0.0 (first
+  port; after the second CI fix: a fused sum),
+  no collapsed-triangle branch, another sum order inside the triangle, ties by highest proxy number. Not seen by any
+  case (CHECK_LESSONS.md): the edge AC start and edge BC limits (an earlier region answers first; a mutant search of
+  3000 lattice triangles found none) and the slack of the radius search (a safety margin).
+- Evidence (cloud): linux-gcc and linux-clang Release 486/486 (unit + parity); linux-sanitize (gcc) the new unit and
+  parity tests; clang-tidy 23.1.7 and clang-format 23.1.5 clean on every new C++ file (clang compile database), gersemi,
+  source rules 0 findings; Doxygen 1.9.8 clean (after the first CI run); ruff, ruff format, mypy clean;
+  `test_cpp_colour_sampling_fixtures.py` 7/7 (8/8 after the second CI fix).
+- Not verified: MSVC, macOS, Android, iOS (CI), the recording on the PC after the second CI fix.
+- First CI run (user, 2026-12-24): Doxygen failed on undocumented returns and on the members of the pimpl class in the
+  `.cpp`; `--check` failed on the `normal` case, whose `standard_normal` inputs differ between Windows and Linux. Fixed:
+  the tags added (Doxygen 1.9.8 clean in the cloud), the case renamed `unstructured` with integer draws scaled by
+  `np.ldexp` (also the seeded cloud of the candidate cases); both traps are in CHECK_LESSONS.md. Re-recorded on the PC.
+- Second CI run (user, 2026-12-24): `test_committed_fixtures_are_what_the_tool_writes` failed on Ubuntu 3.13 and
+  Windows 3.12, passed on the other two jobs. Cause: `np.dot` in `barycentric` uses the OpenBLAS kernel of the runner's
+  CPU (the PC and the cloud have AVX-512; Haswell, Zen and older kernels give other last bits in
+  `barycentric_lattice` and `barycentric_unstructured`; reproduced in the cloud with `OPENBLAS_CORETYPE`). Decision
+  (user, 2026-12-24, decision card "Plain sums in Python"): colour_sampling.py `barycentric` adds plain products from
+  the left (`_sum_of_products`), `barycentric_weights` does the same (no `fma`). Python suite 84/84 (golden builds
+  unchanged), the fixtures re-recorded and the same under the Haswell, Zen, SkylakeX, Sandybridge and Nehalem kernels,
+  new test `test_another_openblas_kernel_writes_the_same_bytes` (fails with `np.dot` back), planted `fma` in
+  `sum_of_products`: barycentric lattice 49 and unstructured 175 values differ; linux-gcc 486/486, clang-tidy and
+  clang-format clean on `closest_point.cpp`. The mesh fixtures (P3) differ only under the Prescott kernel, which no
+  supported CPU uses. Not a deviation: Python and C++ give the same bits on every CPU.
+- Next step: P4.1b (Opus). `colour_at` uses `self.uv[triangle].T @ bary` (a BLAS product): run its fixture writer
+  under two OpenBLAS kernels first (CHECK_LESSONS.md).
+
 ## State
 - P0.1-P0.7 merged; Gate P0 passed. Docs PR "Gate P0 follow-ups" = #28.
 - P1.1 (#30), P1.2 (#31), P1.3 (#34) merged, CI green. Gate P1 passed (2026-12-06). Gate P1 docs + P1.4 merged.
@@ -813,8 +859,10 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   `51408249011`, result not checked: the user did not wait for it).
 - FX1 done in the branch `cpp/fx1-fixture-packing` (2026-12-23): `parity_data` 937 -> 46 files, the same cases, values
   and metric lines. Merge and the PC recording are the user's.
-- Next: P4.1 (Opus); CI1 (Sonnet) is open. Every step also
-  updates the module diagram when it adds a module (PLAN 2.5 item 4).
+- CI1 done (2026-12-24, PR #64, C++ CI run #115: 9 min 39 s; section "CI1 CI speed").
+- P4.1a done in the branch `cpp/p4-1a-closest-point` (2026-12-24): module `itb::colours`, nanoflann v1.10.0 submodule,
+  deviation D3 (accepted 2026-12-24). Merge and the PC recording are the user's.
+- Next: P4.1b (Opus). Every step also updates the module diagram when it adds a module (PLAN 2.5 item 4).
 - For P4 (`denoise_voxel_colors`, if ever ported into the pipeline): float32 `np.hypot` of the uint8 Lab uses the
   platform's `hypotf`; check all 256^2 integer pairs on the PC first.
 - For P4.2: run `notes/cpp_port/powf_check_windows.py` on the PC before deciding how `enhance_colors`' `** 0.85` is
@@ -880,7 +928,11 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   parity checks, tolerances or what each platform tests.
 - Known limits: ccache cannot cache a compile with two `-arch` flags, so the universal macOS and the iOS simulator
   builds (arm64 + x86_64) gain nothing from it; the Visual Studio generator ignores a compiler launcher (an Xcode
-  launcher is unverified). Open options that change presets, not workflows: build only x86_64 for the iOS simulator on
-  the Intel runner, or move windows-msvc to Ninja + sccache.
-- After: not measured yet. The user copies the workflows, pushes, and reads the job times of the first run (cold cache)
-  and of a second run (warm cache); both go here.
+  launcher is unverified). Still open (changes presets): move windows-msvc to Ninja + sccache.
+- After (C++ CI run #115 on PR #64, 2026-12-24, all CI1 changes in; job times from the run page): the whole run 9 min 39 s
+  (PRs and `main` before: 17 to 23 min, e.g. #110 17 min 25 s, #111 22 min 34 s, #107 17 min 50 s). Jobs: macos Intel 9m 17s
+  (6m 26s in #114; the Intel runners vary by minutes), ios-simulator 9m 16s (16m 53s in #114, x86_64 only), ios-device 7m 48s,
+  linux-tidy 8m 26s, windows-msvc 2m 55s (7m 19s in #99), linux-coverage 3m 50s, android-x86_64 1m 51s, android-arm64 44s,
+  linux-gcc / clang / arm64 31s / 36s / 39s (3m 36s / 2m 48s / 3m 8s in #99, ccache warm), linux-sanitize 48s, parity 31s,
+  doxygen 23s, format 9s. The slowest jobs are now macos, the two iOS jobs and linux-tidy, all 8 to 9 min; the
+  run waits for the slowest one. Left as it is: the iOS test step (5m 40s in #114), clang-tidy (no cache possible).

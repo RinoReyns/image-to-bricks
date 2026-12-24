@@ -10,12 +10,13 @@ module, a test program or a platform updates this diagram and the table below (P
 ```mermaid
 flowchart TB
     python["Python package<br/>the reference"] --> tools["Parity tools<br/>recorder, report.py"]
-    tools --> fixtures["Parity fixtures<br/>stages, numeric, random, colour,<br/>mesh, voxels, voxel grids,<br/>golden models"]
+    tools --> fixtures["Parity fixtures<br/>stages, numeric, random, colour,<br/>mesh, voxels, voxel grids,<br/>colour sampling, golden models"]
     subgraph lib["C++ library itb (cpp/, C++20)"]
         direction LR
         core["core<br/>options, consts, grid<br/>model + model file<br/>stock CSV loading"]
         mesh["mesh<br/>GLB loading (cgltf, json, stb PNG)<br/>node transforms, colours, texture<br/>centroid, rotate, scale<br/>subdivide, voxelise, fill<br/>downsample, reconnect<br/>hollow, surface<br/>shape edits"]
         numeric["numeric<br/>floor division, pairwise sum<br/>unique, bincount, convolve<br/>label, dilate, erode, fill<br/>EDT indices, gaussian filter<br/>random: numpy RandomState,<br/>CPython Random, area ** 1.5<br/>colour: OpenCV Lab both ways,<br/>float and uint8"]
+        colours["colours<br/>closest point on triangles<br/>barycentric weights<br/>nearest triangles (nanoflann)"]
     end
     lib --> cli["itb command<br/>loads a GLB"]
     lib --> unit["Unit tests<br/>synthetic data"]
@@ -38,6 +39,7 @@ flowchart TB
 | `itb::core` | `cpp/src/core`, `cpp/include/itb/core` | `consts.py`, `model.py` (part), `options.py`, `stock.py` (part) | units and the colour palette, `Grid3D<T>` (indexed [z, y, x]), `itb::Error`, `PlacedBrick` / `Accent` / `LegoModel` and their JSON text, the build options (`options.hpp`, header only), `clip_cell_range` (`cell_range.hpp`: Python slice bounds of a box range), the CSV reader and the stock loader (`csv_reader`, `stock`, `ordered_counter.hpp`) |
 | `itb::mesh` | `cpp/src/mesh`, `cpp/include/itb/mesh` | `mesh/loading.py` (`load_mesh`), trimesh's glTF loader and `apply_transform`; trimesh's `voxelized(pitch).fill()` (called by `mesh/voxelize.py`); `mesh/voxelize.py`; `mesh/shape_edits.py` (part), `mesh/drop_cells.py`, `mesh/ground_overhangs.py` | `load_mesh` (`glb_loading.hpp`): the scene node's transform in float64, vertex colours, texture coordinates, base colour factor and PNG texture (`triangle_mesh.hpp`: `TriangleMesh`, `Material`, `TextureImage`); `compute_bounds`; `Matrix4`, `multiply`, `multiply_chain`, `apply_transform` (`transform.hpp`); `compute_centroid` (`centroid.hpp`), `rotation_matrix_about_point` (`rotation_matrix.hpp`), `rotate_mesh`, `scale_mesh` (`mesh_edits.hpp`); `NodeTransform`, `local_matrix`, `scene_matrix` (`node_transform.hpp`); `decode_png_texture` (`texture.hpp`); `subdivide_to_size` (`subdivide.hpp`: `TriangleSurface`, `SubdivisionLimits`); `voxelize_subdivide`, `fill_voxel_holes` (`voxel_matrix.hpp`: `VoxelMatrix`, axis order [x, y, z]); `reconnect_pieces` (`reconnect.hpp`); `downsample_voxels` (`downsample.hpp`); `voxelize_mesh`, `hollow_to_shell`, `surface_mask` (`voxelize.hpp`: `VoxelizedMesh`); `thicken_thin`, `widen_joints`, `thicken_sheets` (`thin_parts.hpp`), `add_prop` (`prop.hpp`), `drop_cells_in_boxes` (`drop_cells.hpp`), `ground_overhangs` (`ground_overhangs.hpp`); private: `filled_cells.hpp` (reading cells and the cells of a box, shared by the shape edits), `gltf_json.hpp` (the numbers of the GLB's JSON in double), `cell_index.hpp` (cell indices and the matrix spanning them, shared by voxelising and downsampling) |
 | `itb::numeric` | `cpp/src/numeric`, `cpp/include/itb/numeric` | numpy / scipy as the package calls them | identical results: `floor_div` / `floor_mod`, `pairwise_sum`, `count_values` / `bincount`, `convolve`, `label`, `binary_dilation` / `binary_erosion` / `binary_fill_holes`, `distance_transform_edt_indices`, `gaussian_filter` (within 1e-12, DEVIATIONS.md D1; see "Numeric replicas"); in `random/`: `LegacyRandomState` (numpy `RandomState`), `PythonRandom` (CPython `random.Random`), `random_double_53bit`; `power_three_halves` (Python's `area ** 1.5`); in `colour/`: `OpenCvLabConverter` (OpenCV's `cvtColor` RGB->Lab and Lab->RGB of float pixels), `OpenCvByteLabConverter` (RGB->Lab of uint8 pixels), `opencv_cube_root` / `opencv_power` (OpenCV's own soft maths), `build_cubic_spline` / `interpolate_cubic_spline` (OpenCV's gamma spline), `opencv_srgb_to_linear` / `opencv_linear_to_srgb` and the table builders (OpenCV's Lab tables), the D65 constants (`opencv_colour_constants.hpp`) |
+| `itb::colours` | `cpp/src/colours`, `cpp/include/itb/colours` | `colours/colour_sampling.py` (part, P4.1a); trimesh's `triangles.closest_point`; scipy's `cKDTree` as `_surface_sampler` uses it | `closest_point_on_triangle`, `barycentric_weights`, `NearestTriangleFinder` (nanoflann; equal distances in proxy order, D3) |
 | `itb::cli` | `cpp/apps/itb`, `cpp/include/itb/cli` | `cli.py` (part) | the code of the program `itb` |
 
 `core` is a folder, not a namespace: its content mirrors modules at the top of the Python package, so it lives in
@@ -195,6 +197,31 @@ ones: check what changed in `stb_image.h` before merging. `cpp/third_party/stb_i
 PNG decoder, from memory, with a size limit (`itb::stb`). stb's PNG output equals Pillow's pixels for 8-bit PNG;
 its JPEG decoder differs from Pillow by up to 3 levels in a few percent of the values, so JPEG is not read.
 
+## Colour sampling (P4.1a)
+
+`itb::colours` holds the parts of `colours/colour_sampling.py` that find the mesh point behind a sample point. Python
+asks a scipy `cKDTree` of triangle centres for 16 candidates, gets the closest point on each candidate with trimesh's
+`triangles.closest_point`, and takes the first candidate with the smallest distance.
+
+- **Proxy triangles:** every n-th triangle, n = ceil(triangles / 300 000) (at least 1); the centre of each is
+  `((a + b) + c) / 3` per axis (numpy's `mean(axis=1)`). Fewer than 16 proxies: as many candidates as proxies.
+- **Candidates (`NearestTriangleFinder`, nanoflann v1.10.0, header-only, target `itb::nanoflann`, linked privately):**
+  the 16 nearest centres by squared distance, the three squared differences added from x to z as cKDTree adds them;
+  equal distances in proxy order (deviation D3). nanoflann keeps the first tied centre its tree reaches, so the finder
+  takes the 16th distance from a k-nearest search, then every centre within it plus a slack of 2^-30 x the squared
+  largest coordinate (far above the rounding of nanoflann's running distance to a box) from a radius search, and sorts
+  those by (distance, proxy). The slack is a safety margin: no case can show it (CHECK_LESSONS.md).
+- **Closest point (`closest_point_on_triangle`):** trimesh 5.2.2's regions in its order (corner A, collapsed triangle
+  A = B as the segment AC, corner B, edge AB, corner C, edge AC, edge BC, inside), `tol.zero` = 1e-13. Because trimesh
+  handles the collapsed triangle after corner A and overwrites it, the C++ code checks it first. The products
+  `d1` .. `d6` are `np.dot(edge * vector, [1, 1, 1])`: products rounded, then added from the left.
+- **Barycentric weights (`barycentric_weights`):** the five dot products are `_sum_of_products` of colour_sampling.py:
+  products rounded, then added from the left (no `np.dot`, whose last bit depends on the CPU's OpenBLAS kernel; user,
+  2026-12-24); determinant below 1e-8 gives (1, 0, 0).
+
+The parity cases are in `parity_data/colour_sampling/` (`colour_sampling_fixtures.py`); P4.1b adds the face sample
+points, the colour lookup and the golden sampled RGB.
+
 ## Test data
 
 Tests find their files through two compile definitions (CMake cache paths): `ITB_TEST_DATA_DIR` (the public files of
@@ -256,6 +283,7 @@ single files.
 | `random/` (in `parity_data`, next to the case folders; one case per replica) | the first 10 000 draws of the random replicas and Python's `area ** 1.5`, in the stage-file form; written by `random_fixtures.py` (see "Numeric replicas", P2.4) |
 | `voxel_grids/` (in `parity_data`, next to the case folders; one case per synthetic case) | seeded grids and small meshes and what `voxelize.py` makes of them (`_reconnect`, `downsample_voxels`, `voxelize_mesh`, `voxels_to_lego_units`, `surface_mask`; the JSON's `function` names it), in the stage-file form; written by `voxel_grid_fixtures.py` (P3.2b) |
 | `shape_edits/` (in `parity_data`, next to the case folders; one case per synthetic case) | seeded grids and grids of blocks and what `shape_edits.py`, `drop_cells.py` and `ground_overhangs.py` make of them (the JSON's `function` names it), in the stage-file form; written by `shape_edit_fixtures.py` (P3.3) |
+| `colour_sampling/` (in `parity_data`, next to the case folders; one case per synthetic case) | triangles and points and trimesh's closest points, the barycentric weights of `colour_sampling.py`, and small meshes with sample points and their candidate triangles in the order of D3, in the stage-file form; written by `colour_sampling_fixtures.py` (see "Colour sampling") |
 | `colour/` (in `parity_data`, next to the case folders; one case per conversion) | the sha256 of full tables of the OpenCV colour conversions and seeded samples, in the stage-file form: `rgb_to_lab`, `lab_to_rgb`, `rgb_to_lab_bytes`; written by `colour_fixtures.py` (see "Numeric replicas", P2.5) |
 
 An array equal to an earlier one of the same encoder (one case or one folder) is stored once, under the earlier name.
@@ -720,6 +748,7 @@ The tools come from `requirements-dev.txt`. `requirements-dev.txt` is compiled o
 | cgltf | v1.15 (submodule) |
 | nlohmann/json | v3.12.0 (submodule, shallow; single header; `itb::core` writes and reads the model file with it, the tests read the fixtures with it) |
 | picosha2 | v1.0.1 (submodule; single header; target `itb::picosha2`, used by the parity tests only) |
+| nanoflann | v1.10.0 (submodule; single header; target `itb::nanoflann`, used by `itb::colours` only, P4.1a) |
 | clang-format, clang-tidy, gersemi (PyPI wheels) | the pins are in `requirements-dev.in` (compiled to `requirements-dev.txt`); this document does not repeat them |
 | gcovr, Doxygen | the Ubuntu 24.04 packages (CI only, not pinned here) |
 
@@ -727,7 +756,6 @@ The tools come from `requirements-dev.txt`. `requirements-dev.txt` is compiled o
 
 | Item | Newest found | Step |
 |---|---|---|
-| nanoflann | v1.10.0 | P4.1 |
 | CLI11 | v2.7.2 | P8.1 |
 | libharu | v2.4.6 | P7.4 |
 | zlib | v1.3.2 or v1.4 (check which is stable) | P7.4 |

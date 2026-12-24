@@ -33,6 +33,12 @@ add_library(itb_json INTERFACE)
 add_library(itb::json ALIAS itb_json)
 target_include_directories(itb_json SYSTEM INTERFACE "${ITB_THIRD_PARTY_DIR}/json/single_include")
 
+# nanoflann is header-only: the k-d tree of the colour sampling (P4.1).
+itb_require_submodule(nanoflann/include/nanoflann.hpp)
+add_library(itb_nanoflann INTERFACE)
+add_library(itb::nanoflann ALIAS itb_nanoflann)
+target_include_directories(itb_nanoflann SYSTEM INTERFACE "${ITB_THIRD_PARTY_DIR}/nanoflann/include")
+
 if(NOT ITB_BUILD_TESTS)
     return()
 endif()

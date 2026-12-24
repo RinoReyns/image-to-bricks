@@ -3,6 +3,7 @@ itb_add_test(
     itb_parity_tests
     SOURCES
         colour_fixture_test.cpp
+        colour_sampling_fixture_test.cpp
         fixture.cpp
         fixture_test.cpp
         fixture_data_test.cpp
@@ -22,6 +23,6 @@ itb_add_test(
         voxel_chain_fixture_test.cpp
         voxel_fixture_test.cpp
         voxel_grid_fixture_test.cpp
-    DEPENDS itb::core itb::json itb::mesh itb::numeric itb::picosha2
+    DEPENDS itb::colours itb::core itb::json itb::mesh itb::numeric itb::picosha2
 )
 target_include_directories(itb_parity_tests PRIVATE "${PROJECT_SOURCE_DIR}/tests")

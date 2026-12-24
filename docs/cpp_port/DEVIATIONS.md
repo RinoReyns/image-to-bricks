@@ -82,3 +82,38 @@ and cosines to the matrix builder and compares bit for bit.
 
 **Evidence:** `notes/cpp_port/rotate_check_windows.py` on the PC, results in
 `notes/cpp_port/rotate_check_windows_result.txt`; STATUS.md, section "P3.1b".
+
+## D3 (accepted by the user 2026-12-24, P4.1a): equal distances in the k-d tree of the colour sampling
+
+**What.** `_surface_sampler` / `_colour_batch` of `image_to_bricks/colours/colour_sampling.py` ask scipy's `cKDTree`
+(1.18.1) for the 16 triangle centres nearest to each sample point and then take the first candidate with the smallest
+closest-point distance. When centres are exactly equally far from the point, cKDTree's answer depends on its own tree:
+`build.cxx` splits with `std::nth_element` and `std::partition`, whose element order is not fixed by the standard (it
+differs between libstdc++, libc++ and MSVC's STL, and so can differ between the scipy wheels of the platforms), and the
+query keeps the first of several equal centres at the 16th place (`d < distance_upper_bound`). Which tied centre is
+listed first, and which one gets the last place, is therefore not defined by the algorithm.
+
+**C++:** `itb::colours::NearestTriangleFinder` (nanoflann) returns the 16 nearest centres ordered by squared distance and,
+for equal distances, by proxy number, on every platform. The squared distance is computed as cKDTree computes it (the
+three squared differences added from x to z), so the distances themselves are identical; only the order of equal
+ones can differ from cKDTree's. nanoflann alone keeps whichever tied centre its tree reaches first, so the finder
+first finds the 16th distance and then every centre up to it (a radius search with a slack far above the rounding of
+nanoflann's distance to a box) and sorts those.
+
+**Measured (cloud, pinned numpy 2.2.6, scipy 1.18.1, trimesh 5.2.2, 2026-12-24):** on the face sample points of the
+golden models, robot has 23 points with equal distances among its 16 candidates and 5 at the 16th place; cKDTree's
+lists hold another set than D3's for 2 of 1484 points and another order for 19 (frog: 0 and 1 of 1972, bear: 0 of
+2064). The closest-point distances of the candidates tie at the minimum for 255 (robot), 256 (frog) and 410 (bear)
+points (triangles sharing an edge or a corner). Still the sampled RGB of every surface cell is the same whether ties are
+ordered by cKDTree, by lowest proxy number or by highest proxy number: all three golden models use vertex colours, and
+a point on a shared edge blends the same vertices either way. A textured mesh could differ at a UV seam.
+
+**Decision (user, 2026-12-24, decision card "nanoflann, ties by index (D3)"):** nanoflann with the order above. Not
+taken: an exact cKDTree replica (its build copied, with MSVC's `nth_element` and `partition` to match the PC's scipy;
+about 300 more lines, and still not the Linux or macOS scipy).
+
+**Tests that show it:** `ColourSamplingFixture.EveryCaseGivesPythonsResult`, cases `candidates_*`: the fixture writer
+(`colour_sampling_fixtures.py`) records the D3 order, computed by brute force in numpy, and fails unless cKDTree finds
+the same squared distances; the C++ lists must equal it (`lists differing` 0). The lattice case has equal distances
+inside the 16 and at the 16th place (`test_cpp_colour_sampling_fixtures.py`), and ordering ties by the highest number
+fails it. Closest points, barycentric weights and (P4.1b) colours are compared bit for bit, with no tolerance.

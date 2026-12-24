@@ -218,3 +218,34 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
   grid with `unravel_index`, or move the inner loop into a helper that returns the cells.
 - **Float ties need a case that only rounding breaks.** Three hanging cells can be equally far from their mean on paper
   and differ in the last bit; without such a grid a distance computed another way passes.
+
+## Colour sampling (P4.1a)
+
+- **`np.dot` of two vectors depends on the CPU.** OpenBLAS picks its `ddot` kernel at load time: the AVX-512 kernel
+  adds with fused multiply-add into a sum that starts at +0.0, the Haswell, Zen and older kernels add otherwise. The
+  barycentric fixtures recorded on an AVX-512 machine failed `--check` on some CI runners and not on others (the job
+  that failed changed from run to run). Reproduce with `OPENBLAS_CORETYPE=Haswell` (or `Nehalem`, `Zen`) before the
+  Python process starts. Fix chosen (user, 2026-12-24): the Python reference adds plain products from the left
+  (`_sum_of_products`); `test_cpp_colour_sampling_fixtures.py` writes the fixtures again under the Nehalem kernel.
+  Before porting Python that calls `np.dot` / `@` on vectors, run its fixture writer under two kernels.
+  numpy's `np.dot(matrix, [1, 1, 1])` (a matrix-vector product) added the columns from the left under every kernel
+  tried (Haswell, Zen, SkylakeX, Sandybridge, Nehalem).
+- **A sum of zeros needs a bit-for-bit metric.** `np.array_equal` and `==` treat -0.0 and 0.0 as equal; the fuzz found
+  the signed zeros only because it compared bits (`count_not_bit_identical` does).
+- **Library code built on `std::nth_element` / `std::partition` is not the same on every platform.** scipy's cKDTree
+  uses both to build its tree, so the order of equal distances in a query depends on the C++ library scipy was built
+  with (D3). Look for such calls before copying a library's tie behaviour.
+- **Some limits cannot be reached.** Planting `>=` for trimesh's `d2 > -tol.zero` (edge AC) and `(d4 - d3) > -tol.zero`
+  (edge BC) changed no closest point in the fixtures nor in a mutant search of 3000 lattice triangles with points on
+  the limit: with a product exactly on `-tol.zero` an earlier region (corner A or edge AB) answers first. The other
+  limits each fail a case (`closest_point_zero_limit` needs the obtuse triangle for edge AB).
+- **Doxygen needs `@return` and `@param` on every member, also of a class defined in a `.cpp` file** (first CI run of
+  P4.1a): `WARN_NO_PARAMDOC` failed on `operator=`, `candidate_count`, `proxy_triangles` and on the members of the
+  pimpl class `NearestTriangleFinder::Tree` in `nearest_triangles.cpp` (`INPUT` holds `src`, and local classes are
+  extracted; the anonymous namespace is not). Run Doxygen before handing over: the cloud has none, but the release
+  binary from GitHub runs (`doxygen-1.9.8.linux.bin.tar.gz`, the Ubuntu 24.04 version of CI): `doxygen Doxyfile` in
+  `cpp/`.
+- **The fixture lesson above applies to every new writer** (first CI run of P4.1a): `colour_sampling_fixtures.py` drew
+  coordinates with `standard_normal`, and CI's Linux `--check` found other bits than the PC's recording in the inputs
+  of the `normal` case. Before recording, grep the new writer for `standard_normal`, `normal(`, `exp`, `log`, `power`
+  and `**` of floats; draw integers and scale them with `np.ldexp`.
