@@ -69,7 +69,7 @@ std::filesystem::path find_stock_file(const Fixture& fixture) {
 TEST(StockFixture, TheStockLoadedFromStockCsvIsTheStockPythonLoadedInEveryCase) {
     std::size_t case_count = 0;
     for (const std::string_view case_name : GOLDEN_CASE_NAMES) {
-        const Fixture fixture(std::filesystem::path(PARITY_DATA_DIR) / case_name / "load_stock.json");
+        const Fixture fixture(std::filesystem::path(PARITY_DATA_DIR) / case_name, "load_stock");
         const std::filesystem::path stock_file = find_stock_file(fixture);
         if (stock_file.empty()) {
             continue;

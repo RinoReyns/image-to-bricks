@@ -35,7 +35,8 @@ from parity.colour_fixtures import (
     write_colour_fixtures,
 )
 from parity.fixture_compare import describe_stale_fixtures
-from parity.stage_encoding import MAX_FIXTURE_FILE_BYTES, read_fixture_array, read_stage_record
+from parity.fixture_pack import MAX_FIXTURE_FILE_BYTES, PACK_FILE_NAME
+from parity.stage_encoding import read_fixture_array, read_stage_record
 
 from image_to_bricks.colours.palette_matching import SAT_BOOST, enhance_colors
 from image_to_bricks.colours.surface_cleanup import denoise_voxel_colors
@@ -58,12 +59,12 @@ def test_committed_fixtures_are_what_the_tool_writes() -> None:
     )
 
 
-def test_every_conversion_has_a_stage_file_with_lf_line_ends_and_files_under_the_size_limit() -> None:
+def test_every_conversion_is_in_the_pack_with_lf_line_ends_and_files_under_the_size_limit() -> None:
     for conversion_file in COLOUR_FIXTURE_MAKERS:
         record = read_stage_record(fresh_folder(), conversion_file)
         assert list(record) == ["function", "inputs", "inputs_after", "output"]
         assert record["inputs_after"] == {}
-        assert b"\r" not in (fresh_folder() / f"{conversion_file}.json").read_bytes()
+    assert b"\r" not in (fresh_folder() / PACK_FILE_NAME).read_bytes()
     assert all(path.stat().st_size <= MAX_FIXTURE_FILE_BYTES for path in fresh_folder().iterdir())
 
 

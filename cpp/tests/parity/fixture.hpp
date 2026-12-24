@@ -2,8 +2,9 @@
 #define ITB_TESTS_PARITY_FIXTURE_HPP
 
 /// @file
-/// Reader of the stage fixtures that cpp/tools/parity records from the Python pipeline: one JSON file per call of a
-/// function, with its arrays in raw .bin files next to it (docs/cpp_port/ARCHITECTURE.md, "Parity fixtures").
+/// Reader of the stage fixtures that cpp/tools/parity records from the Python pipeline. A folder of parity_data holds
+/// one pack: cases.json (a record per recorded call, named by case) and the arrays.<n>.bin files with the raw arrays
+/// that the records name (docs/cpp_port/ARCHITECTURE.md, "Parity fixtures").
 
 #include <array>
 #include <bit>
@@ -11,6 +12,7 @@
 #include <cstdint>
 #include <cstring>
 #include <filesystem>
+#include <memory>
 #include <nlohmann/json.hpp>
 #include <span>
 #include <string>
@@ -58,6 +60,9 @@ struct FixtureDtypes<double> {
 template <typename T>
 concept FixtureElement = requires { FixtureDtypes<T>::NAMES; };
 
+/// The cases and arrays of one folder (defined in fixture.cpp).
+class FixturePack;
+
 /// An array of any number of dimensions: its numpy shape and its values in C order.
 template <FixtureElement T>
 struct FixtureArray {
@@ -65,12 +70,18 @@ struct FixtureArray {
     std::vector<T> values;
 };
 
-/// One stage file. Scalars, lists and options are read from its JSON values; arrays through the read functions, which
-/// take the JSON entry that names the array. Every problem with a file is an itb::Error that starts with its path.
+/// One case of a pack. Scalars, lists and options are read from its JSON values; arrays through the read functions,
+/// which take the JSON entry that names the array. Every problem is an itb::Error that starts with the path of the
+/// pack and names the case. The pack of a folder is read once and kept for the rest of the run.
 class Fixture {
 public:
-    /// Reads the JSON of a stage file such as parity_data/robot/add_base.json. Arrays are read later, on request.
-    explicit Fixture(std::filesystem::path json_path);
+    /// The case case_name of the pack in folder, such as (parity_data/robot, "add_base"). Arrays are read on request.
+    /// @throws itb::Error when the pack cannot be read or has no such case.
+    Fixture(const std::filesystem::path& folder, std::string_view case_name);
+
+    /// The names of the cases of the pack in folder, sorted.
+    /// @throws itb::Error when the pack cannot be read.
+    [[nodiscard]] static std::vector<std::string> case_names(const std::filesystem::path& folder);
 
     /// Every parameter of the recorded call, by name, as it was before the call.
     [[nodiscard]] const nlohmann::json& inputs() const;
@@ -137,11 +148,14 @@ private:
 
     [[nodiscard]] StoredArray load_array(const nlohmann::json& entry, std::span<const std::string_view> dtypes,
                                          std::size_t element_size) const;
+    /// The start of every message of an error: the pack, the case.
+    [[nodiscard]] std::string where() const;
     void require_dimensions(const std::vector<std::size_t>& shape, std::size_t expected_count) const;
     void require_row_width(std::size_t width, std::size_t expected_width) const;
 
-    std::filesystem::path json_path_;
-    nlohmann::json record_;
+    std::shared_ptr<const FixturePack> pack_;
+    std::string case_name_;
+    const nlohmann::json* record_;  // inside pack_, which lives as long as this fixture
 };
 
 }  // namespace itb::parity

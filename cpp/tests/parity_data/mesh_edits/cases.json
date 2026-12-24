@@ -1,0 +1,301 @@
+{
+ "format": "itb-fixture-pack-1",
+ "arrays": {
+  "no_rotation.output.vertices_after_rotate": {"file": "arrays.0.bin", "offset": 0, "size": 720},
+  "right_angles.output.vertices_after_rotate": {"file": "arrays.0.bin", "offset": 720, "size": 720},
+  "right_angles_then_scale.output.vertices_after_rotate": {"file": "arrays.0.bin", "offset": 1440, "size": 720},
+  "right_angles_then_scale.output.vertices_after_scale": {"file": "arrays.0.bin", "offset": 2160, "size": 720},
+  "scale_decimal.output.vertices_after_scale": {"file": "arrays.0.bin", "offset": 2880, "size": 720},
+  "scale_mirrored.output.vertices_after_scale": {"file": "arrays.0.bin", "offset": 3600, "size": 720},
+  "scale_one_stud.output.vertices_after_scale": {"file": "arrays.0.bin", "offset": 4320, "size": 720},
+  "scale_twelve_studs.output.vertices_after_scale": {"file": "arrays.0.bin", "offset": 5040, "size": 720},
+  "trig_all_axes.output.vertices_after_rotate": {"file": "arrays.0.bin", "offset": 5760, "size": 720},
+  "trig_negative_and_decimal.output.vertices_after_rotate": {"file": "arrays.0.bin", "offset": 6480, "size": 720},
+  "trig_robot_then_scale.output.vertices_after_rotate": {"file": "arrays.0.bin", "offset": 7200, "size": 390528},
+  "trig_robot_then_scale.output.vertices_after_scale": {"file": "arrays.0.bin", "offset": 397728, "size": 390528},
+  "trig_then_scale.output.vertices_after_rotate": {"file": "arrays.0.bin", "offset": 788256, "size": 720},
+  "trig_then_scale.output.vertices_after_scale": {"file": "arrays.0.bin", "offset": 788976, "size": 720}
+ },
+ "cases": {
+ "no_rotation": {
+  "function": "image_to_bricks.mesh.loading.rotate_mesh, then scale_mesh",
+  "inputs": {
+   "glb_folder": "mesh",
+   "glb_name": "parent_child.glb",
+   "rotation_degrees": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "target_studs_xy": null
+  },
+  "inputs_after": {},
+  "output": {
+   "vertices_after_rotate": {
+    "array": "no_rotation.output.vertices_after_rotate",
+    "dtype": "float64",
+    "shape": [
+     30,
+     3
+    ]
+   },
+   "vertices_after_scale": null
+  }
+ },
+ "right_angles": {
+  "function": "image_to_bricks.mesh.loading.rotate_mesh, then scale_mesh",
+  "inputs": {
+   "glb_folder": "mesh",
+   "glb_name": "matrix_exact.glb",
+   "rotation_degrees": [
+    90.0,
+    180.0,
+    -90.0
+   ],
+   "target_studs_xy": null
+  },
+  "inputs_after": {},
+  "output": {
+   "vertices_after_rotate": {
+    "array": "right_angles.output.vertices_after_rotate",
+    "dtype": "float64",
+    "shape": [
+     30,
+     3
+    ]
+   },
+   "vertices_after_scale": null
+  }
+ },
+ "right_angles_then_scale": {
+  "function": "image_to_bricks.mesh.loading.rotate_mesh, then scale_mesh",
+  "inputs": {
+   "glb_folder": "mesh",
+   "glb_name": "trs_exact.glb",
+   "rotation_degrees": [
+    0.0,
+    270.0,
+    90.0
+   ],
+   "target_studs_xy": 5
+  },
+  "inputs_after": {},
+  "output": {
+   "vertices_after_rotate": {
+    "array": "right_angles_then_scale.output.vertices_after_rotate",
+    "dtype": "float64",
+    "shape": [
+     30,
+     3
+    ]
+   },
+   "vertices_after_scale": {
+    "array": "right_angles_then_scale.output.vertices_after_scale",
+    "dtype": "float64",
+    "shape": [
+     30,
+     3
+    ]
+   }
+  }
+ },
+ "scale_decimal": {
+  "function": "image_to_bricks.mesh.loading.rotate_mesh, then scale_mesh",
+  "inputs": {
+   "glb_folder": "mesh",
+   "glb_name": "trs_decimal.glb",
+   "rotation_degrees": null,
+   "target_studs_xy": 7
+  },
+  "inputs_after": {},
+  "output": {
+   "vertices_after_rotate": null,
+   "vertices_after_scale": {
+    "array": "scale_decimal.output.vertices_after_scale",
+    "dtype": "float64",
+    "shape": [
+     30,
+     3
+    ]
+   }
+  }
+ },
+ "scale_mirrored": {
+  "function": "image_to_bricks.mesh.loading.rotate_mesh, then scale_mesh",
+  "inputs": {
+   "glb_folder": "mesh",
+   "glb_name": "mirror_x.glb",
+   "rotation_degrees": null,
+   "target_studs_xy": 40
+  },
+  "inputs_after": {},
+  "output": {
+   "vertices_after_rotate": null,
+   "vertices_after_scale": {
+    "array": "scale_mirrored.output.vertices_after_scale",
+    "dtype": "float64",
+    "shape": [
+     30,
+     3
+    ]
+   }
+  }
+ },
+ "scale_one_stud": {
+  "function": "image_to_bricks.mesh.loading.rotate_mesh, then scale_mesh",
+  "inputs": {
+   "glb_folder": "mesh",
+   "glb_name": "matrix_blender.glb",
+   "rotation_degrees": null,
+   "target_studs_xy": 1
+  },
+  "inputs_after": {},
+  "output": {
+   "vertices_after_rotate": null,
+   "vertices_after_scale": {
+    "array": "scale_one_stud.output.vertices_after_scale",
+    "dtype": "float64",
+    "shape": [
+     30,
+     3
+    ]
+   }
+  }
+ },
+ "scale_twelve_studs": {
+  "function": "image_to_bricks.mesh.loading.rotate_mesh, then scale_mesh",
+  "inputs": {
+   "glb_folder": "mesh",
+   "glb_name": "trs_exact.glb",
+   "rotation_degrees": null,
+   "target_studs_xy": 12
+  },
+  "inputs_after": {},
+  "output": {
+   "vertices_after_rotate": null,
+   "vertices_after_scale": {
+    "array": "scale_twelve_studs.output.vertices_after_scale",
+    "dtype": "float64",
+    "shape": [
+     30,
+     3
+    ]
+   }
+  }
+ },
+ "trig_all_axes": {
+  "function": "image_to_bricks.mesh.loading.rotate_mesh, then scale_mesh",
+  "inputs": {
+   "glb_folder": "mesh",
+   "glb_name": "parent_child.glb",
+   "rotation_degrees": [
+    30.0,
+    45.0,
+    60.0
+   ],
+   "target_studs_xy": null
+  },
+  "inputs_after": {},
+  "output": {
+   "vertices_after_rotate": {
+    "array": "trig_all_axes.output.vertices_after_rotate",
+    "dtype": "float64",
+    "shape": [
+     30,
+     3
+    ]
+   },
+   "vertices_after_scale": null
+  }
+ },
+ "trig_negative_and_decimal": {
+  "function": "image_to_bricks.mesh.loading.rotate_mesh, then scale_mesh",
+  "inputs": {
+   "glb_folder": "mesh",
+   "glb_name": "trs_decimal.glb",
+   "rotation_degrees": [
+    -77.7,
+    15.5,
+    123.4
+   ],
+   "target_studs_xy": null
+  },
+  "inputs_after": {},
+  "output": {
+   "vertices_after_rotate": {
+    "array": "trig_negative_and_decimal.output.vertices_after_rotate",
+    "dtype": "float64",
+    "shape": [
+     30,
+     3
+    ]
+   },
+   "vertices_after_scale": null
+  }
+ },
+ "trig_robot_then_scale": {
+  "function": "image_to_bricks.mesh.loading.rotate_mesh, then scale_mesh",
+  "inputs": {
+   "glb_folder": "public",
+   "glb_name": "robot.glb",
+   "rotation_degrees": [
+    90.0,
+    0.0,
+    30.0
+   ],
+   "target_studs_xy": 40
+  },
+  "inputs_after": {},
+  "output": {
+   "vertices_after_rotate": {
+    "array": "trig_robot_then_scale.output.vertices_after_rotate",
+    "dtype": "float64",
+    "shape": [
+     16272,
+     3
+    ]
+   },
+   "vertices_after_scale": {
+    "array": "trig_robot_then_scale.output.vertices_after_scale",
+    "dtype": "float64",
+    "shape": [
+     16272,
+     3
+    ]
+   }
+  }
+ },
+ "trig_then_scale": {
+  "function": "image_to_bricks.mesh.loading.rotate_mesh, then scale_mesh",
+  "inputs": {
+   "glb_folder": "mesh",
+   "glb_name": "trs_decimal.glb",
+   "rotation_degrees": [
+    12.5,
+    0.0,
+    -33.0
+   ],
+   "target_studs_xy": 20
+  },
+  "inputs_after": {},
+  "output": {
+   "vertices_after_rotate": {
+    "array": "trig_then_scale.output.vertices_after_rotate",
+    "dtype": "float64",
+    "shape": [
+     30,
+     3
+    ]
+   },
+   "vertices_after_scale": {
+    "array": "trig_then_scale.output.vertices_after_scale",
+    "dtype": "float64",
+    "shape": [
+     30,
+     3
+    ]
+   }
+  }
+ }
+}
+}

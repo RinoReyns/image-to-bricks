@@ -8,7 +8,6 @@
 
 #include <gtest/gtest.h>
 
-#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -52,7 +51,7 @@ constexpr std::string_view HOLLOW_FUNCTION = "image_to_bricks.mesh.voxelize.voxe
 constexpr std::string_view SURFACE_FUNCTION = "image_to_bricks.mesh.voxelize.surface_mask";
 
 Fixture read_golden_stage(std::string_view case_name, std::string_view stage) {
-    return Fixture(std::filesystem::path(PARITY_DATA_DIR) / case_name / (std::string(stage) + ".json"));
+    return {std::filesystem::path(PARITY_DATA_DIR) / case_name, stage};
 }
 
 Grid3D<std::uint8_t> read_cells(const Fixture& fixture, const Json& entry) {
@@ -149,15 +148,7 @@ TEST(VoxelGridFixture, SurfaceMaskGivesTheVisibleCellsOfTheGoldenBuilds) {
 }
 
 std::vector<std::string> list_voxel_grid_cases() {
-    std::vector<std::string> names;
-    for (const auto& file :
-         std::filesystem::directory_iterator(std::filesystem::path(PARITY_DATA_DIR) / VOXEL_GRIDS_FOLDER)) {
-        if (file.path().extension() == ".json") {
-            names.push_back(file.path().stem().string());
-        }
-    }
-    std::ranges::sort(names);
-    return names;
+    return Fixture::case_names(std::filesystem::path(PARITY_DATA_DIR) / VOXEL_GRIDS_FOLDER);
 }
 
 TEST(VoxelGridFixture, EverySyntheticCaseGivesPythonsResult) {
@@ -166,7 +157,7 @@ TEST(VoxelGridFixture, EverySyntheticCaseGivesPythonsResult) {
     const std::vector<std::string> case_names = list_voxel_grid_cases();
     EXPECT_GE(case_names.size(), MINIMUM_VOXEL_GRID_CASES);
     for (const std::string& case_name : case_names) {
-        const Fixture fixture(std::filesystem::path(PARITY_DATA_DIR) / VOXEL_GRIDS_FOLDER / (case_name + ".json"));
+        const Fixture fixture(std::filesystem::path(PARITY_DATA_DIR) / VOXEL_GRIDS_FOLDER, case_name);
         const auto function = checks.find(fixture.function());
         if (function == checks.end()) {
             ADD_FAILURE() << case_name << ": no check for " << fixture.function();

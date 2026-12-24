@@ -14,6 +14,7 @@ support.stub_mesh_libraries()
 sys.path.insert(0, os.path.join(support.PROJECT_DIR, "cpp", "tools"))
 
 from parity.fixture_compare import describe_stale_fixtures
+from parity.fixture_pack import MAX_FIXTURE_FILE_BYTES, PACK_FILE_NAME
 from parity.numeric_fixtures import (
     FIXTURE_MAKERS,
     GAUSSIAN_MODES,
@@ -21,7 +22,7 @@ from parity.numeric_fixtures import (
     label_structure,
     write_numeric_fixtures,
 )
-from parity.stage_encoding import MAX_FIXTURE_FILE_BYTES, read_fixture_array, read_stage_record
+from parity.stage_encoding import read_fixture_array, read_stage_record
 
 COMMITTED_PARITY_DATA = Path(support.PROJECT_DIR) / "cpp" / "tests" / "parity_data"
 
@@ -42,13 +43,13 @@ def test_two_runs_write_the_same_bytes() -> None:
     assert describe_stale_fixtures(_write_fresh("numeric_first"), _write_fresh("numeric_second")) == []
 
 
-def test_every_function_has_a_stage_file_with_lf_line_ends_and_files_under_the_size_limit() -> None:
+def test_every_function_is_in_the_pack_with_lf_line_ends_and_files_under_the_size_limit() -> None:
     folder = _write_fresh("numeric_files")
     for function_file in FIXTURE_MAKERS:
         record = read_stage_record(folder, function_file)
         assert list(record) == ["function", "inputs", "inputs_after", "output"]
         assert record["inputs_after"] == {}
-        assert b"\r" not in (folder / f"{function_file}.json").read_bytes()
+    assert b"\r" not in (folder / PACK_FILE_NAME).read_bytes()
     assert all(path.stat().st_size <= MAX_FIXTURE_FILE_BYTES for path in folder.iterdir())
 
 

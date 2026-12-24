@@ -725,7 +725,59 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   Not run in the cloud: MSVC, macOS, Android, iOS (CI on the PR), gcovr, Doxygen.
 - Pins match the repo: submodules googletest, cgltf, json, picosha2 at the tags named in ARCHITECTURE.md, stb at commit
   `2186693`. No new fixture files: `parity_data` unchanged (FX1 counts start from the 937 files of P3.3).
+  Merged afterwards: #63, `main` `d765768`, C++ CI run `51408249011` (result not checked, user 2026-12-23).
 - No new trap for CHECK_LESSONS.md.
+
+## FX1 fixture packing (2026-12-23, Sonnet 5.5): done in the branch, PR open
+- Model rule PLAN 2.6: FX1 is Sonnet; this session is Sonnet 5.5. Gate P3 merged before the step: PR #63, `main`
+  `d765768`, read from a fresh clone; its C++ CI run is `51408249011` (read from the GitHub API; the user chose not to
+  wait for it, 2026-12-23: "it will pass", so its result was not checked here).
+- Format (the user's yes, 2026-12-23; `cpp/tools/parity/fixture_pack.py`, ARCHITECTURE.md "Parity fixtures"): every
+  folder of `parity_data` is one pack: `cases.json` (all cases of the folder with unchanged records, plus an index
+  array name -> blob file, offset, size) and `arrays.<n>.bin` (the raw arrays, sorted by name, 8-byte aligned, a new
+  blob before one would pass 1 MiB). Array names are the former file names without `.bin`. The GLB files, the three
+  `build_model.model.json` and `option_defaults.json` stay single files. The pack depends on its content only (cases
+  and arrays are sorted), not on the order of recording.
+- `--check` compares a pack case by case and array by array, with the tolerances of D1 (`gaussian_filter.output.*`
+  1e-12) and D2 (`trig_*`, `rotation_matrices.*` 1e-9) by array name; a line is `differs: numeric/cases.json: case
+  gaussian_filter: array gaussian_filter.output.filtered.0`. C++: `Fixture(folder, case_name)` and
+  `Fixture::case_names(folder)`; the reader's errors name the pack, the case and the array.
+- Files before and after (`parity_data`): 937 -> 46, 10 216 122 -> 10 359 720 bytes, largest file 801 696 -> 1 021 200
+  bytes (limit 1 048 576). Per folder, before -> after: bear 33 -> 5, frog 34 -> 5, robot 36 -> 5, numeric 237 -> 2,
+  voxel_grids 195 -> 2, shape_edits 171 -> 2, voxels 105 -> 2, random 29 -> 2, mesh_edits 25 -> 2, colour 7 -> 2,
+  mesh_rotation 7 -> 2, mesh 57 -> 14 (12 GLB files, `cases.json`, one blob), `option_defaults.json` 1 -> 1.
+  `git status` shows 921 deleted files and the 30 new ones; the 16 single files are unchanged.
+- Same values (cloud, Linux): a throw-away converter (not committed) built the packs from the old files with the
+  same writer; a second throw-away script compared every record value and array byte of the old tree with the packs:
+  224 cases and 921 array references, all equal. A fresh recording of the whole of Python (`--check`, 12 s) found the
+  packs up to date, and is byte for byte the converted packs except the three blobs that hold the D1 / D2 arrays
+  (`numeric`, `mesh_edits`, `mesh_rotation`: last-bit differences of numpy's exp, sin and cos between platforms, as
+  before). The PC's own recording is the one to commit (commands in the PR text).
+- Same tests: `itb_parity_tests` (linux-gcc Release) printed the same 439 `PARITY|` lines before and after (sorted,
+  `diff` empty; P2 colour 7, numeric 5, options 5, random 4, stock 3; P3 mesh 94, voxels 321). 84 -> 90 parity tests:
+  the 4 reader tests of the single-file format (missing stage file, not JSON, no output, missing array file) became
+  10 for the pack (missing pack, not JSON, other format, no such case, case without output and named in the error,
+  cases listed in order, arrays sharing a blob, array not in the index, array past the end of its blob, missing blob);
+  all other tests are the same. ctest 468 -> 474, all pass.
+- Planted defects (a throw-away script flips the last byte of one output array per case, in every case of one folder;
+  0x40 instead of 1 for the gaussian arrays, where a 1-bit change of 0.0 stays under 1e-12; an output array that is
+  also an input, because the writer stores equal arrays once, is skipped, since the change would hit the input too):
+  all 12 folders make their tests fail, and every planted case is named by its metric line or failure text over its
+  tolerance: shape_edits 58 of 58, voxel_grids 37 of 37, voxels 17 of 17, mesh 12 of 12, mesh_edits 11 of 11. The
+  numeric (4 of 4 tests), random (3), colour (2) and mesh_rotation (1) tests name the function, one case each, as before
+  the packing. Planted in robot, frog or bear, 8, 7 and 12 tests of the mesh, voxel, model and options suites fail.
+- Python: the recorders keep their calls (`FixtureEncoder(pack_writer, ...)`, `pack.finish()`), `read_stage_record`
+  and `read_fixture_array` keep their signatures; `tests/test_cpp_*.py` 15 files pass (27 in `test_cpp_stage_fixtures.py`,
+  now with the pack layout, the 1 MiB split, the order independence and the case / array names of `--check`); ruff,
+  ruff format, mypy and vulture clean, source rules 0 findings.
+- Evidence (cloud): linux-gcc Release 474/474; clang-format 23.1.5 clean and clang-tidy 23.1.7 clean on the 15 changed
+  `.cpp` files (clang compile database of `linux-tidy`, `-DCMAKE_CXX_SCAN_FOR_MODULES=OFF`; `fixture.hpp` checked with
+  `--header-filter`). Not run: MSVC, macOS, Android, iOS (CI on the PR), clang Debug, sanitizers, gcovr, Doxygen, and
+  the recording on the PC. The Android and iOS runners push the whole folder, so they need no change (the "fixtures
+  exist" glob `*/*.json` still matches `cases.json`).
+- Traps for CHECK_LESSONS.md: added (clang-tidy 23 findings on the first version, and a planted defect that is too
+  small for a tolerance).
+- Next step: P4.1 (Opus). CI1 (Sonnet) is still open; it can run any time.
 
 ## State
 - P0.1-P0.7 merged; Gate P0 passed. Docs PR "Gate P0 follow-ups" = #28.
@@ -744,8 +796,9 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   commit), #50 (mypy + ruff) and #54 (trimesh) closed, the last two for the planned "update all dependencies" step.
 - Docs rule (2026-12-20): docs name the file that holds a pin instead of repeating the version (CHECK_LESSONS.md,
   "Docs"; ARCHITECTURE.md "Pinned versions").
-- New plan item FX1 (user, 2026-12-21: too many test vector files; Sonnet, after Gate P3, before P4; PLAN.md section 6,
-  "Fixture packing"): pack `parity_data` (937 files, 9.7 MB) into far fewer files for all phases and keep every case.
+- Plan item FX1 (user, 2026-12-21: too many test vector files; Sonnet, after Gate P3, before P4; PLAN.md section 6,
+  "Fixture packing"): pack `parity_data` (937 files, 9.7 MB) into far fewer files for all phases and keep every case:
+  done 2026-12-23 (46 files, section "FX1 fixture packing").
 - New plan item CI1 (CI speed, Sonnet, any time after Gate P2; PLAN.md section 6): measure, then fix the biggest cost.
 - P3.1a merged (#57, `main` `b0056c7`, C++ CI run 50672731147, green, 2026-12-20).
 - P3.1b merged (#58, `main` `3f41a8f`, C++ CI run 50678112166, green, 2026-12-20); DEVIATIONS.md D2 and the PLAN 4.2.1
@@ -755,9 +808,12 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   `main` `e0a81d2`, C++ CI run 50892599722, green, 2026-12-21).
 - P3.3 (`thicken_thin`, `widen_joints`, `thicken_sheets`, `add_prop`, `drop_cells_in_boxes`, `ground_overhangs`) merged
   (#62, `main` `ddabf9e`, C++ CI run 51395558509, green, 2026-12-23); `fix_gaps_and_pinholes` moved to P4.3.
-- Gate P3 passed (2026-12-23); its PR (branch `cpp/gate-p3`: the chained golden voxel test, docs, and PLAN 2.3 / 2.5:
-  no local Windows build unless it is a must, user 2026-12-23).
-- Next: FX1 (Sonnet), then P4 (Opus). Every step also
+- Gate P3 passed (2026-12-23); its PR #63 (branch `cpp/gate-p3`: the chained golden voxel test, docs, and PLAN 2.3 / 2.5:
+  no local Windows build unless it is a must, user 2026-12-23) is merged (`main` `d765768`, C++ CI run
+  `51408249011`, result not checked: the user did not wait for it).
+- FX1 done in the branch `cpp/fx1-fixture-packing` (2026-12-23): `parity_data` 937 -> 46 files, the same cases, values
+  and metric lines. Merge and the PC recording are the user's.
+- Next: P4.1 (Opus); CI1 (Sonnet) is open. Every step also
   updates the module diagram when it adds a module (PLAN 2.5 item 4).
 - For P4 (`denoise_voxel_colors`, if ever ported into the pipeline): float32 `np.hypot` of the uint8 Lab uses the
   platform's `hypotf`; check all 256^2 integer pairs on the PC first.
@@ -800,3 +856,31 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   go to the user; `.git/refs` can be read to see branch heads. Before editing a file on the PC, re-stage it (pre-commit
   may have changed it) and write with the mtime guard.
 - Later small change: the "keep pip 26.0.1" note in CLAUDE.md is stale.
+
+## CI1 CI speed (Sonnet 5.5, 2026-12-23)
+- Measured before (C++ CI run #99 on `main`, P3.1b, job times from the run page; step times need a login): ios-simulator
+  11 min 55 s, macos (Intel) 8 min 45 s, windows-msvc 7 min 19 s, ios-device 5 min 49 s, linux-tidy 5 min 0 s,
+  android-x86_64 3 min 34 s, linux-gcc 3 min 36 s, linux-sanitize 3 min 19 s, linux-clang arm64 / x86_64 3 min 8 s /
+  2 min 48 s, linux-coverage 2 min 7 s, android-arm64 1 min 23 s, parity fixtures 40 s, doxygen 19 s, format 15 s. The
+  jobs run in parallel, so the wall time is the slowest job: the iOS simulator job.
+- Changes (workflows in `notes/cpp_port/github/workflows/`, copied by the user): `cpp_ci.yml` gets a `changes` job; for a
+  pull request the build, quality, Android and iOS jobs run only when `cpp/**`, `.gitmodules`, `.pre-commit-config.yaml`,
+  `cpp_*.yml`, `requirements-dev.*` changed, the parity job only when its inputs changed (the push-path list of
+  `cpp_ci.yml`, minus docs); every other event runs everything. `cpp-passed` needs `changes` and requires `success` of
+  a selected job and `skipped` of the others, nothing else. `cpp_desktop.yml`: Release only (user, 2026-12-23: Debug on every
+  platform is not needed; Debug stays in linux-coverage, GCC), `--parallel` on every build. ccache (Ninja builds: Linux, Android, sanitize, coverage; not macOS: the ccache-action's `brew install` built CMake
+  from source there, 15 min, in the first run of PR #64;
+  not tidy, not the Visual Studio generator). `cpp_ios.yml`: the simulator job configures with `-DCMAKE_OSX_ARCHITECTURES=x86_64` (user, 2026-12-24; the preset stays
+  arm64 + x86_64, the arm64 sources are compiled by ios-device; run #114 had Build 7m 22s, Test 5m 40s, Complete job 1m 54s,
+  Configure 1m 11s, total 16m 53s), `--parallel` on the build (a simulator boot while the build runs was tried and removed:
+  Configure took 8 min 56 s in the first run of PR #64, probably CPU contention on the Intel runner). `ci.yml`
+  (Python): a pull request that changes only docs, `*.md`, C++ sources / headers / CMake files skips every step after the
+  path check; the job still reports.
+- Not changed (user, 2026-12-23): iOS simulator and Android emulator stay on every pull request. No change to the
+  parity checks, tolerances or what each platform tests.
+- Known limits: ccache cannot cache a compile with two `-arch` flags, so the universal macOS and the iOS simulator
+  builds (arm64 + x86_64) gain nothing from it; the Visual Studio generator ignores a compiler launcher (an Xcode
+  launcher is unverified). Open options that change presets, not workflows: build only x86_64 for the iOS simulator on
+  the Intel runner, or move windows-msvc to Ninja + sccache.
+- After: not measured yet. The user copies the workflows, pushes, and reads the job times of the first run (cold cache)
+  and of a second run (warm cache); both go here.

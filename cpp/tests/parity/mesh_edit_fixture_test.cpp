@@ -1,6 +1,6 @@
 // itb::mesh::rotate_mesh and scale_mesh against what rotate_mesh and scale_mesh of the Python package returned: for the
-// golden models (parity_data/<case>/rotate_mesh.json and scale_mesh.json, the stage files of the real build) and for
-// the cases of cpp/tools/parity/mesh_edit_fixtures.py (parity_data/mesh_edits/<case>.json: other angles and stud
+// golden models (the stages rotate_mesh and scale_mesh of parity_data/<case>, the real build) and for
+// the cases of cpp/tools/parity/mesh_edit_fixtures.py (the cases of parity_data/mesh_edits: other angles and stud
 // counts, a mirrored and a non-uniformly scaled mesh, no rotation, the robot turned and scaled). Only vertices change,
 // so only they are compared. A NaN, or another number of values, counts as an infinite error, so a broken edit cannot
 // pass.
@@ -46,8 +46,8 @@ constexpr std::string_view MESH_EDITS_FOLDER = "mesh_edits";
 constexpr std::string_view MESH_ROTATION_FOLDER = "mesh_rotation";
 constexpr std::string_view SYNTHETIC_GLB_FOLDER = "mesh";
 constexpr std::string_view TRIG_CASE_PREFIX = "trig_";
-constexpr std::string_view GOLDEN_ROTATE_STAGE = "rotate_mesh.json";
-constexpr std::string_view GOLDEN_SCALE_STAGE = "scale_mesh.json";
+constexpr std::string_view GOLDEN_ROTATE_STAGE = "rotate_mesh";
+constexpr std::string_view GOLDEN_SCALE_STAGE = "scale_mesh";
 constexpr std::array<std::string_view, 3> GOLDEN_CASES = {"robot", "frog", "bear"};
 constexpr std::size_t MINIMUM_EDIT_CASES = 11;
 constexpr double RIGHT_ANGLE_DEGREES = 90.0;
@@ -126,8 +126,8 @@ TriangleMesh load_golden_mesh(std::string_view case_name) {
     return itb::mesh::load_mesh(std::filesystem::path(TEST_DATA_DIR) / (std::string(case_name) + ".glb"));
 }
 
-Fixture read_golden_stage(std::string_view case_name, std::string_view stage_file) {
-    return Fixture(std::filesystem::path(PARITY_DATA_DIR) / case_name / stage_file);
+Fixture read_golden_stage(std::string_view case_name, std::string_view stage_name) {
+    return {std::filesystem::path(PARITY_DATA_DIR) / case_name, stage_name};
 }
 
 RotationDegrees read_golden_rotation(const Fixture& rotate_stage) {
@@ -142,16 +142,9 @@ std::filesystem::path mesh_edits_folder() {
     return std::filesystem::path(PARITY_DATA_DIR) / MESH_EDITS_FOLDER;
 }
 
-/// The names of the cases, in order: the stems of the stage files of the folder.
+/// The names of the cases, in order.
 std::vector<std::string> list_edit_cases() {
-    std::vector<std::string> names;
-    for (const auto& file : std::filesystem::directory_iterator(mesh_edits_folder())) {
-        if (file.path().extension() == ".json") {
-            names.push_back(file.path().stem().string());
-        }
-    }
-    std::ranges::sort(names);
-    return names;
+    return Fixture::case_names(mesh_edits_folder());
 }
 
 TriangleMesh load_input_mesh(const Json& inputs) {
@@ -217,7 +210,7 @@ TEST(MeshEditFixture, EveryRotationCaseGivesThePythonVertices) {
     const std::vector<std::string> case_names = list_edit_cases();
     EXPECT_GE(case_names.size(), MINIMUM_EDIT_CASES);
     for (const std::string& case_name : case_names) {
-        const Fixture fixture(mesh_edits_folder() / (case_name + ".json"));
+        const Fixture fixture(mesh_edits_folder(), case_name);
         const std::optional<RotationDegrees> rotation = read_case_rotation(fixture.inputs());
         if (!rotation) {
             continue;
@@ -231,7 +224,7 @@ TEST(MeshEditFixture, EveryRotationCaseGivesThePythonVertices) {
 
 TEST(MeshEditFixture, EveryScaleCaseGivesThePythonVertices) {
     for (const std::string& case_name : list_edit_cases()) {
-        const Fixture fixture(mesh_edits_folder() / (case_name + ".json"));
+        const Fixture fixture(mesh_edits_folder(), case_name);
         const Json& studs = fixture.inputs().at("target_studs_xy");
         if (studs.is_null()) {
             continue;
@@ -294,7 +287,7 @@ MatrixRuns run_rotation_matrices(const Fixture& fixture) {
 }
 
 TEST(MeshEditFixture, RotationMatricesFromNumpysSineAndCosineAreTrimeshsBitForBit) {
-    const Fixture fixture(std::filesystem::path(PARITY_DATA_DIR) / MESH_ROTATION_FOLDER / "rotation_matrices.json");
+    const Fixture fixture(std::filesystem::path(PARITY_DATA_DIR) / MESH_ROTATION_FOLDER, "rotation_matrices");
     const MatrixRuns runs = run_rotation_matrices(fixture);
     const double error = max_abs_error(runs.recorded, runs.from_recorded_numbers);
     const std::size_t not_bit_identical =
@@ -313,7 +306,7 @@ TEST(MeshEditFixture, RotationMatricesFromNumpysSineAndCosineAreTrimeshsBitForBi
 }
 
 TEST(MeshEditFixture, StdSineAndCosineAreWithinAUnitInTheLastPlaceOfNumpys) {
-    const Fixture fixture(std::filesystem::path(PARITY_DATA_DIR) / MESH_ROTATION_FOLDER / "rotation_matrices.json");
+    const Fixture fixture(std::filesystem::path(PARITY_DATA_DIR) / MESH_ROTATION_FOLDER, "rotation_matrices");
     const MatrixRuns runs = run_rotation_matrices(fixture);
     const double error = max_abs_error(runs.recorded_sine_cosine, runs.library_sine_cosine);
     itb::parity::print_metric_line({

@@ -1,0 +1,392 @@
+{
+ "format": "itb-fixture-pack-1",
+ "arrays": {
+  "legacy_random_state.output.draws.0": {"file": "arrays.0.bin", "offset": 0, "size": 80000},
+  "legacy_random_state.output.draws.1": {"file": "arrays.0.bin", "offset": 80000, "size": 80000},
+  "legacy_random_state.output.draws.2": {"file": "arrays.0.bin", "offset": 160000, "size": 800},
+  "legacy_random_state.output.draws.3": {"file": "arrays.0.bin", "offset": 160800, "size": 800},
+  "legacy_random_state.output.draws.4": {"file": "arrays.0.bin", "offset": 161600, "size": 800},
+  "legacy_random_state.output.draws.5": {"file": "arrays.0.bin", "offset": 162400, "size": 1600},
+  "power_three_halves.inputs.values": {"file": "arrays.0.bin", "offset": 164000, "size": 240},
+  "power_three_halves.output.powers": {"file": "arrays.0.bin", "offset": 164240, "size": 240},
+  "python_random.inputs.all_weights": {"file": "arrays.0.bin", "offset": 164480, "size": 5104},
+  "python_random.inputs.streams.0.weight_list_indices": {"file": "arrays.0.bin", "offset": 169584, "size": 40000},
+  "python_random.inputs.streams.2.weight_list_indices": {"file": "arrays.0.bin", "offset": 209584, "size": 400},
+  "python_random.inputs.weight_list_sizes": {"file": "arrays.0.bin", "offset": 209984, "size": 512},
+  "python_random.output.chosen.0": {"file": "arrays.0.bin", "offset": 210496, "size": 40000},
+  "python_random.output.chosen.1": {"file": "arrays.0.bin", "offset": 250496, "size": 40000},
+  "python_random.output.chosen.2": {"file": "arrays.0.bin", "offset": 290496, "size": 400},
+  "python_random.output.chosen.3": {"file": "arrays.0.bin", "offset": 290896, "size": 400},
+  "python_random.output.chosen.4": {"file": "arrays.0.bin", "offset": 291296, "size": 400},
+  "python_random.output.chosen.5": {"file": "arrays.0.bin", "offset": 291696, "size": 400},
+  "python_random.output.chosen.6": {"file": "arrays.0.bin", "offset": 292096, "size": 400},
+  "python_random.output.randoms.0": {"file": "arrays.0.bin", "offset": 292496, "size": 80000},
+  "python_random.output.randoms.1": {"file": "arrays.0.bin", "offset": 372496, "size": 80000},
+  "python_random.output.randoms.2": {"file": "arrays.0.bin", "offset": 452496, "size": 800},
+  "python_random.output.randoms.3": {"file": "arrays.0.bin", "offset": 453296, "size": 800},
+  "python_random.output.randoms.4": {"file": "arrays.0.bin", "offset": 454096, "size": 800},
+  "python_random.output.randoms.5": {"file": "arrays.0.bin", "offset": 454896, "size": 800},
+  "python_random.output.randoms.6": {"file": "arrays.0.bin", "offset": 455696, "size": 800}
+ },
+ "cases": {
+ "legacy_random_state": {
+  "function": "numpy.random.RandomState.uniform",
+  "inputs": {
+   "streams": [
+    {
+     "seed": 1,
+     "calls": [
+      {
+       "low": 0.0,
+       "high": 6.283185307179586,
+       "draw_count": 4
+      },
+      {
+       "low": 0.0,
+       "high": 6.283185307179586,
+       "draw_count": 4
+      },
+      {
+       "low": 0.0,
+       "high": 6.283185307179586,
+       "draw_count": 4
+      },
+      {
+       "low": 0.0,
+       "high": 6.283185307179586,
+       "draw_count": 9988
+      }
+     ]
+    },
+    {
+     "seed": 4294967295,
+     "calls": [
+      {
+       "low": 0.0,
+       "high": 6.283185307179586,
+       "draw_count": 10000
+      }
+     ]
+    },
+    {
+     "seed": 0,
+     "calls": [
+      {
+       "low": 0.0,
+       "high": 6.283185307179586,
+       "draw_count": 100
+      }
+     ]
+    },
+    {
+     "seed": 7,
+     "calls": [
+      {
+       "low": 0.0,
+       "high": 6.283185307179586,
+       "draw_count": 100
+      }
+     ]
+    },
+    {
+     "seed": 2147483648,
+     "calls": [
+      {
+       "low": 0.0,
+       "high": 6.283185307179586,
+       "draw_count": 100
+      }
+     ]
+    },
+    {
+     "seed": 12345,
+     "calls": [
+      {
+       "low": -3.5,
+       "high": 1000.25,
+       "draw_count": 100
+      },
+      {
+       "low": 10.0,
+       "high": -2.0,
+       "draw_count": 100
+      }
+     ]
+    }
+   ]
+  },
+  "inputs_after": {},
+  "output": {
+   "draws": [
+    {
+     "array": "legacy_random_state.output.draws.0",
+     "dtype": "float64",
+     "shape": [
+      10000
+     ]
+    },
+    {
+     "array": "legacy_random_state.output.draws.1",
+     "dtype": "float64",
+     "shape": [
+      10000
+     ]
+    },
+    {
+     "array": "legacy_random_state.output.draws.2",
+     "dtype": "float64",
+     "shape": [
+      100
+     ]
+    },
+    {
+     "array": "legacy_random_state.output.draws.3",
+     "dtype": "float64",
+     "shape": [
+      100
+     ]
+    },
+    {
+     "array": "legacy_random_state.output.draws.4",
+     "dtype": "float64",
+     "shape": [
+      100
+     ]
+    },
+    {
+     "array": "legacy_random_state.output.draws.5",
+     "dtype": "float64",
+     "shape": [
+      200
+     ]
+    }
+   ]
+  }
+ },
+ "power_three_halves": {
+  "function": "int.__pow__",
+  "inputs": {
+   "values": {
+    "array": "power_three_halves.inputs.values",
+    "dtype": "int64",
+    "shape": [
+     30
+    ]
+   }
+  },
+  "inputs_after": {},
+  "output": {
+   "powers": {
+    "array": "power_three_halves.output.powers",
+    "dtype": "float64",
+    "shape": [
+     30
+    ]
+   }
+  }
+ },
+ "python_random": {
+  "function": "random.Random",
+  "inputs": {
+   "all_weights": {
+    "array": "python_random.inputs.all_weights",
+    "dtype": "float64",
+    "shape": [
+     638
+    ]
+   },
+   "weight_list_sizes": {
+    "array": "python_random.inputs.weight_list_sizes",
+    "dtype": "int64",
+    "shape": [
+     64
+    ]
+   },
+   "streams": [
+    {
+     "seed": 7,
+     "random_count": 10000,
+     "weight_list_indices": {
+      "array": "python_random.inputs.streams.0.weight_list_indices",
+      "dtype": "int32",
+      "shape": [
+       10000
+      ]
+     }
+    },
+    {
+     "seed": 1099511627779,
+     "random_count": 10000,
+     "weight_list_indices": {
+      "array": "python_random.inputs.streams.0.weight_list_indices",
+      "dtype": "int32",
+      "shape": [
+       10000
+      ]
+     }
+    },
+    {
+     "seed": 0,
+     "random_count": 100,
+     "weight_list_indices": {
+      "array": "python_random.inputs.streams.2.weight_list_indices",
+      "dtype": "int32",
+      "shape": [
+       100
+      ]
+     }
+    },
+    {
+     "seed": -7,
+     "random_count": 100,
+     "weight_list_indices": {
+      "array": "python_random.inputs.streams.2.weight_list_indices",
+      "dtype": "int32",
+      "shape": [
+       100
+      ]
+     }
+    },
+    {
+     "seed": 4294967295,
+     "random_count": 100,
+     "weight_list_indices": {
+      "array": "python_random.inputs.streams.2.weight_list_indices",
+      "dtype": "int32",
+      "shape": [
+       100
+      ]
+     }
+    },
+    {
+     "seed": 4294967296,
+     "random_count": 100,
+     "weight_list_indices": {
+      "array": "python_random.inputs.streams.2.weight_list_indices",
+      "dtype": "int32",
+      "shape": [
+       100
+      ]
+     }
+    },
+    {
+     "seed": 18446744073709551615,
+     "random_count": 100,
+     "weight_list_indices": {
+      "array": "python_random.inputs.streams.2.weight_list_indices",
+      "dtype": "int32",
+      "shape": [
+       100
+      ]
+     }
+    }
+   ]
+  },
+  "inputs_after": {},
+  "output": {
+   "randoms": [
+    {
+     "array": "python_random.output.randoms.0",
+     "dtype": "float64",
+     "shape": [
+      10000
+     ]
+    },
+    {
+     "array": "python_random.output.randoms.1",
+     "dtype": "float64",
+     "shape": [
+      10000
+     ]
+    },
+    {
+     "array": "python_random.output.randoms.2",
+     "dtype": "float64",
+     "shape": [
+      100
+     ]
+    },
+    {
+     "array": "python_random.output.randoms.3",
+     "dtype": "float64",
+     "shape": [
+      100
+     ]
+    },
+    {
+     "array": "python_random.output.randoms.4",
+     "dtype": "float64",
+     "shape": [
+      100
+     ]
+    },
+    {
+     "array": "python_random.output.randoms.5",
+     "dtype": "float64",
+     "shape": [
+      100
+     ]
+    },
+    {
+     "array": "python_random.output.randoms.6",
+     "dtype": "float64",
+     "shape": [
+      100
+     ]
+    }
+   ],
+   "chosen": [
+    {
+     "array": "python_random.output.chosen.0",
+     "dtype": "int32",
+     "shape": [
+      10000
+     ]
+    },
+    {
+     "array": "python_random.output.chosen.1",
+     "dtype": "int32",
+     "shape": [
+      10000
+     ]
+    },
+    {
+     "array": "python_random.output.chosen.2",
+     "dtype": "int32",
+     "shape": [
+      100
+     ]
+    },
+    {
+     "array": "python_random.output.chosen.3",
+     "dtype": "int32",
+     "shape": [
+      100
+     ]
+    },
+    {
+     "array": "python_random.output.chosen.4",
+     "dtype": "int32",
+     "shape": [
+      100
+     ]
+    },
+    {
+     "array": "python_random.output.chosen.5",
+     "dtype": "int32",
+     "shape": [
+      100
+     ]
+    },
+    {
+     "array": "python_random.output.chosen.6",
+     "dtype": "int32",
+     "shape": [
+      100
+     ]
+    }
+   ]
+  }
+ }
+}
+}

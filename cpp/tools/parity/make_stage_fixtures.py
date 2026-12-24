@@ -1,5 +1,6 @@
 """Record the stage fixtures of the C++ port: build the public golden cases with the real Python pipeline and write
-the inputs and outputs of its stages to cpp/tests/parity_data/<case>/ (format: stage_encoding.py). Next to the stage
+the inputs and outputs of its stages to the pack in cpp/tests/parity_data/<case>/ (formats: stage_encoding.py,
+fixture_pack.py: one `cases.json` and a few `arrays.<n>.bin` per folder). Next to the stage
 `build_model` it writes the final model as the model file `build_model.model.json` (format: model_json.py), which the
 C++ parity test compares with its own model file byte for byte. Next to the case folders it writes the defaults of the
 build options, `option_defaults.json` (format: option_defaults.py), the folder `mesh` with the synthetic GLB files of
@@ -37,6 +38,7 @@ import support
 import test_golden_builds
 from parity.colour_fixtures import write_colour_fixtures
 from parity.fixture_compare import describe_stale_fixtures
+from parity.fixture_pack import FixturePackWriter
 from parity.mesh_edit_fixtures import write_mesh_edit_fixtures, write_rotation_matrix_fixture
 from parity.mesh_fixtures import write_mesh_fixtures
 from parity.numeric_fixtures import write_numeric_fixtures
@@ -91,7 +93,8 @@ def record_case(case: dict[str, object], case_dir: Path, work_dir: Path) -> None
     outdir.mkdir(parents=True)
     arguments = test_golden_builds.resolve_arguments(case, str(FIXTURES_DIR), str(outdir))
     placeholders = {str(outdir): "{outdir}", str(FIXTURES_DIR): "{fixtures}"}
-    recorder = StageRecorder(FixtureEncoder(case_dir, placeholders))
+    pack = FixturePackWriter(case_dir)
+    recorder = StageRecorder(FixtureEncoder(pack, placeholders))
 
     def build_without_outputs(
         build_input: pipeline.BuildInput,
@@ -105,6 +108,7 @@ def record_case(case: dict[str, object], case_dir: Path, work_dir: Path) -> None
 
     with support.module_settings(cli, run_pipeline=build_without_outputs), recorder.patched(RECORDED_FUNCTIONS):
         cli.main([*arguments, "--no-log"])
+    pack.finish()
 
 
 def verify_recorded_build(case: dict[str, object], work_dir: Path) -> None:

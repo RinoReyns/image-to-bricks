@@ -2,16 +2,15 @@
 small synthetic meshes and what trimesh makes of them: the numbers of vertices and triangles after
 `remesh.subdivide_to_size` (max edge half the pitch, at most 10 rounds), the matrix and origin of
 `Trimesh.voxelized(pitch)`, and the matrix after `VoxelGrid.fill()`, or the error trimesh raises. The golden models are
-covered by the stage files of the golden cases (`voxelize_mesh.json` holds the mesh, `downsample_voxels.json` the
+covered by the stages of the golden cases (`voxelize_mesh` holds the mesh, `downsample_voxels` the
 filled matrix); these cases add what the goldens do not show: each way a triangle is cut, the tie of the two
 diagonals, vertices exactly half a cell from a cell centre, unused vertices, a zero-area triangle, a closed and an open
 box, a decimal pitch, the pitch of a build without supersampling and the round limit.
 
-Each case is `cpp/tests/parity_data/voxels/<case>.json` in the stage-file form of stage_encoding.py, with its arrays
-next to it. Coordinates are integers, or integer draws scaled with `np.ldexp`, so the inputs are exact; trimesh only
-adds, subtracts, multiplies, divides, takes square roots and rounds half to even, so the outputs are the same on every
-platform. make_stage_fixtures.py writes them, so `--check` finds stale ones.
-"""
+Each case `<case>` of `cpp/tests/parity_data/voxels/cases.json` is in the stage-file form of stage_encoding.py, with its
+arrays in the blob files next to it. Coordinates are integers, or integer draws scaled with `np.ldexp`, so the inputs
+are exact; trimesh only adds, subtracts, multiplies, divides, takes square roots and rounds half to even, so the outputs
+are the same on every platform. make_stage_fixtures.py writes them, so `--check` finds stale ones."""
 
 import itertools
 from pathlib import Path
@@ -20,6 +19,7 @@ from typing import NamedTuple
 import numpy as np
 import trimesh
 from numpy.typing import NDArray
+from parity.fixture_pack import FixturePackWriter
 from parity.stage_encoding import FixtureEncoder
 from trimesh import remesh
 
@@ -193,8 +193,9 @@ def write_voxel_fixtures(parity_data_dir: Path) -> Path:
     """Write parity_data_dir/voxels/ (which must not exist yet); returns that folder."""
     folder = parity_data_dir / VOXELS_FOLDER_NAME
     folder.mkdir(parents=True)
+    pack = FixturePackWriter(folder)
     for name, case in _cases().items():
-        encoder = FixtureEncoder(folder, {})
+        encoder = FixtureEncoder(pack, {})
         inputs: dict[str, object] = {"vertices": case.vertices, "faces": case.faces, "pitch": case.pitch}
         record = {
             "function": "trimesh Trimesh.voxelized(pitch), then VoxelGrid.fill()",
@@ -203,4 +204,5 @@ def write_voxel_fixtures(parity_data_dir: Path) -> Path:
             "output": _encode_by_name(encoder, _trimesh_output(case), f"{name}.output"),
         }
         encoder.write_stage(name, record)
+    pack.finish()
     return folder

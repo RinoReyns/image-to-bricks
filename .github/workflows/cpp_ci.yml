@@ -1,6 +1,7 @@
 # CI of the C++ port (cpp/, plan: docs/cpp_port/PLAN.md). Each group of jobs is a reusable workflow, called from here.
 # `cpp-passed` is the one C++ check that branch protection requires. It runs on every pull request, because a required
-# check of a workflow skipped by a path filter stays pending.
+# check of a workflow skipped by a path filter stays pending. The path filter is therefore done by the `changes` job
+# below: the heavy jobs are skipped for a pull request that touches nothing they test, and `cpp-passed` still reports.
 name: C++ CI
 
 on:
@@ -30,29 +31,92 @@ concurrency:  # a new push to the same branch cancels the run still going for th
   cancel-in-progress: true
 
 jobs:
+  changes:
+    # Which groups of jobs a pull request needs. Every other event (push to main, run by hand) runs everything.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    name: changes
+    outputs:
+      build: ${{ steps.filter.outputs.build }}  # the C++ builds and tests, quality checks, Android and iOS
+      parity: ${{ steps.filter.outputs.parity }}  # the parity fixtures check
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2  # on a pull request HEAD is the merge commit: HEAD^1 is the base branch
+          persist-credentials: false
+      - name: Which paths changed
+        id: filter
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          build=true
+          parity=true
+          if [ "$EVENT" = pull_request ]; then
+            build=false
+            parity=false
+            while IFS= read -r path; do
+              echo "changed: $path"
+              case "$path" in
+                cpp/* | .gitmodules | .pre-commit-config.yaml | .github/workflows/cpp_* | requirements-dev.in | requirements-dev.txt)
+                  build=true ;;&  # ;;& goes on to the parity patterns: a path can belong to both groups
+                cpp/* | image_to_bricks/* | tests/fixtures/public/* | tests/support.py | tests/test_golden_builds.py | requirements.txt | .github/workflows/cpp_*)
+                  parity=true ;;
+              esac
+            done < <(git diff --name-only HEAD^1 HEAD)
+          fi
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+          echo "parity=$parity" >> "$GITHUB_OUTPUT"
+          echo "build=$build parity=$parity"
+
   desktop:
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
     uses: ./.github/workflows/cpp_desktop.yml
   quality:
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
     uses: ./.github/workflows/cpp_quality.yml
   android:
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
     uses: ./.github/workflows/cpp_android.yml
   ios:
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
     uses: ./.github/workflows/cpp_ios.yml
   parity:
+    needs: changes
+    if: needs.changes.outputs.parity == 'true'
     uses: ./.github/workflows/cpp_parity.yml
 
   cpp-passed:
-    needs: [desktop, quality, android, ios, parity]  # every reusable workflow above belongs in this list
+    needs: [changes, desktop, quality, android, ios, parity]  # every reusable workflow above belongs in this list
     if: always()  # without it a failed `needs` would skip this job, and a skipped required check counts as passed
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     name: cpp-passed
     steps:
-      - name: Every C++ workflow succeeded
+      - name: Every C++ workflow that had to run succeeded, every other one was skipped by the filter
         env:
-          RESULTS: ${{ join(needs.*.result, ' ') }}
+          CHANGES: ${{ needs.changes.result }}
+          BUILD: ${{ needs.changes.outputs.build }}
+          PARITY: ${{ needs.changes.outputs.parity }}
+          DESKTOP: ${{ needs.desktop.result }}
+          QUALITY: ${{ needs.quality.result }}
+          ANDROID: ${{ needs.android.result }}
+          IOS: ${{ needs.ios.result }}
+          PARITY_RESULT: ${{ needs.parity.result }}
         run: |
-          echo "results: $RESULTS"
-          for result in $RESULTS; do
-            [ "$result" = success ] || exit 1
-          done
+          echo "changes=$CHANGES build=$BUILD parity=$PARITY"
+          echo "desktop=$DESKTOP quality=$QUALITY android=$ANDROID ios=$IOS parity=$PARITY_RESULT"
+          [ "$CHANGES" = success ] || exit 1
+          # A job the filter selected must have succeeded; a job it did not select must be skipped, nothing else.
+          expect() {
+            if [ "$2" = true ]; then wanted=success; else wanted=skipped; fi
+            [ "$1" = "$wanted" ] || { echo "$3: $1, expected $wanted"; exit 1; }
+          }
+          expect "$DESKTOP" "$BUILD" desktop
+          expect "$QUALITY" "$BUILD" quality
+          expect "$ANDROID" "$BUILD" android
+          expect "$IOS" "$BUILD" ios
+          expect "$PARITY_RESULT" "$PARITY" parity

@@ -6,7 +6,6 @@
 
 #include <gtest/gtest.h>
 
-#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
@@ -147,15 +146,7 @@ std::map<std::string, StageCheck> checks_by_function() {
 }
 
 std::vector<std::string> list_shape_edit_cases() {
-    std::vector<std::string> names;
-    for (const auto& file :
-         std::filesystem::directory_iterator(std::filesystem::path(PARITY_DATA_DIR) / SHAPE_EDITS_FOLDER)) {
-        if (file.path().extension() == ".json") {
-            names.push_back(file.path().stem().string());
-        }
-    }
-    std::ranges::sort(names);
-    return names;
+    return Fixture::case_names(std::filesystem::path(PARITY_DATA_DIR) / SHAPE_EDITS_FOLDER);
 }
 
 TEST(ShapeEditFixture, EverySyntheticCaseGivesPythonsResult) {
@@ -164,7 +155,7 @@ TEST(ShapeEditFixture, EverySyntheticCaseGivesPythonsResult) {
     const std::vector<std::string> case_names = list_shape_edit_cases();
     EXPECT_GE(case_names.size(), MINIMUM_SHAPE_EDIT_CASES);
     for (const std::string& case_name : case_names) {
-        const Fixture fixture(std::filesystem::path(PARITY_DATA_DIR) / SHAPE_EDITS_FOLDER / (case_name + ".json"));
+        const Fixture fixture(std::filesystem::path(PARITY_DATA_DIR) / SHAPE_EDITS_FOLDER, case_name);
         const auto function = checks.find(fixture.function());
         if (function == checks.end()) {
             ADD_FAILURE() << case_name << ": no check for " << fixture.function();
@@ -179,7 +170,7 @@ TEST(ShapeEditFixture, EverySyntheticCaseGivesPythonsResult) {
 // The stage fix_gaps_and_pinholes runs four fixes. On the robot the other three (P4.3) change no cell, so its grid is
 // the one of ground_overhangs alone.
 TEST(ShapeEditFixture, GroundOverhangsGivesTheFixedGridOfTheGoldenRobot) {
-    const Fixture fixture(std::filesystem::path(PARITY_DATA_DIR) / "robot" / "fix_gaps_and_pinholes.json");
+    const Fixture fixture(std::filesystem::path(PARITY_DATA_DIR) / "robot", "fix_gaps_and_pinholes");
     const Json& shape = fixture.inputs().at("shape");
     const Grid3D<std::uint8_t> grid = read_input_grid(fixture);
     const itb::mesh::GroundedColumns grounded =

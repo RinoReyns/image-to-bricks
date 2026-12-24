@@ -1,6 +1,6 @@
 // The OpenCV colour conversions of itb::numeric against what the package's three OpenCV calls computed
-// (parity_data/colour/*.json, written by cpp/tools/parity/colour_fixtures.py): float RGB -> Lab (rgb_to_lab: the full
-// table of whole colours, a million half-step colours drawn with numpy's RandomState, seeded region means), float
+// (the cases of parity_data/colour, written by cpp/tools/parity/colour_fixtures.py): float RGB -> Lab (rgb_to_lab: the
+// full table of whole colours, a million half-step colours drawn with numpy's RandomState, seeded region means), float
 // Lab -> RGB (enhance_colors: the boosted Lab of every whole colour, a million drawn Lab colours, an edge grid) and
 // 8-bit RGB -> Lab (denoise_voxel_colors: every whole colour). Bit for bit: OpenCV builds its tables with its own soft
 // maths and converts each pixel with integer and IEEE float operations.
@@ -44,7 +44,7 @@ constexpr unsigned BITS_PER_BYTE = 8;
 constexpr std::uint32_t BYTE_MASK = 0xFFU;
 
 Fixture read_colour_fixture(std::string_view function_name) {
-    return Fixture(std::filesystem::path(PARITY_DATA_DIR) / COLOUR_FOLDER / (std::string(function_name) + ".json"));
+    return {std::filesystem::path(PARITY_DATA_DIR) / COLOUR_FOLDER, function_name};
 }
 
 /// The package's input of one channel value: float32(value) / 255.

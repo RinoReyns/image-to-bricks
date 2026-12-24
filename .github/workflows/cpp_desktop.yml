@@ -1,5 +1,6 @@
-# Builds and tests the C++ port on the desktop platforms, Release and Debug, with the presets of cpp/CMakePresets.json.
-# Called by cpp_ci.yml.
+# Builds and tests the C++ port on the desktop platforms (Release), with the presets of cpp/CMakePresets.json.
+# Release only (user's decision 2026-12-23): Debug is still built and tested by linux-coverage (GCC, Debug) in
+# cpp_quality.yml. Called by cpp_ci.yml.
 name: C++ desktop
 
 on:
@@ -13,28 +14,26 @@ jobs:
     strategy:
       fail-fast: false  # one platform failing still shows the result of the others
       matrix:
+        target: [windows-msvc, linux-gcc, linux-clang, linux-clang-arm64, macos-intel]
         include:
           # windows-2022, not windows-latest: the windows-msvc preset uses the Visual Studio 2022 generator.
-          # Visual Studio is multi-config, so Debug shares the Release configure preset.
-          - runner: windows-2022
+          - target: windows-msvc
+            runner: windows-2022
             preset: windows-msvc
-            debug_configure_preset: windows-msvc
-          - runner: ubuntu-24.04
+          - target: linux-gcc
+            runner: ubuntu-24.04
             preset: linux-gcc
-            debug_configure_preset: linux-gcc-debug
-          - runner: ubuntu-24.04
+          - target: linux-clang
+            runner: ubuntu-24.04
             preset: linux-clang
-            debug_configure_preset: linux-clang-debug
-          - runner: ubuntu-24.04-arm  # arm64: the tests keep running on arm64 while macos-latest is off
+          - target: linux-clang-arm64
+            runner: ubuntu-24.04-arm  # arm64: the tests keep running on arm64 while macos-latest is off
             preset: linux-clang
-            debug_configure_preset: linux-clang-debug
-          # Off while GitHub has too few macOS arm64 runners (user's decision 2026-12-04). Uncomment to run it again.
-          # - runner: macos-latest  # arm64
-          #   preset: macos
-          #   debug_configure_preset: macos-debug
-          - runner: macos-15-intel  # x86_64
+          # Off while GitHub has too few macOS arm64 runners (user's decision 2026-12-04). To run it again add
+          # `macos-arm64` to `target` above and an entry here with runner macos-latest (arm64) and preset macos.
+          - target: macos-intel
+            runner: macos-15-intel  # x86_64
             preset: macos
-            debug_configure_preset: macos-debug
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     name: ${{ matrix.preset }} (${{ matrix.runner }})
@@ -46,17 +45,44 @@ jobs:
         with:
           submodules: recursive  # cpp/third_party
           persist-credentials: false
+      - uses: actions/setup-python@v7  # report.py, the parity report after the test run
+        with:
+          python-version: "3.12"
+      # Compiler cache for the Linux builds: a rebuild compiles only the files a push changed. The cache is
+      # saved by the run on main and by the run of each branch; a pull request restores the cache of main.
+      # Not on macOS: ccache cannot cache the two-architecture build, and installing it there built CMake from source (15 min).
+      # The Visual Studio generator (Windows) ignores a compiler launcher, so that job has no cache.
+      - name: ccache
+        if: runner.os == 'Linux'
+        uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: desktop-${{ matrix.runner }}-${{ matrix.preset }}
+          max-size: 400M
+      - name: Use ccache for the compiler calls
+        if: runner.os == 'Linux'
+        shell: bash
+        run: echo "CMAKE_CXX_COMPILER_LAUNCHER=ccache" >> "$GITHUB_ENV"
       - name: CMake version
         run: cmake --version
-      - name: Configure (Release)
+      - name: Configure
         run: cmake --preset ${{ matrix.preset }}
-      - name: Build (Release)
-        run: cmake --build --preset ${{ matrix.preset }}
-      - name: Test (Release)
+      - name: Build
+        run: cmake --build --preset ${{ matrix.preset }} --parallel
+      - name: Test
+        id: tests
         run: ctest --preset ${{ matrix.preset }}
-      - name: Configure (Debug)
-        run: cmake --preset ${{ matrix.debug_configure_preset }}
-      - name: Build (Debug)
-        run: cmake --build --preset ${{ matrix.preset }}-debug
-      - name: Test (Debug)
-        run: ctest --preset ${{ matrix.preset }}-debug
+      # ctest shows the output of failed tests only: the metric lines go to the job summary through report.py
+      # (docs/cpp_port/ARCHITECTURE.md, "Parity metrics"). No metric line at all fails the step.
+      - name: Parity report
+        if: (success() || failure()) && steps.tests.outcome != 'skipped'
+        shell: bash
+        run: |
+          status=0
+          python tools/parity/report.py "build/${{ matrix.preset }}" || status=$?
+          if [ -f "build/${{ matrix.preset }}/parity_report.md" ]; then
+            cat "build/${{ matrix.preset }}/parity_report.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$status"
+      - name: ccache statistics
+        if: runner.os == 'Linux' && always()
+        run: ccache --show-stats

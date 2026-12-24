@@ -23,7 +23,10 @@ namespace {
 using itb::GridShape;
 using itb::parity::Fixture;
 
-/// A new folder in the temporary folder, named after the running test.
+constexpr std::string_view PACK_FORMAT = "itb-fixture-pack-1";
+
+/// A new folder in the temporary folder, named after the running test (a pack is read once per folder and then kept,
+/// so no two tests may write different packs into one folder).
 std::filesystem::path make_case_dir() {
     const char* test_name = testing::UnitTest::GetInstance()->current_test_info()->name();
     const auto case_dir = std::filesystem::path(testing::TempDir()) / std::format("itb_fixture_{}", test_name);
@@ -46,22 +49,42 @@ std::string to_bytes(const std::vector<T>& values) {
     return bytes;
 }
 
-/// What a synthetic stage holds: the JSON text of its output and the content of array.bin next to it.
+/// The text of a cases.json with the given arrays (its "arrays" value) and cases (its "cases" value).
+std::string pack_text(std::string_view arrays, std::string_view cases) {
+    return std::format(R"({{"format":"{}","arrays":{},"cases":{}}})", PACK_FORMAT, arrays, cases);
+}
+
+/// What a synthetic pack holds: the JSON text of the output of its one case "stage" and the content of arrays.0.bin,
+/// where the array "array" lies from the first byte to the last.
 struct Stage {
     std::string output;
     std::string array_bytes;
 };
 
-Fixture write_stage(const Stage& stage) {
+std::filesystem::path write_pack(const Stage& stage) {
     const std::filesystem::path case_dir = make_case_dir();
-    write_file(case_dir / "array.bin", stage.array_bytes);
-    write_file(case_dir / "stage.json",
-               std::format(R"({{"inputs":{{}},"inputs_after":{{}},"output":{}}})", stage.output));
-    return Fixture(case_dir / "stage.json");
+    write_file(case_dir / "arrays.0.bin", stage.array_bytes);
+    const std::string arrays =
+        std::format(R"({{"array":{{"file":"arrays.0.bin","offset":0,"size":{}}}}})", stage.array_bytes.size());
+    write_file(case_dir / "cases.json",
+               pack_text(arrays, std::format(R"({{"stage":{{"inputs":{{}},"inputs_after":{{}},"output":{}}}}})",
+                                             stage.output)));
+    return case_dir;
+}
+
+Fixture write_stage(const Stage& stage) {
+    return {write_pack(stage), "stage"};
+}
+
+/// The folder of a pack with the given text and no blob file.
+std::filesystem::path write_pack_text(std::string_view text) {
+    const std::filesystem::path case_dir = make_case_dir();
+    write_file(case_dir / "cases.json", text);
+    return case_dir;
 }
 
 std::string make_entry(std::string_view dtype, std::string_view shape) {
-    return std::format(R"({{"array":"array.bin","dtype":"{}","shape":{}}})", dtype, shape);
+    return std::format(R"({{"array":"array","dtype":"{}","shape":{}}})", dtype, shape);
 }
 
 template <typename Action>
@@ -133,10 +156,10 @@ TEST(ParityFixture, AnEmptyArrayKeepsItsShape) {
 }
 
 TEST(ParityFixture, OptionsAndScalarsAreReadFromTheJson) {
-    const std::filesystem::path case_dir = make_case_dir();
-    write_file(case_dir / "stage.json",
-               R"({"inputs":{"base":{"plates":2,"box":null,"zones":[1,3]}},"inputs_after":{"count":4},"output":2.5})");
-    const Fixture fixture(case_dir / "stage.json");
+    const std::filesystem::path case_dir = write_pack_text(pack_text(
+        "{}",
+        R"({"stage":{"inputs":{"base":{"plates":2,"box":null,"zones":[1,3]}},"inputs_after":{"count":4},"output":2.5}})"));
+    const Fixture fixture(case_dir, "stage");
     const auto& base = fixture.inputs().at("base");
     EXPECT_EQ(base.at("plates").get<int>(), 2);
     EXPECT_TRUE(base.at("box").is_null());
@@ -145,36 +168,94 @@ TEST(ParityFixture, OptionsAndScalarsAreReadFromTheJson) {
     EXPECT_EQ(fixture.output().get<double>(), 2.5);
 }
 
-TEST(ParityFixture, AMissingStageFileIsNamedInTheError) {
-    const std::string message = error_of([] { static_cast<void>(Fixture("itb_no_such_stage.json")); });
-    EXPECT_EQ(message, "itb_no_such_stage.json: the file cannot be opened");
+TEST(ParityFixture, AMissingPackIsNamedInTheError) {
+    const std::string message = error_of([] { static_cast<void>(Fixture("itb_no_such_folder", "stage")); });
+    expect_error(message, "itb_no_such_folder");
+    expect_error(message, "cases.json: the file cannot be opened");
 }
 
-TEST(ParityFixture, AStageFileThatIsNotJsonIsRejected) {
-    const std::filesystem::path case_dir = make_case_dir();
-    write_file(case_dir / "stage.json", "not json");
-    expect_error(error_of([&] { static_cast<void>(Fixture(case_dir / "stage.json")); }), "parse error");
+TEST(ParityFixture, APackThatIsNotJsonIsRejected) {
+    const std::filesystem::path case_dir = write_pack_text("not json");
+    expect_error(error_of([&] { static_cast<void>(Fixture(case_dir, "stage")); }), "parse error");
 }
 
-TEST(ParityFixture, AStageFileWithoutAnOutputIsRejected) {
+TEST(ParityFixture, APackOfAnotherFormatIsRejected) {
+    const std::filesystem::path case_dir = write_pack_text(R"({"format":"other","arrays":{},"cases":{}})");
+    expect_error(error_of([&] { static_cast<void>(Fixture(case_dir, "stage")); }), "the format is not");
+}
+
+TEST(ParityFixture, ACaseThatIsNotInThePackIsNamedInTheError) {
+    const std::filesystem::path case_dir = write_pack({.output = "1", .array_bytes = ""});
+    const std::string message = error_of([&] { static_cast<void>(Fixture(case_dir, "no_such_case")); });
+    expect_error(message, "cases.json: there is no case no_such_case");
+}
+
+TEST(ParityFixture, ACaseWithoutAnOutputIsRejectedAndNamed) {
+    const std::filesystem::path case_dir =
+        write_pack_text(pack_text("{}", R"({"stage":{"inputs":{},"inputs_after":{}}})"));
+    const std::string message = error_of([&] { static_cast<void>(Fixture(case_dir, "stage")); });
+    expect_error(message, "cases.json: case stage: ");
+    expect_error(message, "'output' not found");
+}
+
+TEST(ParityFixture, TheCasesOfAPackAreListedInOrder) {
+    const std::filesystem::path case_dir = write_pack_text(pack_text(
+        "{}", R"({"b":{"inputs":{},"inputs_after":{},"output":1},"a":{"inputs":{},"inputs_after":{},"output":2}})"));
+    EXPECT_EQ(Fixture::case_names(case_dir), (std::vector<std::string>{"a", "b"}));
+    EXPECT_EQ(Fixture(case_dir, "b").output().get<int>(), 1);
+}
+
+TEST(ParityFixture, ArraysThatShareOneBlobAreReadFromTheirOwnPlaces) {
     const std::filesystem::path case_dir = make_case_dir();
-    write_file(case_dir / "stage.json", R"({"inputs":{},"inputs_after":{}})");
-    expect_error(error_of([&] { static_cast<void>(Fixture(case_dir / "stage.json")); }), "'output' not found");
+    write_file(case_dir / "arrays.0.bin", to_bytes(std::vector<std::int32_t>{1, 2, 0, 0, 3, 4, 5}));
+    const std::string arrays =
+        R"({"first":{"file":"arrays.0.bin","offset":0,"size":8},"second":{"file":"arrays.0.bin","offset":16,"size":12}})";
+    const std::string entries =
+        R"({"first":{"array":"first","dtype":"int32","shape":[2]},"second":{"array":"second","dtype":"int32","shape":[3]}})";
+    write_file(
+        case_dir / "cases.json",
+        pack_text(arrays, std::format(R"({{"stage":{{"inputs":{{}},"inputs_after":{{}},"output":{}}}}})", entries)));
+    const Fixture fixture(case_dir, "stage");
+    EXPECT_EQ(fixture.read_vector<std::int32_t>(fixture.output().at("first")), (std::vector<std::int32_t>{1, 2}));
+    EXPECT_EQ(fixture.read_vector<std::int32_t>(fixture.output().at("second")), (std::vector<std::int32_t>{3, 4, 5}));
 }
 
 TEST(ParityFixture, AValueThatNamesNoArrayIsRejected) {
-    expect_error(grid_error({.output = R"({"array":"array.bin","dtype":"uint8"})", .array_bytes = ""}),
+    expect_error(grid_error({.output = R"({"array":"array","dtype":"uint8"})", .array_bytes = ""}),
                  "not an array entry");
 }
 
-TEST(ParityFixture, AMissingArrayFileIsRejected) {
-    expect_error(grid_error({.output = R"({"array":"gone.bin","dtype":"uint8","shape":[1,1,1]})", .array_bytes = ""}),
-                 "gone.bin: the file cannot be opened");
+TEST(ParityFixture, AnArrayThatIsNotInTheIndexIsRejectedWithItsCaseAndName) {
+    const std::string message =
+        grid_error({.output = R"({"array":"gone","dtype":"uint8","shape":[1,1,1]})", .array_bytes = ""});
+    expect_error(message, "case stage: array gone: the array is not in the index");
+}
+
+TEST(ParityFixture, AnArrayPastTheEndOfItsBlobIsRejected) {
+    const std::filesystem::path case_dir = make_case_dir();
+    write_file(case_dir / "arrays.0.bin", "ab");
+    write_file(
+        case_dir / "cases.json",
+        pack_text(
+            R"({"array":{"file":"arrays.0.bin","offset":1,"size":4}})",
+            R"({"stage":{"inputs":{},"inputs_after":{},"output":{"array":"array","dtype":"uint8","shape":[1,1,4]}}})"));
+    const Fixture fixture(case_dir, "stage");
+    expect_error(error_of([&] { static_cast<void>(fixture.read_grid<std::uint8_t>(fixture.output())); }),
+                 "lies past the end of arrays.0.bin (2 bytes)");
+}
+
+TEST(ParityFixture, AMissingBlobFileIsRejected) {
+    const std::filesystem::path case_dir = write_pack_text(pack_text(
+        R"({"array":{"file":"arrays.7.bin","offset":0,"size":1}})",
+        R"({"stage":{"inputs":{},"inputs_after":{},"output":{"array":"array","dtype":"uint8","shape":[1,1,1]}}})"));
+    const Fixture fixture(case_dir, "stage");
+    expect_error(error_of([&] { static_cast<void>(fixture.read_grid<std::uint8_t>(fixture.output())); }),
+                 "arrays.7.bin: the file cannot be opened");
 }
 
 TEST(ParityFixture, AnArrayOfAnotherTypeIsRejected) {
     expect_error(grid_error({.output = make_entry("int64", "[1,1,1]"), .array_bytes = "12345678"}),
-                 "dtype int64 cannot be read as uint8");
+                 "case stage: array array: dtype int64 cannot be read as uint8");
 }
 
 TEST(ParityFixture, AFileThatDoesNotFitItsShapeIsRejected) {

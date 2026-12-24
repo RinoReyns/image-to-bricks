@@ -6,8 +6,9 @@ float64), a mirror (trimesh reverses the winding), a parent and a child, a node 
 colours as RGB and RGBA, and a material with a PNG texture, texture coordinates and a base colour factor.
 
 Each case is `cpp/tests/parity_data/mesh/<case>.glb` (written byte for byte by `_glb_bytes`: no random numbers, no
-compressor: PNG data in stored blocks) and the stage file `<case>.json` in the form of stage_encoding.py, with its
-arrays next to it. make_stage_fixtures.py writes them, so `--check` finds stale ones (`.glb` is a fixture suffix).
+compressor: PNG data in stored blocks) and the case `<case>` of `cases.json` in the form of stage_encoding.py, with its
+arrays in the blob files of the pack. make_stage_fixtures.py writes them, so `--check` finds stale ones (`.glb` is a
+fixture suffix).
 
 The mesh is a 6 x 5 grid of points with a height: every coordinate is a multiple of 1/8, so float32 holds it exactly.
 """
@@ -21,6 +22,7 @@ from typing import Any, NamedTuple
 
 import numpy as np
 from numpy.typing import NDArray
+from parity.fixture_pack import FixturePackWriter
 from parity.stage_encoding import FixtureEncoder
 from trimesh import Trimesh
 from trimesh.visual import ColorVisuals, TextureVisuals
@@ -296,10 +298,11 @@ def write_mesh_fixtures(parity_data_dir: Path) -> Path:
     """Write parity_data_dir/mesh/ (which must not exist yet); returns that folder."""
     folder = parity_data_dir / MESH_FOLDER_NAME
     folder.mkdir(parents=True)
+    pack = FixturePackWriter(folder)
     for name, case in _cases().items():
         glb_path = folder / f"{name}.glb"
         glb_path.write_bytes(_glb_bytes(case))
-        encoder = FixtureEncoder(folder, {})
+        encoder = FixtureEncoder(pack, {})
         record = {
             "function": "image_to_bricks.mesh.loading.load_mesh",
             "inputs": {"glb_path": f"{name}.glb"},
@@ -307,4 +310,5 @@ def write_mesh_fixtures(parity_data_dir: Path) -> Path:
             "output": _encode_by_name(encoder, _output_of(load_mesh(str(glb_path))), f"{name}.output"),
         }
         encoder.write_stage(name, record)
+    pack.finish()
     return folder

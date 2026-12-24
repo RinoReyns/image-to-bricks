@@ -1,5 +1,5 @@
 // The random replicas of itb::numeric (numpy's legacy RandomState, CPython's random.Random) and Python's area ** 1.5,
-// against the draws and values Python recorded (parity_data/random/<replica>.json, written by
+// against the draws and values Python recorded (the cases of parity_data/random, written by
 // cpp/tools/parity/random_fixtures.py). Bit for bit: every draw is exact integer or power-of-two arithmetic.
 
 #include <gtest/gtest.h>
@@ -31,7 +31,7 @@ constexpr std::string_view RANDOM_FOLDER = "random";
 constexpr std::size_t FULL_DRAW_COUNT = 10'000;  // PLAN.md 4.2.1: the first 10 000 draws of each replica
 
 Fixture read_random_fixture(std::string_view replica_name) {
-    return Fixture(std::filesystem::path(PARITY_DATA_DIR) / RANDOM_FOLDER / (std::string(replica_name) + ".json"));
+    return {std::filesystem::path(PARITY_DATA_DIR) / RANDOM_FOLDER, replica_name};
 }
 
 void print_draws_differing(std::string_view what, std::size_t differing) {

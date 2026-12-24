@@ -58,7 +58,7 @@ std::optional<std::string> read_optional_string(const nlohmann::json& value) {
 }
 
 LegoModel read_final_model(std::string_view case_name) {
-    const Fixture fixture(std::filesystem::path(PARITY_DATA_DIR) / case_name / "build_model.json");
+    const Fixture fixture(std::filesystem::path(PARITY_DATA_DIR) / case_name, "build_model");
     const nlohmann::json& output = fixture.output();
     return {
         .grid = fixture.read_grid<std::uint8_t>(output.at("grid")),

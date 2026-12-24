@@ -6,17 +6,17 @@ compared as plain numbers, every other range is a Python slice), sheets at the t
 the largest size, posts at the edge of the grid and larger than it, ties for the nearest hanging cell, and gaps and
 columns exactly on their limits.
 
-Each case is `cpp/tests/parity_data/shape_edits/<case>.json` in the stage-file form of stage_encoding.py, with its
-arrays next to it; "function" names the Python function. The grids are seeded draws compared with a share, or built from
-blocks, and the only floats are the distances of `add_prop` (sums, divisions and products), so the outputs are the same
-on every platform. make_stage_fixtures.py writes them, so `--check` finds stale ones.
-"""
+Each case `<case>` of `cpp/tests/parity_data/shape_edits/cases.json` is in the stage-file form of stage_encoding.py,
+with its arrays in the blob files next to it; "function" names the Python function. The grids are seeded draws compared
+with a share, or built from blocks, and the only floats are the distances of `add_prop` (sums, divisions and products),
+so the outputs are the same on every platform. make_stage_fixtures.py writes them, so `--check` finds stale ones."""
 
 from pathlib import Path
 from typing import NamedTuple
 
 import numpy as np
 from numpy.typing import NDArray
+from parity.fixture_pack import FixturePackWriter
 from parity.stage_encoding import FixtureEncoder
 
 from image_to_bricks.mesh import drop_cells, ground_overhangs, shape_edits
@@ -222,7 +222,8 @@ def write_shape_edit_fixtures(parity_data_dir: Path) -> Path:
     """Write parity_data_dir/shape_edits/ (which must not exist yet); returns that folder."""
     folder = parity_data_dir / SHAPE_EDITS_FOLDER_NAME
     folder.mkdir(parents=True)
-    encoder = FixtureEncoder(folder, {})
+    pack = FixturePackWriter(folder)
+    encoder = FixtureEncoder(pack, {})
     for name, case in cases().items():
         record = {
             "function": case.function,
@@ -231,4 +232,5 @@ def write_shape_edit_fixtures(parity_data_dir: Path) -> Path:
             "output": encoder.encode(case.output, f"{name}.out"),
         }
         encoder.write_stage(name, record)
+    pack.finish()
     return folder

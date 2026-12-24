@@ -47,7 +47,7 @@ Json read_default_options_file() {
 }
 
 Json read_case_options(std::string_view case_name) {
-    const Fixture fixture(std::filesystem::path(PARITY_DATA_DIR) / case_name / "build_model.json");
+    const Fixture fixture(std::filesystem::path(PARITY_DATA_DIR) / case_name, "build_model");
     return fixture.inputs().at("options");
 }
 

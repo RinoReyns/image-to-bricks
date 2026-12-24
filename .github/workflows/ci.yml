@@ -25,7 +25,31 @@ jobs:
     name: checks (${{ matrix.os }}, Python ${{ matrix.python-version }})
     steps:
       - uses: actions/checkout@v7  # .gitattributes keeps LF line endings on Windows too
+        with:
+          fetch-depth: 2  # on a pull request HEAD is the merge commit: HEAD^1 is the base branch
+      # A pull request that changes only C++ sources, CMake files or docs needs none of the steps below (they are the
+      # Python checks, and the C++ checks have their own workflow). The job itself still runs and reports, so a required
+      # check of this matrix never stays pending. Every other event, and a path the Python code or tests may read, runs
+      # everything.
+      - name: Which paths changed
+        id: filter
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          python=true
+          if [ "$EVENT" = pull_request ]; then
+            python=false
+            while IFS= read -r path; do
+              case "$path" in
+                docs/* | *.md | cpp/src/* | cpp/include/* | cpp/apps/* | cpp/third_party/* | cpp/tests/unit/* | cpp/tests/parity/*.cpp | cpp/tests/parity/*.hpp | cpp/tests/*/CMakeLists.txt) ;;
+                *) echo "python needed for: $path"; python=true ;;
+              esac
+            done < <(git diff --name-only HEAD^1 HEAD)
+          fi
+          echo "python=$python" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-python@v7
+        if: steps.filter.outputs.python == 'true'
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
@@ -33,11 +57,14 @@ jobs:
             requirements.txt
             requirements-dev.txt
       - name: Install pinned dependencies
+        if: steps.filter.outputs.python == 'true'
         run: python -m pip install -r requirements.txt -r requirements-dev.txt
       - name: Lint, format, types (pre-commit)
+        if: steps.filter.outputs.python == 'true'
         run: pre-commit run --all-files --show-diff-on-failure
       - name: Shell scripts parse (model step setup, Linux only)
-        if: runner.os == 'Linux'
+        if: runner.os == 'Linux' && steps.filter.outputs.python == 'true'
         run: bash -n scripts/setup_images_to_model.sh scripts/reproduce_images_to_model.sh
       - name: Tests (unit, integration, end-to-end, golden builds; the GPU test skips itself)
+        if: steps.filter.outputs.python == 'true'
         run: python tests/run_all.py
