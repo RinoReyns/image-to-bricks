@@ -20,8 +20,12 @@ jobs:
         include:
           - preset: ios-device
             run_on_simulator: false
+            configure_args: ""
           - preset: ios-simulator
             run_on_simulator: true
+            # The tests run on an Intel runner, so the simulator build is x86_64 only (the preset builds arm64 + x86_64
+            # for Apple Silicon Macs; the arm64 sources are still compiled by ios-device). Halves the compile time.
+            configure_args: -DCMAKE_OSX_ARCHITECTURES=x86_64
     # Intel: GitHub has too few macOS arm64 runners (user's decision 2026-12-05).
     runs-on: macos-26-intel
     timeout-minutes: 45
@@ -39,7 +43,7 @@ jobs:
           cmake --version
           xcrun simctl list runtimes
       - name: Configure
-        run: cmake --preset ${{ matrix.preset }}
+        run: cmake --preset ${{ matrix.preset }} ${{ matrix.configure_args }}
         working-directory: cpp
       - name: Build
         run: cmake --build --preset ${{ matrix.preset }} --parallel

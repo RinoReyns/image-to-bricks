@@ -870,7 +870,9 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   a selected job and `skipped` of the others, nothing else. `cpp_desktop.yml`: Release only (user, 2026-12-23: Debug on every
   platform is not needed; Debug stays in linux-coverage, GCC), `--parallel` on every build. ccache (Ninja builds: Linux, Android, sanitize, coverage; not macOS: the ccache-action's `brew install` built CMake
   from source there, 15 min, in the first run of PR #64;
-  not tidy, not the Visual Studio generator). `cpp_ios.yml`: only `--parallel` on the build (a simulator boot while the build runs was tried and removed:
+  not tidy, not the Visual Studio generator). `cpp_ios.yml`: the simulator job configures with `-DCMAKE_OSX_ARCHITECTURES=x86_64` (user, 2026-12-24; the preset stays
+  arm64 + x86_64, the arm64 sources are compiled by ios-device; run #114 had Build 7m 22s, Test 5m 40s, Complete job 1m 54s,
+  Configure 1m 11s, total 16m 53s), `--parallel` on the build (a simulator boot while the build runs was tried and removed:
   Configure took 8 min 56 s in the first run of PR #64, probably CPU contention on the Intel runner). `ci.yml`
   (Python): a pull request that changes only docs, `*.md`, C++ sources / headers / CMake files skips every step after the
   path check; the job still reports.
