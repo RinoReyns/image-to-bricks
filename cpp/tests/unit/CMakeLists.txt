@@ -11,6 +11,7 @@ itb_add_test(
         distance_transform_test.cpp
         downsample_test.cpp
         drop_cells_test.cpp
+        gap_fixes_test.cpp
         gaussian_filter_test.cpp
         glb_loading_test.cpp
         grid_test.cpp

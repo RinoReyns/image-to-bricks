@@ -302,3 +302,20 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
 - **The clang compile database needs `-DCMAKE_CXX_SCAN_FOR_MODULES=OFF`**: otherwise clang-tidy fails on every file
   with "no such file or directory: '@...modmap'". The cloud's clang 18 has no ASan runtime: run linux-sanitize with
   `-DCMAKE_CXX_COMPILER=g++ -DCMAKE_C_COMPILER=gcc`.
+
+## Gap, pinhole and corner fixes (P4.3a)
+
+- **clang-tidy 23's analyzer reads `unravel_index` as a possible division by zero** (`clang-analyzer-core.DivideZero`):
+  a loop over `values().size()` that calls `unravel_index(offset, shape)` lets it assume zero columns. Loop over the
+  rows and columns instead, or over the cells of a list.
+- **A struct with member functions counts as a class** (`misc-non-private-member-variables-in-classes`): keep helper
+  structs plain and write their helpers as free functions. Enum constants are `UPPER_CASE`
+  (`readability-identifier-naming`), loop variables at least two letters (`readability-identifier-length`: not `a`).
+- **A `size_t` next to an `int` is easily swapped** (`bugprone-easily-swappable-parameters`): pass the layer and the
+  limit in a small struct, or let the function change a result it is given instead of taking two grids.
+- **Test constants of `std::vector` type at namespace scope may throw** (`cert-err58-cpp`): return them from a function.
+- **Random dense grids hide some rules.** Seeded grids with half the cells filled had no see-through hole at all; thin
+  seeded sheets with gaps were needed for `fill_pinholes`. Count what each case changes before trusting it.
+- **Plant a defect where it can act.** Removing a layer's spurs before judging the next layer changes nothing (a spur
+  has no cell above or below); removing them while judging the same layer does. Think about which order the rule can
+  see before calling a plant missed.
