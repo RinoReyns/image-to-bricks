@@ -3,6 +3,7 @@ colour_sampling.py and the candidate triangles of its k-d tree (parity_data/colo
 committed files and against what the cases are meant to show. Needs trimesh."""
 
 import os
+import subprocess
 import sys
 from functools import cache
 from pathlib import Path
@@ -29,6 +30,7 @@ from scipy.spatial import cKDTree
 
 from image_to_bricks.colours import colour_sampling
 
+OTHER_CPU_BLAS_KERNEL = "Nehalem"  # an OpenBLAS kernel every x86-64 CPU runs, whose np.dot adds differently
 COMMITTED_FOLDER = Path(support.PROJECT_DIR) / "cpp" / "tests" / "parity_data" / COLOUR_SAMPLING_FOLDER_NAME
 
 
@@ -54,6 +56,22 @@ def test_committed_fixtures_are_what_the_tool_writes() -> None:
 def test_two_runs_write_the_same_bytes() -> None:
     second = write_colour_sampling_fixtures(Path(support.make_temp_dir("colour_sampling_second")))
     assert describe_stale_fixtures(_fresh_folder(), second) == []
+
+
+def test_another_openblas_kernel_writes_the_same_bytes() -> None:
+    """np.dot's last bit depends on the OpenBLAS kernel of the CPU: the Python reference must not use it."""
+    folder = support.make_temp_dir("colour_sampling_other_kernel")
+    script = (
+        "import sys; from pathlib import Path; sys.path.insert(0, sys.argv[1]);"
+        "from parity.colour_sampling_fixtures import write_colour_sampling_fixtures;"
+        "write_colour_sampling_fixtures(Path(sys.argv[2]))"
+    )
+    tools_folder = os.path.join(support.PROJECT_DIR, "cpp", "tools")
+    environment = {**os.environ, "OPENBLAS_CORETYPE": OTHER_CPU_BLAS_KERNEL}
+    subprocess.run(
+        [sys.executable, "-c", script, tools_folder, folder], cwd=support.PROJECT_DIR, env=environment, check=True
+    )
+    assert describe_stale_fixtures(_fresh_folder(), Path(folder) / COLOUR_SAMPLING_FOLDER_NAME) == []
 
 
 def test_every_case_is_in_the_pack_with_lf_line_ends_and_files_under_the_size_limit() -> None:

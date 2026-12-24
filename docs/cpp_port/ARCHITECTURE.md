@@ -215,8 +215,9 @@ asks a scipy `cKDTree` of triangle centres for 16 candidates, gets the closest p
   A = B as the segment AC, corner B, edge AB, corner C, edge AC, edge BC, inside), `tol.zero` = 1e-13. Because trimesh
   handles the collapsed triangle after corner A and overwrites it, the C++ code checks it first. The products
   `d1` .. `d6` are `np.dot(edge * vector, [1, 1, 1])`: products rounded, then added from the left.
-- **Barycentric weights (`barycentric_weights`):** `np.dot` of two vectors is OpenBLAS's `ddot`: `fma` of every product
-  into a sum that starts at +0.0 (signed zeros differ otherwise); determinant below 1e-8 gives (1, 0, 0).
+- **Barycentric weights (`barycentric_weights`):** the five dot products are `_sum_of_products` of colour_sampling.py:
+  products rounded, then added from the left (no `np.dot`, whose last bit depends on the CPU's OpenBLAS kernel; user,
+  2026-12-24); determinant below 1e-8 gives (1, 0, 0).
 
 The parity cases are in `parity_data/colour_sampling/` (`colour_sampling_fixtures.py`); P4.1b adds the face sample
 points, the colour lookup and the golden sampled RGB.

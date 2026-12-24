@@ -2,7 +2,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <cstddef>
 
 #include "itb/mesh/triangle_mesh.hpp"
 
@@ -30,20 +29,11 @@ Point move_along(const Point& start, double factor, const Point& direction) {
     };
 }
 
-/// `np.dot(first * second, [1, 1, 1])` and `np.sum(first * second, axis=1)`: the products are rounded, then added
-/// from the left (numpy's matrix-vector product adds the three columns one after the other).
-double sum_of_products(const Point& first, const Point& second) {
-    return ((first.at(0) * second.at(0)) + (first.at(1) * second.at(1))) + (first.at(2) * second.at(2));
-}
-
-/// `np.dot(left, right)` of two vectors: OpenBLAS adds each product to a sum that starts at +0.0 with fused
-/// multiply-add (so a sum of products that are all -0.0 is +0.0).
-double blas_dot(const Point& left, const Point& right) {
-    double sum = 0.0;
-    for (std::size_t axis = 0; axis < left.size(); ++axis) {
-        sum = std::fma(left.at(axis), right.at(axis), sum);
-    }
-    return sum;
+/// `np.dot(left * right, [1, 1, 1])`, `np.sum(left * right, axis=1)` and colour_sampling's `_sum_of_products`:
+/// the products are rounded, then added from the left (numpy's matrix-vector product adds the three columns one after
+/// the other).
+double sum_of_products(const Point& left, const Point& right) {
+    return ((left.at(0) * right.at(0)) + (left.at(1) * right.at(1))) + (left.at(2) * right.at(2));
 }
 
 /// The two edges of the triangle that leave its first corner.
@@ -149,11 +139,11 @@ BarycentricWeights barycentric_weights(const Point& point, const TriangleCorners
     const Point first_edge = difference(corners.at(1), corners.at(0));
     const Point second_edge = difference(corners.at(2), corners.at(0));
     const Point to_point = difference(point, corners.at(0));
-    const double first_first = blas_dot(first_edge, first_edge);
-    const double first_second = blas_dot(first_edge, second_edge);
-    const double second_second = blas_dot(second_edge, second_edge);
-    const double point_first = blas_dot(to_point, first_edge);
-    const double point_second = blas_dot(to_point, second_edge);
+    const double first_first = sum_of_products(first_edge, first_edge);
+    const double first_second = sum_of_products(first_edge, second_edge);
+    const double second_second = sum_of_products(second_edge, second_edge);
+    const double point_first = sum_of_products(to_point, first_edge);
+    const double point_second = sum_of_products(to_point, second_edge);
     const double determinant = (first_first * second_second) - (first_second * first_second);
     if (std::abs(determinant) < DEGENERATE_TRIANGLE_AREA) {
         return FIRST_CORNER_ONLY;

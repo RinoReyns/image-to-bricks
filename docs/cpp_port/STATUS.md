@@ -788,31 +788,42 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - Decision (user, 2026-12-24, decision card): deviation D3, equal squared distances of the k-d tree in proxy order
   (DEVIATIONS.md D3, with the measurements on the golden models). Everything else E0.
 - Findings: trimesh's `closest_point` and `barycentric` are plain IEEE arithmetic except `np.dot` of two vectors, which
-  is OpenBLAS's `ddot` (`fma` into a sum that starts at +0.0; a first plain product gave -0.0 instead of 0.0 in 4385 of
-  300 000 fuzz cases). `np.dot(matrix, [1, 1, 1])` adds from the left without fused products. cKDTree's tree depends on
+  is OpenBLAS's `ddot` and depends on the CPU (see "Second CI run" below; first port: `fma` into a sum that starts at
+  +0.0, a first plain product gave -0.0 instead of 0.0 in 4385 of 300 000 fuzz cases). `np.dot(matrix, [1, 1, 1])` adds from the left without fused products. cKDTree's tree depends on
   `std::nth_element` / `std::partition` of the C++ library scipy was built with. All three golden models use vertex
   colours and no `--missing-rgb`.
-- Throw-away fuzz (cloud, pinned numpy 2.2.6 / scipy 1.18.1 / trimesh 5.2.2, OpenBLAS 0.3.29 Haswell kernel): 300 000
+- Throw-away fuzz (cloud, pinned numpy 2.2.6 / scipy 1.18.1 / trimesh 5.2.2, OpenBLAS 0.3.29 AVX-512 kernel): 300 000
   random and lattice triangles (2000 with A = B, 1000 with A = C, 1000 with all corners equal) and points: closest points
   and barycentric weights not bit-identical 0. Candidates: the face sample points of robot, frog and bear and 3000
   lattice points, lists differing from the D3 order 0.
 - Planted defects (each fails the parity test): the corner A, corner B and corner C limits, the edge AB (start, end and
-  area) and edge BC (area) limits, the degenerate-determinant limit, `ddot` without `fma`, `ddot` starting at -0.0,
+  area) and edge BC (area) limits, the degenerate-determinant limit, `ddot` without `fma` and starting at -0.0 (first
+  port; after the second CI fix: a fused sum),
   no collapsed-triangle branch, another sum order inside the triangle, ties by highest proxy number. Not seen by any
   case (CHECK_LESSONS.md): the edge AC start and edge BC limits (an earlier region answers first; a mutant search of
   3000 lattice triangles found none) and the slack of the radius search (a safety margin).
 - Evidence (cloud): linux-gcc and linux-clang Release 486/486 (unit + parity); linux-sanitize (gcc) the new unit and
   parity tests; clang-tidy 23.1.7 and clang-format 23.1.5 clean on every new C++ file (clang compile database), gersemi,
   source rules 0 findings; Doxygen 1.9.8 clean (after the first CI run); ruff, ruff format, mypy clean;
-  `test_cpp_colour_sampling_fixtures.py` 7/7.
-- Not verified: MSVC, macOS, Android, iOS (CI), the recording on the PC. The committed `parity_data/colour_sampling/` was
-  written in the cloud; `ddot` is OpenBLAS's kernel for the CPU, so the PC's recording may differ in the last bit of
-  the barycentric weights if its kernel adds otherwise: the PC recording and `--check` show it.
+  `test_cpp_colour_sampling_fixtures.py` 7/7 (8/8 after the second CI fix).
+- Not verified: MSVC, macOS, Android, iOS (CI), the recording on the PC after the second CI fix.
 - First CI run (user, 2026-12-24): Doxygen failed on undocumented returns and on the members of the pimpl class in the
   `.cpp`; `--check` failed on the `normal` case, whose `standard_normal` inputs differ between Windows and Linux. Fixed:
   the tags added (Doxygen 1.9.8 clean in the cloud), the case renamed `unstructured` with integer draws scaled by
   `np.ldexp` (also the seeded cloud of the candidate cases); both traps are in CHECK_LESSONS.md. Re-recorded on the PC.
-- Next step: P4.1b (Opus).
+- Second CI run (user, 2026-12-24): `test_committed_fixtures_are_what_the_tool_writes` failed on Ubuntu 3.13 and
+  Windows 3.12, passed on the other two jobs. Cause: `np.dot` in `barycentric` uses the OpenBLAS kernel of the runner's
+  CPU (the PC and the cloud have AVX-512; Haswell, Zen and older kernels give other last bits in
+  `barycentric_lattice` and `barycentric_unstructured`; reproduced in the cloud with `OPENBLAS_CORETYPE`). Decision
+  (user, 2026-12-24, decision card "Plain sums in Python"): colour_sampling.py `barycentric` adds plain products from
+  the left (`_sum_of_products`), `barycentric_weights` does the same (no `fma`). Python suite 84/84 (golden builds
+  unchanged), the fixtures re-recorded and the same under the Haswell, Zen, SkylakeX, Sandybridge and Nehalem kernels,
+  new test `test_another_openblas_kernel_writes_the_same_bytes` (fails with `np.dot` back), planted `fma` in
+  `sum_of_products`: barycentric lattice 49 and unstructured 175 values differ; linux-gcc 486/486, clang-tidy and
+  clang-format clean on `closest_point.cpp`. The mesh fixtures (P3) differ only under the Prescott kernel, which no
+  supported CPU uses. Not a deviation: Python and C++ give the same bits on every CPU.
+- Next step: P4.1b (Opus). `colour_at` uses `self.uv[triangle].T @ bary` (a BLAS product): run its fixture writer
+  under two OpenBLAS kernels first (CHECK_LESSONS.md).
 
 ## State
 - P0.1-P0.7 merged; Gate P0 passed. Docs PR "Gate P0 follow-ups" = #28.

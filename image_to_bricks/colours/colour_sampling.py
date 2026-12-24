@@ -83,6 +83,12 @@ class ColourDebug:
             save_color_debug(grid, values, path, title, is_ids=is_ids)
 
 
+def _sum_of_products(left: NDArray[np.float64], right: NDArray[np.float64]) -> float:
+    """Dot product of two 3-vectors, added left to right without fused multiply-add. Not np.dot: OpenBLAS picks its
+    kernel by CPU, so np.dot's last bit differs between machines."""
+    return float(left[0] * right[0] + left[1] * right[1] + left[2] * right[2])
+
+
 def barycentric(
     p: NDArray[np.float64], a: NDArray[np.float64], b: NDArray[np.float64], c: NDArray[np.float64]
 ) -> NDArray[np.float64]:
@@ -90,11 +96,11 @@ def barycentric(
     v0 = b - a
     v1 = c - a
     v2 = p - a
-    d00 = np.dot(v0, v0)
-    d01 = np.dot(v0, v1)
-    d11 = np.dot(v1, v1)
-    d20 = np.dot(v2, v0)
-    d21 = np.dot(v2, v1)
+    d00 = _sum_of_products(v0, v0)
+    d01 = _sum_of_products(v0, v1)
+    d11 = _sum_of_products(v1, v1)
+    d20 = _sum_of_products(v2, v0)
+    d21 = _sum_of_products(v2, v1)
     denom = d00 * d11 - d01 * d01
     if abs(denom) < DEGENERATE_TRIANGLE_AREA:
         return np.array([1.0, 0.0, 0.0])

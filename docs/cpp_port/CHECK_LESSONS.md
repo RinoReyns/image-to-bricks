@@ -221,10 +221,15 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
 
 ## Colour sampling (P4.1a)
 
-- **`np.dot` of two vectors starts its sum at +0.0.** OpenBLAS's `ddot` adds every product with fused multiply-add to
-  a sum that starts at +0.0, so three products of -0.0 give +0.0. `fma(x2, y2, fma(x1, y1, x0 * y0))` gave -0.0 there
-  and differed in 4385 of 300 000 fuzz cases (only signed zeros). Start the sum at 0.0 and `fma` every product.
-  numpy's `np.dot(matrix, [1, 1, 1])` (a matrix-vector product) adds the columns from the left without that start.
+- **`np.dot` of two vectors depends on the CPU.** OpenBLAS picks its `ddot` kernel at load time: the AVX-512 kernel
+  adds with fused multiply-add into a sum that starts at +0.0, the Haswell, Zen and older kernels add otherwise. The
+  barycentric fixtures recorded on an AVX-512 machine failed `--check` on some CI runners and not on others (the job
+  that failed changed from run to run). Reproduce with `OPENBLAS_CORETYPE=Haswell` (or `Nehalem`, `Zen`) before the
+  Python process starts. Fix chosen (user, 2026-12-24): the Python reference adds plain products from the left
+  (`_sum_of_products`); `test_cpp_colour_sampling_fixtures.py` writes the fixtures again under the Nehalem kernel.
+  Before porting Python that calls `np.dot` / `@` on vectors, run its fixture writer under two kernels.
+  numpy's `np.dot(matrix, [1, 1, 1])` (a matrix-vector product) added the columns from the left under every kernel
+  tried (Haswell, Zen, SkylakeX, Sandybridge, Nehalem).
 - **A sum of zeros needs a bit-for-bit metric.** `np.array_equal` and `==` treat -0.0 and 0.0 as equal; the fuzz found
   the signed zeros only because it compared bits (`count_not_bit_identical` does).
 - **Library code built on `std::nth_element` / `std::partition` is not the same on every platform.** scipy's cKDTree
