@@ -88,9 +88,10 @@ Grid3D<std::uint8_t> small_holes(const Grid3D<std::uint8_t>& seen, int max_cells
         ++sizes.at(static_cast<std::size_t>(region));
     }
     std::vector<std::uint8_t> small(seen.values().size());
-    std::ranges::transform(regions.labels.values(), small.begin(), [&sizes, max_cells](std::int32_t region) {
-        return region > 0 && std::cmp_less_equal(sizes.at(static_cast<std::size_t>(region)), max_cells) ? 1 : 0;
-    });
+    std::ranges::transform(
+        regions.labels.values(), small.begin(), [&sizes, max_cells](std::int32_t region) -> std::uint8_t {
+            return region > 0 && std::cmp_less_equal(sizes.at(static_cast<std::size_t>(region)), max_cells) ? 1 : 0;
+        });
     return {seen.shape(), std::move(small)};
 }
 
