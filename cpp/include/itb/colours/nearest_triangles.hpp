@@ -35,17 +35,21 @@ public:
     /// Not copyable: the tree is large.
     NearestTriangleFinder(const NearestTriangleFinder&) = delete;
     /// Not copyable: the tree is large.
+    /// @return this finder.
     NearestTriangleFinder& operator=(const NearestTriangleFinder&) = delete;
     /// Takes the tree of another finder.
     NearestTriangleFinder(NearestTriangleFinder&&) noexcept;
     /// Takes the tree of another finder.
+    /// @return this finder.
     NearestTriangleFinder& operator=(NearestTriangleFinder&&) noexcept;
 
     /// The number of candidates `find_candidate_triangles` returns: `NEAREST_TRIANGLE_CANDIDATES`, or the number of
     /// proxy triangles when there are fewer.
+    /// @return the number of candidates per point.
     [[nodiscard]] std::size_t candidate_count() const;
 
-    /// The triangles (indices into the mesh's triangles) of the proxy triangles every n-th, in order.
+    /// The proxy triangles: every n-th triangle of the mesh, in order.
+    /// @return indices into the mesh's triangles.
     [[nodiscard]] const std::vector<std::size_t>& proxy_triangles() const;
 
     /// The `candidate_count()` triangles whose centres are nearest to the point, nearest first; equal squared

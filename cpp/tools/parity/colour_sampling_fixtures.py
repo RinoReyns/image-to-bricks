@@ -3,17 +3,18 @@
 `_surface_sampler` / `_colour_batch` for small synthetic meshes.
 
 The closest-point cases put corners and points on a half-unit lattice (points exactly on the borders of the regions of
-trimesh's method), on seeded normal draws, on triangles whose first two corners are equal (trimesh's segment branch),
-and next to trimesh's zero limit (`tol.zero`, one float step either side). The barycentric cases use those closest
-points and triangles whose determinant lies one float step either side of `DEGENERATE_TRIANGLE_AREA`.
+trimesh's method), on seeded unstructured draws (integers scaled by `np.ldexp`), on triangles whose first two corners
+are equal (trimesh's segment branch), and next to trimesh's zero limit (`tol.zero`, one float step either side). The
+barycentric cases use those closest points and triangles whose determinant lies one float step either side of
+`DEGENERATE_TRIANGLE_AREA`.
 
-The candidate cases record the nearest triangle centres in the order of deviation D3 (docs/cpp_port/DEVIATIONS.md):
-by squared distance (added from x to z, as cKDTree adds it), then by proxy number. The writer checks that scipy's
-cKDTree finds the same squared distances, so the cases differ from it only in the order of equal distances. The meshes
-have many equal distances (a lattice, repeated triangles) and fewer triangles than candidates.
+The candidate cases record the nearest triangle centres in the order of deviation D3 (docs/cpp_port/DEVIATIONS.md): by
+squared distance (added from x to z, as cKDTree adds it), then by proxy number. The writer checks that scipy's cKDTree
+finds the same squared distances, so the cases differ from it only in the order of equal distances. The meshes have many
+equal distances (a lattice, repeated triangles) and fewer triangles than candidates.
 
-make_stage_fixtures.py writes them, so `--check` finds stale ones. Every value is exact or a product, sum or quotient of
-exact values, so the outputs are the same on every platform."""
+make_stage_fixtures.py writes them, so `--check` finds stale ones. Every input is exact (no `standard_normal`, `log` or
+`exp`) and every output a product, sum or quotient of exact values, so the outputs are the same on every platform."""
 
 from collections.abc import Callable
 from pathlib import Path
@@ -36,6 +37,8 @@ TRIMESH_ZERO = trimesh.constants.tol.zero
 SEEDED_POINT_COUNT = 250  # points per seeded closest-point case
 LATTICE_SIDE = 12  # vertices per side of the lattice mesh
 QUERY_COUNT = 300  # sample points per candidate case
+COORDINATE_FRACTION_BITS = 22  # random bits after the binary point of the seeded coordinates
+COORDINATE_STEPS = 2**COORDINATE_FRACTION_BITS  # seeded coordinate steps per unit
 
 type FloatArray = NDArray[np.float64]
 
@@ -66,11 +69,19 @@ def _lattice_triangles(seed: int) -> tuple[FloatArray, FloatArray]:
     return triangles, points
 
 
-def _normal_triangles(seed: int) -> tuple[FloatArray, FloatArray]:
-    """Seeded corners and points without any structure (normal draws: the same on every platform)."""
+def _seeded_coordinates(random: np.random.RandomState, shape: tuple[int, ...], largest: int) -> FloatArray:
+    """Coordinates in [-largest, largest) with 22 random bits after the binary point: integer draws scaled by
+    np.ldexp (exact), so they are the same on every platform (`standard_normal` goes through the platform's `log`)."""
+    mantissas = random.randint(-largest * COORDINATE_STEPS, largest * COORDINATE_STEPS, shape, dtype=np.int64)
+    coordinates: FloatArray = np.ldexp(mantissas.astype(np.float64), -COORDINATE_FRACTION_BITS)
+    return coordinates
+
+
+def _unstructured_triangles(seed: int) -> tuple[FloatArray, FloatArray]:
+    """Seeded corners and points without any structure."""
     random = np.random.RandomState(seed)
-    triangles: FloatArray = random.standard_normal((SEEDED_POINT_COUNT, 3, 3)) * 4.0
-    points: FloatArray = random.standard_normal((SEEDED_POINT_COUNT, 3)) * 5.0
+    triangles = _seeded_coordinates(random, (SEEDED_POINT_COUNT, 3, 3), 8)
+    points = _seeded_coordinates(random, (SEEDED_POINT_COUNT, 3), 10)
     return triangles, points
 
 
@@ -118,7 +129,7 @@ def _determinant_limit_triangles() -> tuple[FloatArray, FloatArray]:
 def _closest_point_cases() -> dict[str, _Record]:
     sources: dict[str, Callable[[], tuple[FloatArray, FloatArray]]] = {
         "lattice": lambda: _lattice_triangles(0),
-        "normal": lambda: _normal_triangles(1),
+        "unstructured": lambda: _unstructured_triangles(1),
         "collapsed": lambda: _collapsed_triangles(2),
         "zero_limit": _zero_limit_triangles,
     }
@@ -193,9 +204,9 @@ def _candidate_cases() -> dict[str, _Record]:
     lattice_vertices, lattice_faces = _lattice_mesh()
     lattice_queries = np.asarray(random.randint(-2, 2 * LATTICE_SIDE + 1, (QUERY_COUNT, 3)) * 0.5, np.float64)
     lattice_queries[:, 2] = random.randint(-2, 3, QUERY_COUNT) * 0.5
-    cloud_vertices: FloatArray = random.standard_normal((150, 3)) * 5.0
+    cloud_vertices = _seeded_coordinates(random, (150, 3), 10)
     cloud_faces = random.randint(0, 150, (200, 3)).astype(np.int64)
-    cloud_queries: FloatArray = random.standard_normal((QUERY_COUNT, 3)) * 6.0
+    cloud_queries = _seeded_coordinates(random, (QUERY_COUNT, 3), 12)
     repeated_faces = np.tile(lattice_faces[:20], (3, 1))
     repeated_queries: FloatArray = lattice_vertices[repeated_faces[:20]].mean(axis=1)
     few_faces = lattice_faces[:5]

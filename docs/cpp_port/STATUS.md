@@ -803,10 +803,15 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   3000 lattice triangles found none) and the slack of the radius search (a safety margin).
 - Evidence (cloud): linux-gcc and linux-clang Release 486/486 (unit + parity); linux-sanitize (gcc) the new unit and
   parity tests; clang-tidy 23.1.7 and clang-format 23.1.5 clean on every new C++ file (clang compile database), gersemi,
-  source rules 0 findings; ruff, ruff format, mypy clean; `test_cpp_colour_sampling_fixtures.py` 7/7.
+  source rules 0 findings; Doxygen 1.9.8 clean (after the first CI run); ruff, ruff format, mypy clean;
+  `test_cpp_colour_sampling_fixtures.py` 7/7.
 - Not verified: MSVC, macOS, Android, iOS (CI), the recording on the PC. The committed `parity_data/colour_sampling/` was
   written in the cloud; `ddot` is OpenBLAS's kernel for the CPU, so the PC's recording may differ in the last bit of
   the barycentric weights if its kernel adds otherwise: the PC recording and `--check` show it.
+- First CI run (user, 2026-12-24): Doxygen failed on undocumented returns and on the members of the pimpl class in the
+  `.cpp`; `--check` failed on the `normal` case, whose `standard_normal` inputs differ between Windows and Linux. Fixed:
+  the tags added (Doxygen 1.9.8 clean in the cloud), the case renamed `unstructured` with integer draws scaled by
+  `np.ldexp` (also the seeded cloud of the candidate cases); both traps are in CHECK_LESSONS.md. Re-recorded on the PC.
 - Next step: P4.1b (Opus).
 
 ## State

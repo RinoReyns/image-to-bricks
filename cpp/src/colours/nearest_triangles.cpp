@@ -99,21 +99,26 @@ bool is_nearer(const nanoflann::ResultItem<std::size_t, double>& first,
 /// The proxy triangles, their centres and the k-d tree over them (the tree reads the centres, so they stay here).
 class NearestTriangleFinder::Tree {
 public:
+    /// Builds the k-d tree.
+    /// @param proxy_triangles the proxy triangles, indices into the mesh's triangles.
+    /// @param centres the centre of each proxy triangle, in the same order.
     Tree(std::vector<std::size_t> proxy_triangles, std::vector<Point> centres)
         : proxy_triangles_(std::move(proxy_triangles)),
           cloud_(std::move(centres)),
           largest_coordinate_(largest_absolute_coordinate(cloud_.centres())),
           index_(DIMENSION_COUNT, cloud_, nanoflann::KDTreeSingleIndexAdaptorParams(LEAF_POINT_COUNT)) {}
 
+    /// @return the proxy triangles, indices into the mesh's triangles.
     [[nodiscard]] const std::vector<std::size_t>& proxy_triangles() const {
         return proxy_triangles_;
     }
 
-    /// The largest absolute coordinate of any centre.
+    /// @return the largest absolute coordinate of any centre.
     [[nodiscard]] double largest_coordinate() const {
         return largest_coordinate_;
     }
 
+    /// @return the k-d tree of the centres.
     [[nodiscard]] const CentreTree& index() const {
         return index_;
     }

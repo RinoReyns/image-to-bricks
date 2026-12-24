@@ -234,3 +234,13 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
   (edge BC) changed no closest point in the fixtures nor in a mutant search of 3000 lattice triangles with points on
   the limit: with a product exactly on `-tol.zero` an earlier region (corner A or edge AB) answers first. The other
   limits each fail a case (`closest_point_zero_limit` needs the obtuse triangle for edge AB).
+- **Doxygen needs `@return` and `@param` on every member, also of a class defined in a `.cpp` file** (first CI run of
+  P4.1a): `WARN_NO_PARAMDOC` failed on `operator=`, `candidate_count`, `proxy_triangles` and on the members of the
+  pimpl class `NearestTriangleFinder::Tree` in `nearest_triangles.cpp` (`INPUT` holds `src`, and local classes are
+  extracted; the anonymous namespace is not). Run Doxygen before handing over: the cloud has none, but the release
+  binary from GitHub runs (`doxygen-1.9.8.linux.bin.tar.gz`, the Ubuntu 24.04 version of CI): `doxygen Doxyfile` in
+  `cpp/`.
+- **The fixture lesson above applies to every new writer** (first CI run of P4.1a): `colour_sampling_fixtures.py` drew
+  coordinates with `standard_normal`, and CI's Linux `--check` found other bits than the PC's recording in the inputs
+  of the `normal` case. Before recording, grep the new writer for `standard_normal`, `normal(`, `exp`, `log`, `power`
+  and `**` of floats; draw integers and scale them with `np.ldexp`.
