@@ -1,26 +1,138 @@
 {
  "format": "itb-fixture-pack-1",
  "arrays": {
-  "add_base.out.0": {"file": "arrays.0.bin", "offset": 0, "size": 14280},
-  "add_base.out.1": {"file": "arrays.0.bin", "offset": 14280, "size": 14280},
-  "add_base.out.2": {"file": "arrays.0.bin", "offset": 28560, "size": 14280},
-  "add_base.out.3": {"file": "arrays.0.bin", "offset": 42840, "size": 255},
-  "assign_voxel_colors.out": {"file": "arrays.0.bin", "offset": 43096, "size": 7722},
-  "downsample_voxels.in.fine": {"file": "arrays.0.bin", "offset": 50824, "size": 190624},
-  "downsample_voxels.in.fine_origin": {"file": "arrays.0.bin", "offset": 241448, "size": 24},
-  "downsample_voxels.out.0": {"file": "arrays.0.bin", "offset": 241472, "size": 7722},
-  "load_mesh.out.faces": {"file": "arrays.0.bin", "offset": 249200, "size": 742464},
-  "load_mesh.out.vertex_colours": {"file": "arrays.1.bin", "offset": 0, "size": 61880},
-  "load_mesh.out.vertices": {"file": "arrays.1.bin", "offset": 61880, "size": 371280},
-  "optimize_brick_placement.in.cells.fill": {"file": "arrays.1.bin", "offset": 433160, "size": 14280},
-  "rotate_mesh.out.vertices": {"file": "arrays.1.bin", "offset": 447440, "size": 371280},
-  "scale_mesh.out.vertices": {"file": "arrays.2.bin", "offset": 0, "size": 371280},
-  "surface_mask.out": {"file": "arrays.2.bin", "offset": 371280, "size": 7722},
-  "voxelize_mesh.out.0": {"file": "arrays.2.bin", "offset": 379008, "size": 7722},
-  "voxelize_mesh.out.2": {"file": "arrays.2.bin", "offset": 386736, "size": 24},
-  "voxels_to_lego_units.out": {"file": "arrays.2.bin", "offset": 386760, "size": 7722}
+  "_sample_surface_rgb.in.sampler.colours.vertex_colours": {"file": "arrays.0.bin", "offset": 0, "size": 185640},
+  "_sample_surface_rgb.in.sampler.proxy_face_ids": {"file": "arrays.0.bin", "offset": 185640, "size": 247488},
+  "_sample_surface_rgb.in.surface": {"file": "arrays.0.bin", "offset": 433128, "size": 7722},
+  "_sample_surface_rgb.out": {"file": "arrays.0.bin", "offset": 440856, "size": 23166},
+  "add_base.out.0": {"file": "arrays.0.bin", "offset": 464024, "size": 14280},
+  "add_base.out.1": {"file": "arrays.0.bin", "offset": 478304, "size": 14280},
+  "add_base.out.2": {"file": "arrays.0.bin", "offset": 492584, "size": 14280},
+  "add_base.out.3": {"file": "arrays.0.bin", "offset": 506864, "size": 255},
+  "assign_voxel_colors.out": {"file": "arrays.0.bin", "offset": 507120, "size": 7722},
+  "downsample_voxels.in.fine": {"file": "arrays.0.bin", "offset": 514848, "size": 190624},
+  "downsample_voxels.in.fine_origin": {"file": "arrays.0.bin", "offset": 705472, "size": 24},
+  "downsample_voxels.out.0": {"file": "arrays.0.bin", "offset": 705496, "size": 7722},
+  "load_mesh.out.faces": {"file": "arrays.1.bin", "offset": 0, "size": 742464},
+  "load_mesh.out.vertex_colours": {"file": "arrays.1.bin", "offset": 742464, "size": 61880},
+  "load_mesh.out.vertices": {"file": "arrays.2.bin", "offset": 0, "size": 371280},
+  "optimize_brick_placement.in.cells.fill": {"file": "arrays.2.bin", "offset": 371280, "size": 14280},
+  "rotate_mesh.out.vertices": {"file": "arrays.2.bin", "offset": 385560, "size": 371280},
+  "scale_mesh.out.vertices": {"file": "arrays.3.bin", "offset": 0, "size": 371280},
+  "voxelize_mesh.out.0": {"file": "arrays.3.bin", "offset": 371280, "size": 7722},
+  "voxelize_mesh.out.2": {"file": "arrays.3.bin", "offset": 379008, "size": 24},
+  "voxels_to_lego_units.out": {"file": "arrays.3.bin", "offset": 379032, "size": 7722}
  },
  "cases": {
+ "_sample_surface_rgb": {
+  "function": "image_to_bricks.colours.colour_sampling._sample_surface_rgb",
+  "inputs": {
+   "grid": {
+    "array": "voxelize_mesh.out.0",
+    "dtype": "bool",
+    "shape": [
+     54,
+     11,
+     13
+    ]
+   },
+   "surface": {
+    "array": "_sample_surface_rgb.in.surface",
+    "dtype": "bool",
+    "shape": [
+     54,
+     11,
+     13
+    ]
+   },
+   "sampler": {
+    "mesh": {
+     "vertices": {
+      "array": "scale_mesh.out.vertices",
+      "dtype": "float64",
+      "shape": [
+       15470,
+       3
+      ]
+     },
+     "faces": {
+      "array": "load_mesh.out.faces",
+      "dtype": "int64",
+      "shape": [
+       30936,
+       3
+      ]
+     },
+     "vertex_colours": {
+      "array": "load_mesh.out.vertex_colours",
+      "dtype": "uint8",
+      "shape": [
+       15470,
+       4
+      ]
+     }
+    },
+    "colours": {
+     "faces": {
+      "array": "load_mesh.out.faces",
+      "dtype": "int64",
+      "shape": [
+       30936,
+       3
+      ]
+     },
+     "texture": null,
+     "uv": null,
+     "vertex_colours": {
+      "array": "_sample_surface_rgb.in.sampler.colours.vertex_colours",
+      "dtype": "float32",
+      "shape": [
+       15470,
+       3
+      ]
+     }
+    },
+    "proxy_face_ids": {
+     "array": "_sample_surface_rgb.in.sampler.proxy_face_ids",
+     "dtype": "int64",
+     "shape": [
+      30936
+     ]
+    },
+    "tree": {
+     "kd_tree_points": 30936
+    },
+    "candidate_count": 16
+   },
+   "frame": {
+    "origin": {
+     "array": "downsample_voxels.in.fine_origin",
+     "dtype": "float64",
+     "shape": [
+      3
+     ]
+    },
+    "pitch": {
+     "array": "voxelize_mesh.out.2",
+     "dtype": "float64",
+     "shape": [
+      3
+     ]
+    }
+   }
+  },
+  "inputs_after": {},
+  "output": {
+   "array": "_sample_surface_rgb.out",
+   "dtype": "uint8",
+   "shape": [
+    54,
+    11,
+    13,
+    3
+   ]
+  }
+ },
  "add_base": {
   "function": "image_to_bricks.base.stand.add_base",
   "inputs": {
@@ -43,7 +155,7 @@
     ]
    },
    "visible": {
-    "array": "surface_mask.out",
+    "array": "_sample_surface_rgb.in.surface",
     "dtype": "bool",
     "shape": [
      54,
@@ -12114,7 +12226,7 @@
   },
   "inputs_after": {},
   "output": {
-   "array": "surface_mask.out",
+   "array": "_sample_surface_rgb.in.surface",
    "dtype": "bool",
    "shape": [
     54,

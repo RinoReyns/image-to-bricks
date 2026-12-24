@@ -779,7 +779,7 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   small for a tolerance).
 - Next step: P4.1 (Opus). CI1 (Sonnet) is still open; it can run any time.
 
-## P4.1a colour sampling, part 1 (2026-12-24, Opus 5.5): done in the branch `cpp/p4-1a-closest-point`
+## P4.1a colour sampling, part 1 (2026-12-24, Opus 5.5): done, merged (#65, `main` `c2ce460`)
 - Model rule PLAN 2.6: P4.1 needs Opus; the session ran Opus 5.5. Plan agreed with the user (2026-12-24, "go"): P4.1 in
   two PRs, P4.1a (closest point, barycentric weights, the candidate triangles of the k-d tree) and P4.1b (face points,
   colour lookup, best distance, `--missing-rgb`, `fill_from_nearest`, golden sampled RGB). The PLAN.md CI1 row is set
@@ -825,6 +825,42 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - Next step: P4.1b (Opus). `colour_at` uses `self.uv[triangle].T @ bary` (a BLAS product): run its fixture writer
   under two OpenBLAS kernels first (CHECK_LESSONS.md).
 
+## P4.1b colour sampling, part 2 (2026-12-24, Opus 5.5): done in the branch `cpp/p4-1b-colour-lookup`
+- Model rule PLAN 2.6: P4.1 needs Opus; the session ran Opus 5.5. Plan agreed with the user (2026-12-24, "go").
+  P4.1a's PLAN.md row and State set to merged (#65, `main` `c2ce460`, read with `git ls-remote`; the PC had pulled it).
+- What was built: see the PLAN.md Status row and ARCHITECTURE.md ("Colour sampling (P4.1b)").
+- Kernel check first (user's request): every fixture writer run with `--check` under `OPENBLAS_CORETYPE=Nehalem` and
+  the default kernel. `colour_at`'s `uv[triangle].T @ bary` gave other last bits under the AVX-512 kernel (SkylakeX,
+  the PC and the cloud) than under every other kernel (matches the left-to-right sum in 77 % of 100 000 random cases,
+  the others in 100 %). Decision (user, 2026-12-24, decision card "Plain sums in Python"): colour_sampling.py
+  `colour_at` adds with `_sum_of_products`. Golden builds unchanged (vertex colours), suite 85/85.
+- Found while checking kernels, not changed: the committed P3 mesh fixtures (`mesh/parent_child`,
+  `mesh_edits/no_rotation`) differ under the Nehalem and Sandybridge kernels, not only Prescott (CHECK_LESSONS.md).
+- Fixtures: new folder `parity_data/surface_colours/` (25 cases, 240 KB by `du -sh`), the same bytes under the
+  default, Nehalem, Haswell, Zen and Sandybridge kernels; `_sample_surface_rgb` added to `RECORDED_FUNCTIONS`, so the
+  golden packs grow by its stage (the sampler's float32 vertex colours and proxy ids; scipy's k-d tree is stored as
+  `{"kd_tree_points": n}`, a new rule of `stage_encoding.py`): robot, frog and bear 2.4 -> 2.9 MB each, one blob file
+  more each. `fixture_data_test.cpp` reads float32 arrays now. `canonical_candidates` of
+  `colour_sampling_fixtures.py` is public (used by the new writer).
+- Python quirks copied: a baseColorFactor whose RGB is all 0 or 1 is scaled by 255 (trimesh stores the factor as
+  uint8); np.mod turns a tiny negative u into exactly 1.0 (last column); a mesh of one triangle fails (IndexError;
+  C++: `itb::Error`).
+- Planted defects (each fails a parity case): best distance kept as float64 (`float32_best_distance`), a later equal
+  face wins (`equal_distances`), argmin taking the last equal candidate (golden robot 18, frog 19, bear 50 cells),
+  fused or right-to-left uv sum (`colour_at_texture_seams`), wrap below 1.0 (`colour_at_texture_wrap_to_one`), no
+  0-or-1 factor rule (`sample_texture_factor_of_ones`), vertex blend from the right or in float32 (golden and
+  `colour_at_vertex_blend`), faces -x and +x swapped, `middle = centre` (`face_points_inexact_frame`), --missing-rgb
+  limit exclusive, fill ignoring the target, v not flipped. Equivalent mutations, not defects (CHECK_LESSONS.md):
+  centre from the pitch instead of `2 * half`, the factor divided in float64.
+- Evidence (cloud): linux-gcc and linux-clang Release: unit 410/410, parity 93/93; linux-sanitize (gcc, the local
+  flags of State) the new and P4.1a tests; clang-tidy 23.1.7 and clang-format 23.1.5 clean on the new and changed C++
+  files (clang compile database); Doxygen 1.9.8 clean; gersemi; source rules 0 findings; ruff, ruff format, mypy,
+  vulture clean; `test_cpp_surface_colour_fixtures.py` 13/13; `python tests/run_all.py` 85/85.
+- Not verified: MSVC, macOS, Android, iOS (CI), the recording on the PC (the golden packs and `surface_colours` were
+  written in the cloud; `--check` there matched the committed P1-P4.1a fixtures).
+- Next step: P4.2 (Opus), palette matching incl. the k-means replica; run `notes/cpp_port/powf_check_windows.py` on the
+  PC first (State).
+
 ## State
 - P0.1-P0.7 merged; Gate P0 passed. Docs PR "Gate P0 follow-ups" = #28.
 - P1.1 (#30), P1.2 (#31), P1.3 (#34) merged, CI green. Gate P1 passed (2026-12-06). Gate P1 docs + P1.4 merged.
@@ -860,9 +896,12 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - FX1 done in the branch `cpp/fx1-fixture-packing` (2026-12-23): `parity_data` 937 -> 46 files, the same cases, values
   and metric lines. Merge and the PC recording are the user's.
 - CI1 done (2026-12-24, PR #64, C++ CI run #115: 9 min 39 s; section "CI1 CI speed").
-- P4.1a done in the branch `cpp/p4-1a-closest-point` (2026-12-24): module `itb::colours`, nanoflann v1.10.0 submodule,
-  deviation D3 (accepted 2026-12-24). Merge and the PC recording are the user's.
-- Next: P4.1b (Opus). Every step also updates the module diagram when it adds a module (PLAN 2.5 item 4).
+- P4.1a merged (#65, `main` `c2ce460`, 2026-12-24): module `itb::colours`, nanoflann v1.10.0 submodule, deviation D3
+  (accepted 2026-12-24).
+- P4.1b done in the branch `cpp/p4-1b-colour-lookup` (2026-12-24): face points, colour lookup, sampled RGB, fills;
+  colour_sampling.py `colour_at` adds with `_sum_of_products` (user's decision). Merge and the PC recording are the
+  user's.
+- Next: P4.2 (Opus). Every step also updates the module diagram when it adds a module (PLAN 2.5 item 4).
 - For P4 (`denoise_voxel_colors`, if ever ported into the pipeline): float32 `np.hypot` of the uint8 Lab uses the
   platform's `hypotf`; check all 256^2 integer pairs on the PC first.
 - For P4.2: run `notes/cpp_port/powf_check_windows.py` on the PC before deciding how `enhance_colors`' `** 0.85` is

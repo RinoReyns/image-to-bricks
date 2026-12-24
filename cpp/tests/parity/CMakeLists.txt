@@ -20,6 +20,7 @@ itb_add_test(
         shape_edit_fixture_test.cpp
         stock_fixture_test.cpp
         stock_json.cpp
+        surface_colour_fixture_test.cpp
         voxel_chain_fixture_test.cpp
         voxel_fixture_test.cpp
         voxel_grid_fixture_test.cpp

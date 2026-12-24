@@ -4,7 +4,9 @@ folder: fixture_pack.py).
 
 Values become JSON like this: dataclasses and NamedTuples -> objects with their field names; tuples -> lists; sets ->
 sorted lists; dicts -> {"pairs": [[key, value], ...]} in insertion order; slices -> {"slice": [start, stop, step]};
-non-finite floats -> {"float": "inf"}; a mesh -> its vertices, faces and vertex colours; a Stock -> its ledgers.
+non-finite floats -> {"float": "inf"}; a mesh -> its vertices, faces and vertex colours; a Stock -> its ledgers; a
+scipy k-d tree -> {"kd_tree_points": <number of points>} (its points are made from other inputs, which the C++ code
+builds the tree from again).
 """
 
 import dataclasses
@@ -18,6 +20,7 @@ from typing import Any
 import numpy as np
 from numpy.typing import NDArray
 from parity.fixture_pack import MAX_FIXTURE_FILE_BYTES, FixturePackWriter, read_pack
+from scipy.spatial import cKDTree
 
 from image_to_bricks.stock import Stock
 
@@ -69,6 +72,8 @@ class FixtureEncoder:
             return self._encode_array(np.asarray(value), array_path)
         if isinstance(value, slice):
             return {"slice": self.encode([value.start, value.stop, value.step], array_path)}
+        if isinstance(value, cKDTree):
+            return {"kd_tree_points": int(value.n)}
         return self._encode_container(value, array_path)
 
     def _encode_scalar(self, value: float | str | None) -> object:

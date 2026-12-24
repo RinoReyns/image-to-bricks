@@ -117,3 +117,7 @@ about 300 more lines, and still not the Linux or macOS scipy).
 the same squared distances; the C++ lists must equal it (`lists differing` 0). The lattice case has equal distances
 inside the 16 and at the 16th place (`test_cpp_colour_sampling_fixtures.py`), and ordering ties by the highest number
 fails it. Closest points, barycentric weights and (P4.1b) colours are compared bit for bit, with no tolerance.
+P4.1b (2026-12-24): `SurfaceColourFixture.GoldenBuildsSampleTheColoursOfPython` compares the sampled RGB of robot,
+frog and bear (recorded through `_sample_surface_rgb`) cell by cell: 0 differing. The synthetic sampling cases
+(`surface_colour_fixtures.py`) fail to record unless cKDTree's candidate lists equal the D3 lists for every face point,
+so their colours do not depend on the tie order.

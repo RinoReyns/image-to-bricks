@@ -146,7 +146,7 @@ def _closest_point_cases() -> dict[str, _Record]:
     return cases
 
 
-def _canonical_candidates(centres: FloatArray, queries: FloatArray, count: int) -> NDArray[np.int64]:
+def canonical_candidates(centres: FloatArray, queries: FloatArray, count: int) -> NDArray[np.int64]:
     """The `count` nearest centres of each query, by squared distance (x, y, z added in that order), then by number."""
     rows = []
     for query in queries:
@@ -173,7 +173,7 @@ def _candidates_record(vertices: FloatArray, faces: NDArray[np.int64], queries: 
         mesh, colour_sampling._MeshColours(faces, vertex_colours=np.zeros((len(vertices), 3), np.float32))
     )
     centres = mesh.vertices[faces[sampler.proxy_face_ids]].mean(axis=1)
-    canonical = _canonical_candidates(centres, queries, sampler.candidate_count)
+    canonical = canonical_candidates(centres, queries, sampler.candidate_count)
     _, scipy_proxies = cKDTree(centres).query(queries, k=sampler.candidate_count)
     scipy_proxies = np.asarray(scipy_proxies, np.int64).reshape(len(queries), -1)
     if not np.array_equal(

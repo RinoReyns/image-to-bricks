@@ -249,3 +249,27 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
   coordinates with `standard_normal`, and CI's Linux `--check` found other bits than the PC's recording in the inputs
   of the `normal` case. Before recording, grep the new writer for `standard_normal`, `normal(`, `exp`, `log`, `power`
   and `**` of floats; draw integers and scale them with `np.ldexp`.
+
+## Colour sampling (P4.1b)
+
+- **A matrix-vector product can depend on the CPU too.** `uv[triangle].T @ bary` (a transposed 3 x 2 matrix times a
+  vector) gave the plain left-to-right sum under the Nehalem, Haswell, Zen, Sandybridge and Prescott kernels, but under
+  SkylakeX (AVX-512: the PC, the cloud) only in 77 % of 100 000 random cases. The P4.1a note that `np.dot(matrix,
+  [1, 1, 1])` adds from the left under every kernel does not carry over to other shapes and strides: test each call.
+  Fix (user, 2026-12-24, decision card): `colour_at` adds with `_sum_of_products`.
+- **Random fixtures hide last-bit differences behind truncation.** With the planted `@` back in `colour_at`, the
+  random texture cases still wrote the same bytes under both kernels: a last bit of u rarely moves `int(u * (W - 1))`.
+  Only designed points showed it: texture coordinates whose left sum is exactly a whole number while another order is
+  not (np.mod gives 0 instead of almost 1), and a sum so slightly negative that np.mod gives exactly 1.0. The same for
+  the float32 best distance: no random case had a later face nearer by less than float32 rounding; a tilted plane
+  next to one cell does. Before trusting a writer, plant the defect and see the fixture change.
+- **Not every mutation is a defect.** `centre = origin + index * pitch` equals `origin + index * (2 * (pitch / 2))`
+  (halving and doubling are exact), and `float(double(c) / 255)` equals `float(c) / 255f` for every whole c: no case
+  can tell them apart, so they are not counted as missed planted defects. `middle = centre` is a defect (other bits on
+  a decimal frame) and needs the `face_points_inexact_frame` case.
+- **The P3 mesh fixtures differ under the Nehalem and Sandybridge kernels too** (`mesh/parent_child` vertices,
+  `mesh_edits/no_rotation` after the rotation; found 2026-12-24 running `make_stage_fixtures.py --check` under
+  `OPENBLAS_CORETYPE`), not only under Prescott as P4.1a noted. Haswell and Zen match. Open: a CI runner with such a
+  kernel would fail `--check` on them.
+- **Python fails on a mesh of one triangle** (`cKDTree.query(k=1)` returns no candidate axis, `_colour_batch` raises
+  IndexError). The C++ code raises `itb::Error` there; the fixtures use at least two triangles.
