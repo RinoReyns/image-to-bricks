@@ -3,6 +3,7 @@ itb_add_test(
     SOURCES
         cell_range_test.cpp
         centroid_test.cpp
+        closest_point_test.cpp
         command_line_test.cpp
         consts_test.cpp
         convolve_test.cpp
@@ -24,6 +25,7 @@ itb_add_test(
         opencv_spline_test.cpp
         opencv_soft_math_test.cpp
         morphology_test.cpp
+        nearest_triangles_test.cpp
         node_transform_test.cpp
         ordered_counter_test.cpp
         pairwise_sum_test.cpp
@@ -42,5 +44,5 @@ itb_add_test(
         unique_test.cpp
         voxel_matrix_test.cpp
         voxelize_test.cpp
-    DEPENDS itb::cli itb::core itb::json itb::mesh itb::numeric
+    DEPENDS itb::cli itb::colours itb::core itb::json itb::mesh itb::numeric
 )

@@ -218,3 +218,19 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
   grid with `unravel_index`, or move the inner loop into a helper that returns the cells.
 - **Float ties need a case that only rounding breaks.** Three hanging cells can be equally far from their mean on paper
   and differ in the last bit; without such a grid a distance computed another way passes.
+
+## Colour sampling (P4.1a)
+
+- **`np.dot` of two vectors starts its sum at +0.0.** OpenBLAS's `ddot` adds every product with fused multiply-add to
+  a sum that starts at +0.0, so three products of -0.0 give +0.0. `fma(x2, y2, fma(x1, y1, x0 * y0))` gave -0.0 there
+  and differed in 4385 of 300 000 fuzz cases (only signed zeros). Start the sum at 0.0 and `fma` every product.
+  numpy's `np.dot(matrix, [1, 1, 1])` (a matrix-vector product) adds the columns from the left without that start.
+- **A sum of zeros needs a bit-for-bit metric.** `np.array_equal` and `==` treat -0.0 and 0.0 as equal; the fuzz found
+  the signed zeros only because it compared bits (`count_not_bit_identical` does).
+- **Library code built on `std::nth_element` / `std::partition` is not the same on every platform.** scipy's cKDTree
+  uses both to build its tree, so the order of equal distances in a query depends on the C++ library scipy was built
+  with (D3). Look for such calls before copying a library's tie behaviour.
+- **Some limits cannot be reached.** Planting `>=` for trimesh's `d2 > -tol.zero` (edge AC) and `(d4 - d3) > -tol.zero`
+  (edge BC) changed no closest point in the fixtures nor in a mutant search of 3000 lattice triangles with points on
+  the limit: with a product exactly on `-tol.zero` an earlier region (corner A or edge AB) answers first. The other
+  limits each fail a case (`closest_point_zero_limit` needs the obtuse triangle for edge AB).

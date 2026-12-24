@@ -14,3 +14,6 @@
 [submodule "cpp/third_party/stb"]
 	path = cpp/third_party/stb
 	url = https://github.com/nothings/stb.git
+[submodule "cpp/third_party/nanoflann"]
+	path = cpp/third_party/nanoflann
+	url = https://github.com/jlblancoc/nanoflann.git
