@@ -33,6 +33,12 @@ README), `build_optimization/` (hand-built bases of local models).
 - Code stays generic: model-specific values (coordinates, colours) are CLI options, never hard-coded.
 - Every new option or behaviour gets a test in `tests/` (synthetic data). Every bug fix gets a regression test.
 - After any change to the pipeline (mesh, colours, packing, base, stability, stock), run the whole test suite (`python tests/run_all.py`, see `tests/README.txt`) and report the result. Golden builds must stay identical.
+- Every Python pipeline change also runs the local golden case (`python tests/test_golden_builds.py local`; a missing
+  local model fails outside GitHub Actions). In the cloud: copy `tests/fixtures/local/` from the user's PC, run it, then
+  delete the copied files. Its model is third-party: never commit it, never name it in the repo or in replies (say
+  "the local model").
+- Python pipeline code must give the same bits on every CPU and OS: avoid the operations listed in
+  `docs/cpp_port/PORTABLE_NUMERICS.md` (BLAS products, numpy float32 transcendental functions, default `argsort`, ...).
 - A refactor must not change output: compare the piece list / inventory CSV before and after on the synthetic fixtures.
 - Never overwrite user data: new `--outdir` for every run; do not edit `catalog_stock.csv` unless asked.
 - Deterministic output: seed every random choice.

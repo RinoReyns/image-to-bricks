@@ -13,16 +13,17 @@ is already clean (delete its entry); skipped when ruff / mypy are not installed 
 GOLDEN BUILDS = the safety net for refactoring (tests/test_golden_builds.py)
   Fixed commands on fixed models must give EXACTLY the frozen result (every piece position, inventory, stock report).
   tests/fixtures/public/  robot / frog / bear: our own figures (committed). golden_cases.json = their commands.
-  tests/fixtures/local/   the local reference build (third-party model, NEVER committed, see .gitignore). Skipped when missing.
+  tests/fixtures/local/   the local model's build (third-party model, NEVER committed, see .gitignore). FAILS when missing,
+                          except in GitHub Actions (GITHUB_ACTIONS=true), where it is skipped.
   Freeze once on the machine you refactor on, BEFORE changing code:
       python tests/test_golden_builds.py --update-golden
   then after every refactor step:
       python tests/test_golden_builds.py
   Results depend on numpy / scipy / OpenCV versions (k-means colour groups shift on big models), so each case also
-  freezes its environment; a case frozen with other versions is SKIPPED with the version difference (re-freeze).
+  freezes its environment; a case frozen with other versions FAILS with the version difference (re-freeze).
   Re-freeze only after a change that is MEANT to change the output, and say so in the commit message.
   New public figure shapes: edit tests/fixtures/public/figure_shapes.py, run make_public_fixtures.py (needs
-  scikit-image), then --update-golden.
+  scikit-image), then --update-golden. textured_robot.glb (texture colours, make_textured_fixture.py): the same.
 
 FUNCTION-STYLE TESTS (need the real trimesh; helpers in tests/support.py)
   python tests/test_mesh_geometry.py        load_mesh (scene node transform), rotate around the centroid, scale to

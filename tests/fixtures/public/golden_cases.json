@@ -32,6 +32,14 @@
                     "--base", "2", "--base-shape", "rounded", "--base-color", "Green", "--base-zone", "Dark Azure=pond:right:18",
                     "--front", "down", "--tie-recolor", "10", "--cleanup-small", "--fill-pinholes", "3",
                     "--anchor-floating", "2", "--merge-plates", "--pdf", "--save-model", "--outdir", "{outdir}"]
+    },
+    {
+      "name": "textured_robot",
+      "model": "textured_robot.glb",
+      "covers": "texture colours: every triangle's texture coordinate lies on a texel corner, so a last-bit change of the colour sampling changes the build (make_textured_fixture.py)",
+      "arguments": ["--rotate-x", "90", "--target-studs", "12", "--voxel-supersample", "3", "--hollow", "--shell", "2",
+                    "--base", "2", "--base-color", "Green", "--front", "down", "--cleanup-small", "--despeckle", "2",
+                    "--save-model", "--no-views", "--outdir", "{outdir}"]
     }
   ]
 }

@@ -12,8 +12,9 @@ of small synthetic grids and meshes (voxel_grid_fixtures.py), the folder `shape_
 synthetic grids (shape_edit_fixtures.py), the folder `numeric` with the seeded arrays of the numpy / scipy replicas
 (numeric_fixtures.py), the folder `random` with the draws of the random replicas (random_fixtures.py), the folder
 `colour` with the tables of the OpenCV colour conversions (colour_fixtures.py), the folder `colour_sampling` with the
-closest points, barycentric weights and candidate triangles of the colour sampling (colour_sampling_fixtures.py) and the
-folder `surface_colours` with its face points, sampled colours and fills (surface_colour_fixtures.py).
+closest points, barycentric weights and candidate triangles of the colour sampling (colour_sampling_fixtures.py), the
+folder `surface_colours` with its face points, sampled colours and fills (surface_colour_fixtures.py) and the folder
+`palette_matching` with OpenCV's k-means and the palette matching (palette_fixtures.py).
 
 Run from anywhere, with the pinned packages of requirements.txt:
 
@@ -46,6 +47,7 @@ from parity.mesh_edit_fixtures import write_mesh_edit_fixtures, write_rotation_m
 from parity.mesh_fixtures import write_mesh_fixtures
 from parity.numeric_fixtures import write_numeric_fixtures
 from parity.option_defaults import write_option_defaults_file
+from parity.palette_fixtures import write_palette_fixtures
 from parity.random_fixtures import write_random_fixtures
 from parity.shape_edit_fixtures import write_shape_edit_fixtures
 from parity.stage_encoding import FixtureEncoder
@@ -77,6 +79,8 @@ RECORDED_FUNCTIONS: tuple[Target, ...] = (
     ("image_to_bricks.pipeline", "add_prop"),
     ("image_to_bricks.pipeline", "assign_voxel_colors"),
     ("image_to_bricks.colours.colour_sampling", "_sample_surface_rgb"),
+    ("image_to_bricks.colours.colour_sampling", "enhance_colors"),
+    ("image_to_bricks.colours.colour_sampling", "cluster_to_lego"),
     ("image_to_bricks.pipeline", "carve_cape_gap"),
     ("image_to_bricks.pipeline", "fix_gaps_and_pinholes"),
     ("image_to_bricks.pipeline", "surface_mask"),
@@ -87,6 +91,21 @@ RECORDED_FUNCTIONS: tuple[Target, ...] = (
     ("image_to_bricks.pipeline", "apply_accents"),
     ("image_to_bricks.pipeline", "fill_base_from_spare_pieces"),
 )
+
+# Golden cases that test the colour path only: the packing stages and the model file are not recorded for them, and
+# build_model is recorded without its output (its inputs give the chained voxel test the options). robot, frog and
+# bear cover packing; the brick lists would add about 11 000 lines per case.
+COLOUR_ONLY_CASES = frozenset({"textured_robot"})
+PACKING_FUNCTION_NAMES = frozenset({"optimize_brick_placement", "apply_accents", "fill_base_from_spare_pieces"})
+OUTPUTS_LEFT_OUT = frozenset({"build_model"})
+
+
+def recorded_functions(case_name: str) -> tuple[Target, ...]:
+    """The functions recorded for one golden case: all of RECORDED_FUNCTIONS, without the packing stages for a
+    colour-only case."""
+    if case_name not in COLOUR_ONLY_CASES:
+        return RECORDED_FUNCTIONS
+    return tuple(target for target in RECORDED_FUNCTIONS if target[1] not in PACKING_FUNCTION_NAMES)
 
 
 def record_case(case: dict[str, object], case_dir: Path, work_dir: Path) -> None:
@@ -99,7 +118,8 @@ def record_case(case: dict[str, object], case_dir: Path, work_dir: Path) -> None
     arguments = test_golden_builds.resolve_arguments(case, str(FIXTURES_DIR), str(outdir))
     placeholders = {str(outdir): "{outdir}", str(FIXTURES_DIR): "{fixtures}"}
     pack = FixturePackWriter(case_dir)
-    recorder = StageRecorder(FixtureEncoder(pack, placeholders))
+    left_out = OUTPUTS_LEFT_OUT if case["name"] in COLOUR_ONLY_CASES else frozenset()
+    recorder = StageRecorder(FixtureEncoder(pack, placeholders), left_out)
 
     def build_without_outputs(
         build_input: pipeline.BuildInput,
@@ -111,7 +131,10 @@ def record_case(case: dict[str, object], case_dir: Path, work_dir: Path) -> None
         model = pipeline.build_model(build_input, build_outdir, options=options, stock=stock)
         save_model(model, str(work_dir / "model.pkl"))
 
-    with support.module_settings(cli, run_pipeline=build_without_outputs), recorder.patched(RECORDED_FUNCTIONS):
+    with (
+        support.module_settings(cli, run_pipeline=build_without_outputs),
+        recorder.patched(recorded_functions(str(case["name"]))),
+    ):
         cli.main([*arguments, "--no-log"])
     pack.finish()
 
@@ -131,14 +154,16 @@ def record_all_cases(destination: Path) -> None:
     destination/mesh_edits/ and destination/mesh_rotation/, the voxel cases into destination/voxels/ and
     destination/voxel_grids/, the shape edits into destination/shape_edits/, the random ones into destination/random/,
     the colour ones into destination/colour/, the colour sampling ones into destination/colour_sampling/ and
-    destination/surface_colours/; fails when the installed libraries are not the ones the goldens were frozen with."""
+    destination/surface_colours/, the palette ones into destination/palette_matching/; fails when the installed
+    libraries are not the ones the goldens were frozen with."""
     for case in test_golden_builds.load_cases(str(FIXTURES_DIR)):
         test_golden_builds.fail_if_frozen_elsewhere(case, str(FIXTURES_DIR))
         print(f"recording {case['name']} ...", flush=True)
         with tempfile.TemporaryDirectory(prefix="bricks_parity_") as work_dir:
             with open(os.devnull, "w", encoding="utf-8") as devnull, contextlib.redirect_stdout(devnull):
                 record_case(case, destination / str(case["name"]), Path(work_dir))
-            write_final_model_file(destination / str(case["name"]))
+            if case["name"] not in COLOUR_ONLY_CASES:
+                write_final_model_file(destination / str(case["name"]))
             verify_recorded_build(case, Path(work_dir))
     write_option_defaults_file(destination)
     write_mesh_fixtures(destination)
@@ -152,6 +177,7 @@ def record_all_cases(destination: Path) -> None:
     write_colour_fixtures(destination)
     write_colour_sampling_fixtures(destination)
     write_surface_colour_fixtures(destination)
+    write_palette_fixtures(destination)
 
 
 def check_committed_fixtures(committed_root: Path, fresh_root: Path) -> int:

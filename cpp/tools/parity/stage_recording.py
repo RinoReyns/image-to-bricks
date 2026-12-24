@@ -16,10 +16,11 @@ type Target = tuple[str, str]  # (module name, function name): the name the call
 
 class StageRecorder:
     """Records calls into one FixtureEncoder. Stage files are named after the function; the second call of a function
-    is <name>_2, and so on."""
+    is <name>_2, and so on. The output of a function named in outputs_left_out is written as null."""
 
-    def __init__(self, encoder: FixtureEncoder) -> None:
+    def __init__(self, encoder: FixtureEncoder, outputs_left_out: frozenset[str] = frozenset()) -> None:
         self.encoder = encoder
+        self.outputs_left_out = outputs_left_out
         self._call_count_by_name: Counter[str] = Counter()
 
     def wrap[**P, R](self, function: Callable[P, R]) -> Callable[P, R]:
@@ -40,7 +41,9 @@ class StageRecorder:
                 "function": f"{function.__module__}.{function.__qualname__}",
                 "inputs": inputs,
                 "inputs_after": changed,
-                "output": self.encoder.encode(output, f"{stage_name}.out"),
+                "output": None
+                if function.__name__ in self.outputs_left_out
+                else self.encoder.encode(output, f"{stage_name}.out"),
             }
             self.encoder.write_stage(stage_name, record)
             return output

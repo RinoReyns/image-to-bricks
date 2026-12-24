@@ -825,7 +825,7 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - Next step: P4.1b (Opus). `colour_at` uses `self.uv[triangle].T @ bary` (a BLAS product): run its fixture writer
   under two OpenBLAS kernels first (CHECK_LESSONS.md).
 
-## P4.1b colour sampling, part 2 (2026-12-24, Opus 5.5): done in the branch `cpp/p4-1b-colour-lookup`
+## P4.1b colour sampling, part 2 (2026-12-24, Opus 5.5): done, merged (#66, `main` `74a72d8`)
 - Model rule PLAN 2.6: P4.1 needs Opus; the session ran Opus 5.5. Plan agreed with the user (2026-12-24, "go").
   P4.1a's PLAN.md row and State set to merged (#65, `main` `c2ce460`, read with `git ls-remote`; the PC had pulled it).
 - What was built: see the PLAN.md Status row and ARCHITECTURE.md ("Colour sampling (P4.1b)").
@@ -860,6 +860,54 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   written in the cloud; `--check` there matched the committed P1-P4.1a fixtures).
 - Next step: P4.2 (Opus), palette matching incl. the k-means replica; run `notes/cpp_port/powf_check_windows.py` on the
   PC first (State).
+
+## P4.2 palette matching (2026-12-24, Opus 5.5): done in the branch, PR not open yet
+- Model rule PLAN 2.6: P4.2 needs Opus; the session ran Opus 5.5 (the user switched with /model). Plan agreed with
+  the user; one PR, no split (user, 2026-12-24). P4.1b's PLAN.md row and State set to merged (#66, `main` `74a72d8`,
+  read from `main`'s git objects on the PC).
+- What was built: see the PLAN.md Status row and ARCHITECTURE.md ("Palette matching (P4.2)").
+- Validation gap closed first (user's request): public golden case `textured_robot` (`make_textured_fixture.py`: the
+  robot with a 257 x 257 texture; every triangle's uv corners sit on one texel corner, so the texel read depends on
+  the last bit of the barycentric sum). Its build differs between `fa93607` and `c2ce460` (P4.1a's barycentric
+  change), and putting `np.dot` back, or P4.1b's `uv.T @ bary`, fails `test_golden_textured_robot`. A missing local
+  golden case or model now fails outside GitHub Actions (`GITHUB_ACTIONS=true` skips); CLAUDE.md: every Python pipeline
+  change runs the local case (copied from the PC in the cloud, deleted afterwards; the model is never named).
+- Kernel check first (user's request): `make_stage_fixtures.py --check` under `OPENBLAS_CORETYPE=Nehalem` and the
+  default kernel: only the known `mesh/parent_child` and `mesh_edits/no_rotation` differ under Nehalem; the new
+  fixtures are the same under both (`test_cpp_palette_fixtures.py` writes them under Nehalem too).
+- Found and decided (user, 2026-12-24, decision card "Fix Python, accept D4"): numpy's float32 power uses SVML on
+  AVX-512 Linux (143 of the 2^24 enhanced colours changed; the PC's `powf_check_windows.py`: Windows numpy correctly
+  rounded for all 16 331 L values, FMA3 on and off), so `enhance_colors` raises in float64 and rounds to float32;
+  `np.argsort`'s default sort orders equal sizes by CPU, so `cluster_to_lego` sorts with `kind="stable"`; the CIEDE2000
+  distances use numpy's SIMD / SVML float32 maths, so they are compared within 1e-5
+  (DEVIATIONS.md D4; first 1e-4, tightened at the user's request "as strict as possible": the fixtures need 2.8e-6). Golden builds
+  robot, frog, bear and textured_robot, and the local model, unchanged by both Python changes.
+- New doc `PORTABLE_NUMERICS.md` (user's request): the Python operations whose bits depend on the CPU or OS and what
+  to write instead; CLAUDE.md points to it.
+- Fixtures: new folder `parity_data/palette_matching/` (`palette_fixtures.py`: 43 cases, 2 files, 236 KB: k-means
+  incl. clamps, epsilon 0, empty clusters, K = N and the float-block case, CIEDE2000 incl. grey and half turns, nearest
+  ids, enhance, cluster with 6 settings on 3 grids and the equal-sizes cut, regions); `enhance_colors` and
+  `cluster_to_lego` added to `RECORDED_FUNCTIONS` (robot 2.9 MB, frog and bear grow likewise), new golden pack
+  `textured_robot/` (3.4 MB, 971 lines of JSON: recorded without the packing stages, the output of `build_model` and
+  the model file, `COLOUR_ONLY_CASES` of `make_stage_fixtures.py`; user's yes 2026-12-24, it saved about 11 000 lines).
+  Written in the cloud.
+- The first Windows CI run failed `test_cpp_palette_fixtures.py`: the recorded CIEDE2000 distances differ there (D4),
+  so `fixture_compare.py` (`--check` and the fixture tests) accepts the `ciede2000_*` float32 arrays within 1e-5
+  relative, as it does for D1 and D2; every other array stays byte for byte.
+- Time box (PLAN 6, 1 day for exact k-means): met; the replica matched `cv2.kmeans` on 711 random cases (labels and
+  compactness) before the fixture was written.
+- Planted defects (each fails a test): compactness `<=` (parity), a running sum in `opencv_sum` (unit), a double sum
+  of the k-means++ candidates (only after the new case `kmeans_float_blocks_of_the_centre_draw`), equal cluster sizes
+  in another order (parity); float32 `powf` in `enhance_colours` is not caught on glibc, whose `powf` is correctly
+  rounded (an equivalent mutation there).
+- Evidence (cloud): linux-gcc Release unit 432/432 + parity 95/95 (ctest 528/528); linux-sanitize (gcc) the new tests;
+  clang-tidy 23.1.7 (219 findings in the first draft, now 0) and clang-format 23.1.5 on the new and changed C++ files
+  (clang compile database); Doxygen 1.9.8 clean; gersemi; source rules 0 findings; ruff, ruff format, mypy, vulture
+  clean; `test_cpp_palette_fixtures.py` 7/7; `python tests/run_all.py` all passed; the local golden case passed.
+- Not verified: MSVC, macOS, Android, iOS, linux-clang (CI), the recording on the PC.
+- Planned (user, 2026-12-24): a small Sonnet step to write the fixture JSON compactly (shapes and number lists on one
+  line, one brick per line): the same cases with about 8 to 10 times fewer lines in every pack.
+- Next step: P4.3 (Opus), `surface_cleanup` and the single clean-up rules, incl. `fix_gaps_and_pinholes` from P3.3.
 
 ## State
 - P0.1-P0.7 merged; Gate P0 passed. Docs PR "Gate P0 follow-ups" = #28.
@@ -898,14 +946,14 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - CI1 done (2026-12-24, PR #64, C++ CI run #115: 9 min 39 s; section "CI1 CI speed").
 - P4.1a merged (#65, `main` `c2ce460`, 2026-12-24): module `itb::colours`, nanoflann v1.10.0 submodule, deviation D3
   (accepted 2026-12-24).
-- P4.1b done in the branch `cpp/p4-1b-colour-lookup` (2026-12-24): face points, colour lookup, sampled RGB, fills;
-  colour_sampling.py `colour_at` adds with `_sum_of_products` (user's decision). Merge and the PC recording are the
-  user's.
-- Next: P4.2 (Opus). Every step also updates the module diagram when it adds a module (PLAN 2.5 item 4).
+- P4.1b merged (#66, `main` `74a72d8`, 2026-12-24): face points, colour lookup, sampled RGB, fills;
+  colour_sampling.py `colour_at` adds with `_sum_of_products` (user's decision).
+- P4.2 done in the branch `cpp/p4-2-palette-matching` (2026-12-24): OpenCV k-means replica, palette matching, region
+  growing, textured golden case, deviation D4, `PORTABLE_NUMERICS.md`; palette_matching.py changed (float64 power,
+  stable argsort; user's decision). Merge is the user's.
+- Next: P4.3 (Opus). Every step also updates the module diagram when it adds a module (PLAN 2.5 item 4).
 - For P4 (`denoise_voxel_colors`, if ever ported into the pipeline): float32 `np.hypot` of the uint8 Lab uses the
   platform's `hypotf`; check all 256^2 integer pairs on the PC first.
-- For P4.2: run `notes/cpp_port/powf_check_windows.py` on the PC before deciding how `enhance_colors`' `** 0.85` is
-  ported.
 - For P3.2: the mesh is rotated and scaled by `itb::mesh::rotate_mesh` / `scale_mesh` (P3.1b); D2 sets its tolerance.
 - For P5: `choices` must be called for every uncovered cell of a random draw, also with a single option (one `random()`
   each); the weights come from `power_three_halves`.

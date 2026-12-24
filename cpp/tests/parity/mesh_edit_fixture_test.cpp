@@ -30,6 +30,7 @@
 #include "itb/mesh/transform.hpp"
 #include "itb/mesh/triangle_mesh.hpp"
 #include "parity/fixture.hpp"
+#include "parity/golden_cases.hpp"
 #include "parity/metric.hpp"
 
 namespace {
@@ -38,6 +39,7 @@ using itb::mesh::Point;
 using itb::mesh::RotationDegrees;
 using itb::mesh::TriangleMesh;
 using itb::parity::Fixture;
+using itb::parity::GOLDEN_CASE_NAMES;
 using Json = nlohmann::json;
 
 constexpr std::string_view PARITY_DATA_DIR = ITB_PARITY_DATA_DIR;
@@ -48,7 +50,6 @@ constexpr std::string_view SYNTHETIC_GLB_FOLDER = "mesh";
 constexpr std::string_view TRIG_CASE_PREFIX = "trig_";
 constexpr std::string_view GOLDEN_ROTATE_STAGE = "rotate_mesh";
 constexpr std::string_view GOLDEN_SCALE_STAGE = "scale_mesh";
-constexpr std::array<std::string_view, 3> GOLDEN_CASES = {"robot", "frog", "bear"};
 constexpr std::size_t MINIMUM_EDIT_CASES = 11;
 constexpr double RIGHT_ANGLE_DEGREES = 90.0;
 constexpr double SINE_COSINE_TOLERANCE = 1e-15;  // one unit in the last place is at most 1.2e-16 for values below 1
@@ -175,7 +176,7 @@ std::optional<RotationDegrees> read_case_rotation(const Json& inputs) {
 }
 
 TEST(MeshEditFixture, RotateMeshOfTheGoldenModelsGivesThePythonVertices) {
-    for (const std::string_view case_name : GOLDEN_CASES) {
+    for (const std::string_view case_name : GOLDEN_CASE_NAMES) {
         const Fixture fixture = read_golden_stage(case_name, GOLDEN_ROTATE_STAGE);
         const RotationDegrees rotation = read_golden_rotation(fixture);
         check_vertices(case_name, "vertices after rotate_mesh", read_values(fixture, fixture.output().at("vertices")),
@@ -184,7 +185,7 @@ TEST(MeshEditFixture, RotateMeshOfTheGoldenModelsGivesThePythonVertices) {
 }
 
 TEST(MeshEditFixture, ScaleMeshOfTheGoldenModelsGivesThePythonVertices) {
-    for (const std::string_view case_name : GOLDEN_CASES) {
+    for (const std::string_view case_name : GOLDEN_CASE_NAMES) {
         const Fixture fixture = read_golden_stage(case_name, GOLDEN_SCALE_STAGE);
         const Json& python_input = fixture.inputs().at("mesh").at("vertices");
         const TriangleMesh rotated_by_python = with_vertices(load_golden_mesh(case_name), fixture, python_input);
@@ -196,7 +197,7 @@ TEST(MeshEditFixture, ScaleMeshOfTheGoldenModelsGivesThePythonVertices) {
 }
 
 TEST(MeshEditFixture, RotateThenScaleOfTheGoldenModelsGivesThePythonVertices) {
-    for (const std::string_view case_name : GOLDEN_CASES) {
+    for (const std::string_view case_name : GOLDEN_CASE_NAMES) {
         const RotationDegrees rotation = read_golden_rotation(read_golden_stage(case_name, GOLDEN_ROTATE_STAGE));
         const Fixture scale_stage = read_golden_stage(case_name, GOLDEN_SCALE_STAGE);
         const TriangleMesh scaled = itb::mesh::scale_mesh(itb::mesh::rotate_mesh(load_golden_mesh(case_name), rotation),

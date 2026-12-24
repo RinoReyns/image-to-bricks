@@ -13,11 +13,13 @@
 
 #include "itb/core/grid.hpp"
 #include "parity/fixture.hpp"
+#include "parity/golden_cases.hpp"
 
 namespace {
 
 using itb::GridShape;
 using itb::parity::Fixture;
+using itb::parity::GOLDEN_CASE_NAMES;
 
 constexpr std::string_view PARITY_DATA_DIR = ITB_PARITY_DATA_DIR;
 Fixture read_stage(std::string_view case_name, std::string_view stage_name) {
@@ -73,7 +75,7 @@ std::size_t read_every_array(const Fixture& fixture) {
 }
 
 TEST(ParityData, EveryArrayOfEveryGoldenCaseCanBeRead) {
-    for (const std::string_view case_name : {"robot", "frog", "bear"}) {
+    for (const std::string_view case_name : GOLDEN_CASE_NAMES) {
         std::size_t array_count = 0;
         const std::filesystem::path case_folder = std::filesystem::path(PARITY_DATA_DIR) / case_name;
         for (const std::string& stage_name : Fixture::case_names(case_folder)) {

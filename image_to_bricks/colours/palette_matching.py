@@ -113,12 +113,19 @@ def nearest_lego_color(rgb: ArrayLike, allowed: Sequence[int] | None = None) -> 
     return int(ids[np.argmin(distances[0])])
 
 
+def _float32_power(base: NDArray[np.float32], exponent: float) -> NDArray[np.float32]:
+    """base ** float32(exponent), raised in float64 and rounded once to float32. Not the float32 power: numpy takes it
+    from the platform (SVML, the Windows CRT or glibc), whose last bit differs and changes some enhanced colours."""
+    raised = base.astype(np.float64) ** np.float64(np.float32(exponent))
+    return raised.astype(np.float32)
+
+
 def enhance_colors(colors: NDArray[np.uint8], mask: NDArray[np.bool_]) -> NDArray[np.uint8]:
     """Counter faded/shaded input: multiply chroma by SAT_BOOST and lift
     dark tones with LIGHT_GAMMA (applied in Lab, only on masked voxels)."""
     out = colors.copy()
     lab = rgb_to_lab(colors[mask])
-    lab[:, 0] = 100.0 * (np.clip(lab[:, 0], 0, 100) / 100.0) ** LIGHT_GAMMA
+    lab[:, 0] = 100.0 * _float32_power(np.clip(lab[:, 0], 0, 100) / 100.0, LIGHT_GAMMA)
     lab[:, 1:] *= SAT_BOOST
     rgb = cv2.cvtColor(lab.reshape(-1, 1, 3).astype(np.float32), cv2.COLOR_LAB2RGB).reshape(-1, 3)
     out[mask] = np.clip(rgb * 255.0 + 0.5, 0, 255).astype(np.uint8)
@@ -160,7 +167,8 @@ def cluster_to_lego(
         return nearest_lego_color(median_rgb, candidates if candidates is not None else allowed_ids)
 
     clusters: list[list[Any]] = []
-    for c in np.argsort(-np.bincount(labels, minlength=k)):
+    # stable: numpy's default sort orders equal sizes differently on CPUs with and without AVX2
+    for c in np.argsort(-np.bincount(labels, minlength=k), kind="stable"):
         sel = labels == c
         if sel.any():
             med = np.median(rgb_masked[sel], axis=0)

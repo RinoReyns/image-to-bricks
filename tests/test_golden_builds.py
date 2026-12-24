@@ -2,7 +2,9 @@
 inventory and the stock report). This is the safety net for refactoring: any change in output fails here.
 
 Cases come from tests/fixtures/public/golden_cases.json (our own figures, committed) and
-tests/fixtures/local/golden_cases.json (third-party reference models, never committed; skipped when missing).
+tests/fixtures/local/golden_cases.json (the local model: a third-party reference model, never committed). A missing
+local cases file or local model FAILS, except in GitHub Actions (GITHUB_ACTIONS=true), which never has it: elsewhere a
+skip would let a pipeline change pass without its biggest check.
 
     python tests/test_golden_builds.py                   check every case
     python tests/test_golden_builds.py robot             only cases whose test name contains "robot"
@@ -11,7 +13,7 @@ tests/fixtures/local/golden_cases.json (third-party reference models, never comm
 Results depend slightly on the numeric libraries (numpy / scipy / OpenCV versions change k-means colour groups on big
 models), so every case also freezes the library versions it was built with. A case frozen with other versions of
 RESULT_DEFINING_PACKAGES FAILS with a message (never skipped, so a version bump can't pass unchecked): re-freeze with
---update-golden and review the diff. Only a local case whose model is missing is skipped. The Python version is
+--update-golden and review the diff. Only GitHub Actions skips the local cases. The Python version is
 recorded but not compared: with the same pinned libraries, CI checks the goldens on every Python version it runs.
 
 Needs the real trimesh.
@@ -38,6 +40,7 @@ EXPECTED_OUTPUTS = {  # expected-file suffix -> build output suffix
 FINGERPRINT_SUFFIX = "expected_fingerprint.txt"
 ENVIRONMENT_SUFFIX = "expected_environment.json"
 RESULT_DEFINING_PACKAGES = ("numpy", "scipy", "opencv-python", "trimesh", "pillow")
+GITHUB_ACTIONS_VARIABLE = "GITHUB_ACTIONS"  # set to "true" on every GitHub Actions runner
 
 
 def describe_environment() -> dict[str, str]:
@@ -150,12 +153,26 @@ def fail_if_frozen_elsewhere(case: dict, fixtures_dir: str) -> None:
         )
 
 
+def is_github_actions() -> bool:
+    """True on a GitHub Actions runner, the only place without the local model."""
+    return os.environ.get(GITHUB_ACTIONS_VARIABLE) == "true"
+
+
+def report_missing_local_file(missing_path: str) -> None:
+    """A local golden file is missing: SkipTest in GitHub Actions, AssertionError everywhere else."""
+    message = f"local golden file missing: {missing_path} (copy the local model's files into tests/fixtures/local)"
+    if is_github_actions():
+        raise support.SkipTest(message)
+    raise AssertionError(message)
+
+
 def make_case_test(case: dict, fixtures_dir: str, is_local: bool) -> Callable[[], None]:
-    """Test function for one case; local cases skip when their model is not on this computer."""
+    """Test function for one case; a local case whose model is missing fails (skips in GitHub Actions)."""
 
     def test_case() -> None:
-        if is_local and not os.path.exists(os.path.join(fixtures_dir, case["model"])):
-            raise support.SkipTest(f"local model {case['model']} not in {fixtures_dir}")
+        model_path = os.path.join(fixtures_dir, case["model"])
+        if is_local and not os.path.exists(model_path):
+            report_missing_local_file(model_path)
         updating = UPDATE_GOLDEN_FLAG in sys.argv
         if not updating:
             fail_if_frozen_elsewhere(case, fixtures_dir)
@@ -180,6 +197,36 @@ def collect_case_tests() -> dict[str, Callable[[], None]]:
 
 def test_public_cases_exist():
     assert load_cases(support.PUBLIC_FIXTURES_DIR), "tests/fixtures/public/golden_cases.json has no cases"
+
+
+def test_local_cases_exist():
+    if not load_cases(support.LOCAL_FIXTURES_DIR):
+        report_missing_local_file(os.path.join(support.LOCAL_FIXTURES_DIR, CASES_FILE_NAME))
+
+
+def raised_by_missing_local_file(github_actions_value: str | None) -> type[BaseException]:
+    """The exception report_missing_local_file raises with GITHUB_ACTIONS set to this value (None = unset)."""
+    saved = os.environ.pop(GITHUB_ACTIONS_VARIABLE, None)
+    if github_actions_value is not None:
+        os.environ[GITHUB_ACTIONS_VARIABLE] = github_actions_value
+    try:
+        report_missing_local_file("missing.glb")
+    except (AssertionError, support.SkipTest) as raised:
+        return type(raised)
+    finally:
+        os.environ.pop(GITHUB_ACTIONS_VARIABLE, None)
+        if saved is not None:
+            os.environ[GITHUB_ACTIONS_VARIABLE] = saved
+    raise AssertionError("report_missing_local_file returned")
+
+
+def test_missing_local_file_fails_outside_github_actions():
+    assert raised_by_missing_local_file(None) is AssertionError
+    assert raised_by_missing_local_file("false") is AssertionError
+
+
+def test_missing_local_file_skips_in_github_actions():
+    assert raised_by_missing_local_file("true") is support.SkipTest
 
 
 globals().update(collect_case_tests())

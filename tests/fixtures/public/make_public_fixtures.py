@@ -22,22 +22,24 @@ BOUNDING_PADDING = 0.1  # empty margin around the figure in the sample grid
 FIGURE_BOUNDS = ((-0.95, -0.05, -0.75), (0.95, 2.3, 0.75))  # (min xyz, max xyz) that holds every figure
 
 
-def sample_grid_points() -> tuple:
-    """(points [n, 3], grid shape) of a regular grid over FIGURE_BOUNDS plus BOUNDING_PADDING."""
+def sample_grid_points(spacing: float = SAMPLE_SPACING) -> tuple:
+    """(points [n, 3], grid shape, lower corner) of a regular grid with this spacing over FIGURE_BOUNDS plus
+    BOUNDING_PADDING."""
     lower = np.asarray(FIGURE_BOUNDS[0]) - BOUNDING_PADDING
     upper = np.asarray(FIGURE_BOUNDS[1]) + BOUNDING_PADDING
-    axes = [np.arange(low, high + SAMPLE_SPACING, SAMPLE_SPACING) for low, high in zip(lower, upper)]
+    axes = [np.arange(low, high + spacing, spacing) for low, high in zip(lower, upper)]
     mesh_x, mesh_y, mesh_z = np.meshgrid(*axes, indexing="ij")
     points = np.stack([mesh_x.ravel(), mesh_y.ravel(), mesh_z.ravel()], axis=1)
     return points, mesh_x.shape, lower
 
 
-def mesh_figure(name: str) -> trimesh.Trimesh:
-    """Marching-cubes surface of the figure with the colour of the nearest primitive on every vertex."""
+def mesh_figure(name: str, spacing: float = SAMPLE_SPACING) -> trimesh.Trimesh:
+    """Marching-cubes surface of the figure (samples `spacing` apart) with the colour of the nearest primitive on
+    every vertex."""
     primitives = FIGURE_BUILDERS[name]()
-    points, grid_shape, lower = sample_grid_points()
+    points, grid_shape, lower = sample_grid_points(spacing)
     distance, _ = figure_distance_and_colour(primitives, points)
-    vertices, faces, _, _ = marching_cubes(distance.reshape(grid_shape), level=0.0, spacing=(SAMPLE_SPACING,) * 3)
+    vertices, faces, _, _ = marching_cubes(distance.reshape(grid_shape), level=0.0, spacing=(spacing,) * 3)
     vertices += lower
     _, vertex_colours = figure_distance_and_colour(primitives, vertices)
     opaque_colours = np.hstack([vertex_colours, np.full((len(vertex_colours), 1), 255, np.uint8)])
