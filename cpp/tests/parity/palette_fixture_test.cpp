@@ -50,7 +50,7 @@ constexpr std::string_view MODULE = "image_to_bricks.colours.palette_matching.";
 constexpr std::size_t MINIMUM_CASES = 40;
 
 /// Deviation D4: the largest relative difference of a CIEDE2000 distance from numpy's.
-constexpr double CIEDE2000_RELATIVE_TOLERANCE = 1e-4;
+constexpr double CIEDE2000_RELATIVE_TOLERANCE = 1e-5;
 
 using CaseCheck = void (*)(std::string_view case_name, const Fixture& fixture);
 

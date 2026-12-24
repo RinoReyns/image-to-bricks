@@ -44,7 +44,6 @@ constexpr auto GOLDEN_CASES = std::to_array<GoldenCase>({
     {.name = "robot", .brick_count = 315, .layers = 48, .rows = 12, .base_layers = 2},
     {.name = "frog", .brick_count = 572, .layers = 48, .rows = 15, .base_layers = 3},
     {.name = "bear", .brick_count = 557, .layers = 56, .rows = 15, .base_layers = 2},
-    {.name = "textured_robot", .brick_count = 337, .layers = 48, .rows = 12, .base_layers = 2},
 });
 
 constexpr std::size_t GOLDEN_COLUMNS = 17;

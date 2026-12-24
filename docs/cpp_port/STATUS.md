@@ -879,7 +879,8 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   AVX-512 Linux (143 of the 2^24 enhanced colours changed; the PC's `powf_check_windows.py`: Windows numpy correctly
   rounded for all 16 331 L values, FMA3 on and off), so `enhance_colors` raises in float64 and rounds to float32;
   `np.argsort`'s default sort orders equal sizes by CPU, so `cluster_to_lego` sorts with `kind="stable"`; the CIEDE2000
-  distances use numpy's SIMD / SVML float32 maths, so they are compared within 1e-4 (DEVIATIONS.md D4). Golden builds
+  distances use numpy's SIMD / SVML float32 maths, so they are compared within 1e-5
+  (DEVIATIONS.md D4; first 1e-4, tightened at the user's request "as strict as possible": the fixtures need 2.8e-6). Golden builds
   robot, frog, bear and textured_robot, and the local model, unchanged by both Python changes.
 - New doc `PORTABLE_NUMERICS.md` (user's request): the Python operations whose bits depend on the CPU or OS and what
   to write instead; CLAUDE.md points to it.
@@ -887,7 +888,12 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   incl. clamps, epsilon 0, empty clusters, K = N and the float-block case, CIEDE2000 incl. grey and half turns, nearest
   ids, enhance, cluster with 6 settings on 3 grids and the equal-sizes cut, regions); `enhance_colors` and
   `cluster_to_lego` added to `RECORDED_FUNCTIONS` (robot 2.9 MB, frog and bear grow likewise), new golden pack
-  `textured_robot/` (3.5 MB). Written in the cloud.
+  `textured_robot/` (3.4 MB, 971 lines of JSON: recorded without the packing stages, the output of `build_model` and
+  the model file, `COLOUR_ONLY_CASES` of `make_stage_fixtures.py`; user's yes 2026-12-24, it saved about 11 000 lines).
+  Written in the cloud.
+- The first Windows CI run failed `test_cpp_palette_fixtures.py`: the recorded CIEDE2000 distances differ there (D4),
+  so `fixture_compare.py` (`--check` and the fixture tests) accepts the `ciede2000_*` float32 arrays within 1e-5
+  relative, as it does for D1 and D2; every other array stays byte for byte.
 - Time box (PLAN 6, 1 day for exact k-means): met; the replica matched `cv2.kmeans` on 711 random cases (labels and
   compactness) before the fixture was written.
 - Planted defects (each fails a test): compactness `<=` (parity), a running sum in `opencv_sum` (unit), a double sum
@@ -899,6 +905,8 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   (clang compile database); Doxygen 1.9.8 clean; gersemi; source rules 0 findings; ruff, ruff format, mypy, vulture
   clean; `test_cpp_palette_fixtures.py` 7/7; `python tests/run_all.py` all passed; the local golden case passed.
 - Not verified: MSVC, macOS, Android, iOS, linux-clang (CI), the recording on the PC.
+- Planned (user, 2026-12-24): a small Sonnet step to write the fixture JSON compactly (shapes and number lists on one
+  line, one brick per line): the same cases with about 8 to 10 times fewer lines in every pack.
 - Next step: P4.3 (Opus), `surface_cleanup` and the single clean-up rules, incl. `fix_gaps_and_pinholes` from P3.3.
 
 ## State

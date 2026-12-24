@@ -1,6 +1,7 @@
 """Compare two folder trees of parity fixtures (--check of make_stage_fixtures.py). A pack (fixture_pack.py: cases.json
 and the arrays.<n>.bin next to it) is compared case by case and array by array: the same cases, the same records, the
-same arrays byte for byte, except the float64 arrays listed in FLOAT64_TOLERANCE_BY_NAME_PREFIX. Every other file (the
+same arrays byte for byte, except the float64 arrays listed in FLOAT64_TOLERANCE_BY_NAME_PREFIX and the float32 ones
+in FLOAT32_RELATIVE_TOLERANCE_BY_NAME_PREFIX. Every other file (the
 GLB files, the model files, option_defaults.json) is compared byte for byte."""
 
 from pathlib import Path
@@ -16,6 +17,12 @@ FLOAT64_DTYPE = "<f8"  # stage_encoding writes arrays little-endian
 # Prefix of the array name (the names are those of the arrays in cases.json) -> largest accepted absolute difference of
 # one float64 value.
 FLOAT64_TOLERANCE_BY_NAME_PREFIX = {"gaussian_filter.output.": 1e-12, "trig_": 1e-9, "rotation_matrices.": 1e-9}
+FLOAT32_DTYPE = "<f4"
+# Float32 arrays compared within a relative tolerance: the CIEDE2000 distances of palette_fixtures.py come from numpy's
+# float32 sin, cos, exp, arctan2 and power, whose SIMD / SVML loops give other last bits on other CPUs and OSes
+# (DEVIATIONS.md D4, the user's decision 2026-12-24).
+# Prefix -> largest accepted |committed - fresh| / max(1, |committed|).
+FLOAT32_RELATIVE_TOLERANCE_BY_NAME_PREFIX = {"ciede2000_": 1e-5}
 
 
 def list_fixture_files(root: Path) -> set[str]:
@@ -37,10 +44,31 @@ def _float64_tolerance(array_name: str) -> float | None:
     return None
 
 
+def _float32_relative_tolerance(array_name: str) -> float | None:
+    """The relative tolerance of a float32 array, None for an array compared otherwise."""
+    for prefix, tolerance in FLOAT32_RELATIVE_TOLERANCE_BY_NAME_PREFIX.items():
+        if array_name.startswith(prefix):
+            return tolerance
+    return None
+
+
+def _is_close_float32(committed: bytes, fresh: bytes, tolerance: float) -> bool:
+    """Two float32 arrays of the same length whose values differ by at most tolerance * max(1, |committed|)."""
+    if len(committed) != len(fresh):
+        return False
+    expected = np.frombuffer(committed, FLOAT32_DTYPE).astype(np.float64)
+    actual = np.frombuffer(fresh, FLOAT32_DTYPE).astype(np.float64)
+    return bool(np.all(np.abs(actual - expected) <= tolerance * np.maximum(1.0, np.abs(expected))))
+
+
 def _is_same_array(committed: bytes, fresh: bytes, array_name: str) -> bool:
-    """Same bytes, or two float64 arrays of the same length within the tolerance of the name."""
+    """Same bytes, or two float64 arrays of the same length within the tolerance of the name, or two float32 arrays
+    within the relative tolerance of the name."""
     if committed == fresh:
         return True
+    relative_tolerance = _float32_relative_tolerance(array_name)
+    if relative_tolerance is not None:
+        return _is_close_float32(committed, fresh, relative_tolerance)
     tolerance = _float64_tolerance(array_name)
     if tolerance is None or len(committed) != len(fresh):
         return False

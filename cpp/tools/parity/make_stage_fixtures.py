@@ -92,6 +92,21 @@ RECORDED_FUNCTIONS: tuple[Target, ...] = (
     ("image_to_bricks.pipeline", "fill_base_from_spare_pieces"),
 )
 
+# Golden cases that test the colour path only: the packing stages and the model file are not recorded for them, and
+# build_model is recorded without its output (its inputs give the chained voxel test the options). robot, frog and
+# bear cover packing; the brick lists would add about 11 000 lines per case.
+COLOUR_ONLY_CASES = frozenset({"textured_robot"})
+PACKING_FUNCTION_NAMES = frozenset({"optimize_brick_placement", "apply_accents", "fill_base_from_spare_pieces"})
+OUTPUTS_LEFT_OUT = frozenset({"build_model"})
+
+
+def recorded_functions(case_name: str) -> tuple[Target, ...]:
+    """The functions recorded for one golden case: all of RECORDED_FUNCTIONS, without the packing stages for a
+    colour-only case."""
+    if case_name not in COLOUR_ONLY_CASES:
+        return RECORDED_FUNCTIONS
+    return tuple(target for target in RECORDED_FUNCTIONS if target[1] not in PACKING_FUNCTION_NAMES)
+
 
 def record_case(case: dict[str, object], case_dir: Path, work_dir: Path) -> None:
     """Build one golden case through the command line of the package and record its stages into case_dir (which must
@@ -103,7 +118,8 @@ def record_case(case: dict[str, object], case_dir: Path, work_dir: Path) -> None
     arguments = test_golden_builds.resolve_arguments(case, str(FIXTURES_DIR), str(outdir))
     placeholders = {str(outdir): "{outdir}", str(FIXTURES_DIR): "{fixtures}"}
     pack = FixturePackWriter(case_dir)
-    recorder = StageRecorder(FixtureEncoder(pack, placeholders))
+    left_out = OUTPUTS_LEFT_OUT if case["name"] in COLOUR_ONLY_CASES else frozenset()
+    recorder = StageRecorder(FixtureEncoder(pack, placeholders), left_out)
 
     def build_without_outputs(
         build_input: pipeline.BuildInput,
@@ -115,7 +131,10 @@ def record_case(case: dict[str, object], case_dir: Path, work_dir: Path) -> None
         model = pipeline.build_model(build_input, build_outdir, options=options, stock=stock)
         save_model(model, str(work_dir / "model.pkl"))
 
-    with support.module_settings(cli, run_pipeline=build_without_outputs), recorder.patched(RECORDED_FUNCTIONS):
+    with (
+        support.module_settings(cli, run_pipeline=build_without_outputs),
+        recorder.patched(recorded_functions(str(case["name"]))),
+    ):
         cli.main([*arguments, "--no-log"])
     pack.finish()
 
@@ -143,7 +162,8 @@ def record_all_cases(destination: Path) -> None:
         with tempfile.TemporaryDirectory(prefix="bricks_parity_") as work_dir:
             with open(os.devnull, "w", encoding="utf-8") as devnull, contextlib.redirect_stdout(devnull):
                 record_case(case, destination / str(case["name"]), Path(work_dir))
-            write_final_model_file(destination / str(case["name"]))
+            if case["name"] not in COLOUR_ONLY_CASES:
+                write_final_model_file(destination / str(case["name"]))
             verify_recorded_build(case, Path(work_dir))
     write_option_defaults_file(destination)
     write_mesh_fixtures(destination)

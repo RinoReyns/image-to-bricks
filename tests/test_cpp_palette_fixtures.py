@@ -3,6 +3,7 @@ and map_regions_to_lego (parity_data/palette_matching), checked against the comm
 are meant to show. Needs OpenCV."""
 
 import os
+import shutil
 import subprocess
 import sys
 from functools import cache
@@ -14,7 +15,7 @@ import support
 sys.path.insert(0, os.path.join(support.PROJECT_DIR, "cpp", "tools"))
 
 from parity.fixture_compare import describe_stale_fixtures
-from parity.fixture_pack import MAX_FIXTURE_FILE_BYTES, PACK_FILE_NAME, read_pack
+from parity.fixture_pack import MAX_FIXTURE_FILE_BYTES, PACK_FILE_NAME, FixturePack, read_pack
 from parity.palette_fixtures import (
     EQUAL_GROUP_SIZES,
     KMEANS_FRACTION_BITS,
@@ -94,6 +95,30 @@ def test_the_equal_sizes_case_needs_a_stable_sort() -> None:
     stable = np.argsort(-sizes, kind="stable")[:COLOUR_LIMIT_OF_THE_EQUAL_CASE]
     reversed_ties = np.lexsort((-np.arange(sizes.size), -sizes))[:COLOUR_LIMIT_OF_THE_EQUAL_CASE]
     assert set(stable) != set(reversed_ties)
+
+
+def _copy_with_scaled_array(array_name: str, factor: float) -> Path:
+    """A copy of the fresh fixtures with one float32 array multiplied by factor."""
+    copy = Path(support.make_temp_dir("palette_scaled")) / PALETTE_FOLDER_NAME
+    shutil.copytree(_fresh_folder(), copy)
+    pack: FixturePack = read_pack(copy)
+    place = pack.location_by_array[array_name]
+    with (copy / place.file).open("r+b") as stream:
+        stream.seek(place.offset)
+        values = np.frombuffer(stream.read(place.size), "<f4") * np.float32(factor)
+        stream.seek(place.offset)
+        stream.write(values.astype("<f4").tobytes())
+    return copy
+
+
+def test_other_platforms_may_change_the_distances_within_d4_only() -> None:
+    """D4: numpy's float32 maths differs by CPU and OS; --check accepts CIEDE2000 distances within 1e-5 (relative)."""
+    near = _copy_with_scaled_array("ciede2000_seeded_pairs.out", 1 + 1e-6)
+    assert describe_stale_fixtures(_fresh_folder(), near) == []
+    far = _copy_with_scaled_array("ciede2000_seeded_pairs.out", 1 + 1e-4)
+    assert describe_stale_fixtures(_fresh_folder(), far) != []
+    other_array = _copy_with_scaled_array("kmeans_package_call.in.points", 1 + 1e-6)
+    assert describe_stale_fixtures(_fresh_folder(), other_array) != [], "every other float32 array stays exact"
 
 
 if __name__ == "__main__":
