@@ -18,6 +18,7 @@ itb_add_test(
         integer_division_test.cpp
         label_test.cpp
         legacy_random_state_test.cpp
+        mesh_colours_test.cpp
         mesh_edits_test.cpp
         model_json_test.cpp
         opencv_lab_bytes_test.cpp
@@ -38,6 +39,7 @@ itb_add_test(
         stock_test.cpp
         structure_test.cpp
         subdivide_test.cpp
+        surface_sampling_test.cpp
         texture_test.cpp
         thin_parts_test.cpp
         transform_test.cpp

@@ -84,8 +84,8 @@ class ColourDebug:
 
 
 def _sum_of_products(left: NDArray[np.float64], right: NDArray[np.float64]) -> float:
-    """Dot product of two 3-vectors, added left to right without fused multiply-add. Not np.dot: OpenBLAS picks its
-    kernel by CPU, so np.dot's last bit differs between machines."""
+    """Dot product of two 3-vectors, added left to right without fused multiply-add. Not np.dot or @: OpenBLAS picks
+    its kernel by CPU, so their last bit differs between machines."""
     return float(left[0] * right[0] + left[1] * right[1] + left[2] * right[2])
 
 
@@ -122,7 +122,8 @@ class _MeshColours:
     def colour_at(self, triangle: NDArray[Any], bary: NDArray[np.float64]) -> NDArray[np.float32]:
         """RGB at the barycentric point of the triangle (vertex indices): texture pixel or blended vertex colour."""
         if self.texture is not None and self.uv is not None:
-            u, v = np.mod(self.uv[triangle].T @ bary, 1.0)
+            corner_uv = self.uv[triangle]
+            u, v = np.mod([_sum_of_products(corner_uv[:, 0], bary), _sum_of_products(corner_uv[:, 1], bary)], 1.0)
             texture_height, texture_width = self.texture.shape[:2]
             texel: NDArray[np.float32] = self.texture[
                 int((1.0 - v) * (texture_height - 1)), int(u * (texture_width - 1))

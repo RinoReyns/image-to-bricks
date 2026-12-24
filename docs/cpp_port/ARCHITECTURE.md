@@ -16,7 +16,7 @@ flowchart TB
         core["core<br/>options, consts, grid<br/>model + model file<br/>stock CSV loading"]
         mesh["mesh<br/>GLB loading (cgltf, json, stb PNG)<br/>node transforms, colours, texture<br/>centroid, rotate, scale<br/>subdivide, voxelise, fill<br/>downsample, reconnect<br/>hollow, surface<br/>shape edits"]
         numeric["numeric<br/>floor division, pairwise sum<br/>unique, bincount, convolve<br/>label, dilate, erode, fill<br/>EDT indices, gaussian filter<br/>random: numpy RandomState,<br/>CPython Random, area ** 1.5<br/>colour: OpenCV Lab both ways,<br/>float and uint8"]
-        colours["colours<br/>closest point on triangles<br/>barycentric weights<br/>nearest triangles (nanoflann)"]
+        colours["colours<br/>closest point on triangles<br/>barycentric weights<br/>nearest triangles (nanoflann)<br/>mesh colours, face points<br/>sampled RGB, fills"]
     end
     lib --> cli["itb command<br/>loads a GLB"]
     lib --> unit["Unit tests<br/>synthetic data"]
@@ -39,7 +39,7 @@ flowchart TB
 | `itb::core` | `cpp/src/core`, `cpp/include/itb/core` | `consts.py`, `model.py` (part), `options.py`, `stock.py` (part) | units and the colour palette, `Grid3D<T>` (indexed [z, y, x]), `itb::Error`, `PlacedBrick` / `Accent` / `LegoModel` and their JSON text, the build options (`options.hpp`, header only), `clip_cell_range` (`cell_range.hpp`: Python slice bounds of a box range), the CSV reader and the stock loader (`csv_reader`, `stock`, `ordered_counter.hpp`) |
 | `itb::mesh` | `cpp/src/mesh`, `cpp/include/itb/mesh` | `mesh/loading.py` (`load_mesh`), trimesh's glTF loader and `apply_transform`; trimesh's `voxelized(pitch).fill()` (called by `mesh/voxelize.py`); `mesh/voxelize.py`; `mesh/shape_edits.py` (part), `mesh/drop_cells.py`, `mesh/ground_overhangs.py` | `load_mesh` (`glb_loading.hpp`): the scene node's transform in float64, vertex colours, texture coordinates, base colour factor and PNG texture (`triangle_mesh.hpp`: `TriangleMesh`, `Material`, `TextureImage`); `compute_bounds`; `Matrix4`, `multiply`, `multiply_chain`, `apply_transform` (`transform.hpp`); `compute_centroid` (`centroid.hpp`), `rotation_matrix_about_point` (`rotation_matrix.hpp`), `rotate_mesh`, `scale_mesh` (`mesh_edits.hpp`); `NodeTransform`, `local_matrix`, `scene_matrix` (`node_transform.hpp`); `decode_png_texture` (`texture.hpp`); `subdivide_to_size` (`subdivide.hpp`: `TriangleSurface`, `SubdivisionLimits`); `voxelize_subdivide`, `fill_voxel_holes` (`voxel_matrix.hpp`: `VoxelMatrix`, axis order [x, y, z]); `reconnect_pieces` (`reconnect.hpp`); `downsample_voxels` (`downsample.hpp`); `voxelize_mesh`, `hollow_to_shell`, `surface_mask` (`voxelize.hpp`: `VoxelizedMesh`); `thicken_thin`, `widen_joints`, `thicken_sheets` (`thin_parts.hpp`), `add_prop` (`prop.hpp`), `drop_cells_in_boxes` (`drop_cells.hpp`), `ground_overhangs` (`ground_overhangs.hpp`); private: `filled_cells.hpp` (reading cells and the cells of a box, shared by the shape edits), `gltf_json.hpp` (the numbers of the GLB's JSON in double), `cell_index.hpp` (cell indices and the matrix spanning them, shared by voxelising and downsampling) |
 | `itb::numeric` | `cpp/src/numeric`, `cpp/include/itb/numeric` | numpy / scipy as the package calls them | identical results: `floor_div` / `floor_mod`, `pairwise_sum`, `count_values` / `bincount`, `convolve`, `label`, `binary_dilation` / `binary_erosion` / `binary_fill_holes`, `distance_transform_edt_indices`, `gaussian_filter` (within 1e-12, DEVIATIONS.md D1; see "Numeric replicas"); in `random/`: `LegacyRandomState` (numpy `RandomState`), `PythonRandom` (CPython `random.Random`), `random_double_53bit`; `power_three_halves` (Python's `area ** 1.5`); in `colour/`: `OpenCvLabConverter` (OpenCV's `cvtColor` RGB->Lab and Lab->RGB of float pixels), `OpenCvByteLabConverter` (RGB->Lab of uint8 pixels), `opencv_cube_root` / `opencv_power` (OpenCV's own soft maths), `build_cubic_spline` / `interpolate_cubic_spline` (OpenCV's gamma spline), `opencv_srgb_to_linear` / `opencv_linear_to_srgb` and the table builders (OpenCV's Lab tables), the D65 constants (`opencv_colour_constants.hpp`) |
-| `itb::colours` | `cpp/src/colours`, `cpp/include/itb/colours` | `colours/colour_sampling.py` (part, P4.1a); trimesh's `triangles.closest_point`; scipy's `cKDTree` as `_surface_sampler` uses it | `closest_point_on_triangle`, `barycentric_weights`, `NearestTriangleFinder` (nanoflann; equal distances in proxy order, D3) |
+| `itb::colours` | `cpp/src/colours`, `cpp/include/itb/colours` | `colours/colour_sampling.py` (part: P4.1a, P4.1b); trimesh's `triangles.closest_point`; scipy's `cKDTree` as `_surface_sampler` uses it | `closest_point_on_triangle`, `barycentric_weights`, `NearestTriangleFinder` (nanoflann; equal distances in proxy order, D3); `MeshColours`, `SampledRgb` (`mesh_colours.hpp`); `face_sample_points`, `sample_surface_rgb`, `VoxelFrame` (`surface_sampling.hpp`); `fill_from_nearest` (template), `fill_missing_data` (`fill_from_nearest.hpp`) |
 | `itb::cli` | `cpp/apps/itb`, `cpp/include/itb/cli` | `cli.py` (part) | the code of the program `itb` |
 
 `core` is a folder, not a namespace: its content mirrors modules at the top of the Python package, so it lives in
@@ -219,8 +219,36 @@ asks a scipy `cKDTree` of triangle centres for 16 candidates, gets the closest p
   products rounded, then added from the left (no `np.dot`, whose last bit depends on the CPU's OpenBLAS kernel; user,
   2026-12-24); determinant below 1e-8 gives (1, 0, 0).
 
-The parity cases are in `parity_data/colour_sampling/` (`colour_sampling_fixtures.py`); P4.1b adds the face sample
-points, the colour lookup and the golden sampled RGB.
+The parity cases are in `parity_data/colour_sampling/` (`colour_sampling_fixtures.py`).
+
+## Colour sampling (P4.1b)
+
+`sample_surface_rgb` is `_sample_surface_rgb` without its printed lines (P8.1): the colour of every surface cell from
+the mesh point closest to one of its exposed faces.
+
+- **Face points (`face_sample_points`):** surface cells in C order, faces top, bottom, -x, +x, -y, +y; a face is exposed
+  on the grid's border or next to an empty cell. Per axis `half = pitch / 2`, `centre = origin + index * (2 * half)`,
+  `lower / upper = centre -/+ half`, `middle = (lower + upper) / 2` (not `centre`: they differ on decimal frames).
+- **Best distance:** per face point the closest point of the 16 candidates (`NearestTriangleFinder`), distance
+  `sqrt((dx^2 + dy^2) + dz^2)` (numpy's `norm(axis=1)` adds from the left), the first of equal distances. A cell keeps
+  its best distance as a float32 and compares the next one in float64 with `<` (Python: `distance >= best: continue`),
+  so an equal distance keeps the first face's colour and a distance within float32 rounding of the best does too.
+  The batches of 2000 points do not change the result (points are handled in order). A mesh of one triangle with any
+  face point is an error, as in Python (cKDTree returns no candidate axis for k = 1).
+- **Colour (`MeshColours`, `_prepare_visual_data`):** a mesh with a material uses its base colour texture (none:
+  error), otherwise its vertex colours (none: error). Texture: u and v are the corner coordinates weighted and added
+  from the left (colour_sampling.py `_sum_of_products`: `uv.T @ bary` was a BLAS product whose bits depend on the CPU,
+  changed by the user's decision 2026-12-24), wrapped as `np.mod(x, 1.0)` (a tiny negative value gives 1.0), pixel
+  `[int((1 - v)(H - 1)), int(u (W - 1))]`, times the float32 factor `baseColorFactor / 255` (a factor whose RGB is
+  all 0 or 1 is taken as 0..1 and multiplied by 255 first, as Python does). Vertex colours: `(w0 c0 + w1 c1) + w2 c2`
+  in float64. Both truncated to uint8 as numpy's cast.
+- **Fills:** `fill_from_nearest` copies, into each target cell outside the source, the value of the cell
+  `distance_transform_edt_indices` (P2.3c) names; without a source the values stay. `fill_missing_data`
+  (--missing-rgb) treats surface cells within RGB distance 28 of the grey as missing; Python's float32 norm is the
+  square root of a whole number below 2^24, so the C++ code compares the whole squared distance with 784.
+
+Parity cases: `parity_data/surface_colours/` (`surface_colour_fixtures.py`) and the stage `_sample_surface_rgb` of the
+golden builds (recorded by `make_stage_fixtures.py`; the scipy k-d tree of the sampler is stored as its point count).
 
 ## Test data
 

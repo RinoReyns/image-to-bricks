@@ -11,8 +11,9 @@ the loader and what trimesh loads from them (mesh_fixtures.py), the folder `mesh
 of small synthetic grids and meshes (voxel_grid_fixtures.py), the folder `shape_edits` with the edits of small
 synthetic grids (shape_edit_fixtures.py), the folder `numeric` with the seeded arrays of the numpy / scipy replicas
 (numeric_fixtures.py), the folder `random` with the draws of the random replicas (random_fixtures.py), the folder
-`colour` with the tables of the OpenCV colour conversions (colour_fixtures.py) and the folder `colour_sampling` with the
-closest points, barycentric weights and candidate triangles of the colour sampling (colour_sampling_fixtures.py).
+`colour` with the tables of the OpenCV colour conversions (colour_fixtures.py), the folder `colour_sampling` with the
+closest points, barycentric weights and candidate triangles of the colour sampling (colour_sampling_fixtures.py) and the
+folder `surface_colours` with its face points, sampled colours and fills (surface_colour_fixtures.py).
 
 Run from anywhere, with the pinned packages of requirements.txt:
 
@@ -50,6 +51,7 @@ from parity.shape_edit_fixtures import write_shape_edit_fixtures
 from parity.stage_encoding import FixtureEncoder
 from parity.stage_model import write_final_model_file
 from parity.stage_recording import StageRecorder, Target
+from parity.surface_colour_fixtures import write_surface_colour_fixtures
 from parity.voxel_fixtures import write_voxel_fixtures
 from parity.voxel_grid_fixtures import write_voxel_grid_fixtures
 
@@ -74,6 +76,7 @@ RECORDED_FUNCTIONS: tuple[Target, ...] = (
     ("image_to_bricks.pipeline", "thicken_sheets"),
     ("image_to_bricks.pipeline", "add_prop"),
     ("image_to_bricks.pipeline", "assign_voxel_colors"),
+    ("image_to_bricks.colours.colour_sampling", "_sample_surface_rgb"),
     ("image_to_bricks.pipeline", "carve_cape_gap"),
     ("image_to_bricks.pipeline", "fix_gaps_and_pinholes"),
     ("image_to_bricks.pipeline", "surface_mask"),
@@ -127,8 +130,8 @@ def record_all_cases(destination: Path) -> None:
     fixtures into destination/numeric/, the GLB cases into destination/mesh/, the mesh edits into
     destination/mesh_edits/ and destination/mesh_rotation/, the voxel cases into destination/voxels/ and
     destination/voxel_grids/, the shape edits into destination/shape_edits/, the random ones into destination/random/,
-    the colour ones into destination/colour/ and the colour sampling ones into destination/colour_sampling/; fails when
-    the installed libraries are not the ones the goldens were frozen with."""
+    the colour ones into destination/colour/, the colour sampling ones into destination/colour_sampling/ and
+    destination/surface_colours/; fails when the installed libraries are not the ones the goldens were frozen with."""
     for case in test_golden_builds.load_cases(str(FIXTURES_DIR)):
         test_golden_builds.fail_if_frozen_elsewhere(case, str(FIXTURES_DIR))
         print(f"recording {case['name']} ...", flush=True)
@@ -148,6 +151,7 @@ def record_all_cases(destination: Path) -> None:
     write_random_fixtures(destination)
     write_colour_fixtures(destination)
     write_colour_sampling_fixtures(destination)
+    write_surface_colour_fixtures(destination)
 
 
 def check_committed_fixtures(committed_root: Path, fresh_root: Path) -> int:

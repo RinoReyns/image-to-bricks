@@ -53,6 +53,8 @@ void read_by_dtype(const Fixture& fixture, const nlohmann::json& entry) {
         static_cast<void>(fixture.read_array<std::int64_t>(entry));
     } else if (dtype == "float64") {
         static_cast<void>(fixture.read_array<double>(entry));
+    } else if (dtype == "float32") {
+        static_cast<void>(fixture.read_array<float>(entry));
     } else {
         static_cast<void>(fixture.read_array<std::uint8_t>(entry));
     }
