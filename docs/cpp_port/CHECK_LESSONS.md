@@ -337,3 +337,23 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
   helpers in a second module (`colour_cleanup_scenes.py`).
 - **g++ 13 with ASan also trips `-Warray-bounds` in `mesh_colours_test.cpp`** (a `std::array` copy): the local flags
   of STATUS State cover it.
+
+## Hand edits (P4.3c)
+
+- **Doxygen in CI does not read anonymous namespaces** (`EXTRACT_ANON_NSPACES` is off), so missing `@param` /
+  `@return` of `.cpp` helpers pass it. To check them, run Doxygen once with `INPUT` = the new files and
+  `EXTRACT_ANON_NSPACES = YES` (the tests too).
+- **`bugprone-easily-swappable-parameters` skips parameters used together** (`lego.shape() != grid.shape()`): a
+  function that only passes two grids on gets the finding; its own shape check both fixes it and gives a clearer error.
+- **The function body is nesting level 1**: `for` + `for` + `if` already reaches level 4. Build the list of cells or
+  lines first (`oval_cells`, `lines_of_layers`), then loop once.
+- **A limit that integers can never reach cannot be planted.** The rim test `radius > 1` and the cap `min(band, n - 1)`
+  of `band_index`: the doubled offset and the doubled size always differ in parity, so no cell lies exactly on the
+  rim (checked for every box up to 200 x 200). Prove it before calling the plant missed.
+- **A table fixture needs only its outputs.** The band table stored the rows (box, cell) next to each band: 1.3 MB.
+  Storing the loop bounds and the bands as uint8 (band + 1, 0 outside) and letting the C++ test walk the same loops
+  gave 227 KB, with the cells one around each box included.
+- **numpy's `nextafter` around a library call is a cheap libm stand-in**: patching `np.hypot` to return one ulp below
+  showed the float code changing band on an edge cell, which the integer code does not.
+- **Rebuild after a planting run.** The script restores each source file but leaves the last plant's binaries: a test
+  run right after it fails for no reason. Build again before the final runs.

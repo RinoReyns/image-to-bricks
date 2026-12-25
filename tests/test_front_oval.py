@@ -38,6 +38,24 @@ def test_bands_go_from_the_middle_outwards():
     check("box corner is outside the oval", fur_ovals.band_index(0, 0, OVAL) is None)
 
 
+EDGE_CELL = (4, 1)  # radius exactly 2/3 of OVAL: on the edge between the bands 1 and 2, so band 2
+
+
+PLATFORM_HYPOT = np.hypot
+
+
+def hypot_one_ulp_low(first, second):
+    """np.hypot as a libm that rounds the other way: one ulp below the correctly rounded value."""
+    return np.nextafter(PLATFORM_HYPOT(first, second), 0.0)
+
+
+def test_band_on_an_edge_does_not_depend_on_the_platforms_hypot():
+    check("cell on a band edge takes the outer band", fur_ovals.band_index(*EDGE_CELL, OVAL) == 2)
+    with support.module_settings(np, hypot=hypot_one_ulp_low):
+        band = fur_ovals.band_index(*EDGE_CELL, OVAL)
+    check("the same band with a hypot one ulp low", band == 2, band)
+
+
 def test_front_wall_painted_and_belt_kept():
     grid, colours = block()
     painted, counts = fur_ovals.apply_front_ovals(colours, grid, [OVAL], "-y", 2)

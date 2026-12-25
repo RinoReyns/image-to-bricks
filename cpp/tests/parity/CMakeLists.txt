@@ -11,6 +11,7 @@ itb_add_test(
         fixture_data_test.cpp
         gap_fix_fixture_test.cpp
         grid_checks.cpp
+        hand_edit_fixture_test.cpp
         metric.cpp
         mesh_edit_fixture_test.cpp
         mesh_fixture_test.cpp

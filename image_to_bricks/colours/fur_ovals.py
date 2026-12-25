@@ -3,6 +3,7 @@ darker outwards), painted on the cells seen from the front and on the wall cells
 reaches into the wall keeps one colour). Only cells that already have one of the band colours (the fur) change, so a
 belt, a cape or the eyes painted later stay as they are."""
 
+import math
 from dataclasses import dataclass
 from typing import Any
 
@@ -34,13 +35,24 @@ def front_axes(front: str | None) -> tuple[int, bool, int]:
 
 def band_index(z: int, h: int, oval: FrontOval) -> int | None:
     """Index of the colour band of front-view cell (z, h): 0 in the middle, len(colours) - 1 at the rim; None outside
-    the oval inscribed in the box."""
-    centre_z, centre_h = (oval.z0 + oval.z1 - 1) / 2, (oval.h0 + oval.h1 - 1) / 2
-    half_z, half_h = max((oval.z1 - oval.z0) / 2, 0.5), max((oval.h1 - oval.h0) / 2, 0.5)
-    radius = float(np.hypot((z - centre_z) / half_z, (h - centre_h) / half_h))
-    if radius > 1.0:
+    the oval inscribed in the box. The radius is (z - centre) / half-size per axis; with offsets and sizes doubled
+    every value is a whole number, so the band comes from exact integer arithmetic (no float `hypot`, whose last bit
+    depends on the platform's libm and would move cells that lie exactly on a band edge)."""
+    offset_z, size_z = _doubled_offset_and_size(z, oval.z0, oval.z1)
+    offset_h, size_h = _doubled_offset_and_size(h, oval.h0, oval.h1)
+    squared_radius_numerator = offset_z * offset_z * size_h * size_h + offset_h * offset_h * size_z * size_z
+    squared_radius_denominator = size_z * size_z * size_h * size_h
+    if squared_radius_numerator > squared_radius_denominator:
         return None
-    return min(int(radius * len(oval.colour_ids)), len(oval.colour_ids) - 1)
+    band_count = len(oval.colour_ids)
+    band = math.isqrt(band_count * band_count * squared_radius_numerator // squared_radius_denominator)
+    return min(band, band_count - 1)
+
+
+def _doubled_offset_and_size(cell: int, start: int, end: int) -> tuple[int, int]:
+    """(2 * (cell - centre), 2 * half-size) of the box start..end (end exclusive) along one axis; the half-size is
+    at least half a cell, as for a box of one cell."""
+    return 2 * cell - (start + end - 1), max(end - start, 1)
 
 
 def _wall_cells_from_front(filled_column: NDArray[Any], wall_cells: int, *, from_high_end: bool) -> list[int]:

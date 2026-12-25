@@ -47,6 +47,7 @@ from parity.colour_sampling_fixtures import write_colour_sampling_fixtures
 from parity.fixture_compare import describe_stale_fixtures
 from parity.fixture_pack import FixturePackWriter
 from parity.gap_fix_fixtures import write_gap_fix_fixtures
+from parity.hand_edit_fixtures import write_hand_edit_fixtures
 from parity.mesh_edit_fixtures import write_mesh_edit_fixtures, write_rotation_matrix_fixture
 from parity.mesh_fixtures import write_mesh_fixtures
 from parity.numeric_fixtures import write_numeric_fixtures
@@ -93,6 +94,7 @@ RECORDED_FUNCTIONS: tuple[Target, ...] = (
     ("image_to_bricks.colours.colour_sampling", "apply_automatic_colour_cleanup"),
     ("image_to_bricks.colours.trim_snap", "clear_strays"),
     ("image_to_bricks.colours.colour_sampling", "apply_color_overrides"),
+    ("image_to_bricks.colours.colour_sampling", "_finish_colours"),
     ("image_to_bricks.pipeline", "carve_cape_gap"),
     ("image_to_bricks.pipeline", "fix_gaps_and_pinholes"),
     ("image_to_bricks.pipeline", "surface_mask"),
@@ -193,6 +195,7 @@ def record_all_cases(destination: Path) -> None:
     write_surface_colour_fixtures(destination)
     write_palette_fixtures(destination)
     write_colour_cleanup_fixtures(destination)
+    write_hand_edit_fixtures(destination)
 
 
 def check_committed_fixtures(committed_root: Path, fresh_root: Path) -> int:

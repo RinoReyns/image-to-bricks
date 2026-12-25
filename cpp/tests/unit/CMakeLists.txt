@@ -17,6 +17,7 @@ itb_add_test(
         glb_loading_test.cpp
         grid_test.cpp
         ground_overhangs_test.cpp
+        hand_edits_test.cpp
         integer_division_test.cpp
         label_test.cpp
         legacy_random_state_test.cpp

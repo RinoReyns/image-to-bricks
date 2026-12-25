@@ -509,6 +509,18 @@ Box read_box(const nlohmann::json& json) {
     return box;
 }
 
+std::vector<FrontOval> read_front_ovals(const Json& json) {
+    std::vector<FrontOval> ovals;
+    read_value(json, ovals);
+    return ovals;
+}
+
+std::vector<Paint> read_paints(const Json& json) {
+    std::vector<Paint> paints;
+    read_value(json, paints);
+    return paints;
+}
+
 ColourOptions read_colour_options(const Json& json) {
     ColourOptions options;
     read_value(json, options);
