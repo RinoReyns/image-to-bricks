@@ -909,7 +909,7 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   line, one brick per line): the same cases with about 8 to 10 times fewer lines in every pack.
 - Next step: P4.3 (Opus), `surface_cleanup` and the single clean-up rules, incl. `fix_gaps_and_pinholes` from P3.3.
 
-## P4.3a gap, pinhole and corner fixes (2026-12-24, Opus 5.5): done in the branch, PR not open yet
+## P4.3a gap, pinhole and corner fixes (2026-12-24, Opus 5.5): done, merged (#68, `main` `e724a1a`)
 - Model rule PLAN 2.6: P4.3 needs Opus; the session ran Opus 5.5 (the user switched with /model after the session
   had started on Opus 5.6). P4.2's PLAN.md row and State set to merged (#67, `main` `ea036b1`, read from `main` on the
   PC). Plan agreed with the user (2026-12-24, "go"): P4.3 in three PRs (P4.3a gap fixes; P4.3b `color_cleanup`,
@@ -944,6 +944,43 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - Not verified: MSVC, macOS, Android, iOS (CI), the recording on the PC (`gap_fixes` was written in the cloud; the
   committed fixtures of the other folders matched `--check` there).
 - Next step: P4.3b (Opus), `color_cleanup`, `trim_snap` and `surface_cleanup`.
+
+## P4.3b colour clean-up (2026-12-25, Opus 5.5): done in the branch, PR not opened yet
+- Model rule PLAN 2.6: P4.3 needs Opus; the session ran Opus 5.5. P4.3a's PLAN.md row and State set to merged (#68,
+  `main` `e724a1a`, read from `main` on the PC). Plan agreed with the user (2026-12-25, "yes"): no Python change, one PR.
+- What was built: see the PLAN.md Status row and ARCHITECTURE.md ("Colour clean-up (P4.3b)").
+- Kernel check first (user's request): `make_stage_fixtures.py --check` under the default kernel and
+  `OPENBLAS_CORETYPE=Nehalem`, before porting and again with the new fixtures: only the known `mesh/parent_child` and
+  `mesh_edits/no_rotation` differ under Nehalem. `test_cpp_colour_cleanup_fixtures.py` writes the new fixtures under
+  Nehalem too.
+- numpy calls of the ported code against PORTABLE_NUMERICS.md: `label`, `binary_dilation` / `binary_erosion`,
+  `bincount`, `np.unique` + `argmax` (lowest of equal counts), `Counter.most_common` (first seen), `argsort(kind=
+  "stable")`, `isin`, counts over counts compared with 0.9 / 0.7 / the area ratio in float64 (exact for the cases on
+  the limit), EDT indices (`fill_from_nearest`). The only CPU- or OS-dependent call is the float32 `np.hypot` of the
+  palette's Lab in `neutral_enclaves`: highest neutral 8.89 (Black, excluded anyway), lowest colourful 13.53 (Sand
+  Green) against the limit 12, so no ulp error can move a colour; no Python change (user's yes). C++ uses float32
+  `std::hypot` of the same Lab.
+- Fixture inputs: text-layer scenes and seeded `randint` draws (`RandomState`), no float draws.
+- Planted defects, 30, 29 caught (all by the parity test, 10 also by the unit tests): smooth `>` the majority, lowest of
+  tied colours, read in place; absorb `<=` the size, first seen of tied colours, 26-connected for face; votes in face
+  order, votes from masked cells; despeckle one pass, one neighbour enough, locked cells ignored, lowest of tied
+  colours; neutral share `>`, dark share `>`, dark size `<`, painted cells ignored, chroma limit 14 (caught after the
+  two Sand Green cases were added); trim fraction `>`, min cells `>`, busiest layer only, equal layers higher first,
+  last of equal parts; snap gap `>=` the limit, upper of equal gaps, area ratio `>`, no same-body check, no overlap
+  check; aliases reversed; trim not locked in the automatic clean-up. Not caught: `>` for `>=` at chroma 12, which
+  cannot act (no palette colour has chroma 12).
+- Evidence (cloud): linux-gcc and linux-clang Release unit 460/460, parity 99/99 (`ColourCleanupFixture.*` 328 metric
+  lines, all 0; golden lines for robot, frog, bear and textured_robot); linux-sanitize (gcc, the local flags of State;
+  `mesh_colours_test.cpp` also trips `-Warray-bounds` under ASan) unit 460/460 and the new parity tests; clang-tidy
+  23.1.7 and clang-format 23.1.5 on every new and changed C++ file (clang compile database,
+  `-DCMAKE_CXX_SCAN_FOR_MODULES=OFF`); Doxygen 1.9.8 clean; gersemi; source rules 0 findings; ruff, ruff format, mypy,
+  vulture clean; `test_cpp_colour_cleanup_fixtures.py` 7/7; `python tests/run_all.py` all passed except
+  `test_local_cases_exist` (the local model's files are on the PC only; no Python pipeline change).
+- Size: 1210 lines of library code without comments (with includes and braces), above PLAN 2.2's 400; one PR as
+  agreed.
+- Not verified: MSVC, macOS, Android, iOS (CI), the recording on the PC (`colour_cleanup` and the golden packs were
+  written in the cloud; re-record on the PC and run `--check` before committing).
+- Next step: P4.3c (Opus), `fur_ovals` (Python fix of `band_index` first), `hand_edits`, `cape_carve`.
 
 ## State
 - P0.1-P0.7 merged; Gate P0 passed. Docs PR "Gate P0 follow-ups" = #28.
@@ -987,9 +1024,11 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - P4.2 merged (#67, `main` `ea036b1`, 2026-12-24): OpenCV k-means replica, palette matching, region growing,
   textured golden case, deviation D4, `PORTABLE_NUMERICS.md`; palette_matching.py changed (float64 power, stable
   argsort; user's decision).
-- P4.3a done in the branch `cpp/p4-3a-gap-fixes` (2026-12-24): `open_gaps`, `fill_pinholes`, `join_corners`,
-  `fix_gaps_and_pinholes` in `itb::colours`; no Python change. Merge is the user's.
-- Next: P4.3b (Opus), then P4.3c (Opus, `fur_ovals` Python fix first). Every step also updates the module diagram when
+- P4.3a merged (#68, `main` `e724a1a`, 2026-12-24): `open_gaps`, `fill_pinholes`, `join_corners`,
+  `fix_gaps_and_pinholes` in `itb::colours`; no Python change.
+- P4.3b done in the branch `cpp/p4-3b-colour-cleanup` (2026-12-25): `color_cleanup`, `trim_snap`,
+  `surface_cleanup` in `itb::colours`; no Python change. PR and the PC recording are the user's.
+- Next: P4.3c (Opus, `fur_ovals` Python fix first). Every step also updates the module diagram when
   it adds a module (PLAN 2.5 item 4).
 - For P4 (`denoise_voxel_colors`, if ever ported into the pipeline): float32 `np.hypot` of the uint8 Lab uses the
   platform's `hypotf`; check all 256^2 integer pairs on the PC first.

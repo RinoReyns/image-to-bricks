@@ -14,8 +14,9 @@ synthetic grids (gap_fix_fixtures.py), the folder `numeric` with the seeded arra
 (numeric_fixtures.py), the folder `random` with the draws of the random replicas (random_fixtures.py), the folder
 `colour` with the tables of the OpenCV colour conversions (colour_fixtures.py), the folder `colour_sampling` with the
 closest points, barycentric weights and candidate triangles of the colour sampling (colour_sampling_fixtures.py), the
-folder `surface_colours` with its face points, sampled colours and fills (surface_colour_fixtures.py) and the folder
-`palette_matching` with OpenCV's k-means and the palette matching (palette_fixtures.py).
+folder `surface_colours` with its face points, sampled colours and fills (surface_colour_fixtures.py), the folder
+`palette_matching` with OpenCV's k-means and the palette matching (palette_fixtures.py) and the folder
+`colour_cleanup` with the colour clean-up rules and trim rings (colour_cleanup_fixtures.py).
 
 Run from anywhere, with the pinned packages of requirements.txt:
 
@@ -40,6 +41,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tests"))  # the go
 
 import support
 import test_golden_builds
+from parity.colour_cleanup_fixtures import write_colour_cleanup_fixtures
 from parity.colour_fixtures import write_colour_fixtures
 from parity.colour_sampling_fixtures import write_colour_sampling_fixtures
 from parity.fixture_compare import describe_stale_fixtures
@@ -83,6 +85,14 @@ RECORDED_FUNCTIONS: tuple[Target, ...] = (
     ("image_to_bricks.colours.colour_sampling", "_sample_surface_rgb"),
     ("image_to_bricks.colours.colour_sampling", "enhance_colors"),
     ("image_to_bricks.colours.colour_sampling", "cluster_to_lego"),
+    ("image_to_bricks.colours.colour_sampling", "trim_ring_mask"),
+    ("image_to_bricks.colours.colour_sampling", "snap_trim_to_rings"),
+    ("image_to_bricks.colours.colour_sampling", "recolour_from_neighbours"),
+    ("image_to_bricks.colours.colour_sampling", "smooth_lego_colors"),
+    ("image_to_bricks.colours.colour_sampling", "absorb_small_color_regions_3d"),
+    ("image_to_bricks.colours.colour_sampling", "apply_automatic_colour_cleanup"),
+    ("image_to_bricks.colours.trim_snap", "clear_strays"),
+    ("image_to_bricks.colours.colour_sampling", "apply_color_overrides"),
     ("image_to_bricks.pipeline", "carve_cape_gap"),
     ("image_to_bricks.pipeline", "fix_gaps_and_pinholes"),
     ("image_to_bricks.pipeline", "surface_mask"),
@@ -157,7 +167,8 @@ def record_all_cases(destination: Path) -> None:
     destination/voxel_grids/, the shape edits into destination/shape_edits/, the gap fixes into
     destination/gap_fixes/, the random ones into destination/random/, the colour ones into destination/colour/, the
     colour sampling ones into destination/colour_sampling/ and destination/surface_colours/, the palette ones into
-    destination/palette_matching/; fails when the installed libraries are not the ones the goldens were frozen with."""
+    destination/palette_matching/, the colour clean-up ones into destination/colour_cleanup/; fails when the installed
+    libraries are not the ones the goldens were frozen with."""
     for case in test_golden_builds.load_cases(str(FIXTURES_DIR)):
         test_golden_builds.fail_if_frozen_elsewhere(case, str(FIXTURES_DIR))
         print(f"recording {case['name']} ...", flush=True)
@@ -181,6 +192,7 @@ def record_all_cases(destination: Path) -> None:
     write_colour_sampling_fixtures(destination)
     write_surface_colour_fixtures(destination)
     write_palette_fixtures(destination)
+    write_colour_cleanup_fixtures(destination)
 
 
 def check_committed_fixtures(committed_root: Path, fresh_root: Path) -> int:

@@ -5,25 +5,31 @@
   "_sample_surface_rgb.in.sampler.proxy_face_ids": {"file": "arrays.0.bin", "offset": 185640, "size": 247488},
   "_sample_surface_rgb.in.surface": {"file": "arrays.0.bin", "offset": 433128, "size": 7722},
   "_sample_surface_rgb.out": {"file": "arrays.0.bin", "offset": 440856, "size": 23166},
-  "add_base.out.0": {"file": "arrays.0.bin", "offset": 464024, "size": 14280},
-  "add_base.out.1": {"file": "arrays.0.bin", "offset": 478304, "size": 14280},
-  "add_base.out.2": {"file": "arrays.0.bin", "offset": 492584, "size": 14280},
-  "add_base.out.3": {"file": "arrays.0.bin", "offset": 506864, "size": 255},
-  "assign_voxel_colors.out": {"file": "arrays.0.bin", "offset": 507120, "size": 7722},
-  "cluster_to_lego.out": {"file": "arrays.0.bin", "offset": 514848, "size": 7722},
-  "downsample_voxels.in.fine": {"file": "arrays.0.bin", "offset": 522576, "size": 190624},
-  "downsample_voxels.in.fine_origin": {"file": "arrays.0.bin", "offset": 713200, "size": 24},
-  "downsample_voxels.out.0": {"file": "arrays.0.bin", "offset": 713224, "size": 7722},
-  "enhance_colors.out": {"file": "arrays.0.bin", "offset": 720952, "size": 23166},
+  "absorb_small_color_regions_3d.out": {"file": "arrays.0.bin", "offset": 464024, "size": 7722},
+  "add_base.out.0": {"file": "arrays.0.bin", "offset": 471752, "size": 14280},
+  "add_base.out.1": {"file": "arrays.0.bin", "offset": 486032, "size": 14280},
+  "add_base.out.2": {"file": "arrays.0.bin", "offset": 500312, "size": 14280},
+  "add_base.out.3": {"file": "arrays.0.bin", "offset": 514592, "size": 255},
+  "apply_automatic_colour_cleanup.in.lego": {"file": "arrays.0.bin", "offset": 514848, "size": 7722},
+  "assign_voxel_colors.out": {"file": "arrays.0.bin", "offset": 522576, "size": 7722},
+  "cluster_to_lego.out": {"file": "arrays.0.bin", "offset": 530304, "size": 7722},
+  "downsample_voxels.in.fine": {"file": "arrays.0.bin", "offset": 538032, "size": 190624},
+  "downsample_voxels.in.fine_origin": {"file": "arrays.0.bin", "offset": 728656, "size": 24},
+  "downsample_voxels.out.0": {"file": "arrays.0.bin", "offset": 728680, "size": 7722},
+  "enhance_colors.out": {"file": "arrays.0.bin", "offset": 736408, "size": 23166},
   "load_mesh.out.faces": {"file": "arrays.1.bin", "offset": 0, "size": 742464},
   "load_mesh.out.vertex_colours": {"file": "arrays.1.bin", "offset": 742464, "size": 61880},
   "load_mesh.out.vertices": {"file": "arrays.2.bin", "offset": 0, "size": 371280},
   "optimize_brick_placement.in.cells.fill": {"file": "arrays.2.bin", "offset": 371280, "size": 14280},
   "rotate_mesh.out.vertices": {"file": "arrays.2.bin", "offset": 385560, "size": 371280},
   "scale_mesh.out.vertices": {"file": "arrays.3.bin", "offset": 0, "size": 371280},
-  "voxelize_mesh.out.0": {"file": "arrays.3.bin", "offset": 371280, "size": 7722},
-  "voxelize_mesh.out.2": {"file": "arrays.3.bin", "offset": 379008, "size": 24},
-  "voxels_to_lego_units.out": {"file": "arrays.3.bin", "offset": 379032, "size": 7722}
+  "snap_trim_to_rings.out.0": {"file": "arrays.3.bin", "offset": 371280, "size": 7722},
+  "snap_trim_to_rings.out.1.0.1.1": {"file": "arrays.3.bin", "offset": 379008, "size": 7722},
+  "trim_ring_mask.out.0.1.0": {"file": "arrays.3.bin", "offset": 386736, "size": 7722},
+  "trim_ring_mask.out.0.1.1": {"file": "arrays.3.bin", "offset": 394464, "size": 7722},
+  "voxelize_mesh.out.0": {"file": "arrays.3.bin", "offset": 402192, "size": 7722},
+  "voxelize_mesh.out.2": {"file": "arrays.3.bin", "offset": 409920, "size": 24},
+  "voxels_to_lego_units.out": {"file": "arrays.3.bin", "offset": 409944, "size": 7722}
  },
  "cases": {
  "_sample_surface_rgb": {
@@ -135,6 +141,41 @@
    ]
   }
  },
+ "absorb_small_color_regions_3d": {
+  "function": "image_to_bricks.colours.surface_cleanup.absorb_small_color_regions_3d",
+  "inputs": {
+   "lego": {
+    "array": "snap_trim_to_rings.out.0",
+    "dtype": "uint8",
+    "shape": [
+     54,
+     11,
+     13
+    ]
+   },
+   "grid": {
+    "array": "_sample_surface_rgb.in.surface",
+    "dtype": "bool",
+    "shape": [
+     54,
+     11,
+     13
+    ]
+   },
+   "min_region_size": 3,
+   "connectivity": 1
+  },
+  "inputs_after": {},
+  "output": {
+   "array": "absorb_small_color_regions_3d.out",
+   "dtype": "uint8",
+   "shape": [
+    54,
+    11,
+    13
+   ]
+  }
+ },
  "add_base": {
   "function": "image_to_bricks.base.stand.add_base",
   "inputs": {
@@ -229,6 +270,75 @@
     ]
    }
   ]
+ },
+ "apply_automatic_colour_cleanup": {
+  "function": "image_to_bricks.colours.surface_cleanup.apply_automatic_colour_cleanup",
+  "inputs": {
+   "lego": {
+    "array": "apply_automatic_colour_cleanup.in.lego",
+    "dtype": "uint8",
+    "shape": [
+     54,
+     11,
+     13
+    ]
+   },
+   "surface": {
+    "array": "_sample_surface_rgb.in.surface",
+    "dtype": "bool",
+    "shape": [
+     54,
+     11,
+     13
+    ]
+   },
+   "trim_ids": [
+    21
+   ],
+   "colour": {
+    "allowed_colour_ids": [
+     15,
+     24,
+     21,
+     6,
+     1
+    ],
+    "colour_alias": {
+     "pairs": []
+    },
+    "max_colours": 8,
+    "colour_groups": 16,
+    "smooth_iterations": 2,
+    "absorb_min_region": 3,
+    "missing_rgb": null,
+    "trim_colour_ids": [
+     21
+    ],
+    "trim_min_fraction": 0.15,
+    "trim_snap_layers": 12,
+    "trim_snap_min_area_ratio": 0.65,
+    "despeckle_max_cells": 0,
+    "neutral_enclaves": false,
+    "dark_enclave_max_cells": 0,
+    "front_ovals": [],
+    "paints": [],
+    "accents": [],
+    "carve_gap": false,
+    "carve_colour_id": 6,
+    "carve_from_height": 0.22,
+    "carve_to_height": 0.48
+   }
+  },
+  "inputs_after": {},
+  "output": {
+   "array": "apply_automatic_colour_cleanup.in.lego",
+   "dtype": "uint8",
+   "shape": [
+    54,
+    11,
+    13
+   ]
+  }
  },
  "assign_voxel_colors": {
   "function": "image_to_bricks.colours.colour_sampling.assign_voxel_colors",
@@ -6170,6 +6280,69 @@
   },
   "inputs_after": {},
   "output": 2
+ },
+ "clear_strays": {
+  "function": "image_to_bricks.colours.trim_snap.clear_strays",
+  "inputs": {
+   "lego": {
+    "array": "apply_automatic_colour_cleanup.in.lego",
+    "dtype": "uint8",
+    "shape": [
+     54,
+     11,
+     13
+    ]
+   },
+   "surface": {
+    "array": "_sample_surface_rgb.in.surface",
+    "dtype": "bool",
+    "shape": [
+     54,
+     11,
+     13
+    ]
+   },
+   "trim": {
+    "pairs": [
+     [
+      21,
+      [
+       {
+        "array": "trim_ring_mask.out.0.1.0",
+        "dtype": "bool",
+        "shape": [
+         54,
+         11,
+         13
+        ]
+       },
+       {
+        "array": "snap_trim_to_rings.out.1.0.1.1",
+        "dtype": "bool",
+        "shape": [
+         54,
+         11,
+         13
+        ]
+       }
+      ]
+     ]
+    ]
+   }
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "apply_automatic_colour_cleanup.in.lego",
+    "dtype": "uint8",
+    "shape": [
+     54,
+     11,
+     13
+    ]
+   },
+   0
+  ]
  },
  "cluster_to_lego": {
   "function": "image_to_bricks.colours.palette_matching.cluster_to_lego",
@@ -12171,6 +12344,51 @@
    "front": null
   }
  },
+ "recolour_from_neighbours": {
+  "function": "image_to_bricks.colours.surface_cleanup.recolour_from_neighbours",
+  "inputs": {
+   "lego": {
+    "array": "snap_trim_to_rings.out.0",
+    "dtype": "uint8",
+    "shape": [
+     54,
+     11,
+     13
+    ]
+   },
+   "valid": {
+    "array": "_sample_surface_rgb.in.surface",
+    "dtype": "bool",
+    "shape": [
+     54,
+     11,
+     13
+    ]
+   },
+   "mask": {
+    "array": "snap_trim_to_rings.out.1.0.1.1",
+    "dtype": "bool",
+    "shape": [
+     54,
+     11,
+     13
+    ]
+   },
+   "avoid": [
+    21
+   ]
+  },
+  "inputs_after": {},
+  "output": {
+   "array": "snap_trim_to_rings.out.0",
+   "dtype": "uint8",
+   "shape": [
+    54,
+    11,
+    13
+   ]
+  }
+ },
  "rotate_mesh": {
   "function": "image_to_bricks.mesh.loading.rotate_mesh",
   "inputs": {
@@ -12291,6 +12509,172 @@
    }
   }
  },
+ "smooth_lego_colors": {
+  "function": "image_to_bricks.colours.surface_cleanup.smooth_lego_colors",
+  "inputs": {
+   "lego": {
+    "array": "snap_trim_to_rings.out.0",
+    "dtype": "uint8",
+    "shape": [
+     54,
+     11,
+     13
+    ]
+   },
+   "grid": {
+    "array": "_sample_surface_rgb.in.surface",
+    "dtype": "bool",
+    "shape": [
+     54,
+     11,
+     13
+    ]
+   },
+   "iters": 2,
+   "majority": 4
+  },
+  "inputs_after": {},
+  "output": {
+   "array": "snap_trim_to_rings.out.0",
+   "dtype": "uint8",
+   "shape": [
+    54,
+    11,
+    13
+   ]
+  }
+ },
+ "snap_trim_to_rings": {
+  "function": "image_to_bricks.colours.surface_cleanup.snap_trim_to_rings",
+  "inputs": {
+   "lego": {
+    "array": "cluster_to_lego.out",
+    "dtype": "uint8",
+    "shape": [
+     54,
+     11,
+     13
+    ]
+   },
+   "grid": {
+    "array": "voxelize_mesh.out.0",
+    "dtype": "bool",
+    "shape": [
+     54,
+     11,
+     13
+    ]
+   },
+   "surface": {
+    "array": "_sample_surface_rgb.in.surface",
+    "dtype": "bool",
+    "shape": [
+     54,
+     11,
+     13
+    ]
+   },
+   "trim": {
+    "pairs": [
+     [
+      21,
+      [
+       {
+        "array": "trim_ring_mask.out.0.1.0",
+        "dtype": "bool",
+        "shape": [
+         54,
+         11,
+         13
+        ]
+       },
+       {
+        "array": "trim_ring_mask.out.0.1.1",
+        "dtype": "bool",
+        "shape": [
+         54,
+         11,
+         13
+        ]
+       }
+      ]
+     ]
+    ]
+   },
+   "colour": {
+    "allowed_colour_ids": [
+     15,
+     24,
+     21,
+     6,
+     1
+    ],
+    "colour_alias": {
+     "pairs": []
+    },
+    "max_colours": 8,
+    "colour_groups": 16,
+    "smooth_iterations": 2,
+    "absorb_min_region": 3,
+    "missing_rgb": null,
+    "trim_colour_ids": [
+     21
+    ],
+    "trim_min_fraction": 0.15,
+    "trim_snap_layers": 12,
+    "trim_snap_min_area_ratio": 0.65,
+    "despeckle_max_cells": 0,
+    "neutral_enclaves": false,
+    "dark_enclave_max_cells": 0,
+    "front_ovals": [],
+    "paints": [],
+    "accents": [],
+    "carve_gap": false,
+    "carve_colour_id": 6,
+    "carve_from_height": 0.22,
+    "carve_to_height": 0.48
+   }
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "snap_trim_to_rings.out.0",
+    "dtype": "uint8",
+    "shape": [
+     54,
+     11,
+     13
+    ]
+   },
+   {
+    "pairs": [
+     [
+      21,
+      [
+       {
+        "array": "trim_ring_mask.out.0.1.0",
+        "dtype": "bool",
+        "shape": [
+         54,
+         11,
+         13
+        ]
+       },
+       {
+        "array": "snap_trim_to_rings.out.1.0.1.1",
+        "dtype": "bool",
+        "shape": [
+         54,
+         11,
+         13
+        ]
+       }
+      ]
+     ]
+    ]
+   }
+  ]
+ },
  "surface_mask": {
   "function": "image_to_bricks.mesh.voxelize.surface_mask",
   "inputs": {
@@ -12312,6 +12696,62 @@
     54,
     11,
     13
+   ]
+  }
+ },
+ "trim_ring_mask": {
+  "function": "image_to_bricks.colours.surface_cleanup.trim_ring_mask",
+  "inputs": {
+   "lego": {
+    "array": "cluster_to_lego.out",
+    "dtype": "uint8",
+    "shape": [
+     54,
+     11,
+     13
+    ]
+   },
+   "grid": {
+    "array": "voxelize_mesh.out.0",
+    "dtype": "bool",
+    "shape": [
+     54,
+     11,
+     13
+    ]
+   },
+   "trim_ids": [
+    21
+   ],
+   "min_fraction": 0.15,
+   "min_cells": 4
+  },
+  "inputs_after": {},
+  "output": {
+   "pairs": [
+    [
+     21,
+     [
+      {
+       "array": "trim_ring_mask.out.0.1.0",
+       "dtype": "bool",
+       "shape": [
+        54,
+        11,
+        13
+       ]
+      },
+      {
+       "array": "trim_ring_mask.out.0.1.1",
+       "dtype": "bool",
+       "shape": [
+        54,
+        11,
+        13
+       ]
+      }
+     ]
+    ]
    ]
   }
  },

@@ -319,3 +319,21 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
 - **Plant a defect where it can act.** Removing a layer's spurs before judging the next layer changes nothing (a spur
   has no cell above or below); removing them while judging the same layer does. Think about which order the rule can
   see before calling a plant missed.
+
+## Colour clean-up (P4.3b)
+
+- **clang-tidy 23 counts `for` + `if` + `if` as too deep** (`readability-function-size`, nesting 3): move the body of
+  the outer loop into a helper (`absorb_region`, `mark_row`) instead of adding `continue`s.
+- **Two grids of the same type side by side are "easily swappable"**, also `(valid, rings, z)`: put the layer between
+  them, or bundle the grids in a small struct (`ColouredCells`, `VoteGrids`); two `int`s likewise (`Smoothing`).
+- **A plant that leaves a function or constant unused fails the build, not the tests** (`-Werror` unused): disable
+  the condition (`&& false`, `|| true`) or reorder the constant instead of deleting its use.
+- **A limit with no case near it cannot be tested.** Moving the neutral chroma limit from 12 to 14 changed no case
+  until the fixtures had the colourful colour nearest the limit (Sand Green, 13.53) as an enclave and as a border.
+  A `>` for `>=` there cannot act at all: no palette colour has chroma 12; say so instead of counting it as missed.
+- **Recording in the cloud rewrites platform-dependent arrays** of other folders (`mesh_edits`, `mesh_rotation`,
+  `numeric`): restore them with `git checkout -- <folder>` and keep only the new folder and the golden packs.
+- **The source rules allow 600 lines per Python file**: a fixture writer with many designed scenes needs its scene
+  helpers in a second module (`colour_cleanup_scenes.py`).
+- **g++ 13 with ASan also trips `-Warray-bounds` in `mesh_colours_test.cpp`** (a `std::array` copy): the local flags
+  of STATUS State cover it.
