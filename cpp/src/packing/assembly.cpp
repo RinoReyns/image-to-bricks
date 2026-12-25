@@ -130,6 +130,16 @@ std::optional<Grid3D<std::uint8_t>> Assembly::grid() const {
     return Grid3D<std::uint8_t>(shape_, *grid_);
 }
 
+bool Assembly::is_filled(const GridIndex& cell) const {
+    if (!grid_.has_value()) {
+        throw Error("the assembly has no grid");
+    }
+    if (cell.z >= shape_.layers || cell.y >= shape_.rows || cell.x >= shape_.columns) {
+        throw Error(std::format("cell [{}, {}, {}] is outside the assembly", cell.z, cell.y, cell.x));
+    }
+    return grid_->at(ravel_index(cell, shape_)) != 0;
+}
+
 const std::optional<Grid3D<std::uint8_t>>& Assembly::fill() const noexcept {
     return fill_;
 }

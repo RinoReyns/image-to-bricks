@@ -103,4 +103,20 @@ void give_piece(Stock& stock, const PieceKey& key) {
     }
 }
 
+std::int64_t owned_used(const Stock& stock) {
+    std::int64_t owned = 0;
+    for (const auto& [key, used] : stock.used.entries()) {
+        owned += used > 0 ? std::min(stock.have.count(key), used) : 0;
+    }
+    return owned;
+}
+
+std::int64_t need_total(const Stock& stock) {
+    std::int64_t need = 0;
+    for (const auto& [key, used] : stock.used.entries()) {
+        need += std::max<std::int64_t>(0, used - stock.have.count(key));
+    }
+    return need;
+}
+
 }  // namespace itb

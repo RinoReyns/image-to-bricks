@@ -102,6 +102,12 @@ public:
     /// @return the grid, or nothing when the assembly has none.
     [[nodiscard]] std::optional<Grid3D<std::uint8_t>> grid() const;
 
+    /// Whether a cell is filled (Python's `asm.grid[z, y, x]`); grow fills cells.
+    /// @param cell a cell inside the grid.
+    /// @return true when it is filled.
+    /// @throws itb::Error without a grid, or when the cell is outside it.
+    [[nodiscard]] bool is_filled(const GridIndex& cell) const;
+
     /// The cells pieces may grow into.
     /// @return the grid, or nothing.
     [[nodiscard]] const std::optional<Grid3D<std::uint8_t>>& fill() const noexcept;

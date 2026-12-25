@@ -1,0 +1,568 @@
+{
+ "format": "itb-fixture-pack-1",
+ "arrays": {
+  "bear_figure_only.out.pieces": {"file": "arrays.0.bin", "offset": 0, "size": 16016},
+  "bear_hang_min_1.out.pieces": {"file": "arrays.0.bin", "offset": 16016, "size": 21224},
+  "bear_no_ties.out.pieces": {"file": "arrays.0.bin", "offset": 37240, "size": 15652},
+  "bear_own.in.stand_pieces": {"file": "arrays.0.bin", "offset": 52896, "size": 1092},
+  "bear_own.out.pieces": {"file": "arrays.0.bin", "offset": 53992, "size": 17136},
+  "bear_retile_box.out.pieces": {"file": "arrays.0.bin", "offset": 71128, "size": 21168},
+  "bear_stock.after.used": {"file": "arrays.0.bin", "offset": 92296, "size": 1680},
+  "bear_stock.in.used": {"file": "arrays.0.bin", "offset": 93976, "size": 1440},
+  "bear_stock.out.pieces": {"file": "arrays.0.bin", "offset": 95416, "size": 16156},
+  "frog_figure_only.after.used": {"file": "arrays.0.bin", "offset": 111576, "size": 600},
+  "frog_figure_only.in.used": {"file": "arrays.0.bin", "offset": 112176, "size": 520},
+  "frog_figure_only.out.dropped": {"file": "arrays.0.bin", "offset": 112696, "size": 1036},
+  "frog_figure_only.out.pieces": {"file": "arrays.0.bin", "offset": 113736, "size": 13608},
+  "frog_hang_min_1.after.used": {"file": "arrays.0.bin", "offset": 127344, "size": 1080},
+  "frog_hang_min_1.out.pieces": {"file": "arrays.0.bin", "offset": 128424, "size": 15988},
+  "frog_no_stock.out.pieces": {"file": "arrays.0.bin", "offset": 144416, "size": 17248},
+  "frog_no_ties.after.used": {"file": "arrays.0.bin", "offset": 161664, "size": 760},
+  "frog_no_ties.out.pieces": {"file": "arrays.0.bin", "offset": 162424, "size": 15484},
+  "frog_own.after.used": {"file": "arrays.0.bin", "offset": 177912, "size": 960},
+  "frog_own.in.stand_pieces": {"file": "arrays.0.bin", "offset": 178872, "size": 812},
+  "frog_own.in.used": {"file": "arrays.0.bin", "offset": 179688, "size": 680},
+  "frog_own.out.pieces": {"file": "arrays.0.bin", "offset": 180368, "size": 15932},
+  "frog_retile_box.after.used": {"file": "arrays.0.bin", "offset": 196304, "size": 1080},
+  "frog_retile_box.out.pieces": {"file": "arrays.0.bin", "offset": 197384, "size": 16044},
+  "robot_figure_only.after.used": {"file": "arrays.0.bin", "offset": 213432, "size": 1240},
+  "robot_figure_only.in.used": {"file": "arrays.0.bin", "offset": 214672, "size": 1320},
+  "robot_figure_only.out.dropped": {"file": "arrays.0.bin", "offset": 215992, "size": 140},
+  "robot_figure_only.out.pieces": {"file": "arrays.0.bin", "offset": 216136, "size": 8652},
+  "robot_hang_min_1.after.used": {"file": "arrays.0.bin", "offset": 224792, "size": 2200},
+  "robot_hang_min_1.out.pieces": {"file": "arrays.0.bin", "offset": 226992, "size": 10024},
+  "robot_no_stock.out.pieces": {"file": "arrays.0.bin", "offset": 237016, "size": 9716},
+  "robot_no_ties.out.pieces": {"file": "arrays.0.bin", "offset": 246736, "size": 8848},
+  "robot_own.after.used": {"file": "arrays.0.bin", "offset": 255584, "size": 2080},
+  "robot_own.in.stand_pieces": {"file": "arrays.0.bin", "offset": 257664, "size": 1008},
+  "robot_own.in.used": {"file": "arrays.0.bin", "offset": 258672, "size": 1760},
+  "robot_own.out.dropped": {"file": "arrays.0.bin", "offset": 260432, "size": 0},
+  "robot_own.out.pieces": {"file": "arrays.0.bin", "offset": 260432, "size": 9800},
+  "robot_retile_box.after.used": {"file": "arrays.0.bin", "offset": 270232, "size": 2280},
+  "robot_retile_box.out.pieces": {"file": "arrays.0.bin", "offset": 272512, "size": 10024},
+  "scene_2.in.fill": {"file": "arrays.0.bin", "offset": 282536, "size": 180},
+  "scene_2.in.grid": {"file": "arrays.0.bin", "offset": 282720, "size": 180},
+  "scene_2.in.pieces": {"file": "arrays.0.bin", "offset": 282904, "size": 1848},
+  "scene_2.in.visible": {"file": "arrays.0.bin", "offset": 284752, "size": 180},
+  "scene_2.out.dropped": {"file": "arrays.0.bin", "offset": 284936, "size": 56},
+  "scene_2.out.pieces": {"file": "arrays.0.bin", "offset": 284992, "size": 1568},
+  "scene_20_stock.after.used": {"file": "arrays.0.bin", "offset": 286560, "size": 880},
+  "scene_20_stock.in.fill": {"file": "arrays.0.bin", "offset": 287440, "size": 180},
+  "scene_20_stock.in.grid": {"file": "arrays.0.bin", "offset": 287624, "size": 180},
+  "scene_20_stock.in.pieces": {"file": "arrays.0.bin", "offset": 287808, "size": 1988},
+  "scene_20_stock.in.used": {"file": "arrays.0.bin", "offset": 289800, "size": 480},
+  "scene_20_stock.in.visible": {"file": "arrays.0.bin", "offset": 290280, "size": 180},
+  "scene_20_stock.out.dropped": {"file": "arrays.0.bin", "offset": 290464, "size": 84},
+  "scene_20_stock.out.pieces": {"file": "arrays.0.bin", "offset": 290552, "size": 1680},
+  "scene_5_hang_min_2.after.used": {"file": "arrays.0.bin", "offset": 292232, "size": 720},
+  "scene_5_hang_min_2.out.pieces": {"file": "arrays.0.bin", "offset": 292952, "size": 1204},
+  "scene_5_stock.after.used": {"file": "arrays.0.bin", "offset": 294160, "size": 760},
+  "scene_5_stock.in.fill": {"file": "arrays.0.bin", "offset": 294920, "size": 180},
+  "scene_5_stock.in.grid": {"file": "arrays.0.bin", "offset": 295104, "size": 180},
+  "scene_5_stock.in.pieces": {"file": "arrays.0.bin", "offset": 295288, "size": 1232},
+  "scene_5_stock.in.used": {"file": "arrays.0.bin", "offset": 296520, "size": 560},
+  "scene_5_stock.in.visible": {"file": "arrays.0.bin", "offset": 297080, "size": 180},
+  "scene_5_stock.out.dropped": {"file": "arrays.0.bin", "offset": 297264, "size": 28},
+  "scene_5_stock.out.pieces": {"file": "arrays.0.bin", "offset": 297296, "size": 1036},
+  "set_order_ints.in.lengths": {"file": "arrays.0.bin", "offset": 298336, "size": 84},
+  "set_order_ints.in.values": {"file": "arrays.0.bin", "offset": 298424, "size": 6128},
+  "set_order_ints.out.copy_order": {"file": "arrays.0.bin", "offset": 304552, "size": 5176},
+  "set_order_ints.out.order": {"file": "arrays.0.bin", "offset": 309728, "size": 5176},
+  "set_order_pairs.in.values": {"file": "arrays.0.bin", "offset": 314904, "size": 12256},
+  "set_order_pairs.out.copy_order": {"file": "arrays.0.bin", "offset": 327160, "size": 12080},
+  "set_order_pairs.out.order": {"file": "arrays.0.bin", "offset": 339240, "size": 12080},
+  "tilings_17_standard.in.cells": {"file": "arrays.0.bin", "offset": 351320, "size": 136},
+  "tilings_17_standard.out": {"file": "arrays.0.bin", "offset": 351456, "size": 56800},
+  "tilings_30_standard.in.cells": {"file": "arrays.0.bin", "offset": 408256, "size": 240},
+  "tilings_30_standard.out": {"file": "arrays.0.bin", "offset": 408496, "size": 76420},
+  "tilings_6_standard.in.cells": {"file": "arrays.0.bin", "offset": 484920, "size": 48},
+  "tilings_6_standard.out": {"file": "arrays.0.bin", "offset": 484968, "size": 1420}
+ },
+ "cases": {
+  "bear_figure_only": {
+   "function": "image_to_bricks.packing.tie_repair.repair, without cleanup_small",
+   "inputs": {"golden_case": "bear", "stage": "optimize_brick_placement", "figure_only": true},
+   "inputs_after": {},
+   "output": {
+    "pieces": {"array": "bear_figure_only.out.pieces", "dtype": "int32", "shape": [572, 7]},
+    "counts": [27, 0, 1, 0],
+    "dropped": {"array": "robot_own.out.dropped", "dtype": "int32", "shape": [0, 7]},
+    "merged": 0,
+    "before": [40, 14, 18, 155, 0],
+    "after": [0, 0, 0, 0, 0]
+   }
+  },
+  "bear_hang_min_1": {
+   "function": "image_to_bricks.packing.tie_repair.repair, without cleanup_small",
+   "inputs": {
+    "golden_case": "bear",
+    "stage": "optimize_brick_placement",
+    "tie_min_hanging_pieces": 1,
+    "stand_pieces": {"array": "bear_own.in.stand_pieces", "dtype": "int32", "shape": [39, 7]}
+   },
+   "inputs_after": {},
+   "output": {
+    "pieces": {"array": "bear_hang_min_1.out.pieces", "dtype": "int32", "shape": [758, 7]},
+    "counts": [214, 1, 5, 8],
+    "dropped": {"array": "robot_own.out.dropped", "dtype": "int32", "shape": [0, 7]},
+    "merged": 0,
+    "before": [40, 14, 230, 577, 2],
+    "after": [0, 0, 0, 0, 2]
+   }
+  },
+  "bear_no_ties": {
+   "function": "image_to_bricks.packing.tie_repair.repair, without cleanup_small",
+   "inputs": {
+    "golden_case": "bear",
+    "stage": "optimize_brick_placement",
+    "tie_repair": false,
+    "stand_pieces": {"array": "bear_own.in.stand_pieces", "dtype": "int32", "shape": [39, 7]}
+   },
+   "inputs_after": {},
+   "output": {
+    "pieces": {"array": "bear_no_ties.out.pieces", "dtype": "int32", "shape": [559, 7]},
+    "counts": [0, 0, 0, 0],
+    "dropped": {"array": "robot_own.out.dropped", "dtype": "int32", "shape": [0, 7]},
+    "merged": 0,
+    "before": [40, 14, 22, 247, 2],
+    "after": [40, 14, 22, 247, 2]
+   }
+  },
+  "bear_own": {
+   "function": "image_to_bricks.packing.tie_repair.repair, without cleanup_small",
+   "inputs": {
+    "golden_case": "bear",
+    "stage": "optimize_brick_placement",
+    "stand_pieces": {"array": "bear_own.in.stand_pieces", "dtype": "int32", "shape": [39, 7]}
+   },
+   "inputs_after": {},
+   "output": {
+    "pieces": {"array": "bear_own.out.pieces", "dtype": "int32", "shape": [612, 7]},
+    "counts": [28, 0, 0, 0],
+    "dropped": {"array": "robot_own.out.dropped", "dtype": "int32", "shape": [0, 7]},
+    "merged": 0,
+    "before": [40, 14, 22, 247, 2],
+    "after": [0, 0, 0, 0, 2]
+   }
+  },
+  "bear_retile_box": {
+   "function": "image_to_bricks.packing.tie_repair.repair, without cleanup_small",
+   "inputs": {
+    "golden_case": "bear",
+    "stage": "optimize_brick_placement",
+    "tie_min_hanging_pieces": 1,
+    "retile_box": [5, 56, 0, 15, 0, 8],
+    "stand_pieces": {"array": "bear_own.in.stand_pieces", "dtype": "int32", "shape": [39, 7]}
+   },
+   "inputs_after": {},
+   "output": {
+    "pieces": {"array": "bear_retile_box.out.pieces", "dtype": "int32", "shape": [756, 7]},
+    "counts": [214, 1, 2, 2],
+    "dropped": {"array": "robot_own.out.dropped", "dtype": "int32", "shape": [0, 7]},
+    "merged": 0,
+    "before": [40, 14, 230, 577, 2],
+    "after": [0, 0, 6, 6, 2]
+   }
+  },
+  "bear_stock": {
+   "function": "image_to_bricks.packing.tie_repair.repair, without cleanup_small",
+   "inputs": {
+    "golden_case": "bear",
+    "stage": "optimize_brick_placement",
+    "uses_stock": true,
+    "stand_pieces": {"array": "bear_own.in.stand_pieces", "dtype": "int32", "shape": [39, 7]},
+    "stock_file": "stock.csv",
+    "used": {"array": "bear_stock.in.used", "dtype": "int64", "shape": [36, 5]}
+   },
+   "inputs_after": {"used": {"array": "bear_stock.after.used", "dtype": "int64", "shape": [42, 5]}},
+   "output": {
+    "pieces": {"array": "bear_stock.out.pieces", "dtype": "int32", "shape": [577, 7]},
+    "counts": [21, 3, 0, 0],
+    "dropped": {"array": "robot_own.out.dropped", "dtype": "int32", "shape": [0, 7]},
+    "merged": 8,
+    "before": [40, 14, 22, 247, 2],
+    "after": [0, 0, 0, 0, 2]
+   }
+  },
+  "frog_figure_only": {
+   "function": "image_to_bricks.packing.tie_repair.repair, without cleanup_small",
+   "inputs": {
+    "golden_case": "frog",
+    "stage": "optimize_brick_placement",
+    "figure_only": true,
+    "stock_file": "stock.csv",
+    "used": {"array": "frog_figure_only.in.used", "dtype": "int64", "shape": [13, 5]}
+   },
+   "inputs_after": {"used": {"array": "frog_figure_only.after.used", "dtype": "int64", "shape": [15, 5]}},
+   "output": {
+    "pieces": {"array": "frog_figure_only.out.pieces", "dtype": "int32", "shape": [486, 7]},
+    "counts": [15, 0, 2, 3],
+    "dropped": {"array": "frog_figure_only.out.dropped", "dtype": "int32", "shape": [37, 7]},
+    "merged": 27,
+    "before": [370, 42, 6, 153, 0],
+    "after": [237, 11, 12, 148, 0]
+   }
+  },
+  "frog_hang_min_1": {
+   "function": "image_to_bricks.packing.tie_repair.repair, without cleanup_small",
+   "inputs": {
+    "golden_case": "frog",
+    "stage": "optimize_brick_placement",
+    "tie_min_hanging_pieces": 1,
+    "stand_pieces": {"array": "frog_own.in.stand_pieces", "dtype": "int32", "shape": [29, 7]},
+    "stock_file": "stock.csv",
+    "used": {"array": "frog_own.in.used", "dtype": "int64", "shape": [17, 5]}
+   },
+   "inputs_after": {"used": {"array": "frog_hang_min_1.after.used", "dtype": "int64", "shape": [27, 5]}},
+   "output": {
+    "pieces": {"array": "frog_hang_min_1.out.pieces", "dtype": "int32", "shape": [571, 7]},
+    "counts": [46, 108, 0, 1],
+    "dropped": {"array": "robot_own.out.dropped", "dtype": "int32", "shape": [0, 7]},
+    "merged": 18,
+    "before": [399, 41, 43, 210, 0],
+    "after": [0, 0, 2, 2, 0]
+   }
+  },
+  "frog_no_stock": {
+   "function": "image_to_bricks.packing.tie_repair.repair, without cleanup_small",
+   "inputs": {
+    "golden_case": "frog",
+    "stage": "optimize_brick_placement",
+    "uses_stock": false,
+    "stand_pieces": {"array": "frog_own.in.stand_pieces", "dtype": "int32", "shape": [29, 7]}
+   },
+   "inputs_after": {},
+   "output": {
+    "pieces": {"array": "frog_no_stock.out.pieces", "dtype": "int32", "shape": [616, 7]},
+    "counts": [32, 79, 0, 0],
+    "dropped": {"array": "robot_own.out.dropped", "dtype": "int32", "shape": [0, 7]},
+    "merged": 0,
+    "before": [399, 41, 6, 153, 0],
+    "after": [0, 0, 0, 0, 0]
+   }
+  },
+  "frog_no_ties": {
+   "function": "image_to_bricks.packing.tie_repair.repair, without cleanup_small",
+   "inputs": {
+    "golden_case": "frog",
+    "stage": "optimize_brick_placement",
+    "tie_repair": false,
+    "stand_pieces": {"array": "frog_own.in.stand_pieces", "dtype": "int32", "shape": [29, 7]},
+    "stock_file": "stock.csv",
+    "used": {"array": "frog_own.in.used", "dtype": "int64", "shape": [17, 5]}
+   },
+   "inputs_after": {"used": {"array": "frog_no_ties.after.used", "dtype": "int64", "shape": [19, 5]}},
+   "output": {
+    "pieces": {"array": "frog_no_ties.out.pieces", "dtype": "int32", "shape": [553, 7]},
+    "counts": [0, 0, 0, 0],
+    "dropped": {"array": "robot_own.out.dropped", "dtype": "int32", "shape": [0, 7]},
+    "merged": 29,
+    "before": [399, 41, 6, 153, 0],
+    "after": [361, 41, 6, 153, 0]
+   }
+  },
+  "frog_own": {
+   "function": "image_to_bricks.packing.tie_repair.repair, without cleanup_small",
+   "inputs": {
+    "golden_case": "frog",
+    "stage": "optimize_brick_placement",
+    "stand_pieces": {"array": "frog_own.in.stand_pieces", "dtype": "int32", "shape": [29, 7]},
+    "stock_file": "stock.csv",
+    "used": {"array": "frog_own.in.used", "dtype": "int64", "shape": [17, 5]}
+   },
+   "inputs_after": {"used": {"array": "frog_own.after.used", "dtype": "int64", "shape": [24, 5]}},
+   "output": {
+    "pieces": {"array": "frog_own.out.pieces", "dtype": "int32", "shape": [569, 7]},
+    "counts": [16, 68, 0, 0],
+    "dropped": {"array": "robot_own.out.dropped", "dtype": "int32", "shape": [0, 7]},
+    "merged": 23,
+    "before": [399, 41, 6, 153, 0],
+    "after": [0, 0, 0, 0, 0]
+   }
+  },
+  "frog_retile_box": {
+   "function": "image_to_bricks.packing.tie_repair.repair, without cleanup_small",
+   "inputs": {
+    "golden_case": "frog",
+    "stage": "optimize_brick_placement",
+    "tie_min_hanging_pieces": 1,
+    "retile_box": [6, 48, 0, 15, 0, 8],
+    "stand_pieces": {"array": "frog_own.in.stand_pieces", "dtype": "int32", "shape": [29, 7]},
+    "stock_file": "stock.csv",
+    "used": {"array": "frog_own.in.used", "dtype": "int64", "shape": [17, 5]}
+   },
+   "inputs_after": {"used": {"array": "frog_retile_box.after.used", "dtype": "int64", "shape": [27, 5]}},
+   "output": {
+    "pieces": {"array": "frog_retile_box.out.pieces", "dtype": "int32", "shape": [573, 7]},
+    "counts": [46, 108, 0, 0],
+    "dropped": {"array": "robot_own.out.dropped", "dtype": "int32", "shape": [0, 7]},
+    "merged": 18,
+    "before": [399, 41, 43, 210, 0],
+    "after": [0, 0, 3, 3, 0]
+   }
+  },
+  "robot_figure_only": {
+   "function": "image_to_bricks.packing.tie_repair.repair, without cleanup_small",
+   "inputs": {
+    "golden_case": "robot",
+    "stage": "optimize_brick_placement",
+    "figure_only": true,
+    "stock_file": "stock.csv",
+    "used": {"array": "robot_figure_only.in.used", "dtype": "int64", "shape": [33, 5]}
+   },
+   "inputs_after": {"used": {"array": "robot_figure_only.after.used", "dtype": "int64", "shape": [31, 5]}},
+   "output": {
+    "pieces": {"array": "robot_figure_only.out.pieces", "dtype": "int32", "shape": [309, 7]},
+    "counts": [24, 0, 0, 0],
+    "dropped": {"array": "robot_figure_only.out.dropped", "dtype": "int32", "shape": [5, 7]},
+    "merged": 0,
+    "before": [33, 19, 5, 147, 0],
+    "after": [0, 0, 0, 0, 0]
+   }
+  },
+  "robot_hang_min_1": {
+   "function": "image_to_bricks.packing.tie_repair.repair, without cleanup_small",
+   "inputs": {
+    "golden_case": "robot",
+    "stage": "optimize_brick_placement",
+    "tie_min_hanging_pieces": 1,
+    "stand_pieces": {"array": "robot_own.in.stand_pieces", "dtype": "int32", "shape": [36, 7]},
+    "stock_file": "stock.csv",
+    "used": {"array": "robot_own.in.used", "dtype": "int64", "shape": [44, 5]}
+   },
+   "inputs_after": {"used": {"array": "robot_hang_min_1.after.used", "dtype": "int64", "shape": [55, 5]}},
+   "output": {
+    "pieces": {"array": "robot_hang_min_1.out.pieces", "dtype": "int32", "shape": [358, 7]},
+    "counts": [63, 7, 1, 5],
+    "dropped": {"array": "robot_own.out.dropped", "dtype": "int32", "shape": [0, 7]},
+    "merged": 3,
+    "before": [22, 16, 48, 118, 3],
+    "after": [0, 0, 9, 19, 0]
+   }
+  },
+  "robot_no_stock": {
+   "function": "image_to_bricks.packing.tie_repair.repair, without cleanup_small",
+   "inputs": {
+    "golden_case": "robot",
+    "stage": "optimize_brick_placement",
+    "uses_stock": false,
+    "stand_pieces": {"array": "robot_own.in.stand_pieces", "dtype": "int32", "shape": [36, 7]}
+   },
+   "inputs_after": {},
+   "output": {
+    "pieces": {"array": "robot_no_stock.out.pieces", "dtype": "int32", "shape": [347, 7]},
+    "counts": [23, 1, 0, 0],
+    "dropped": {"array": "robot_own.out.dropped", "dtype": "int32", "shape": [0, 7]},
+    "merged": 0,
+    "before": [22, 16, 5, 59, 3],
+    "after": [0, 0, 2, 11, 0]
+   }
+  },
+  "robot_no_ties": {
+   "function": "image_to_bricks.packing.tie_repair.repair, without cleanup_small",
+   "inputs": {
+    "golden_case": "robot",
+    "stage": "optimize_brick_placement",
+    "tie_repair": false,
+    "stand_pieces": {"array": "robot_own.in.stand_pieces", "dtype": "int32", "shape": [36, 7]},
+    "stock_file": "stock.csv",
+    "used": {"array": "robot_own.in.used", "dtype": "int64", "shape": [44, 5]}
+   },
+   "inputs_after": {"used": {"array": "robot_own.in.used", "dtype": "int64", "shape": [44, 5]}},
+   "output": {
+    "pieces": {"array": "robot_no_ties.out.pieces", "dtype": "int32", "shape": [316, 7]},
+    "counts": [0, 0, 0, 0],
+    "dropped": {"array": "robot_own.out.dropped", "dtype": "int32", "shape": [0, 7]},
+    "merged": 0,
+    "before": [22, 16, 5, 59, 3],
+    "after": [22, 16, 5, 59, 3]
+   }
+  },
+  "robot_own": {
+   "function": "image_to_bricks.packing.tie_repair.repair, without cleanup_small",
+   "inputs": {
+    "golden_case": "robot",
+    "stage": "optimize_brick_placement",
+    "stand_pieces": {"array": "robot_own.in.stand_pieces", "dtype": "int32", "shape": [36, 7]},
+    "stock_file": "stock.csv",
+    "used": {"array": "robot_own.in.used", "dtype": "int64", "shape": [44, 5]}
+   },
+   "inputs_after": {"used": {"array": "robot_own.after.used", "dtype": "int64", "shape": [52, 5]}},
+   "output": {
+    "pieces": {"array": "robot_own.out.pieces", "dtype": "int32", "shape": [350, 7]},
+    "counts": [23, 3, 0, 0],
+    "dropped": {"array": "robot_own.out.dropped", "dtype": "int32", "shape": [0, 7]},
+    "merged": 0,
+    "before": [22, 16, 5, 59, 3],
+    "after": [0, 0, 2, 11, 0]
+   }
+  },
+  "robot_retile_box": {
+   "function": "image_to_bricks.packing.tie_repair.repair, without cleanup_small",
+   "inputs": {
+    "golden_case": "robot",
+    "stage": "optimize_brick_placement",
+    "tie_min_hanging_pieces": 1,
+    "retile_box": [5, 48, 0, 12, 0, 8],
+    "stand_pieces": {"array": "robot_own.in.stand_pieces", "dtype": "int32", "shape": [36, 7]},
+    "stock_file": "stock.csv",
+    "used": {"array": "robot_own.in.used", "dtype": "int64", "shape": [44, 5]}
+   },
+   "inputs_after": {"used": {"array": "robot_retile_box.after.used", "dtype": "int64", "shape": [57, 5]}},
+   "output": {
+    "pieces": {"array": "robot_retile_box.out.pieces", "dtype": "int32", "shape": [358, 7]},
+    "counts": [63, 7, 1, 1],
+    "dropped": {"array": "robot_own.out.dropped", "dtype": "int32", "shape": [0, 7]},
+    "merged": 2,
+    "before": [22, 16, 48, 118, 3],
+    "after": [0, 0, 13, 23, 0]
+   }
+  },
+  "scene_2": {
+   "function": "image_to_bricks.packing.tie_repair.repair, without cleanup_small",
+   "inputs": {
+    "grid": {"array": "scene_2.in.grid", "dtype": "bool", "shape": [6, 5, 6]},
+    "visible": {"array": "scene_2.in.visible", "dtype": "bool", "shape": [6, 5, 6]},
+    "fill": {"array": "scene_2.in.fill", "dtype": "bool", "shape": [6, 5, 6]},
+    "base_layers": 0,
+    "pieces": {"array": "scene_2.in.pieces", "dtype": "int32", "shape": [66, 7]},
+    "tie_min_hanging_pieces": 1
+   },
+   "inputs_after": {},
+   "output": {
+    "pieces": {"array": "scene_2.out.pieces", "dtype": "int32", "shape": [56, 7]},
+    "counts": [48, 22, 10, 2],
+    "dropped": {"array": "scene_2.out.dropped", "dtype": "int32", "shape": [2, 7]},
+    "merged": 0,
+    "before": [59, 31, 6, 8, 0],
+    "after": [0, 0, 1, 1, 0]
+   }
+  },
+  "scene_20_stock": {
+   "function": "image_to_bricks.packing.tie_repair.repair, without cleanup_small",
+   "inputs": {
+    "grid": {"array": "scene_20_stock.in.grid", "dtype": "bool", "shape": [6, 5, 6]},
+    "visible": {"array": "scene_20_stock.in.visible", "dtype": "bool", "shape": [6, 5, 6]},
+    "fill": {"array": "scene_20_stock.in.fill", "dtype": "bool", "shape": [6, 5, 6]},
+    "base_layers": 0,
+    "pieces": {"array": "scene_20_stock.in.pieces", "dtype": "int32", "shape": [71, 7]},
+    "tie_min_hanging_pieces": 1,
+    "stock_file": "stock.csv",
+    "used": {"array": "scene_20_stock.in.used", "dtype": "int64", "shape": [12, 5]}
+   },
+   "inputs_after": {"used": {"array": "scene_20_stock.after.used", "dtype": "int64", "shape": [22, 5]}},
+   "output": {
+    "pieces": {"array": "scene_20_stock.out.pieces", "dtype": "int32", "shape": [60, 7]},
+    "counts": [58, 24, 6, 3],
+    "dropped": {"array": "scene_20_stock.out.dropped", "dtype": "int32", "shape": [3, 7]},
+    "merged": 0,
+    "before": [64, 33, 6, 10, 0],
+    "after": [0, 0, 4, 4, 0]
+   }
+  },
+  "scene_5_hang_min_2": {
+   "function": "image_to_bricks.packing.tie_repair.repair, without cleanup_small",
+   "inputs": {
+    "grid": {"array": "scene_5_stock.in.grid", "dtype": "bool", "shape": [6, 5, 6]},
+    "visible": {"array": "scene_5_stock.in.visible", "dtype": "bool", "shape": [6, 5, 6]},
+    "fill": {"array": "scene_5_stock.in.fill", "dtype": "bool", "shape": [6, 5, 6]},
+    "base_layers": 2,
+    "pieces": {"array": "scene_5_stock.in.pieces", "dtype": "int32", "shape": [44, 7]},
+    "tie_min_hanging_pieces": 2,
+    "stock_file": "stock.csv",
+    "used": {"array": "scene_5_stock.in.used", "dtype": "int64", "shape": [14, 5]}
+   },
+   "inputs_after": {"used": {"array": "scene_5_hang_min_2.after.used", "dtype": "int64", "shape": [18, 5]}},
+   "output": {
+    "pieces": {"array": "scene_5_hang_min_2.out.pieces", "dtype": "int32", "shape": [43, 7]},
+    "counts": [27, 12, 2, 3],
+    "dropped": {"array": "robot_own.out.dropped", "dtype": "int32", "shape": [0, 7]},
+    "merged": 0,
+    "before": [38, 21, 1, 3, 0],
+    "after": [0, 0, 0, 0, 0]
+   }
+  },
+  "scene_5_stock": {
+   "function": "image_to_bricks.packing.tie_repair.repair, without cleanup_small",
+   "inputs": {
+    "grid": {"array": "scene_5_stock.in.grid", "dtype": "bool", "shape": [6, 5, 6]},
+    "visible": {"array": "scene_5_stock.in.visible", "dtype": "bool", "shape": [6, 5, 6]},
+    "fill": {"array": "scene_5_stock.in.fill", "dtype": "bool", "shape": [6, 5, 6]},
+    "base_layers": 2,
+    "pieces": {"array": "scene_5_stock.in.pieces", "dtype": "int32", "shape": [44, 7]},
+    "tie_min_hanging_pieces": 1,
+    "stock_file": "stock.csv",
+    "used": {"array": "scene_5_stock.in.used", "dtype": "int64", "shape": [14, 5]}
+   },
+   "inputs_after": {"used": {"array": "scene_5_stock.after.used", "dtype": "int64", "shape": [19, 5]}},
+   "output": {
+    "pieces": {"array": "scene_5_stock.out.pieces", "dtype": "int32", "shape": [37, 7]},
+    "counts": [50, 12, 8, 4],
+    "dropped": {"array": "scene_5_stock.out.dropped", "dtype": "int32", "shape": [1, 7]},
+    "merged": 0,
+    "before": [38, 21, 4, 6, 0],
+    "after": [0, 0, 1, 1, 0]
+   }
+  },
+  "set_order_ints": {
+   "function": "iteration order of a CPython set (set.add, then set(frozenset(...)))",
+   "inputs": {
+    "values": {"array": "set_order_ints.in.values", "dtype": "int64", "shape": [766]},
+    "lengths": {"array": "set_order_ints.in.lengths", "dtype": "int32", "shape": [21]}
+   },
+   "inputs_after": {},
+   "output": {
+    "order": {"array": "set_order_ints.out.order", "dtype": "int64", "shape": [647]},
+    "copy_order": {"array": "set_order_ints.out.copy_order", "dtype": "int64", "shape": [647]}
+   }
+  },
+  "set_order_pairs": {
+   "function": "iteration order of a CPython set (set.add, then set(frozenset(...)))",
+   "inputs": {
+    "values": {"array": "set_order_pairs.in.values", "dtype": "int64", "shape": [766, 2]},
+    "lengths": {"array": "set_order_ints.in.lengths", "dtype": "int32", "shape": [21]}
+   },
+   "inputs_after": {},
+   "output": {
+    "order": {"array": "set_order_pairs.out.order", "dtype": "int64", "shape": [755, 2]},
+    "copy_order": {"array": "set_order_pairs.out.copy_order", "dtype": "int64", "shape": [755, 2]}
+   }
+  },
+  "tilings_17_standard": {
+   "function": "image_to_bricks.packing.joint_retile.sample_tilings",
+   "inputs": {"cells": {"array": "tilings_17_standard.in.cells", "dtype": "int32", "shape": [17, 2]}},
+   "inputs_after": {},
+   "output": {"array": "tilings_17_standard.out", "dtype": "int32", "shape": [2840, 5]}
+  },
+  "tilings_17_stock": {
+   "function": "image_to_bricks.packing.joint_retile.sample_tilings",
+   "inputs": {"cells": {"array": "tilings_17_standard.in.cells", "dtype": "int32", "shape": [17, 2]}, "stock_file": "stock.csv"},
+   "inputs_after": {},
+   "output": {"array": "tilings_17_standard.out", "dtype": "int32", "shape": [2840, 5]}
+  },
+  "tilings_30_standard": {
+   "function": "image_to_bricks.packing.joint_retile.sample_tilings",
+   "inputs": {"cells": {"array": "tilings_30_standard.in.cells", "dtype": "int32", "shape": [30, 2]}},
+   "inputs_after": {},
+   "output": {"array": "tilings_30_standard.out", "dtype": "int32", "shape": [3821, 5]}
+  },
+  "tilings_30_stock": {
+   "function": "image_to_bricks.packing.joint_retile.sample_tilings",
+   "inputs": {"cells": {"array": "tilings_30_standard.in.cells", "dtype": "int32", "shape": [30, 2]}, "stock_file": "stock.csv"},
+   "inputs_after": {},
+   "output": {"array": "tilings_30_standard.out", "dtype": "int32", "shape": [3821, 5]}
+  },
+  "tilings_6_standard": {
+   "function": "image_to_bricks.packing.joint_retile.sample_tilings",
+   "inputs": {"cells": {"array": "tilings_6_standard.in.cells", "dtype": "int32", "shape": [6, 2]}},
+   "inputs_after": {},
+   "output": {"array": "tilings_6_standard.out", "dtype": "int32", "shape": [71, 5]}
+  },
+  "tilings_6_stock": {
+   "function": "image_to_bricks.packing.joint_retile.sample_tilings",
+   "inputs": {"cells": {"array": "tilings_6_standard.in.cells", "dtype": "int32", "shape": [6, 2]}, "stock_file": "stock.csv"},
+   "inputs_after": {},
+   "output": {"array": "tilings_6_standard.out", "dtype": "int32", "shape": [71, 5]}
+  }
+ }
+}

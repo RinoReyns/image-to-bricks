@@ -70,6 +70,17 @@ void take_piece(Stock& stock, const PieceKey& key);
 /// @param key the kind, from make_key.
 void give_piece(Stock& stock, const PieceKey& key);
 
+/// Python's `Stock.owned_used` for rectangular pieces: the owned pieces in use, each kind capped at what is owned.
+/// The L-piece ledger comes with P5.5 (an assembly refuses L pieces while a stock is attached).
+/// @param stock the stock.
+/// @return the sum over the used kinds of min(owned, used).
+[[nodiscard]] std::int64_t owned_used(const Stock& stock);
+
+/// Python's `Stock.need_total` for rectangular pieces: the pieces to buy, used beyond what is owned, over every kind.
+/// @param stock the stock.
+/// @return the sum over the used kinds of max(0, used - owned).
+[[nodiscard]] std::int64_t need_total(const Stock& stock);
+
 }  // namespace itb
 
 #endif  // ITB_CORE_STOCK_LEDGER_HPP

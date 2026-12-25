@@ -116,4 +116,19 @@ TEST(StockLedger, GiveCountsAPieceAsNoLongerUsedAndDropsAKindAtZero) {
     EXPECT_EQ(stock.used.count(make_key(BRICK, 2, 2, RED)), -1);
 }
 
+TEST(StockLedger, OwnedUsedCapsEachKindAtWhatIsOwnedAndNeedCountsTheRest) {
+    Stock stock = stock_of_squares();
+    take_pieces(stock, make_key(PLATE, 2, 2, RED), 4);
+    take_pieces(stock, make_key(PLATE, 2, 2, BLUE), 1);
+    take_pieces(stock, make_key(PLATE, 1, 1, RED), 2);
+    EXPECT_EQ(itb::owned_used(stock), 4);
+    EXPECT_EQ(itb::need_total(stock), 3);
+}
+
+TEST(StockLedger, AnEmptyLedgerUsesAndNeedsNothing) {
+    const Stock stock = stock_of_squares();
+    EXPECT_EQ(itb::owned_used(stock), 0);
+    EXPECT_EQ(itb::need_total(stock), 0);
+}
+
 }  // namespace
