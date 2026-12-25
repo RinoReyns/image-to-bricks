@@ -1204,7 +1204,7 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   Android, iOS, sanitizers, `make_stage_fixtures.py --check` (the cloud has opencv-python-headless, the golden builds
   need opencv-python) and the recording on the PC.
 
-## P5.4 anchor_floating, merge_plates and cleanup (2026-12-25, Opus 5.5): done in the branch, PR open
+## P5.4 anchor_floating, merge_plates and cleanup (2026-12-25, Opus 5.5): done, merged (#76, `main` `c57dd27`)
 - Model rule PLAN 2.6: P5 needs Opus; the session ran Opus 5.5. P5.3 merged before the step: #75, `main` `1ea5a0f`
   (read from the user's local `main`); its PLAN row and the State are set to merged. Plan agreed with the user
   (2026-12-25, "go"): one PR; no Python pipeline change (so no run of the local model).
@@ -1234,6 +1234,30 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   rules, ruff and mypy on the whole repo, vulture; `test_cpp_anchor_merge_fixtures.py`, `test_cpp_tie_repair_fixtures.py`,
   `test_cpp_compact_json.py`. Not run: MSVC, macOS, Android, iOS, sanitizers, `make_stage_fixtures.py --check` and the
   recording on the PC.
+
+## Speed step (Sonnet 5.5, 2026-12-25): done in the branch `cpp/speed-step`
+- Rule (user, 2026-12-25): no test, test count or acceptance criterion changes; fixture bytes and metric lines stay.
+- Measured before (cloud, 4 cores): `make_stage_fixtures.py --check` 96 s (tie_repair 59 s, anchor_merge 15 s, the
+  three goldens about 12 s, every other pack under 3 s); `test_cpp_tie_repair_fixtures.py` 183 s (three builds of the
+  pack), `test_cpp_anchor_merge_fixtures.py` 32 s (two builds), every other fixture test under 8 s. A profile of the
+  tie_repair pack: the time is the Python pipeline (`stability.analyse_graph`, `joint_retile.try_retile`, `cleanup`),
+  not the fixture code. CI (C++ run #144, 16 min): ios-simulator 15 min 43 s (Test 7 min 1 s, Build 5 min 14 s),
+  linux-tidy 13 min 36 s (clang-tidy build 13 min 2 s), macos 11 min 1 s (Build 9 min 49 s), ios-device 10 min 19 s,
+  windows-msvc 7 min 13 s, linux-coverage 4 min 24 s, parity 1 min 39 s.
+- Changes: `cpp/tools/parity/parallel_jobs.py` (`run_jobs`: the independent cases of a pack in spawned worker
+  processes, results in job order; `ITB_PARITY_JOBS=1` runs in one process). `tie_repair_fixtures.py` and
+  `anchor_merge_fixtures.py` build their golden variants and scenes as jobs (one pool per pack). The two fixture tests
+  build the cases once (`_cases()`) and write the fresh folder from them with `write_records`; the tie_repair "two runs"
+  test still builds a second time. `Assembly._link` counts studs with a `Counter` instead of `np.unique` (same order,
+  by piece number). CI: linux-tidy gets ccache (the compile half; clang-tidy runs again on every file), the macOS
+  desktop job builds x86_64 only (the runner is Intel; the arm64 sources are still compiled by ios-device).
+- Measured after: `--check` 46 s, tie_repair pack 27 s, anchor_merge pack 8 s, tie_repair test about 50 s,
+  anchor_merge test about 12 s (7 and 11 tests, as before); `tests/run_all.py` 151 s -> 117 s. `--check`: fixtures up to
+  date (same bytes); the golden builds and the local model pass. The `_link` change is worth about 5 to 10 % of the
+  pack time (timings vary by that much between runs).
+- Not done: a change of `stability.analyse_graph` (ruff's complexity limit stops a faster loop; the graph is rebuilt
+  for every candidate in `try_retile`, an incremental analysis would be a pipeline change of its own), the golden
+  records of `make_stage_fixtures.py` (about 12 s, sequential), the iOS simulator test step (needs its log).
 
 ## State
 - P0.1-P0.7 merged; Gate P0 passed. Docs PR "Gate P0 follow-ups" = #28.
@@ -1293,9 +1317,12 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   placement").
 - P5.3 merged (#75, `main` `1ea5a0f`, 2026-12-25): `PythonSet`, `sample_tilings`, `colour_tiling`, `RetileJob`,
   `repair` without `cleanup_small` (section "P5.3 joint_retile and tie_repair").
-- P5.4 done in the branch `cpp/p5-4-anchor-merge-cleanup` (2026-12-25): `anchor_floating`, `merge_plates`, `cleanup`,
-  `repair` with `cleanup_small` (section "P5.4 anchor_floating, merge_plates and cleanup").
-- Next: the speed step (Sonnet; below: fixture tools, fixture tests, CI), then P5.5 (Opus), `l_pieces`, `accents`,
+- P5.4 merged (#76, `main` `c57dd27`, 2026-12-25): `anchor_floating`, `merge_plates`, `cleanup`, `repair` with
+  `cleanup_small` (section "P5.4 anchor_floating, merge_plates and cleanup").
+- Speed step done in the branch `cpp/speed-step` (2026-12-25, Sonnet 5.5): the fixture tool 96 s -> 46 s, the
+  tie_repair fixture test 183 s -> about 50 s, the anchor_merge one 32 s -> about 12 s; same fixture bytes, same
+  tests (section "Speed step").
+- Next: P5.5 (Opus), `l_pieces`, `accents`,
   `accent_merge` (PLAN.md "P5 Packing"). Every step also updates the module diagram when it adds a module (PLAN 2.5 item 4).
 - CI speed, second pass (user, 2026-12-25): the C++ CI run grows with every step; moved into the speed step below
   (user, 2026-12-25: before P5.5).
