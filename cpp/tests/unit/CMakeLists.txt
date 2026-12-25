@@ -4,6 +4,7 @@ itb_add_test(
         cell_range_test.cpp
         centroid_test.cpp
         closest_point_test.cpp
+        colour_cleanup_test.cpp
         command_line_test.cpp
         consts_test.cpp
         convolve_test.cpp

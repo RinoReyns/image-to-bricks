@@ -2,6 +2,7 @@
 itb_add_test(
     itb_parity_tests
     SOURCES
+        colour_cleanup_fixture_test.cpp
         colour_fixture_test.cpp
         colour_grids.cpp
         colour_sampling_fixture_test.cpp
