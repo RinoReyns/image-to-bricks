@@ -1,14 +1,17 @@
 itb_add_module(
     colours
     SOURCES
+        cape_carve.cpp
         cell_grid.cpp
         cell_masks.cpp
         closest_point.cpp
         colour_cleanup.cpp
         corner_joins.cpp
         fill_from_nearest.cpp
+        fur_ovals.cpp
         gap_fixes.cpp
         gap_spurs.cpp
+        hand_edits.cpp
         mesh_colours.cpp
         nearest_triangles.cpp
         palette_lab.cpp

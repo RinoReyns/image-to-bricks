@@ -35,6 +35,7 @@ one. Details of each finding: the step's section in `STATUS.md` and `CHECK_LESSO
 | float64 `np.exp`, `np.sin`, `np.cos`, `math.exp`, ... | The platform's libm (glibc on Linux, UCRT on Windows, Apple's on macOS) is not correctly rounded everywhere | D1 (`gaussian_filter` weights), D2 (`rotate_mesh`) | Avoid them where bits matter; when not possible, accept a documented deviation with a tolerance |
 | `x ** y` (float64) and `math.pow` | The platform's `pow`; glibc is correctly rounded, others not always | P2.4 (`area ** 1.5`, checked on every CI platform) | Integer powers by multiplication; `x ** 1.5` as `sqrt(x ** 3)` when x ** 3 is exact |
 | float32 `np.hypot` | The platform's `hypotf` | Not measured | Prefer `np.sqrt(a * a + b * b)` in a fixed order if bits matter |
+| float64 `np.hypot` (`fur_ovals.band_index`) | The platform's `hypot`; a radius exactly on a band edge (6440 of 4 034 400 cells of boxes up to 40 x 40 with 1-6 bands) changes band with a 1-ulp error | P4.3c | Exact integer arithmetic: doubled offsets and sizes, squared radii compared as integers, `math.isqrt` for the band |
 | SciPy `cKDTree` with equal distances | The tree build uses `std::nth_element` / `std::partition`, whose order differs between libstdc++, libc++ and MSVC | D3 | Do not depend on which of several equally near points comes first; break ties explicitly (by index) |
 
 ## Fixture inputs (tests)

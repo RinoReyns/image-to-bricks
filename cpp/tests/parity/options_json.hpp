@@ -8,6 +8,7 @@
 
 #include <cstddef>
 #include <nlohmann/json_fwd.hpp>
+#include <vector>
 
 #include "itb/core/options.hpp"
 
@@ -59,6 +60,18 @@ namespace itb::parity {
 /// @return the box.
 /// @throws itb::Error as read_build_options.
 [[nodiscard]] Box read_box(const nlohmann::json& json);
+
+/// Reads --front-oval values from the JSON form of a list of Python `FrontOval`s.
+/// @param json the list, as a stage fixture holds it in "ovals".
+/// @return the ovals, in order.
+/// @throws itb::Error as read_build_options.
+[[nodiscard]] std::vector<FrontOval> read_front_ovals(const nlohmann::json& json);
+
+/// Reads --paint / --paint-deep values from the JSON form of a list of Python `Paint`s.
+/// @param json the list, as a stage fixture holds it in "paints".
+/// @return the paints, in order.
+/// @throws itb::Error as read_build_options.
+[[nodiscard]] std::vector<Paint> read_paints(const nlohmann::json& json);
 
 /// Counts the values in which two JSON values differ: every key that only one object has, every list place that only
 /// one list has, and every pair of different numbers, strings, booleans or nulls. Numbers compare by value, so 15 and

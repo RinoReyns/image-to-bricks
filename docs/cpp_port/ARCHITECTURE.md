@@ -337,6 +337,36 @@ near the limit 12). E0, no deviation. The printed lines come with P8.1; each rul
 Parity cases: `parity_data/colour_cleanup/` (`colour_cleanup_fixtures.py`, scenes in `colour_cleanup_scenes.py`) and
 the stages of these functions in every golden build.
 
+## Hand edits (P4.3c)
+
+The hand-made colour edits of `colours/fur_ovals.py`, `colours/hand_edits.py` and `colours/cape_carve.py`, and the
+last colour step that applies them (`_finish_colours` of `colour_sampling.py`), in `itb::colours` (`fur_ovals.hpp`,
+`hand_edits.hpp`, `cape_carve.hpp`). Everything is integer apart from the share of `back_direction`, a count divided
+by a count in double (correctly rounded on every platform): E0, no deviation. The printed lines and the debug picture
+of the cape carve come with P7 / P8.1; the results carry what each edit did.
+
+- **`band_index`:** Python now computes the band in exact integers (P4.3c, before: float64 `np.hypot`, the platform's
+  libm): offsets and sizes doubled, so `(2 (z - centre))^2 (2 half_h)^2 + ...` against `(2 half_z)^2 (2 half_h)^2`, the
+  band `isqrt(n^2 numerator / denominator)`, capped at n - 1. C++ does the same in 64 bits; a box side above 2048
+  cells or more than 256 colours is an `itb::Error`. Offset and doubled size always differ in parity, so no cell lies
+  exactly on the rim: the `>` of the rim test and the cap cannot act.
+- **`apply_front_ovals`:** oval after oval; the fur (cells of the oval's colours) is taken before each oval; per
+  front-view cell inside the oval, the first unbroken run of at most `wall_cells` filled cells seen from the front is
+  painted when its first cell is fur. `front` none is "-y"; other text is an `itb::Error`.
+- **`apply_paints`:** paint after paint, the surface cells (or with --paint-deep every filled cell) in the box, the box
+  clipped as Python slices (`clip_cell_range`). `paint_front_ovals` paints `max(1, shell)` cells deep.
+- **`carve_cape_gap`:** layers `int(n * from)` .. `int(n * to)` (truncated); heights giving layers below 0 or above
+  the grid are an `itb::Error` (Python wraps or fails on them). The back side is the first of y-, y+, x-, x+ with the
+  highest share of the carve colour among cells exposed to it (empty neighbour or grid border). On every line from the
+  back: first filled cell, then `CAPE_THICKNESS + CAPE_GAP + CAPE_MIN_BODY` filled cells, the first of the cape colour:
+  the gap cell is removed (colour 0). New surface cells copy the nearest cell that was on the surface, is not kept cape
+  and is still filled.
+- **`finish_colours`:** hidden filled cells copy the nearest surface colour, then --color-alias, --front-oval, --paint.
+
+Parity cases: `parity_data/hand_edits/` (`hand_edit_fixtures.py`; the band table stores only the bands, the C++ test
+walks the same boxes) and the stage `_finish_colours` of every golden build (no golden build uses ovals, paints or the
+carve: the synthetic cases carry them).
+
 ## Test data
 
 Tests find their files through two compile definitions (CMake cache paths): `ITB_TEST_DATA_DIR` (the public files of

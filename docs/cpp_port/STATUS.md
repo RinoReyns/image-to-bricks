@@ -945,7 +945,7 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   committed fixtures of the other folders matched `--check` there).
 - Next step: P4.3b (Opus), `color_cleanup`, `trim_snap` and `surface_cleanup`.
 
-## P4.3b colour clean-up (2026-12-25, Opus 5.5): done in the branch, PR not opened yet
+## P4.3b colour clean-up (2026-12-25, Opus 5.5): done, merged (#69, `main` `c741d65`)
 - Model rule PLAN 2.6: P4.3 needs Opus; the session ran Opus 5.5. P4.3a's PLAN.md row and State set to merged (#68,
   `main` `e724a1a`, read from `main` on the PC). Plan agreed with the user (2026-12-25, "yes"): no Python change, one PR.
 - What was built: see the PLAN.md Status row and ARCHITECTURE.md ("Colour clean-up (P4.3b)").
@@ -981,6 +981,48 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - Not verified: MSVC, macOS, Android, iOS (CI), the recording on the PC (`colour_cleanup` and the golden packs were
   written in the cloud; re-record on the PC and run `--check` before committing).
 - Next step: P4.3c (Opus), `fur_ovals` (Python fix of `band_index` first), `hand_edits`, `cape_carve`.
+
+## P4.3c hand edits (2026-12-25, Opus 5.5): done in the branch, PR not opened yet
+- Model rule PLAN 2.6: P4.3 needs Opus; the session ran Opus 5.5 (the user switched with /model). P4.3b's PLAN.md row
+  and State set to merged (#69, `main` `c741d65`, read from `main` on GitHub). Plan agreed with the user (2026-12-25,
+  "go"): the `band_index` Python fix first, one PR.
+- Python fix (proposed first, user's yes): `fur_ovals.band_index` takes exact integers (offsets and sizes doubled,
+  squared radii compared as integers, `math.isqrt` for the band) instead of float64 `np.hypot`. Old and new give the
+  same band for all 4 034 400 cells of boxes up to 40 x 40 with 1 to 6 bands (6440 of them exactly on a band edge or
+  the rim); the new regression test patches `np.hypot` one ulp low and fails before the fix; `run_all.py` 88/88 and
+  the local golden case identical (its files copied from the PC, run, deleted).
+- What was built: see the PLAN.md Status row and ARCHITECTURE.md ("Hand edits (P4.3c)").
+- Kernel check first (user's request): `make_stage_fixtures.py --check` under the default kernel and
+  `OPENBLAS_CORETYPE=Nehalem`, before porting and again with the new fixtures: only the known `mesh/parent_child` and
+  `mesh_edits/no_rotation` differ under Nehalem. `test_cpp_hand_edit_fixtures.py` writes the new fixtures under
+  Nehalem too.
+- numpy calls of the ported code against PORTABLE_NUMERICS.md: `np.isin`, boolean masks, `argwhere`, `np.roll` of
+  booleans, `.mean()` of booleans (a pairwise sum of 0 / 1, exact, divided by the count: correctly rounded),
+  `int(n * height)` (one IEEE product, truncated), `surface_mask`, EDT indices (`fill_from_nearest`). The only CPU- or
+  OS-dependent call was the float64 `np.hypot` of `band_index` (fixed in Python first; new line in
+  PORTABLE_NUMERICS.md).
+- Fixture inputs: block scenes and seeded `randint` draws, no float draws.
+- Planted defects, 28 on the final code, 26 caught (all by the parity test, 12 also by the unit tests): centre shifted
+  half a cell, one-cell box half-size 1, wall run past an empty cell, wall one cell too deep, fur read on the last wall
+  cell, front scanned from the wrong end, wall cells counted as front cells, negative box start clipped to 1, fur
+  taken once for all ovals, first filled cell not skipped; paint-deep ignored, box x clipped by rows, shell 0 painting
+  nothing deep, aliases skipped, hidden cells not filled, paints before ovals; sides y+ before y-, tie to the last
+  side, grid border not exposed, no body behind the gap, cape colour read on the gap cell, kept cape cells as colour
+  sources, old surface cells recoloured, gap keeping its colour, height rounded, hole behind the gap not checked. Not
+  caught: `>=` for the rim test and no cap of the band, which cannot act (no cell lies exactly on the rim: doubled
+  offset and size always differ in parity; checked for boxes up to 200 x 200). The cap stays as a safety net (user,
+  2026-12-25).
+- Evidence (cloud): linux-gcc and linux-clang Release unit 474/474, parity 101/101 (`HandEditFixture.*` 133 metric
+  lines, all 0; golden `_finish_colours` lines for robot, frog, bear and textured_robot); linux-sanitize (gcc, the local
+  flags of State) unit 474/474, parity 101/101; clang-tidy 23.1.7 and clang-format 23.1.5 on every new and changed C++
+  file (clang compile database, `-DCMAKE_CXX_SCAN_FOR_MODULES=OFF`); Doxygen 1.9.8 clean, and with the anonymous
+  namespaces of the new files and tests every helper has `@param` / `@return`; gersemi; source rules 0 findings;
+  ruff, ruff format, mypy, vulture clean; `test_cpp_hand_edit_fixtures.py` 7/7; `python tests/run_all.py` 88 of 89
+  (`test_local_cases_exist` fails: the local model's files were deleted after its own run, which passed).
+- Size: 514 lines of library code without comments, above PLAN 2.2's 400; one PR as agreed.
+- Not verified: MSVC, macOS, Android, iOS (CI), the recording on the PC (`hand_edits` and the golden packs were
+  written in the cloud; re-record on the PC and run `--check` before committing).
+- Next step: Gate P4 (Opus): colour grids of all three golden cases E0.
 
 ## State
 - P0.1-P0.7 merged; Gate P0 passed. Docs PR "Gate P0 follow-ups" = #28.
@@ -1026,10 +1068,13 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   argsort; user's decision).
 - P4.3a merged (#68, `main` `e724a1a`, 2026-12-24): `open_gaps`, `fill_pinholes`, `join_corners`,
   `fix_gaps_and_pinholes` in `itb::colours`; no Python change.
-- P4.3b done in the branch `cpp/p4-3b-colour-cleanup` (2026-12-25): `color_cleanup`, `trim_snap`,
-  `surface_cleanup` in `itb::colours`; no Python change. PR and the PC recording are the user's.
-- Next: P4.3c (Opus, `fur_ovals` Python fix first). Every step also updates the module diagram when
-  it adds a module (PLAN 2.5 item 4).
+- P4.3b merged (#69, `main` `c741d65`, 2026-12-25): `color_cleanup`, `trim_snap`, `surface_cleanup` in
+  `itb::colours`; no Python change.
+- P4.3c done in the branch `cpp/p4-3c-hand-edits` (2026-12-25): `fur_ovals`, `hand_edits`, `cape_carve`,
+  `_finish_colours` in `itb::colours`; Python `band_index` in exact integers. PR and the PC recording are the user's.
+- Next: Gate P4 (Opus). Every step also updates the module diagram when it adds a module (PLAN 2.5 item 4).
+- Small later cleanup: the case-writing loop of `gap_fix_fixtures.py`, `colour_cleanup_fixtures.py` and
+  `hand_edit_fixtures.py` is the same: a shared helper would be refactor-only.
 - For P4 (`denoise_voxel_colors`, if ever ported into the pipeline): float32 `np.hypot` of the uint8 Lab uses the
   platform's `hypotf`; check all 256^2 integer pairs on the PC first.
 - For P3.2: the mesh is rotated and scaled by `itb::mesh::rotate_mesh` / `scale_mesh` (P3.1b); D2 sets its tolerance.
