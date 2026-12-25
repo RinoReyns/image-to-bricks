@@ -407,6 +407,10 @@ layers and every layer of the golden robot, frog and bear (the cells and colours
 `optimize_brick_placement`), each packed over the pieces packed below it; `make_stage_fixtures.py` writes them after
 the golden packs, from those packs. A stock is two int64 arrays of (height, long side, short side, colour, count) rows,
 the pieces an int32 array of (x, y, width, depth, colour or -1); a layer below names only the pieces under the layer.
+One golden case holds every layer of a model (rows start with z): it names the golden pack and stage
+(`golden_case`, `stage`) and `stock.csv` (`stock_file`) instead of copying them, and the C++ test reads both and packs
+each layer over Python's pieces of the layer below, so every layer is checked on its own. A band case holds the bands
+of every layer of its grid. Inputs that are None and style flags that are False are left out. 163 cases, 2 248 lines.
 
 ## Test data
 

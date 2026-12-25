@@ -1114,12 +1114,17 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - numpy calls of the ported code against PORTABLE_NUMERICS.md: slices, `.all()`, `np.unique` of int ids (a count only),
   `np.where` and comparisons of uint8: all exact; the only floats are the scores (sums of areas and multiples of 0.5).
   The fixture writer draws integers only; its output is the same under `OPENBLAS_CORETYPE=Nehalem`.
-- Fixtures: `parity_data/layer_packer/` 513 cases (cases.json 10 583 lines; 1 162 416 bytes by `du -cb`): every style on
+- Fixtures: `parity_data/layer_packer/` 163 cases (cases.json 2 248 lines; 321 033 bytes by `du -cb`). A first version
+  had 513 cases and 10 583 lines (one case per golden layer, cells copied, None inputs written); on the user's word
+  ("optimize for lines, what can be generated should be generated") a golden case now holds all layers of a model and
+  names the golden pack and `stock.csv`, which the C++ test reads; bands are one case per grid; None inputs are left
+  out. Guard against a repeat: `MAX_PACK_LINES` (4 100) in `test_cpp_compact_json.py` and CHECK_LESSONS.md "Fixture
+  size". Content: every style on
   seeded layers and a strip layer, with and without a layer below, layers over their own packing (stacks), edge cases
   (empty, all hidden, one row, one column, a checkerboard), every buy rule and fallback with a fresh and a used stock,
   hidden-only layers (ties of `any_owned_colour`, a stock that runs out), equal-area stock sizes, a stack against single
   studs; every layer of robot (48), frog (48) and bear (56) packed over the layer below, robot also with the public stock
-  (hidden cells WILD, colours as fallback) under each buy rule; `brick_band` of every band start and `harmonize_bands`
+  (hidden cells WILD, colours as fallback) under each buy rule; `brick_band` of every layer and `harmonize_bands`
   of three seeded grids and robot. `make_stage_fixtures.py --check` in the cloud (numpy of `requirements.txt`, trimesh
   installed): up to date, the new folder written from the freshly recorded golden packs.
 - Python mutants (copied into `layer_packer.py` / `stock.py`, fixtures written again): 30 of 31 change the fixtures
@@ -1127,16 +1132,18 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   only or from the rectangle's row, phase axis, beyond-cell checks, edges when flipped, tier order, exhausted rule,
   fallback cell, standard-size check, no `any_owned_colour`, no `take`, `any_owned_colour` tie, `sizes_with` orders,
   `colour_has_stock` without the used ledger, harmonize tie, band colour order, band agreement, stack test by size only,
-  bonus capped at 1); the 31st (the order of the visible cells in `visible_colour`) cannot change a result.
-- Planted C++ defects, each fails the parity test (metric lines over 0): tie `>=` (296), key order (3), bonus 1.0 (22),
-  penalty 1.0 (3), scan order (383), free run (62), phase axis (36), fallback cell (12), `any_owned_colour` tie (298),
-  `sizes_with` width order (3), `colour_has_stock` without the used ledger (39), harmonize tie (3), band colour (49),
-  standard-size check (54), no `take` (473), piece ids not deduplicated (437), thin strip from the rectangle's row (16).
+  bonus capped at 1); the 31st (the order of the visible cells in `visible_colour`) cannot change a result. Run on the
+  first version of the pack; the smaller pack holds the same results, regrouped, and was not mutated again.
+- Planted C++ defects, each fails the parity test on the smaller pack (metric lines over 0 of 387): tie `>=` (204), key
+  order (3), bonus 1.0 (10), penalty 1.0 (3), scan order (252), free run (62), phase axis (36), fallback cell (12),
+  `any_owned_colour` tie (12), `sizes_with` width order (3), `colour_has_stock` without the used ledger (39), harmonize
+  tie (3), band colour (4), standard-size check (54), no `take` (187), piece ids not deduplicated (130), thin strip from
+  the rectangle's row (16).
 - Checks in the cloud: ctest 593/593 (clang Release, `-Werror`), linux-sanitize (gcc, ASan + UBSan) of the new unit
   and parity tests, clang-tidy and clang-format of `requirements-dev.in` on a clang compile database
   (`-DCMAKE_CXX_SCAN_FOR_MODULES=OFF`), Doxygen 1.9.8 (`doxygen Doxyfile` clean; the new files once more with
   `EXTRACT_ANON_NSPACES = YES`: every helper has `@param` / `@return`), gersemi, source rules, ruff and mypy on the whole
-  repo, vulture, `test_cpp_layer_packer_fixtures.py` 10/10 and the other `test_cpp_*.py`. Not run: MSVC, macOS,
+  repo, vulture, `test_cpp_layer_packer_fixtures.py` 11/11 and the other `test_cpp_*.py`. Not run: MSVC, macOS,
   Android, iOS, the recording on the PC, the full Python suite (no pipeline change).
 
 ## State
@@ -1192,7 +1199,7 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   21 622 lines, same values and metric lines (section "FX2 compact fixture JSON").
 - P5.1 done in the branch `cpp/p5-1-layer-packer` (2026-12-25): `itb::packing` layer packer and the stock ledger
   (section "P5.1 layer packer"). Merge and the PC recording are the user's.
-- Next: P5.2 (Opus), `assembly`. Every step also updates the module diagram when it adds a module (PLAN 2.5 item 4).
+- Next: P5.2 (Opus), `assembly`, `retile_setting` and `placement` (P5 is now four more steps, PLAN.md "P5 Packing"). Every step also updates the module diagram when it adds a module (PLAN 2.5 item 4).
 - Small later cleanup: the case-writing loop of `gap_fix_fixtures.py`, `colour_cleanup_fixtures.py` and
   `hand_edit_fixtures.py` is the same: a shared helper would be refactor-only.
 - For P4 (`denoise_voxel_colors`, if ever ported into the pipeline): float32 `np.hypot` of the uint8 Lab uses the

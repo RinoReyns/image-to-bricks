@@ -375,6 +375,21 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
   (`cppcoreguidelines-pro-bounds-avoid-unchecked-container-access`). To combine two grids cell by cell, use
   `std::ranges::transform` over both `values()` spans into a sized vector.
 
+## Fixture size (P5.1, user's rule 2026-12-25)
+
+- **Optimise fixtures for lines: store only what cannot be read or computed.** The first P5.1 pack had 10 583 lines
+  (one case per golden layer, 296 of them, each copying its cells, and every None input written out); FX2 had just cut
+  all 19 packs to 21 622 lines together. Before writing a fixture writer:
+  - Name inputs that are already committed instead of copying them: a golden stage (`golden_case`, `stage`) or a file of
+    `tests/fixtures/public` (`stock_file`); the C++ test reads them.
+  - One case per chain or per grid, not per layer or per call: stack the outputs (rows that start with z, a
+    [z, y, x] stack of 2-D results), and compare layer by layer in the C++ test, each layer on Python's result below.
+  - Leave out None inputs and default flags; the C++ test treats a missing key as the default.
+  - Count lines before reporting: `wc -l cpp/tests/parity_data/*/cases.json`. A new pack should stay near the size of
+    the existing ones (most are under 2 500 lines); `test_cpp_compact_json.py` fails any pack over `MAX_PACK_LINES`
+    (4 100, the frog pack is 4 024). Raise that limit only with the user's yes.
+- Fixtures are still committed, not generated at test time (FX2: the Android, iOS and MSVC jobs have no Python).
+
 ## Layer packer (P5.1)
 
 - **A vector of small structs written as brace pairs is a clang-tidy 23 finding** (`modernize-use-designated-initializers`,

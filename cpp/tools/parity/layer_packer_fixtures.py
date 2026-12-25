@@ -8,12 +8,16 @@ pieces exactly on an equal piece, and with a stock: owned before bought, sizes o
 `any_owned_colour`, the three buy rules, no / one / a grid of fallback colours, a stock that runs out, plates and
 bricks. The golden cases pack every layer of robot, frog and bear (the cells and colours `optimize_brick_placement`
 gets), each layer over the one packed below it, scan direction alternating: once without stock, and for robot also
-with the public stock, its hidden cells as WILD and the colours as fallback, under each buy rule.
+with the public stock, its hidden cells as WILD and the colours as fallback, under each buy rule. One case holds all
+layers of a model; it names the golden pack and stock.csv instead of copying them (the C++ test reads both), so only
+the pieces are stored. A band case holds the bands of every layer of its grid.
 
 Each case of `cpp/tests/parity_data/layer_packer/cases.json` is in the stage-file form of stage_encoding.py; "function"
-names the Python function. A stock is written as two int64 arrays of rows (height, long side, short side, colour,
+names the Python function (CHAIN_FUNCTION: every layer). Inputs that are None, and style flags that are False, are
+left out. A stock is written as two int64 arrays of rows (height, long side, short side, colour,
 count) in key order: "have" and "used" (and "used" after the call in "inputs_after"), so equal ledgers are stored once.
-The packed pieces are an int32 array of rows (x, y, width, depth, colour), colour -1 for none. The layers below name
+The packed pieces are an int32 array of rows (x, y, width, depth, colour), colour -1 for none; a chain's rows start
+with z. The layers below name
 only the pieces under the layer (ids renumbered from 0). Everything is integer (the scores are multiples of 0.5), so
 the fixtures are the same on every platform. make_stage_fixtures.py writes them, so `--check` finds stale ones."""
 
@@ -50,10 +54,12 @@ from image_to_bricks.stock import PieceKey, Stock
 
 LAYER_PACKER_FOLDER_NAME = "layer_packer"
 PACK_FUNCTION = "image_to_bricks.packing.layer_packer.pack_layer_staggered"
+CHAIN_FUNCTION = PACK_FUNCTION + ", every layer"  # every layer of a golden model packed over the one below it
 BAND_FUNCTION = "image_to_bricks.packing.layer_packer.brick_band"
 HARMONIZE_FUNCTION = "image_to_bricks.packing.layer_packer.harmonize_bands"
 GOLDEN_MODELS = ("robot", "frog", "bear")
 STOCK_MODEL = "robot"  # the golden model packed with the public stock
+PUBLIC_STOCK_NAME = "stock.csv"  # the public stock in tests/fixtures/public, which the C++ test loads itself
 PLACEMENT_STAGE = "optimize_brick_placement"
 NO_COLOUR = -1  # colour of a packed piece over hidden cells only that has none
 SEEDS = (0, 1, 2, 3)
@@ -104,9 +110,9 @@ def _packed_rows(packed: list[PackedRect]) -> NDArray[np.int32]:
 
 
 def _below_inputs(below: LayerBelow | None) -> dict[str, object]:
-    """The layer below with only the pieces under the layer, renumbered in id order (both None without one)."""
+    """The layer below with only the pieces under the layer, renumbered in id order (nothing without one)."""
     if below is None:
-        return {"below_piece_ids": None, "below_rects": None}
+        return {}
     ids = np.unique(below.piece_ids)
     ids = ids[ids >= 0]
     local_ids = np.full(below.piece_ids.shape, -1, np.int32)
@@ -117,16 +123,30 @@ def _below_inputs(below: LayerBelow | None) -> dict[str, object]:
 
 
 def _stock_inputs(stock_use: StockUse | None) -> dict[str, object]:
-    """The stock and its rules (all None without stock)."""
+    """The stock and its rules (nothing without stock; no fallback key without one)."""
     if stock_use is None:
-        return dict.fromkeys(("have", "used", "height_plates", "fallback", "buy"))
-    return {
+        return {}
+    inputs: dict[str, object] = {
         "have": _ledger_rows(stock_use.stock.have),
         "used": _ledger_rows(stock_use.stock.used),
         "height_plates": stock_use.height_plates,
-        "fallback": stock_use.fallback,
         "buy": stock_use.buy,
     }
+    if stock_use.fallback is not None:
+        inputs["fallback"] = stock_use.fallback
+    return inputs
+
+
+def _style_inputs(style: PackStyle) -> dict[str, object]:
+    """The style's flags that are set (a missing flag is False, a missing phase None)."""
+    inputs: dict[str, object] = {}
+    if style.is_flipped:
+        inputs["is_flipped"] = True
+    if style.avoids_thin_strips:
+        inputs["avoids_thin_strips"] = True
+    if style.phase is not None:
+        inputs["phase"] = style.phase
+    return inputs
 
 
 def _pack_record(call: _Call) -> _Record:
@@ -134,9 +154,7 @@ def _pack_record(call: _Call) -> _Record:
         "layer": call.layer.cells,
         "colours": call.layer.colours,
         **_below_inputs(call.below),
-        "is_flipped": call.style.is_flipped,
-        "avoids_thin_strips": call.style.avoids_thin_strips,
-        "phase": call.style.phase,
+        **_style_inputs(call.style),
         **_stock_inputs(call.stock_use),
     }
     packed = layer_packer.pack_layer_staggered(
@@ -270,6 +288,11 @@ def _placement_cells(golden_dir: Path, model: str) -> tuple[NDArray[np.bool_], N
     )
 
 
+def _golden_input(model: str) -> dict[str, object]:
+    """Where a case's cells are: the inputs of optimize_brick_placement in the golden pack of the model."""
+    return {"golden_case": model, "stage": PLACEMENT_STAGE}
+
+
 class _StockRules(NamedTuple):
     """The stock of a golden chain: one stock for all layers, the fallback colours [z, y, x] and the buy rule."""
 
@@ -278,52 +301,65 @@ class _StockRules(NamedTuple):
     buy: Buy
 
 
-def _chain(grid: NDArray[np.bool_], colours: NDArray[np.uint8], rules: _StockRules | None) -> list[_Record]:
-    """Pack every layer over the pieces packed below it, scan direction alternating (as placement.py does)."""
+def _chain(grid: NDArray[np.bool_], colours: NDArray[np.uint8], rules: _StockRules | None) -> NDArray[np.int32]:
+    """Pack every layer over the pieces packed below it, scan direction alternating (as placement.py does).
+    Returns rows (z, x, y, width, depth, colour)."""
     owner = np.full(grid.shape, -1, np.int32)
     rects: list[tuple[int, int, int, int]] = []
-    records: list[_Record] = []
+    rows: list[list[int]] = []
     for z in range(grid.shape[0]):
         below = LayerBelow(owner[z - 1].copy(), list(rects)) if z > 0 else None
         stock_use = None if rules is None else StockUse(rules.stock, PLATE, rules.fallback[z], rules.buy)
-        record = _pack_record(_Call(Layer(grid[z], colours[z]), below, PackStyle(is_flipped=bool(z % 2)), stock_use))
-        records.append(record)
-        for x, y, width, depth, _ in np.asarray(record.output).tolist():
+        packed = layer_packer.pack_layer_staggered(
+            grid[z], colours[z], below, PackStyle(is_flipped=bool(z % 2)), stock_use
+        )
+        for x, y, width, depth, colour in _packed_rows(packed).tolist():
             owner[z, y : y + depth, x : x + width] = len(rects)
             rects.append((x, y, width, depth))
-    return records
+            rows.append([z, x, y, width, depth, colour])
+    return np.asarray(rows, np.int32).reshape(-1, 6)
 
 
 def _golden_cases(golden_dir: Path, public_stock: Stock) -> dict[str, _Record]:
+    """Every layer of each golden model in one case; robot also with the public stock (stock.csv) under each buy
+    rule, its hidden cells as WILD."""
     cases: dict[str, _Record] = {}
     for model in GOLDEN_MODELS:
         grid, colours, visible = _placement_cells(golden_dir, model)
-        for z, record in enumerate(_chain(grid, colours, None)):
-            cases[f"{model}_layer_{z:02d}"] = record
+        cases[f"{model}_layers"] = _Record(CHAIN_FUNCTION, _golden_input(model), {}, _chain(grid, colours, None))
         if model != STOCK_MODEL:
             continue
         hidden_wild = np.where(visible, colours, WILD).astype(np.uint8)
         for buy_name, buy in BUY_RULES.items():
             rules = _StockRules(public_stock.fork(), colours, buy)
-            for z, record in enumerate(_chain(grid, hidden_wild, rules)):
-                cases[f"{model}_stock_{buy_name}_layer_{z:02d}"] = record
+            output = _chain(grid, hidden_wild, rules)
+            inputs = {**_golden_input(model), "stock_file": PUBLIC_STOCK_NAME, "buy": buy}
+            after: dict[str, object] = {"used": _ledger_rows(rules.stock.used)}
+            cases[f"{model}_stock_{buy_name}_layers"] = _Record(CHAIN_FUNCTION, inputs, after, output)
     return cases
+
+
+def _band_record(inputs: dict[str, object], grid: NDArray[np.bool_], colours: NDArray[np.uint8]) -> _Record:
+    """brick_band of every layer that has two above it: the cells and colours stacked [z, y, x]."""
+    bands = [layer_packer.brick_band(grid, colours, z) for z in range(grid.shape[0] - 2)]
+    output = [np.stack([band[0] for band in bands]), np.stack([band[1] for band in bands])]
+    return _Record(BAND_FUNCTION, inputs, {}, output)
 
 
 def _band_cases(golden_dir: Path) -> dict[str, _Record]:
     """brick_band and harmonize_bands of seeded grids (3 colours with WILD, 8 layers) and of the golden robot."""
     cases: dict[str, _Record] = {}
-    grids = {f"seed_{seed}": _seeded_band_grid(seed) for seed in SEEDS[:3]}
+    grids: dict[str, tuple[dict[str, object], NDArray[np.bool_], NDArray[np.uint8]]] = {}
+    for seed in SEEDS[:3]:
+        grid, colours = _seeded_band_grid(seed)
+        grids[f"seed_{seed}"] = ({"cells": grid, "colours": colours}, grid, colours)
     robot_grid, robot_colours, _ = _placement_cells(golden_dir, STOCK_MODEL)
-    grids["robot"] = (robot_grid, robot_colours)
-    for name, (grid, colours) in grids.items():
-        for z in range(grid.shape[0] - 2):
-            inputs = {"cells": grid, "colours": colours, "z": z}
-            output = layer_packer.brick_band(grid, colours, z)
-            cases[f"band_{name}_z_{z:02d}"] = _Record(BAND_FUNCTION, inputs, {}, output)
+    grids[STOCK_MODEL] = (_golden_input(STOCK_MODEL), robot_grid, robot_colours)
+    for name, (inputs, grid, colours) in grids.items():
+        cases[f"band_{name}"] = _band_record(inputs, grid, colours)
         with contextlib.redirect_stdout(io.StringIO()):
             harmonized = layer_packer.harmonize_bands(grid, colours)
-        cases[f"harmonize_{name}"] = _Record(HARMONIZE_FUNCTION, {"grid": grid, "colors": colours}, {}, harmonized)
+        cases[f"harmonize_{name}"] = _Record(HARMONIZE_FUNCTION, inputs, {}, harmonized)
     return cases
 
 

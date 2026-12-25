@@ -64,6 +64,18 @@ def test_nan_and_infinity_are_refused() -> None:
         raise AssertionError(f"{value} was written")
 
 
+# The most lines one cases.json may have (frog, the biggest golden pack, has 4 024). A pack over it stores what could be
+# read or computed instead: see CHECK_LESSONS.md "Fixture size". Raise it only with the user's yes.
+MAX_PACK_LINES = 4_100
+
+
+def test_every_committed_pack_stays_under_the_line_budget() -> None:
+    packs = sorted(_PARITY_DATA.glob(f"*/{PACK_FILE_NAME}"))
+    assert packs
+    too_long = {path.parent.name: n for path in packs if (n := len(path.read_text().splitlines())) > MAX_PACK_LINES}
+    assert not too_long, f"over {MAX_PACK_LINES} lines: {too_long} (CHECK_LESSONS.md, Fixture size)"
+
+
 def test_every_committed_pack_is_written_compactly_and_fits_one_file() -> None:
     packs = sorted(_PARITY_DATA.glob(f"*/{PACK_FILE_NAME}"))
     assert packs

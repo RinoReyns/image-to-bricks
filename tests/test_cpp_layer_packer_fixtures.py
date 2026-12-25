@@ -18,6 +18,7 @@ from parity.fixture_compare import describe_stale_fixtures
 from parity.fixture_pack import MAX_FIXTURE_FILE_BYTES, PACK_FILE_NAME, read_pack
 from parity.layer_packer_fixtures import (
     BAND_FUNCTION,
+    CHAIN_FUNCTION,
     HARMONIZE_FUNCTION,
     LAYER_PACKER_FOLDER_NAME,
     NO_COLOUR,
@@ -88,14 +89,13 @@ def test_every_case_is_in_the_pack_with_lf_line_ends_and_files_under_the_size_li
 
 def test_every_ported_function_has_cases() -> None:
     functions = {case.function for case in cases(PARITY_DATA_DIR, _public_stock()).values()}
-    assert functions == {PACK_FUNCTION, BAND_FUNCTION, HARMONIZE_FUNCTION}
+    assert functions == {PACK_FUNCTION, CHAIN_FUNCTION, BAND_FUNCTION, HARMONIZE_FUNCTION}
 
 
 def test_without_stock_or_with_buying_every_cell_is_covered() -> None:
     for name in (
         "seed_0_plain",
         "seed_3_thin_phase_1_2_over_seed_9",
-        "robot_layer_20",
         "stock_fresh_buy_fallback_grid_seed_0",
     ):
         assert _covered_cells(name) == _layer_cells(name), name
@@ -119,17 +119,28 @@ def test_the_guards_and_the_layer_below_change_the_packing() -> None:
         assert not np.array_equal(plain, _pieces(other)), other
 
 
-def test_the_stock_chain_takes_pieces_layer_by_layer() -> None:
-    used_before = _array(_record("robot_stock_buy_layer_10")["inputs"]["used"])
-    used_after = _array(_record("robot_stock_buy_layer_10")["inputs_after"]["used"])
-    coloured_pieces = int((_pieces("robot_stock_buy_layer_10")[:, 4] != NO_COLOUR).sum())
+def test_a_golden_chain_covers_every_cell_of_its_model_and_names_its_inputs() -> None:
+    record = _record("robot_layers")
+    assert record["inputs"] == {"golden_case": "robot", "stage": "optimize_brick_placement"}
+    pieces = _pieces("robot_layers")
+    grid = read_fixture_array(
+        PARITY_DATA_DIR / "robot",
+        read_stage_record(PARITY_DATA_DIR / "robot", "optimize_brick_placement")["inputs"]["cells"]["grid"],
+    )
+    assert int((pieces[:, 3] * pieces[:, 4]).sum()) == int(grid.sum())
+    assert set(pieces[:, 0].tolist()) == set(np.flatnonzero(grid.any(axis=(1, 2))).tolist())
+
+
+def test_the_stock_chain_takes_every_coloured_piece_from_the_stock() -> None:
+    used_after = _array(_record("robot_stock_buy_layers")["inputs_after"]["used"])
+    coloured_pieces = int((_pieces("robot_stock_buy_layers")[:, 5] != NO_COLOUR).sum())
     assert coloured_pieces > 0
-    assert used_after[:, 4].sum() == used_before[:, 4].sum() + coloured_pieces
+    assert used_after[:, 4].sum() == coloured_pieces
 
 
 def test_harmonize_changes_some_columns() -> None:
     record = _record("harmonize_seed_0")
-    assert not np.array_equal(_array(record["inputs"]["colors"]), _array(record["output"]))
+    assert not np.array_equal(_array(record["inputs"]["colours"]), _array(record["output"]))
 
 
 if __name__ == "__main__":
