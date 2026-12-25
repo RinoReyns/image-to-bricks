@@ -374,3 +374,34 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
 - **`std::span` has no `at()` before C++26**, and clang-tidy 23 refuses its `operator[]`
   (`cppcoreguidelines-pro-bounds-avoid-unchecked-container-access`). To combine two grids cell by cell, use
   `std::ranges::transform` over both `values()` spans into a sized vector.
+
+## Fixture size (P5.1, user's rule 2026-12-25)
+
+- **Optimise fixtures for lines: store only what cannot be read or computed.** The first P5.1 pack had 10 583 lines
+  (one case per golden layer, 296 of them, each copying its cells, and every None input written out); FX2 had just cut
+  all 19 packs to 21 622 lines together. Before writing a fixture writer:
+  - Name inputs that are already committed instead of copying them: a golden stage (`golden_case`, `stage`) or a file of
+    `tests/fixtures/public` (`stock_file`); the C++ test reads them.
+  - One case per chain or per grid, not per layer or per call: stack the outputs (rows that start with z, a
+    [z, y, x] stack of 2-D results), and compare layer by layer in the C++ test, each layer on Python's result below.
+  - Leave out None inputs and default flags; the C++ test treats a missing key as the default.
+  - Count lines before reporting: `wc -l cpp/tests/parity_data/*/cases.json`. A new pack should stay near the size of
+    the existing ones (most are under 2 500 lines); `test_cpp_compact_json.py` fails any pack over `MAX_PACK_LINES`
+    (4 100, the frog pack is 4 024). Raise that limit only with the user's yes.
+- Fixtures are still committed, not generated at test time (FX2: the Android, iOS and MSVC jobs have no Python).
+
+## Layer packer (P5.1)
+
+- **A vector of small structs written as brace pairs is a clang-tidy 23 finding** (`modernize-use-designated-initializers`,
+  13 findings for `{{4, 4}, {2, 4}, ...}` of `Footprint`): keep such a table as `std::to_array<std::array<int, 2>>` and
+  build the structs in a loop with designated initializers (`standard_sizes`, the test helper `footprints`).
+- **`std::ranges::contains` is C++23**: with C++20 write `std::ranges::find(range, value) == range.end()`.
+- **A `std::optional` member breaks partial designated initializers** (`{.is_flipped = true}` failed clang's
+  `-Wmissing-field-initializers`): give it `{std::nullopt}`; tidy 23 does not call that redundant.
+- **A penalty constant can hide behind other sizes.** Halving the stack penalty changed no case without stock: a
+  smaller piece inside the stacked footprint always scores more. Only a stock that owns just the stacked size and single
+  studs, with buying off, puts the two on a tie (`stock_stacked_square_or_studs`). Likewise the order of equal-area stock
+  sizes (`sizes_with`) needs a stock that owns 4 x 4, 8 x 2 and 6 x 2 in one colour. Find such cases with Python mutants
+  first (30 of 31 mutants change the fixtures now; the last cannot change a result).
+- **Nested dicts in a fixture record are written as `{"pairs": ...}`** by the encoder; keep the inputs of a case flat
+  (`below_piece_ids`, `is_flipped`, ...) instead of NamedTuples, which vulture flags when only the encoder reads them.

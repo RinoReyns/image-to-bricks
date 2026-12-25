@@ -20,6 +20,7 @@ itb_add_test(
         hand_edits_test.cpp
         integer_division_test.cpp
         label_test.cpp
+        layer_packer_test.cpp
         legacy_random_state_test.cpp
         mesh_colours_test.cpp
         mesh_edits_test.cpp
@@ -41,6 +42,7 @@ itb_add_test(
         random_double_test.cpp
         reconnect_test.cpp
         rotation_matrix_test.cpp
+        stock_ledger_test.cpp
         stock_test.cpp
         structure_test.cpp
         subdivide_test.cpp
@@ -51,5 +53,5 @@ itb_add_test(
         unique_test.cpp
         voxel_matrix_test.cpp
         voxelize_test.cpp
-    DEPENDS itb::cli itb::colours itb::core itb::json itb::mesh itb::numeric
+    DEPENDS itb::cli itb::colours itb::core itb::json itb::mesh itb::numeric itb::packing
 )

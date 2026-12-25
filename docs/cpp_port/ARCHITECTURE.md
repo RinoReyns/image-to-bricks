@@ -10,13 +10,14 @@ module, a test program or a platform updates this diagram and the table below (P
 ```mermaid
 flowchart TB
     python["Python package<br/>the reference"] --> tools["Parity tools<br/>recorder, report.py"]
-    tools --> fixtures["Parity fixtures<br/>stages, numeric, random, colour,<br/>mesh, voxels, voxel grids,<br/>colour sampling, palette matching,<br/>gap fixes, colour clean-up,<br/>golden models"]
+    tools --> fixtures["Parity fixtures<br/>stages, numeric, random, colour,<br/>mesh, voxels, voxel grids,<br/>colour sampling, palette matching,<br/>gap fixes, colour clean-up,<br/>layer packer, golden models"]
     subgraph lib["C++ library itb (cpp/, C++20)"]
         direction LR
-        core["core<br/>options, consts, grid<br/>model + model file<br/>stock CSV loading"]
+        core["core<br/>options, consts, grid<br/>model + model file<br/>stock CSV loading, stock ledger"]
         mesh["mesh<br/>GLB loading (cgltf, json, stb PNG)<br/>node transforms, colours, texture<br/>centroid, rotate, scale<br/>subdivide, voxelise, fill<br/>downsample, reconnect<br/>hollow, surface<br/>shape edits"]
         numeric["numeric<br/>floor division, pairwise sum<br/>unique, bincount, convolve<br/>label, dilate, erode, fill<br/>EDT indices, gaussian filter<br/>random: numpy RandomState,<br/>CPython Random, area ** 1.5<br/>colour: OpenCV Lab both ways,<br/>float and uint8<br/>OpenCV k-means and RNG"]
         colours["colours<br/>closest point on triangles<br/>barycentric weights<br/>nearest triangles (nanoflann)<br/>mesh colours, face points<br/>sampled RGB, fills<br/>CIEDE2000, palette matching<br/>colour groups, regions<br/>gap, pinhole, corner fixes<br/>colour clean-up, trim rings"]
+        packing["packing<br/>layer packer, brick bands"]
     end
     lib --> cli["itb command<br/>loads a GLB"]
     lib --> unit["Unit tests<br/>synthetic data"]
@@ -36,10 +37,11 @@ flowchart TB
 
 | Module (target) | Folder | Python source | Contents |
 |---|---|---|---|
-| `itb::core` | `cpp/src/core`, `cpp/include/itb/core` | `consts.py`, `model.py` (part), `options.py`, `stock.py` (part) | units and the colour palette, `Grid3D<T>` (indexed [z, y, x]), `itb::Error`, `PlacedBrick` / `Accent` / `LegoModel` and their JSON text, the build options (`options.hpp`, header only), `clip_cell_range` (`cell_range.hpp`: Python slice bounds of a box range), the CSV reader and the stock loader (`csv_reader`, `stock`, `ordered_counter.hpp`) |
+| `itb::core` | `cpp/src/core`, `cpp/include/itb/core` | `consts.py`, `model.py` (part), `options.py`, `stock.py` (part) | units and the colour palette, `Grid3D<T>` (indexed [z, y, x]), `itb::Error`, `PlacedBrick` / `Accent` / `LegoModel` and their JSON text, the build options (`options.hpp`, header only), `clip_cell_range` (`cell_range.hpp`: Python slice bounds of a box range), the CSV reader and the stock loader (`csv_reader`, `stock`, `ordered_counter.hpp`), the stock ledger (`stock_ledger.hpp`: `Footprint`, `free_pieces`, `is_available`, `colour_has_stock`, `any_owned_colour`, `sizes_with`, `take_piece`) |
 | `itb::mesh` | `cpp/src/mesh`, `cpp/include/itb/mesh` | `mesh/loading.py` (`load_mesh`), trimesh's glTF loader and `apply_transform`; trimesh's `voxelized(pitch).fill()` (called by `mesh/voxelize.py`); `mesh/voxelize.py`; `mesh/shape_edits.py` (part), `mesh/drop_cells.py`, `mesh/ground_overhangs.py` | `load_mesh` (`glb_loading.hpp`): the scene node's transform in float64, vertex colours, texture coordinates, base colour factor and PNG texture (`triangle_mesh.hpp`: `TriangleMesh`, `Material`, `TextureImage`); `compute_bounds`; `Matrix4`, `multiply`, `multiply_chain`, `apply_transform` (`transform.hpp`); `compute_centroid` (`centroid.hpp`), `rotation_matrix_about_point` (`rotation_matrix.hpp`), `rotate_mesh`, `scale_mesh` (`mesh_edits.hpp`); `NodeTransform`, `local_matrix`, `scene_matrix` (`node_transform.hpp`); `decode_png_texture` (`texture.hpp`); `subdivide_to_size` (`subdivide.hpp`: `TriangleSurface`, `SubdivisionLimits`); `voxelize_subdivide`, `fill_voxel_holes` (`voxel_matrix.hpp`: `VoxelMatrix`, axis order [x, y, z]); `reconnect_pieces` (`reconnect.hpp`); `downsample_voxels` (`downsample.hpp`); `voxelize_mesh`, `hollow_to_shell`, `surface_mask` (`voxelize.hpp`: `VoxelizedMesh`); `thicken_thin`, `widen_joints`, `thicken_sheets` (`thin_parts.hpp`), `add_prop` (`prop.hpp`), `drop_cells_in_boxes` (`drop_cells.hpp`), `ground_overhangs` (`ground_overhangs.hpp`); private: `filled_cells.hpp` (reading cells and the cells of a box, shared by the shape edits), `gltf_json.hpp` (the numbers of the GLB's JSON in double), `cell_index.hpp` (cell indices and the matrix spanning them, shared by voxelising and downsampling) |
 | `itb::numeric` | `cpp/src/numeric`, `cpp/include/itb/numeric` | numpy / scipy as the package calls them | identical results: `floor_div` / `floor_mod`, `pairwise_sum`, `count_values` / `bincount`, `convolve`, `label`, `binary_dilation` / `binary_erosion` / `binary_fill_holes`, `distance_transform_edt_indices`, `gaussian_filter` (within 1e-12, DEVIATIONS.md D1; see "Numeric replicas"); in `random/`: `LegacyRandomState` (numpy `RandomState`), `PythonRandom` (CPython `random.Random`), `random_double_53bit`; `power_three_halves` (Python's `area ** 1.5`); in `colour/`: `OpenCvLabConverter` (OpenCV's `cvtColor` RGB->Lab and Lab->RGB of float pixels), `OpenCvByteLabConverter` (RGB->Lab of uint8 pixels), `opencv_cube_root` / `opencv_power` (OpenCV's own soft maths), `build_cubic_spline` / `interpolate_cubic_spline` (OpenCV's gamma spline), `opencv_srgb_to_linear` / `opencv_linear_to_srgb` and the table builders (OpenCV's Lab tables), the D65 constants (`opencv_colour_constants.hpp`); `opencv_kmeans`, `opencv_squared_distance`, `opencv_sum` (`opencv_kmeans.hpp`: OpenCV's `kmeans` with k-means++), `OpenCvRng` (`random/opencv_rng.hpp`: cv::RNG) |
 | `itb::colours` | `cpp/src/colours`, `cpp/include/itb/colours` | `colours/colour_sampling.py` (part: P4.1a, P4.1b), `colours/palette_matching.py` (P4.2), `colours/gap_spurs.py`, `colours/pinholes.py`, `colours/corner_joins.py` and `fix_gaps_and_pinholes` of `mesh/shape_edits.py` (P4.3a), `colours/color_cleanup.py`, `colours/trim_snap.py`, `colours/surface_cleanup.py` (P4.3b, without `denoise_voxel_colors` and `unify_layer_regions`); trimesh's `triangles.closest_point`; scipy's `cKDTree` as `_surface_sampler` uses it | `closest_point_on_triangle`, `barycentric_weights`, `NearestTriangleFinder` (nanoflann; equal distances in proxy order, D3); `MeshColours`, `SampledRgb` (`mesh_colours.hpp`); `face_sample_points`, `sample_surface_rgb`, `VoxelFrame` (`surface_sampling.hpp`); `fill_from_nearest` (template), `fill_missing_data` (`fill_from_nearest.hpp`); `ciede2000`, `PaletteMatcher` (`palette_lab.hpp`); `enhance_colours`, `cluster_to_lego`, `map_regions_to_lego` (`palette_matching.hpp`; within 1e-5 for distances, D4); `open_gaps` (`gap_spurs.hpp`), `fill_pinholes` (`pinholes.hpp`), `join_corners` (`corner_joins.hpp`), `fix_gaps_and_pinholes` (`gap_fixes.hpp`: `FixedShape`); `despeckle`, `neutral_enclaves`, `dark_enclaves` (`colour_cleanup.hpp`), `snap_all`, `clear_strays`, `part_outline` (`trim_snap.hpp`), `smooth_lego_colours`, `absorb_small_colour_regions`, `recolour_from_neighbours`, `apply_colour_aliases`, `hand_painted_mask`, `apply_automatic_colour_cleanup` (`surface_cleanup.hpp`), `trim_ring_mask`, `snap_trim_to_rings` (`trim_rings.hpp`); private: `cell_grid.hpp` (`CellGrid`, the filled cells the fixes edit one by one), `cell_masks.hpp` (`EditableGrid`, masks as lists of cells, the two tie rules of most common colours) |
+| `itb::packing` | `cpp/src/packing`, `cpp/include/itb/packing` | `packing/layer_packer.py` (P5.1) | `pack_layer_staggered` (without and with a stock), `brick_band`, `harmonize_bands`, `Rect`, `PackedRect`, `ColouredCells`, `LayerBelow`, `PackStyle`, `BondPhase`, `StockUse`, `BuyRule`, `FallbackColour` (`layer_packer.hpp`) |
 | `itb::cli` | `cpp/apps/itb`, `cpp/include/itb/cli` | `cli.py` (part) | the code of the program `itb` |
 
 `core` is a folder, not a namespace: its content mirrors modules at the top of the Python package, so it lives in
@@ -379,6 +381,37 @@ Parity cases: `parity_data/hand_edits/` (`hand_edit_fixtures.py`; the band table
 walks the same boxes) and the stage `_finish_colours` of every golden build (no golden build uses ovals, paints or the
 carve: the synthetic cases carry them).
 
+## Layer packer (P5.1)
+
+`packing/layer_packer.py` in `itb::packing` (`layer_packer.hpp`), and the ledger half of `Stock` that it needs in `itb`
+(`stock_ledger.hpp`). A layer is a `Grid3D` of one layer ([1, y, x]). The scores are sums of areas and multiples of 0.5
+in double, exact on every platform: E0, no deviation.
+
+- **`pack_layer_staggered`:** anchors in scan order (visible cells, then hidden ones; rows, then columns; from the far
+  corner when flipped); at each remaining anchor every size of the list (Python's `_SIZES`, or `sizes_with` of the
+  stock) that fits on remaining cells and whose visible cells have one colour is a candidate. The best is kept per key
+  (not owned, tier): six slots, the first filled one wins, so owned beats bought, then the lowest tier (ok, off the
+  brick bond, thin strip), then the highest score; a later size needs a strictly higher score. `STAGGER` (always on in
+  Python) is not a setting. The two overloads are Python's `stock_use=None` and a `StockUse`; the stock is held by
+  value in `StockUse` and changed in place (Python gives a fork).
+- **Score:** area, + 1.5 per extra distinct piece below (Python's `np.unique` of the ids, -1 left out), or - (2 + 0.5 *
+  area) when the one piece below has exactly this footprint.
+- **Stock:** a rectangle over hidden cells only takes `any_owned_colour` (most free pieces, the first kind of `have` on
+  a tie), else the fallback (one colour, or the colour of the rectangle's first cell in a [1, y, x] grid; a WILD there
+  is used as a colour, as in Python). A piece may be bought only in a standard size, and under `WHEN_COLOUR_EXHAUSTED`
+  only for no colour or a colour without free pieces. Every chosen piece with a colour is counted in `Stock::used`.
+- **`harmonize_bands`** returns the changed colours and the count Python prints (the line comes with P8.1).
+
+Parity cases: `parity_data/layer_packer/` (`layer_packer_fixtures.py`, scenes in `layer_packer_scenes.py`): synthetic
+layers and every layer of the golden robot, frog and bear (the cells and colours of the stage
+`optimize_brick_placement`), each packed over the pieces packed below it; `make_stage_fixtures.py` writes them after
+the golden packs, from those packs. A stock is two int64 arrays of (height, long side, short side, colour, count) rows,
+the pieces an int32 array of (x, y, width, depth, colour or -1); a layer below names only the pieces under the layer.
+One golden case holds every layer of a model (rows start with z): it names the golden pack and stage
+(`golden_case`, `stage`) and `stock.csv` (`stock_file`) instead of copying them, and the C++ test reads both and packs
+each layer over Python's pieces of the layer below, so every layer is checked on its own. A band case holds the bands
+of every layer of its grid. Inputs that are None and style flags that are False are left out. 163 cases, 2 248 lines.
+
 ## Test data
 
 Tests find their files through two compile definitions (CMake cache paths): `ITB_TEST_DATA_DIR` (the public files of
@@ -442,6 +475,7 @@ single files.
 | `shape_edits/` (in `parity_data`, next to the case folders; one case per synthetic case) | seeded grids and grids of blocks and what `shape_edits.py`, `drop_cells.py` and `ground_overhangs.py` make of them (the JSON's `function` names it), in the stage-file form; written by `shape_edit_fixtures.py` (P3.3) |
 | `gap_fixes/` (in `parity_data`) | seeded grids, seeded thin sheets with gaps and grids of blocks, with seeded colours, and what `open_gaps`, `fill_pinholes`, `join_corners` and `fix_gaps_and_pinholes` make of them, in the stage-file form; written by `gap_fix_fixtures.py` (P4.3a) |
 | `colour_cleanup/` (in `parity_data`) | text-layer scenes and seeded figures, and what the colour clean-up rules, the trim rings and the automatic clean-up of P4.3b make of them, in the stage-file form; written by `colour_cleanup_fixtures.py` (P4.3b) |
+| `layer_packer/` (in `parity_data`) | seeded and built layers, layers below and small stocks, every layer of the golden robot, frog and bear, and what `pack_layer_staggered`, `brick_band` and `harmonize_bands` make of them, in the stage-file form (stocks and pieces as integer arrays, see "Layer packer (P5.1)"); written by `layer_packer_fixtures.py` from the golden packs (P5.1) |
 | `colour_sampling/` (in `parity_data`, next to the case folders; one case per synthetic case) | triangles and points and trimesh's closest points, the barycentric weights of `colour_sampling.py`, and small meshes with sample points and their candidate triangles in the order of D3, in the stage-file form; written by `colour_sampling_fixtures.py` (see "Colour sampling") |
 | `colour/` (in `parity_data`, next to the case folders; one case per conversion) | the sha256 of full tables of the OpenCV colour conversions and seeded samples, in the stage-file form: `rgb_to_lab`, `lab_to_rgb`, `rgb_to_lab_bytes`; written by `colour_fixtures.py` (see "Numeric replicas", P2.5) |
 
@@ -511,8 +545,8 @@ field list in `options_json.cpp`.
 `itb/core/stock.hpp` is the loading half of `image_to_bricks/stock.py` (`Stock.from_csv`): `load_stock_file(path)` and
 `load_stock_text(text, source_name)` return a `StockLoading` with the `Stock` (`have`, `specials`, `l_have`) and `notes`,
 the console lines Python prints while loading (the special pieces kept aside, the colours not in the palette); the
-caller logs them. The ledger of used pieces (`used`, `l_used`, `take`, `give`, queries, report) comes with the step that
-first needs it (the packers, P5, and the stock report, P7).
+caller logs them. `Stock::used` and `stock_ledger.hpp` (P5.1) hold the ledger of used rectangular pieces and the queries
+of the packers; `give`, the L-piece ledger and the report come with the steps that first need them (P5, P7).
 
 - The counts are `OrderedCounter<Key>` (`ordered_counter.hpp`): a counter that lists its keys in the order of first
   addition, as Python's `Counter` does (the notes and later the report depend on it). Like `counter[key] += 0`, adding 0

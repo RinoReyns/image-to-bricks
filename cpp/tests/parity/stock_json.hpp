@@ -14,8 +14,7 @@
 
 namespace itb::parity {
 
-/// All five ledgers of a stock. The ledgers of used pieces are empty: a loaded stock has none, and so has the stock
-/// that Python returns from loading.
+/// All five ledgers of a stock. The ledger of used L pieces is empty: the C++ stock has none yet.
 /// @param stock the stock.
 /// @return the JSON form.
 [[nodiscard]] nlohmann::json write_stock_ledgers(const Stock& stock);

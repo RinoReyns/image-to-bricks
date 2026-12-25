@@ -20,7 +20,7 @@ Layout:
 - `tests/` (`python tests/run_all.py`, see `tests/README.txt`), `docs/` (plans and the clean-code rules).
 - `cpp/` (planned; one small PR per step, see the plan): the C++ port of the brick step for Windows, Linux, macOS, Android and iOS.
   Plan and rules: `docs/cpp_port/PLAN.md` (read it before any C++ work), traps the checks found:
-  `docs/cpp_port/CHECK_LESSONS.md` (read it before writing C++ or parity tools); fixture files (`cpp/tests/parity_data/*/cases.json`) are written compactly by `cpp/tools/parity/compact_json.py` (ARCHITECTURE.md "Parity fixtures"): never edit them by hand or write them with `json.dumps(indent=...)`, reel material: `docs/cpp_port/REEL_LOG.md`.
+  `docs/cpp_port/CHECK_LESSONS.md` (read it before writing C++ or parity tools); fixture files (`cpp/tests/parity_data/*/cases.json`) are written compactly by `cpp/tools/parity/compact_json.py` (ARCHITECTURE.md "Parity fixtures"): never edit them by hand or write them with `json.dumps(indent=...)`, and store only what cannot be read or computed (CHECK_LESSONS.md "Fixture size"; `MAX_PACK_LINES` in `tests/test_cpp_compact_json.py`), reel material: `docs/cpp_port/REEL_LOG.md`.
 History: `git log` (one commit per step). Plan and current state: `docs/cpp_port/STATUS.md` (C++ port, public) and the
 private docs in `private/project_docs/` (index: its `README.md`).
 Local only, never in git: `private/` (files kept out of the public repo, e.g. the image-to-3D engine evaluation),

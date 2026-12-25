@@ -59,7 +59,7 @@ std::size_t count_differing_pairs(const Json& expected_ledger, const Json& actua
 Json write_stock_ledgers(const Stock& stock) {
     Json ledgers = Json::object();
     ledgers.emplace("have", write_ledger(stock.have));
-    ledgers.emplace("used", write_ledger(OrderedCounter<PieceKey>{}));
+    ledgers.emplace("used", write_ledger(stock.used));
     ledgers.emplace("specials", write_ledger(stock.specials));
     ledgers.emplace("l_have", write_ledger(stock.l_have));
     ledgers.emplace("l_used", write_ledger(OrderedCounter<LKey>{}));
