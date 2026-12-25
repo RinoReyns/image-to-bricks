@@ -509,6 +509,12 @@ Box read_box(const nlohmann::json& json) {
     return box;
 }
 
+ShapeOptions read_shape_options(const Json& json) {
+    ShapeOptions options;
+    read_value(json, options);
+    return options;
+}
+
 VoxelOptions read_voxel_options(const Json& json) {
     VoxelOptions options;
     read_value(json, options);

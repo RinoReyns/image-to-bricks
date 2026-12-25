@@ -42,6 +42,12 @@ namespace itb::parity {
 /// @throws itb::Error as read_build_options.
 [[nodiscard]] VoxelOptions read_voxel_options(const nlohmann::json& json);
 
+/// Reads the shape options from the JSON form of a Python `ShapeOptions`.
+/// @param json the object, as a stage fixture holds it in "shape".
+/// @return the options.
+/// @throws itb::Error as read_build_options.
+[[nodiscard]] ShapeOptions read_shape_options(const nlohmann::json& json);
+
 /// Reads a box from its JSON form, a list of three slices.
 /// @param json the list, as a stage fixture holds it in "box".
 /// @return the box.

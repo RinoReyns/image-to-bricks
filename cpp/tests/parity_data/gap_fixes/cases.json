@@ -1,0 +1,4741 @@
+{
+ "format": "itb-fixture-pack-1",
+ "arrays": {
+  "fill_pinholes_diagonal_sheet.in.grid": {"file": "arrays.0.bin", "offset": 0, "size": 320},
+  "fill_pinholes_diagonal_sheet.out.0": {"file": "arrays.0.bin", "offset": 320, "size": 320},
+  "fill_pinholes_hole_of_the_limit.in.grid": {"file": "arrays.0.bin", "offset": 640, "size": 210},
+  "fill_pinholes_middle_of_a_square_hole_touches_nothing.in.grid": {"file": "arrays.0.bin", "offset": 856, "size": 210},
+  "fill_pinholes_one_cell_hole.in.grid": {"file": "arrays.0.bin", "offset": 1072, "size": 210},
+  "fill_pinholes_one_cell_hole.out.0": {"file": "arrays.0.bin", "offset": 1288, "size": 210},
+  "fill_pinholes_seed_0_limit_1.in.grid": {"file": "arrays.0.bin", "offset": 1504, "size": 540},
+  "fill_pinholes_seed_0_limit_1.out.0": {"file": "arrays.0.bin", "offset": 2048, "size": 540},
+  "fill_pinholes_seed_1_limit_1.in.grid": {"file": "arrays.0.bin", "offset": 2592, "size": 540},
+  "fill_pinholes_seed_1_limit_1.out.0": {"file": "arrays.0.bin", "offset": 3136, "size": 540},
+  "fill_pinholes_seed_1_limit_2.out.0": {"file": "arrays.0.bin", "offset": 3680, "size": 540},
+  "fill_pinholes_seed_2_limit_1.in.grid": {"file": "arrays.0.bin", "offset": 4224, "size": 540},
+  "fill_pinholes_seed_2_limit_1.out.0": {"file": "arrays.0.bin", "offset": 4768, "size": 540},
+  "fill_pinholes_seed_2_limit_2.out.0": {"file": "arrays.0.bin", "offset": 5312, "size": 540},
+  "fill_pinholes_seed_3_limit_1.in.grid": {"file": "arrays.0.bin", "offset": 5856, "size": 540},
+  "fill_pinholes_seed_3_limit_1.out.0": {"file": "arrays.0.bin", "offset": 6400, "size": 540},
+  "fill_pinholes_seed_4_limit_1.in.grid": {"file": "arrays.0.bin", "offset": 6944, "size": 540},
+  "fill_pinholes_seed_4_limit_1.out.0": {"file": "arrays.0.bin", "offset": 7488, "size": 540},
+  "fill_pinholes_seed_4_limit_6.out.0": {"file": "arrays.0.bin", "offset": 8032, "size": 540},
+  "fix_gaps_and_pinholes_seed_0_corners.out.0": {"file": "arrays.0.bin", "offset": 8576, "size": 540},
+  "fix_gaps_and_pinholes_seed_0_corners.out.1": {"file": "arrays.0.bin", "offset": 9120, "size": 540},
+  "fix_gaps_and_pinholes_seed_0_drop_boxes.out.0": {"file": "arrays.0.bin", "offset": 9664, "size": 540},
+  "fix_gaps_and_pinholes_seed_0_drop_boxes.out.1": {"file": "arrays.0.bin", "offset": 10208, "size": 540},
+  "fix_gaps_and_pinholes_seed_0_drop_everything.out.0": {"file": "arrays.0.bin", "offset": 10752, "size": 540},
+  "fix_gaps_and_pinholes_seed_0_drop_everything.out.1": {"file": "arrays.0.bin", "offset": 11296, "size": 540},
+  "fix_gaps_and_pinholes_seed_0_every_fix.out.0": {"file": "arrays.0.bin", "offset": 11840, "size": 540},
+  "fix_gaps_and_pinholes_seed_0_every_fix.out.1": {"file": "arrays.0.bin", "offset": 12384, "size": 540},
+  "fix_gaps_and_pinholes_seed_0_every_fix_and_drop_boxes.out.0": {"file": "arrays.0.bin", "offset": 12928, "size": 540},
+  "fix_gaps_and_pinholes_seed_0_every_fix_and_drop_boxes.out.1": {"file": "arrays.0.bin", "offset": 13472, "size": 540},
+  "fix_gaps_and_pinholes_seed_0_nothing.in.grid": {"file": "arrays.0.bin", "offset": 14016, "size": 540},
+  "fix_gaps_and_pinholes_seed_0_nothing.in.lego": {"file": "arrays.0.bin", "offset": 14560, "size": 540},
+  "fix_gaps_and_pinholes_seed_0_open_gaps.out.0": {"file": "arrays.0.bin", "offset": 15104, "size": 540},
+  "fix_gaps_and_pinholes_seed_0_open_gaps.out.1": {"file": "arrays.0.bin", "offset": 15648, "size": 540},
+  "fix_gaps_and_pinholes_seed_0_overhangs.out.0": {"file": "arrays.0.bin", "offset": 16192, "size": 540},
+  "fix_gaps_and_pinholes_seed_0_overhangs.out.1": {"file": "arrays.0.bin", "offset": 16736, "size": 540},
+  "fix_gaps_and_pinholes_seed_0_pinholes.out.0": {"file": "arrays.0.bin", "offset": 17280, "size": 540},
+  "fix_gaps_and_pinholes_seed_0_pinholes.out.1": {"file": "arrays.0.bin", "offset": 17824, "size": 540},
+  "fix_gaps_and_pinholes_seed_1_corners.out.0": {"file": "arrays.0.bin", "offset": 18368, "size": 540},
+  "fix_gaps_and_pinholes_seed_1_corners.out.1": {"file": "arrays.0.bin", "offset": 18912, "size": 540},
+  "fix_gaps_and_pinholes_seed_1_drop_boxes.out.0": {"file": "arrays.0.bin", "offset": 19456, "size": 540},
+  "fix_gaps_and_pinholes_seed_1_drop_boxes.out.1": {"file": "arrays.0.bin", "offset": 20000, "size": 540},
+  "fix_gaps_and_pinholes_seed_1_every_fix.out.0": {"file": "arrays.0.bin", "offset": 20544, "size": 540},
+  "fix_gaps_and_pinholes_seed_1_every_fix.out.1": {"file": "arrays.0.bin", "offset": 21088, "size": 540},
+  "fix_gaps_and_pinholes_seed_1_every_fix_and_drop_boxes.out.0": {"file": "arrays.0.bin", "offset": 21632, "size": 540},
+  "fix_gaps_and_pinholes_seed_1_every_fix_and_drop_boxes.out.1": {"file": "arrays.0.bin", "offset": 22176, "size": 540},
+  "fix_gaps_and_pinholes_seed_1_nothing.in.grid": {"file": "arrays.0.bin", "offset": 22720, "size": 540},
+  "fix_gaps_and_pinholes_seed_1_nothing.in.lego": {"file": "arrays.0.bin", "offset": 23264, "size": 540},
+  "fix_gaps_and_pinholes_seed_1_open_gaps.out.0": {"file": "arrays.0.bin", "offset": 23808, "size": 540},
+  "fix_gaps_and_pinholes_seed_1_open_gaps.out.1": {"file": "arrays.0.bin", "offset": 24352, "size": 540},
+  "fix_gaps_and_pinholes_seed_1_overhangs.out.0": {"file": "arrays.0.bin", "offset": 24896, "size": 540},
+  "fix_gaps_and_pinholes_seed_1_overhangs.out.1": {"file": "arrays.0.bin", "offset": 25440, "size": 540},
+  "fix_gaps_and_pinholes_seed_1_pinholes.out.0": {"file": "arrays.0.bin", "offset": 25984, "size": 540},
+  "fix_gaps_and_pinholes_seed_1_pinholes.out.1": {"file": "arrays.0.bin", "offset": 26528, "size": 540},
+  "fix_gaps_and_pinholes_seed_2_corners.out.0": {"file": "arrays.0.bin", "offset": 27072, "size": 540},
+  "fix_gaps_and_pinholes_seed_2_corners.out.1": {"file": "arrays.0.bin", "offset": 27616, "size": 540},
+  "fix_gaps_and_pinholes_seed_2_drop_boxes.out.0": {"file": "arrays.0.bin", "offset": 28160, "size": 540},
+  "fix_gaps_and_pinholes_seed_2_drop_boxes.out.1": {"file": "arrays.0.bin", "offset": 28704, "size": 540},
+  "fix_gaps_and_pinholes_seed_2_every_fix.out.0": {"file": "arrays.0.bin", "offset": 29248, "size": 540},
+  "fix_gaps_and_pinholes_seed_2_every_fix.out.1": {"file": "arrays.0.bin", "offset": 29792, "size": 540},
+  "fix_gaps_and_pinholes_seed_2_every_fix_and_drop_boxes.out.0": {"file": "arrays.0.bin", "offset": 30336, "size": 540},
+  "fix_gaps_and_pinholes_seed_2_every_fix_and_drop_boxes.out.1": {"file": "arrays.0.bin", "offset": 30880, "size": 540},
+  "fix_gaps_and_pinholes_seed_2_nothing.in.grid": {"file": "arrays.0.bin", "offset": 31424, "size": 540},
+  "fix_gaps_and_pinholes_seed_2_nothing.in.lego": {"file": "arrays.0.bin", "offset": 31968, "size": 540},
+  "fix_gaps_and_pinholes_seed_2_open_gaps.out.0": {"file": "arrays.0.bin", "offset": 32512, "size": 540},
+  "fix_gaps_and_pinholes_seed_2_open_gaps.out.1": {"file": "arrays.0.bin", "offset": 33056, "size": 540},
+  "fix_gaps_and_pinholes_seed_2_overhangs.out.0": {"file": "arrays.0.bin", "offset": 33600, "size": 540},
+  "fix_gaps_and_pinholes_seed_2_overhangs.out.1": {"file": "arrays.0.bin", "offset": 34144, "size": 540},
+  "fix_gaps_and_pinholes_seed_2_pinholes.out.0": {"file": "arrays.0.bin", "offset": 34688, "size": 540},
+  "fix_gaps_and_pinholes_seed_2_pinholes.out.1": {"file": "arrays.0.bin", "offset": 35232, "size": 540},
+  "join_corners_body_at_the_slab_edge.in.grid": {"file": "arrays.0.bin", "offset": 35776, "size": 48},
+  "join_corners_body_at_the_slab_edge.out.0": {"file": "arrays.0.bin", "offset": 35824, "size": 48},
+  "join_corners_body_one_layer_too_far.in.grid": {"file": "arrays.0.bin", "offset": 35872, "size": 64},
+  "join_corners_mirrored_staircase.in.grid": {"file": "arrays.0.bin", "offset": 35936, "size": 32},
+  "join_corners_mirrored_staircase.out.0": {"file": "arrays.0.bin", "offset": 35968, "size": 32},
+  "join_corners_more_neighbours_beside.in.grid": {"file": "arrays.0.bin", "offset": 36000, "size": 32},
+  "join_corners_more_neighbours_beside.out.0": {"file": "arrays.0.bin", "offset": 36032, "size": 32},
+  "join_corners_more_neighbours_in_the_other_row.in.grid": {"file": "arrays.0.bin", "offset": 36064, "size": 32},
+  "join_corners_more_neighbours_in_the_other_row.out.0": {"file": "arrays.0.bin", "offset": 36096, "size": 32},
+  "join_corners_no_body.in.grid": {"file": "arrays.0.bin", "offset": 36128, "size": 16},
+  "join_corners_part_of_the_limit.in.grid": {"file": "arrays.0.bin", "offset": 36144, "size": 32},
+  "join_corners_part_of_the_limit.out.0": {"file": "arrays.0.bin", "offset": 36176, "size": 32},
+  "join_corners_part_over_the_limit.in.grid": {"file": "arrays.0.bin", "offset": 36208, "size": 32},
+  "join_corners_seed_0_limit_1.out.0": {"file": "arrays.0.bin", "offset": 36240, "size": 540},
+  "join_corners_seed_0_limit_3.out.0": {"file": "arrays.0.bin", "offset": 36784, "size": 540},
+  "join_corners_seed_1_limit_1.out.0": {"file": "arrays.0.bin", "offset": 37328, "size": 540},
+  "join_corners_seed_1_limit_3.out.0": {"file": "arrays.0.bin", "offset": 37872, "size": 540},
+  "join_corners_seed_2_limit_1.out.0": {"file": "arrays.0.bin", "offset": 38416, "size": 540},
+  "join_corners_seed_2_limit_3.out.0": {"file": "arrays.0.bin", "offset": 38960, "size": 540},
+  "join_corners_seed_2_limit_8.out.0": {"file": "arrays.0.bin", "offset": 39504, "size": 540},
+  "join_corners_seed_3_limit_1.out.0": {"file": "arrays.0.bin", "offset": 40048, "size": 540},
+  "join_corners_seed_3_limit_3.out.0": {"file": "arrays.0.bin", "offset": 40592, "size": 540},
+  "join_corners_seed_4_limit_1.out.0": {"file": "arrays.0.bin", "offset": 41136, "size": 540},
+  "join_corners_seed_4_limit_3.out.0": {"file": "arrays.0.bin", "offset": 41680, "size": 540},
+  "join_corners_staircase_in_the_top_layer.in.grid": {"file": "arrays.0.bin", "offset": 42224, "size": 32},
+  "join_corners_staircase_in_the_top_layer.out.0": {"file": "arrays.0.bin", "offset": 42256, "size": 32},
+  "join_corners_tie_between_the_two_cells.in.grid": {"file": "arrays.0.bin", "offset": 42288, "size": 32},
+  "join_corners_tie_between_the_two_cells.out.0": {"file": "arrays.0.bin", "offset": 42320, "size": 32},
+  "open_gaps_seed_0.in.grid": {"file": "arrays.0.bin", "offset": 42352, "size": 540},
+  "open_gaps_seed_0.out.0": {"file": "arrays.0.bin", "offset": 42896, "size": 540},
+  "open_gaps_seed_1.in.grid": {"file": "arrays.0.bin", "offset": 43440, "size": 540},
+  "open_gaps_seed_1.out.0": {"file": "arrays.0.bin", "offset": 43984, "size": 540},
+  "open_gaps_seed_2.in.grid": {"file": "arrays.0.bin", "offset": 44528, "size": 540},
+  "open_gaps_seed_2.out.0": {"file": "arrays.0.bin", "offset": 45072, "size": 540},
+  "open_gaps_seed_3.in.grid": {"file": "arrays.0.bin", "offset": 45616, "size": 540},
+  "open_gaps_seed_3.out.0": {"file": "arrays.0.bin", "offset": 46160, "size": 540},
+  "open_gaps_seed_4.in.grid": {"file": "arrays.0.bin", "offset": 46704, "size": 540},
+  "open_gaps_seed_4.out.0": {"file": "arrays.0.bin", "offset": 47248, "size": 540},
+  "open_gaps_spur_in_the_middle_layer.in.grid": {"file": "arrays.0.bin", "offset": 47792, "size": 72},
+  "open_gaps_spur_in_the_middle_layer.out.0": {"file": "arrays.0.bin", "offset": 47864, "size": 72},
+  "open_gaps_spur_in_the_only_layer.in.grid": {"file": "arrays.0.bin", "offset": 47936, "size": 24},
+  "open_gaps_spur_in_the_only_layer.out.0": {"file": "arrays.0.bin", "offset": 47960, "size": 24},
+  "open_gaps_spur_with_a_cell_above.in.grid": {"file": "arrays.0.bin", "offset": 47984, "size": 48},
+  "open_gaps_spur_with_a_cell_below.in.grid": {"file": "arrays.0.bin", "offset": 48032, "size": 48},
+  "open_gaps_tip_links_nothing.in.grid": {"file": "arrays.0.bin", "offset": 48080, "size": 24},
+  "open_gaps_two_spurs_side_by_side.in.grid": {"file": "arrays.0.bin", "offset": 48104, "size": 24},
+  "open_gaps_two_spurs_side_by_side.out.0": {"file": "arrays.0.bin", "offset": 48128, "size": 24}
+ },
+ "cases": {
+ "fill_pinholes_diagonal_sheet": {
+  "function": "image_to_bricks.colours.pinholes.fill_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fill_pinholes_diagonal_sheet.in.grid",
+    "dtype": "bool",
+    "shape": [
+     5,
+     8,
+     8
+    ]
+   },
+   "max_cells": 3
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fill_pinholes_diagonal_sheet.out.0",
+    "dtype": "bool",
+    "shape": [
+     5,
+     8,
+     8
+    ]
+   },
+   1
+  ]
+ },
+ "fill_pinholes_hole_of_the_limit": {
+  "function": "image_to_bricks.colours.pinholes.fill_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fill_pinholes_hole_of_the_limit.in.grid",
+    "dtype": "bool",
+    "shape": [
+     5,
+     6,
+     7
+    ]
+   },
+   "max_cells": 3
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fill_pinholes_one_cell_hole.out.0",
+    "dtype": "bool",
+    "shape": [
+     5,
+     6,
+     7
+    ]
+   },
+   3
+  ]
+ },
+ "fill_pinholes_hole_over_the_limit": {
+  "function": "image_to_bricks.colours.pinholes.fill_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fill_pinholes_hole_of_the_limit.in.grid",
+    "dtype": "bool",
+    "shape": [
+     5,
+     6,
+     7
+    ]
+   },
+   "max_cells": 2
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fill_pinholes_hole_of_the_limit.in.grid",
+    "dtype": "bool",
+    "shape": [
+     5,
+     6,
+     7
+    ]
+   },
+   0
+  ]
+ },
+ "fill_pinholes_middle_of_a_square_hole_touches_nothing": {
+  "function": "image_to_bricks.colours.pinholes.fill_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fill_pinholes_middle_of_a_square_hole_touches_nothing.in.grid",
+    "dtype": "bool",
+    "shape": [
+     5,
+     6,
+     7
+    ]
+   },
+   "max_cells": 9
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fill_pinholes_one_cell_hole.in.grid",
+    "dtype": "bool",
+    "shape": [
+     5,
+     6,
+     7
+    ]
+   },
+   8
+  ]
+ },
+ "fill_pinholes_one_cell_hole": {
+  "function": "image_to_bricks.colours.pinholes.fill_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fill_pinholes_one_cell_hole.in.grid",
+    "dtype": "bool",
+    "shape": [
+     5,
+     6,
+     7
+    ]
+   },
+   "max_cells": 1
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fill_pinholes_one_cell_hole.out.0",
+    "dtype": "bool",
+    "shape": [
+     5,
+     6,
+     7
+    ]
+   },
+   1
+  ]
+ },
+ "fill_pinholes_seed_0_limit_1": {
+  "function": "image_to_bricks.colours.pinholes.fill_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fill_pinholes_seed_0_limit_1.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "max_cells": 1
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fill_pinholes_seed_0_limit_1.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   4
+  ]
+ },
+ "fill_pinholes_seed_0_limit_2": {
+  "function": "image_to_bricks.colours.pinholes.fill_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fill_pinholes_seed_0_limit_1.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "max_cells": 2
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fill_pinholes_seed_0_limit_1.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   4
+  ]
+ },
+ "fill_pinholes_seed_0_limit_3": {
+  "function": "image_to_bricks.colours.pinholes.fill_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fill_pinholes_seed_0_limit_1.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "max_cells": 3
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fill_pinholes_seed_0_limit_1.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   4
+  ]
+ },
+ "fill_pinholes_seed_0_limit_6": {
+  "function": "image_to_bricks.colours.pinholes.fill_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fill_pinholes_seed_0_limit_1.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "max_cells": 6
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fill_pinholes_seed_0_limit_1.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   4
+  ]
+ },
+ "fill_pinholes_seed_1_limit_1": {
+  "function": "image_to_bricks.colours.pinholes.fill_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fill_pinholes_seed_1_limit_1.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "max_cells": 1
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fill_pinholes_seed_1_limit_1.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   4
+  ]
+ },
+ "fill_pinholes_seed_1_limit_2": {
+  "function": "image_to_bricks.colours.pinholes.fill_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fill_pinholes_seed_1_limit_1.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "max_cells": 2
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fill_pinholes_seed_1_limit_2.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   7
+  ]
+ },
+ "fill_pinholes_seed_1_limit_3": {
+  "function": "image_to_bricks.colours.pinholes.fill_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fill_pinholes_seed_1_limit_1.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "max_cells": 3
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fill_pinholes_seed_1_limit_2.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   7
+  ]
+ },
+ "fill_pinholes_seed_1_limit_6": {
+  "function": "image_to_bricks.colours.pinholes.fill_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fill_pinholes_seed_1_limit_1.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "max_cells": 6
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fill_pinholes_seed_1_limit_2.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   7
+  ]
+ },
+ "fill_pinholes_seed_2_limit_1": {
+  "function": "image_to_bricks.colours.pinholes.fill_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fill_pinholes_seed_2_limit_1.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "max_cells": 1
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fill_pinholes_seed_2_limit_1.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   1
+  ]
+ },
+ "fill_pinholes_seed_2_limit_2": {
+  "function": "image_to_bricks.colours.pinholes.fill_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fill_pinholes_seed_2_limit_1.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "max_cells": 2
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fill_pinholes_seed_2_limit_2.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   3
+  ]
+ },
+ "fill_pinholes_seed_2_limit_3": {
+  "function": "image_to_bricks.colours.pinholes.fill_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fill_pinholes_seed_2_limit_1.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "max_cells": 3
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fill_pinholes_seed_2_limit_2.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   3
+  ]
+ },
+ "fill_pinholes_seed_2_limit_6": {
+  "function": "image_to_bricks.colours.pinholes.fill_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fill_pinholes_seed_2_limit_1.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "max_cells": 6
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fill_pinholes_seed_2_limit_2.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   3
+  ]
+ },
+ "fill_pinholes_seed_3_limit_1": {
+  "function": "image_to_bricks.colours.pinholes.fill_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fill_pinholes_seed_3_limit_1.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "max_cells": 1
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fill_pinholes_seed_3_limit_1.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   3
+  ]
+ },
+ "fill_pinholes_seed_3_limit_2": {
+  "function": "image_to_bricks.colours.pinholes.fill_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fill_pinholes_seed_3_limit_1.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "max_cells": 2
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fill_pinholes_seed_3_limit_1.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   3
+  ]
+ },
+ "fill_pinholes_seed_3_limit_3": {
+  "function": "image_to_bricks.colours.pinholes.fill_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fill_pinholes_seed_3_limit_1.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "max_cells": 3
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fill_pinholes_seed_3_limit_1.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   3
+  ]
+ },
+ "fill_pinholes_seed_3_limit_6": {
+  "function": "image_to_bricks.colours.pinholes.fill_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fill_pinholes_seed_3_limit_1.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "max_cells": 6
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fill_pinholes_seed_3_limit_1.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   3
+  ]
+ },
+ "fill_pinholes_seed_4_limit_1": {
+  "function": "image_to_bricks.colours.pinholes.fill_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fill_pinholes_seed_4_limit_1.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "max_cells": 1
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fill_pinholes_seed_4_limit_1.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   3
+  ]
+ },
+ "fill_pinholes_seed_4_limit_2": {
+  "function": "image_to_bricks.colours.pinholes.fill_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fill_pinholes_seed_4_limit_1.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "max_cells": 2
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fill_pinholes_seed_4_limit_1.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   3
+  ]
+ },
+ "fill_pinholes_seed_4_limit_3": {
+  "function": "image_to_bricks.colours.pinholes.fill_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fill_pinholes_seed_4_limit_1.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "max_cells": 3
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fill_pinholes_seed_4_limit_1.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   3
+  ]
+ },
+ "fill_pinholes_seed_4_limit_6": {
+  "function": "image_to_bricks.colours.pinholes.fill_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fill_pinholes_seed_4_limit_1.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "max_cells": 6
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fill_pinholes_seed_4_limit_6.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   7
+  ]
+ },
+ "fix_gaps_and_pinholes_seed_0_corners": {
+  "function": "image_to_bricks.mesh.shape_edits.fix_gaps_and_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fix_gaps_and_pinholes_seed_0_nothing.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "lego": {
+    "array": "fix_gaps_and_pinholes_seed_0_nothing.in.lego",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "shape": {
+    "front": null,
+    "shell_thickness_studs": 1,
+    "thicken_thin": false,
+    "thicken_box": null,
+    "thicken_sheet_boxes": [],
+    "sheet_direction": 1,
+    "prop_box": null,
+    "prop_size_studs": 2,
+    "prop_colour_id": null,
+    "drop_boxes": [],
+    "fill_pinholes_max_cells": 0,
+    "open_gaps": false,
+    "join_corners_max_cells": 3,
+    "ground_overhangs_max_plates": 0,
+    "ground_min_column_plates": 3
+   }
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fix_gaps_and_pinholes_seed_0_corners.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   {
+    "array": "fix_gaps_and_pinholes_seed_0_corners.out.1",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   }
+  ]
+ },
+ "fix_gaps_and_pinholes_seed_0_drop_boxes": {
+  "function": "image_to_bricks.mesh.shape_edits.fix_gaps_and_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fix_gaps_and_pinholes_seed_0_nothing.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "lego": {
+    "array": "fix_gaps_and_pinholes_seed_0_nothing.in.lego",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "shape": {
+    "front": null,
+    "shell_thickness_studs": 1,
+    "thicken_thin": false,
+    "thicken_box": null,
+    "thicken_sheet_boxes": [],
+    "sheet_direction": 1,
+    "prop_box": null,
+    "prop_size_studs": 2,
+    "prop_colour_id": null,
+    "drop_boxes": [
+     [
+      {
+       "slice": [
+        0,
+        2,
+        null
+       ]
+      },
+      {
+       "slice": [
+        0,
+        4,
+        null
+       ]
+      },
+      {
+       "slice": [
+        0,
+        5,
+        null
+       ]
+      }
+     ],
+     [
+      {
+       "slice": [
+        3,
+        99,
+        null
+       ]
+      },
+      {
+       "slice": [
+        -3,
+        99,
+        null
+       ]
+      },
+      {
+       "slice": [
+        0,
+        10,
+        null
+       ]
+      }
+     ]
+    ],
+    "fill_pinholes_max_cells": 0,
+    "open_gaps": false,
+    "join_corners_max_cells": 0,
+    "ground_overhangs_max_plates": 0,
+    "ground_min_column_plates": 3
+   }
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fix_gaps_and_pinholes_seed_0_drop_boxes.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   {
+    "array": "fix_gaps_and_pinholes_seed_0_drop_boxes.out.1",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   }
+  ]
+ },
+ "fix_gaps_and_pinholes_seed_0_drop_everything": {
+  "function": "image_to_bricks.mesh.shape_edits.fix_gaps_and_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fix_gaps_and_pinholes_seed_0_nothing.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "lego": {
+    "array": "fix_gaps_and_pinholes_seed_0_nothing.in.lego",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "shape": {
+    "front": null,
+    "shell_thickness_studs": 1,
+    "thicken_thin": false,
+    "thicken_box": null,
+    "thicken_sheet_boxes": [],
+    "sheet_direction": 1,
+    "prop_box": null,
+    "prop_size_studs": 2,
+    "prop_colour_id": null,
+    "drop_boxes": [
+     [
+      {
+       "slice": [
+        0,
+        99,
+        null
+       ]
+      },
+      {
+       "slice": [
+        0,
+        99,
+        null
+       ]
+      },
+      {
+       "slice": [
+        0,
+        99,
+        null
+       ]
+      }
+     ]
+    ],
+    "fill_pinholes_max_cells": 3,
+    "open_gaps": false,
+    "join_corners_max_cells": 0,
+    "ground_overhangs_max_plates": 0,
+    "ground_min_column_plates": 3
+   }
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fix_gaps_and_pinholes_seed_0_drop_everything.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   {
+    "array": "fix_gaps_and_pinholes_seed_0_drop_everything.out.1",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   }
+  ]
+ },
+ "fix_gaps_and_pinholes_seed_0_every_fix": {
+  "function": "image_to_bricks.mesh.shape_edits.fix_gaps_and_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fix_gaps_and_pinholes_seed_0_nothing.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "lego": {
+    "array": "fix_gaps_and_pinholes_seed_0_nothing.in.lego",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "shape": {
+    "front": null,
+    "shell_thickness_studs": 1,
+    "thicken_thin": false,
+    "thicken_box": null,
+    "thicken_sheet_boxes": [],
+    "sheet_direction": 1,
+    "prop_box": null,
+    "prop_size_studs": 2,
+    "prop_colour_id": null,
+    "drop_boxes": [],
+    "fill_pinholes_max_cells": 3,
+    "open_gaps": true,
+    "join_corners_max_cells": 3,
+    "ground_overhangs_max_plates": 2,
+    "ground_min_column_plates": 3
+   }
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fix_gaps_and_pinholes_seed_0_every_fix.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   {
+    "array": "fix_gaps_and_pinholes_seed_0_every_fix.out.1",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   }
+  ]
+ },
+ "fix_gaps_and_pinholes_seed_0_every_fix_and_drop_boxes": {
+  "function": "image_to_bricks.mesh.shape_edits.fix_gaps_and_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fix_gaps_and_pinholes_seed_0_nothing.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "lego": {
+    "array": "fix_gaps_and_pinholes_seed_0_nothing.in.lego",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "shape": {
+    "front": null,
+    "shell_thickness_studs": 1,
+    "thicken_thin": false,
+    "thicken_box": null,
+    "thicken_sheet_boxes": [],
+    "sheet_direction": 1,
+    "prop_box": null,
+    "prop_size_studs": 2,
+    "prop_colour_id": null,
+    "drop_boxes": [
+     [
+      {
+       "slice": [
+        0,
+        2,
+        null
+       ]
+      },
+      {
+       "slice": [
+        0,
+        4,
+        null
+       ]
+      },
+      {
+       "slice": [
+        0,
+        5,
+        null
+       ]
+      }
+     ],
+     [
+      {
+       "slice": [
+        3,
+        99,
+        null
+       ]
+      },
+      {
+       "slice": [
+        -3,
+        99,
+        null
+       ]
+      },
+      {
+       "slice": [
+        0,
+        10,
+        null
+       ]
+      }
+     ]
+    ],
+    "fill_pinholes_max_cells": 3,
+    "open_gaps": true,
+    "join_corners_max_cells": 3,
+    "ground_overhangs_max_plates": 2,
+    "ground_min_column_plates": 3
+   }
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fix_gaps_and_pinholes_seed_0_every_fix_and_drop_boxes.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   {
+    "array": "fix_gaps_and_pinholes_seed_0_every_fix_and_drop_boxes.out.1",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   }
+  ]
+ },
+ "fix_gaps_and_pinholes_seed_0_nothing": {
+  "function": "image_to_bricks.mesh.shape_edits.fix_gaps_and_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fix_gaps_and_pinholes_seed_0_nothing.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "lego": {
+    "array": "fix_gaps_and_pinholes_seed_0_nothing.in.lego",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "shape": {
+    "front": null,
+    "shell_thickness_studs": 1,
+    "thicken_thin": false,
+    "thicken_box": null,
+    "thicken_sheet_boxes": [],
+    "sheet_direction": 1,
+    "prop_box": null,
+    "prop_size_studs": 2,
+    "prop_colour_id": null,
+    "drop_boxes": [],
+    "fill_pinholes_max_cells": 0,
+    "open_gaps": false,
+    "join_corners_max_cells": 0,
+    "ground_overhangs_max_plates": 0,
+    "ground_min_column_plates": 3
+   }
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fix_gaps_and_pinholes_seed_0_nothing.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   {
+    "array": "fix_gaps_and_pinholes_seed_0_nothing.in.lego",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   }
+  ]
+ },
+ "fix_gaps_and_pinholes_seed_0_open_gaps": {
+  "function": "image_to_bricks.mesh.shape_edits.fix_gaps_and_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fix_gaps_and_pinholes_seed_0_nothing.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "lego": {
+    "array": "fix_gaps_and_pinholes_seed_0_nothing.in.lego",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "shape": {
+    "front": null,
+    "shell_thickness_studs": 1,
+    "thicken_thin": false,
+    "thicken_box": null,
+    "thicken_sheet_boxes": [],
+    "sheet_direction": 1,
+    "prop_box": null,
+    "prop_size_studs": 2,
+    "prop_colour_id": null,
+    "drop_boxes": [],
+    "fill_pinholes_max_cells": 0,
+    "open_gaps": true,
+    "join_corners_max_cells": 0,
+    "ground_overhangs_max_plates": 0,
+    "ground_min_column_plates": 3
+   }
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fix_gaps_and_pinholes_seed_0_open_gaps.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   {
+    "array": "fix_gaps_and_pinholes_seed_0_open_gaps.out.1",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   }
+  ]
+ },
+ "fix_gaps_and_pinholes_seed_0_overhangs": {
+  "function": "image_to_bricks.mesh.shape_edits.fix_gaps_and_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fix_gaps_and_pinholes_seed_0_nothing.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "lego": {
+    "array": "fix_gaps_and_pinholes_seed_0_nothing.in.lego",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "shape": {
+    "front": null,
+    "shell_thickness_studs": 1,
+    "thicken_thin": false,
+    "thicken_box": null,
+    "thicken_sheet_boxes": [],
+    "sheet_direction": 1,
+    "prop_box": null,
+    "prop_size_studs": 2,
+    "prop_colour_id": null,
+    "drop_boxes": [],
+    "fill_pinholes_max_cells": 0,
+    "open_gaps": false,
+    "join_corners_max_cells": 0,
+    "ground_overhangs_max_plates": 2,
+    "ground_min_column_plates": 1
+   }
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fix_gaps_and_pinholes_seed_0_overhangs.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   {
+    "array": "fix_gaps_and_pinholes_seed_0_overhangs.out.1",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   }
+  ]
+ },
+ "fix_gaps_and_pinholes_seed_0_pinholes": {
+  "function": "image_to_bricks.mesh.shape_edits.fix_gaps_and_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fix_gaps_and_pinholes_seed_0_nothing.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "lego": {
+    "array": "fix_gaps_and_pinholes_seed_0_nothing.in.lego",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "shape": {
+    "front": null,
+    "shell_thickness_studs": 1,
+    "thicken_thin": false,
+    "thicken_box": null,
+    "thicken_sheet_boxes": [],
+    "sheet_direction": 1,
+    "prop_box": null,
+    "prop_size_studs": 2,
+    "prop_colour_id": null,
+    "drop_boxes": [],
+    "fill_pinholes_max_cells": 3,
+    "open_gaps": false,
+    "join_corners_max_cells": 0,
+    "ground_overhangs_max_plates": 0,
+    "ground_min_column_plates": 3
+   }
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fix_gaps_and_pinholes_seed_0_pinholes.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   {
+    "array": "fix_gaps_and_pinholes_seed_0_pinholes.out.1",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   }
+  ]
+ },
+ "fix_gaps_and_pinholes_seed_1_corners": {
+  "function": "image_to_bricks.mesh.shape_edits.fix_gaps_and_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fix_gaps_and_pinholes_seed_1_nothing.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "lego": {
+    "array": "fix_gaps_and_pinholes_seed_1_nothing.in.lego",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "shape": {
+    "front": null,
+    "shell_thickness_studs": 1,
+    "thicken_thin": false,
+    "thicken_box": null,
+    "thicken_sheet_boxes": [],
+    "sheet_direction": 1,
+    "prop_box": null,
+    "prop_size_studs": 2,
+    "prop_colour_id": null,
+    "drop_boxes": [],
+    "fill_pinholes_max_cells": 0,
+    "open_gaps": false,
+    "join_corners_max_cells": 3,
+    "ground_overhangs_max_plates": 0,
+    "ground_min_column_plates": 3
+   }
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fix_gaps_and_pinholes_seed_1_corners.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   {
+    "array": "fix_gaps_and_pinholes_seed_1_corners.out.1",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   }
+  ]
+ },
+ "fix_gaps_and_pinholes_seed_1_drop_boxes": {
+  "function": "image_to_bricks.mesh.shape_edits.fix_gaps_and_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fix_gaps_and_pinholes_seed_1_nothing.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "lego": {
+    "array": "fix_gaps_and_pinholes_seed_1_nothing.in.lego",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "shape": {
+    "front": null,
+    "shell_thickness_studs": 1,
+    "thicken_thin": false,
+    "thicken_box": null,
+    "thicken_sheet_boxes": [],
+    "sheet_direction": 1,
+    "prop_box": null,
+    "prop_size_studs": 2,
+    "prop_colour_id": null,
+    "drop_boxes": [
+     [
+      {
+       "slice": [
+        0,
+        2,
+        null
+       ]
+      },
+      {
+       "slice": [
+        0,
+        4,
+        null
+       ]
+      },
+      {
+       "slice": [
+        0,
+        5,
+        null
+       ]
+      }
+     ],
+     [
+      {
+       "slice": [
+        3,
+        99,
+        null
+       ]
+      },
+      {
+       "slice": [
+        -3,
+        99,
+        null
+       ]
+      },
+      {
+       "slice": [
+        0,
+        10,
+        null
+       ]
+      }
+     ]
+    ],
+    "fill_pinholes_max_cells": 0,
+    "open_gaps": false,
+    "join_corners_max_cells": 0,
+    "ground_overhangs_max_plates": 0,
+    "ground_min_column_plates": 3
+   }
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fix_gaps_and_pinholes_seed_1_drop_boxes.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   {
+    "array": "fix_gaps_and_pinholes_seed_1_drop_boxes.out.1",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   }
+  ]
+ },
+ "fix_gaps_and_pinholes_seed_1_drop_everything": {
+  "function": "image_to_bricks.mesh.shape_edits.fix_gaps_and_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fix_gaps_and_pinholes_seed_1_nothing.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "lego": {
+    "array": "fix_gaps_and_pinholes_seed_1_nothing.in.lego",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "shape": {
+    "front": null,
+    "shell_thickness_studs": 1,
+    "thicken_thin": false,
+    "thicken_box": null,
+    "thicken_sheet_boxes": [],
+    "sheet_direction": 1,
+    "prop_box": null,
+    "prop_size_studs": 2,
+    "prop_colour_id": null,
+    "drop_boxes": [
+     [
+      {
+       "slice": [
+        0,
+        99,
+        null
+       ]
+      },
+      {
+       "slice": [
+        0,
+        99,
+        null
+       ]
+      },
+      {
+       "slice": [
+        0,
+        99,
+        null
+       ]
+      }
+     ]
+    ],
+    "fill_pinholes_max_cells": 3,
+    "open_gaps": false,
+    "join_corners_max_cells": 0,
+    "ground_overhangs_max_plates": 0,
+    "ground_min_column_plates": 3
+   }
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fix_gaps_and_pinholes_seed_0_drop_everything.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   {
+    "array": "fix_gaps_and_pinholes_seed_0_drop_everything.out.1",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   }
+  ]
+ },
+ "fix_gaps_and_pinholes_seed_1_every_fix": {
+  "function": "image_to_bricks.mesh.shape_edits.fix_gaps_and_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fix_gaps_and_pinholes_seed_1_nothing.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "lego": {
+    "array": "fix_gaps_and_pinholes_seed_1_nothing.in.lego",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "shape": {
+    "front": null,
+    "shell_thickness_studs": 1,
+    "thicken_thin": false,
+    "thicken_box": null,
+    "thicken_sheet_boxes": [],
+    "sheet_direction": 1,
+    "prop_box": null,
+    "prop_size_studs": 2,
+    "prop_colour_id": null,
+    "drop_boxes": [],
+    "fill_pinholes_max_cells": 3,
+    "open_gaps": true,
+    "join_corners_max_cells": 3,
+    "ground_overhangs_max_plates": 2,
+    "ground_min_column_plates": 3
+   }
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fix_gaps_and_pinholes_seed_1_every_fix.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   {
+    "array": "fix_gaps_and_pinholes_seed_1_every_fix.out.1",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   }
+  ]
+ },
+ "fix_gaps_and_pinholes_seed_1_every_fix_and_drop_boxes": {
+  "function": "image_to_bricks.mesh.shape_edits.fix_gaps_and_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fix_gaps_and_pinholes_seed_1_nothing.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "lego": {
+    "array": "fix_gaps_and_pinholes_seed_1_nothing.in.lego",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "shape": {
+    "front": null,
+    "shell_thickness_studs": 1,
+    "thicken_thin": false,
+    "thicken_box": null,
+    "thicken_sheet_boxes": [],
+    "sheet_direction": 1,
+    "prop_box": null,
+    "prop_size_studs": 2,
+    "prop_colour_id": null,
+    "drop_boxes": [
+     [
+      {
+       "slice": [
+        0,
+        2,
+        null
+       ]
+      },
+      {
+       "slice": [
+        0,
+        4,
+        null
+       ]
+      },
+      {
+       "slice": [
+        0,
+        5,
+        null
+       ]
+      }
+     ],
+     [
+      {
+       "slice": [
+        3,
+        99,
+        null
+       ]
+      },
+      {
+       "slice": [
+        -3,
+        99,
+        null
+       ]
+      },
+      {
+       "slice": [
+        0,
+        10,
+        null
+       ]
+      }
+     ]
+    ],
+    "fill_pinholes_max_cells": 3,
+    "open_gaps": true,
+    "join_corners_max_cells": 3,
+    "ground_overhangs_max_plates": 2,
+    "ground_min_column_plates": 3
+   }
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fix_gaps_and_pinholes_seed_1_every_fix_and_drop_boxes.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   {
+    "array": "fix_gaps_and_pinholes_seed_1_every_fix_and_drop_boxes.out.1",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   }
+  ]
+ },
+ "fix_gaps_and_pinholes_seed_1_nothing": {
+  "function": "image_to_bricks.mesh.shape_edits.fix_gaps_and_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fix_gaps_and_pinholes_seed_1_nothing.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "lego": {
+    "array": "fix_gaps_and_pinholes_seed_1_nothing.in.lego",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "shape": {
+    "front": null,
+    "shell_thickness_studs": 1,
+    "thicken_thin": false,
+    "thicken_box": null,
+    "thicken_sheet_boxes": [],
+    "sheet_direction": 1,
+    "prop_box": null,
+    "prop_size_studs": 2,
+    "prop_colour_id": null,
+    "drop_boxes": [],
+    "fill_pinholes_max_cells": 0,
+    "open_gaps": false,
+    "join_corners_max_cells": 0,
+    "ground_overhangs_max_plates": 0,
+    "ground_min_column_plates": 3
+   }
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fix_gaps_and_pinholes_seed_1_nothing.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   {
+    "array": "fix_gaps_and_pinholes_seed_1_nothing.in.lego",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   }
+  ]
+ },
+ "fix_gaps_and_pinholes_seed_1_open_gaps": {
+  "function": "image_to_bricks.mesh.shape_edits.fix_gaps_and_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fix_gaps_and_pinholes_seed_1_nothing.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "lego": {
+    "array": "fix_gaps_and_pinholes_seed_1_nothing.in.lego",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "shape": {
+    "front": null,
+    "shell_thickness_studs": 1,
+    "thicken_thin": false,
+    "thicken_box": null,
+    "thicken_sheet_boxes": [],
+    "sheet_direction": 1,
+    "prop_box": null,
+    "prop_size_studs": 2,
+    "prop_colour_id": null,
+    "drop_boxes": [],
+    "fill_pinholes_max_cells": 0,
+    "open_gaps": true,
+    "join_corners_max_cells": 0,
+    "ground_overhangs_max_plates": 0,
+    "ground_min_column_plates": 3
+   }
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fix_gaps_and_pinholes_seed_1_open_gaps.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   {
+    "array": "fix_gaps_and_pinholes_seed_1_open_gaps.out.1",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   }
+  ]
+ },
+ "fix_gaps_and_pinholes_seed_1_overhangs": {
+  "function": "image_to_bricks.mesh.shape_edits.fix_gaps_and_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fix_gaps_and_pinholes_seed_1_nothing.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "lego": {
+    "array": "fix_gaps_and_pinholes_seed_1_nothing.in.lego",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "shape": {
+    "front": null,
+    "shell_thickness_studs": 1,
+    "thicken_thin": false,
+    "thicken_box": null,
+    "thicken_sheet_boxes": [],
+    "sheet_direction": 1,
+    "prop_box": null,
+    "prop_size_studs": 2,
+    "prop_colour_id": null,
+    "drop_boxes": [],
+    "fill_pinholes_max_cells": 0,
+    "open_gaps": false,
+    "join_corners_max_cells": 0,
+    "ground_overhangs_max_plates": 2,
+    "ground_min_column_plates": 1
+   }
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fix_gaps_and_pinholes_seed_1_overhangs.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   {
+    "array": "fix_gaps_and_pinholes_seed_1_overhangs.out.1",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   }
+  ]
+ },
+ "fix_gaps_and_pinholes_seed_1_pinholes": {
+  "function": "image_to_bricks.mesh.shape_edits.fix_gaps_and_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fix_gaps_and_pinholes_seed_1_nothing.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "lego": {
+    "array": "fix_gaps_and_pinholes_seed_1_nothing.in.lego",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "shape": {
+    "front": null,
+    "shell_thickness_studs": 1,
+    "thicken_thin": false,
+    "thicken_box": null,
+    "thicken_sheet_boxes": [],
+    "sheet_direction": 1,
+    "prop_box": null,
+    "prop_size_studs": 2,
+    "prop_colour_id": null,
+    "drop_boxes": [],
+    "fill_pinholes_max_cells": 3,
+    "open_gaps": false,
+    "join_corners_max_cells": 0,
+    "ground_overhangs_max_plates": 0,
+    "ground_min_column_plates": 3
+   }
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fix_gaps_and_pinholes_seed_1_pinholes.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   {
+    "array": "fix_gaps_and_pinholes_seed_1_pinholes.out.1",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   }
+  ]
+ },
+ "fix_gaps_and_pinholes_seed_2_corners": {
+  "function": "image_to_bricks.mesh.shape_edits.fix_gaps_and_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fix_gaps_and_pinholes_seed_2_nothing.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "lego": {
+    "array": "fix_gaps_and_pinholes_seed_2_nothing.in.lego",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "shape": {
+    "front": null,
+    "shell_thickness_studs": 1,
+    "thicken_thin": false,
+    "thicken_box": null,
+    "thicken_sheet_boxes": [],
+    "sheet_direction": 1,
+    "prop_box": null,
+    "prop_size_studs": 2,
+    "prop_colour_id": null,
+    "drop_boxes": [],
+    "fill_pinholes_max_cells": 0,
+    "open_gaps": false,
+    "join_corners_max_cells": 3,
+    "ground_overhangs_max_plates": 0,
+    "ground_min_column_plates": 3
+   }
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fix_gaps_and_pinholes_seed_2_corners.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   {
+    "array": "fix_gaps_and_pinholes_seed_2_corners.out.1",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   }
+  ]
+ },
+ "fix_gaps_and_pinholes_seed_2_drop_boxes": {
+  "function": "image_to_bricks.mesh.shape_edits.fix_gaps_and_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fix_gaps_and_pinholes_seed_2_nothing.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "lego": {
+    "array": "fix_gaps_and_pinholes_seed_2_nothing.in.lego",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "shape": {
+    "front": null,
+    "shell_thickness_studs": 1,
+    "thicken_thin": false,
+    "thicken_box": null,
+    "thicken_sheet_boxes": [],
+    "sheet_direction": 1,
+    "prop_box": null,
+    "prop_size_studs": 2,
+    "prop_colour_id": null,
+    "drop_boxes": [
+     [
+      {
+       "slice": [
+        0,
+        2,
+        null
+       ]
+      },
+      {
+       "slice": [
+        0,
+        4,
+        null
+       ]
+      },
+      {
+       "slice": [
+        0,
+        5,
+        null
+       ]
+      }
+     ],
+     [
+      {
+       "slice": [
+        3,
+        99,
+        null
+       ]
+      },
+      {
+       "slice": [
+        -3,
+        99,
+        null
+       ]
+      },
+      {
+       "slice": [
+        0,
+        10,
+        null
+       ]
+      }
+     ]
+    ],
+    "fill_pinholes_max_cells": 0,
+    "open_gaps": false,
+    "join_corners_max_cells": 0,
+    "ground_overhangs_max_plates": 0,
+    "ground_min_column_plates": 3
+   }
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fix_gaps_and_pinholes_seed_2_drop_boxes.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   {
+    "array": "fix_gaps_and_pinholes_seed_2_drop_boxes.out.1",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   }
+  ]
+ },
+ "fix_gaps_and_pinholes_seed_2_drop_everything": {
+  "function": "image_to_bricks.mesh.shape_edits.fix_gaps_and_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fix_gaps_and_pinholes_seed_2_nothing.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "lego": {
+    "array": "fix_gaps_and_pinholes_seed_2_nothing.in.lego",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "shape": {
+    "front": null,
+    "shell_thickness_studs": 1,
+    "thicken_thin": false,
+    "thicken_box": null,
+    "thicken_sheet_boxes": [],
+    "sheet_direction": 1,
+    "prop_box": null,
+    "prop_size_studs": 2,
+    "prop_colour_id": null,
+    "drop_boxes": [
+     [
+      {
+       "slice": [
+        0,
+        99,
+        null
+       ]
+      },
+      {
+       "slice": [
+        0,
+        99,
+        null
+       ]
+      },
+      {
+       "slice": [
+        0,
+        99,
+        null
+       ]
+      }
+     ]
+    ],
+    "fill_pinholes_max_cells": 3,
+    "open_gaps": false,
+    "join_corners_max_cells": 0,
+    "ground_overhangs_max_plates": 0,
+    "ground_min_column_plates": 3
+   }
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fix_gaps_and_pinholes_seed_0_drop_everything.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   {
+    "array": "fix_gaps_and_pinholes_seed_0_drop_everything.out.1",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   }
+  ]
+ },
+ "fix_gaps_and_pinholes_seed_2_every_fix": {
+  "function": "image_to_bricks.mesh.shape_edits.fix_gaps_and_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fix_gaps_and_pinholes_seed_2_nothing.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "lego": {
+    "array": "fix_gaps_and_pinholes_seed_2_nothing.in.lego",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "shape": {
+    "front": null,
+    "shell_thickness_studs": 1,
+    "thicken_thin": false,
+    "thicken_box": null,
+    "thicken_sheet_boxes": [],
+    "sheet_direction": 1,
+    "prop_box": null,
+    "prop_size_studs": 2,
+    "prop_colour_id": null,
+    "drop_boxes": [],
+    "fill_pinholes_max_cells": 3,
+    "open_gaps": true,
+    "join_corners_max_cells": 3,
+    "ground_overhangs_max_plates": 2,
+    "ground_min_column_plates": 3
+   }
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fix_gaps_and_pinholes_seed_2_every_fix.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   {
+    "array": "fix_gaps_and_pinholes_seed_2_every_fix.out.1",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   }
+  ]
+ },
+ "fix_gaps_and_pinholes_seed_2_every_fix_and_drop_boxes": {
+  "function": "image_to_bricks.mesh.shape_edits.fix_gaps_and_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fix_gaps_and_pinholes_seed_2_nothing.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "lego": {
+    "array": "fix_gaps_and_pinholes_seed_2_nothing.in.lego",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "shape": {
+    "front": null,
+    "shell_thickness_studs": 1,
+    "thicken_thin": false,
+    "thicken_box": null,
+    "thicken_sheet_boxes": [],
+    "sheet_direction": 1,
+    "prop_box": null,
+    "prop_size_studs": 2,
+    "prop_colour_id": null,
+    "drop_boxes": [
+     [
+      {
+       "slice": [
+        0,
+        2,
+        null
+       ]
+      },
+      {
+       "slice": [
+        0,
+        4,
+        null
+       ]
+      },
+      {
+       "slice": [
+        0,
+        5,
+        null
+       ]
+      }
+     ],
+     [
+      {
+       "slice": [
+        3,
+        99,
+        null
+       ]
+      },
+      {
+       "slice": [
+        -3,
+        99,
+        null
+       ]
+      },
+      {
+       "slice": [
+        0,
+        10,
+        null
+       ]
+      }
+     ]
+    ],
+    "fill_pinholes_max_cells": 3,
+    "open_gaps": true,
+    "join_corners_max_cells": 3,
+    "ground_overhangs_max_plates": 2,
+    "ground_min_column_plates": 3
+   }
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fix_gaps_and_pinholes_seed_2_every_fix_and_drop_boxes.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   {
+    "array": "fix_gaps_and_pinholes_seed_2_every_fix_and_drop_boxes.out.1",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   }
+  ]
+ },
+ "fix_gaps_and_pinholes_seed_2_nothing": {
+  "function": "image_to_bricks.mesh.shape_edits.fix_gaps_and_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fix_gaps_and_pinholes_seed_2_nothing.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "lego": {
+    "array": "fix_gaps_and_pinholes_seed_2_nothing.in.lego",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "shape": {
+    "front": null,
+    "shell_thickness_studs": 1,
+    "thicken_thin": false,
+    "thicken_box": null,
+    "thicken_sheet_boxes": [],
+    "sheet_direction": 1,
+    "prop_box": null,
+    "prop_size_studs": 2,
+    "prop_colour_id": null,
+    "drop_boxes": [],
+    "fill_pinholes_max_cells": 0,
+    "open_gaps": false,
+    "join_corners_max_cells": 0,
+    "ground_overhangs_max_plates": 0,
+    "ground_min_column_plates": 3
+   }
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fix_gaps_and_pinholes_seed_2_nothing.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   {
+    "array": "fix_gaps_and_pinholes_seed_2_nothing.in.lego",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   }
+  ]
+ },
+ "fix_gaps_and_pinholes_seed_2_open_gaps": {
+  "function": "image_to_bricks.mesh.shape_edits.fix_gaps_and_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fix_gaps_and_pinholes_seed_2_nothing.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "lego": {
+    "array": "fix_gaps_and_pinholes_seed_2_nothing.in.lego",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "shape": {
+    "front": null,
+    "shell_thickness_studs": 1,
+    "thicken_thin": false,
+    "thicken_box": null,
+    "thicken_sheet_boxes": [],
+    "sheet_direction": 1,
+    "prop_box": null,
+    "prop_size_studs": 2,
+    "prop_colour_id": null,
+    "drop_boxes": [],
+    "fill_pinholes_max_cells": 0,
+    "open_gaps": true,
+    "join_corners_max_cells": 0,
+    "ground_overhangs_max_plates": 0,
+    "ground_min_column_plates": 3
+   }
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fix_gaps_and_pinholes_seed_2_open_gaps.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   {
+    "array": "fix_gaps_and_pinholes_seed_2_open_gaps.out.1",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   }
+  ]
+ },
+ "fix_gaps_and_pinholes_seed_2_overhangs": {
+  "function": "image_to_bricks.mesh.shape_edits.fix_gaps_and_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fix_gaps_and_pinholes_seed_2_nothing.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "lego": {
+    "array": "fix_gaps_and_pinholes_seed_2_nothing.in.lego",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "shape": {
+    "front": null,
+    "shell_thickness_studs": 1,
+    "thicken_thin": false,
+    "thicken_box": null,
+    "thicken_sheet_boxes": [],
+    "sheet_direction": 1,
+    "prop_box": null,
+    "prop_size_studs": 2,
+    "prop_colour_id": null,
+    "drop_boxes": [],
+    "fill_pinholes_max_cells": 0,
+    "open_gaps": false,
+    "join_corners_max_cells": 0,
+    "ground_overhangs_max_plates": 2,
+    "ground_min_column_plates": 1
+   }
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fix_gaps_and_pinholes_seed_2_overhangs.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   {
+    "array": "fix_gaps_and_pinholes_seed_2_overhangs.out.1",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   }
+  ]
+ },
+ "fix_gaps_and_pinholes_seed_2_pinholes": {
+  "function": "image_to_bricks.mesh.shape_edits.fix_gaps_and_pinholes",
+  "inputs": {
+   "grid": {
+    "array": "fix_gaps_and_pinholes_seed_2_nothing.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "lego": {
+    "array": "fix_gaps_and_pinholes_seed_2_nothing.in.lego",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "shape": {
+    "front": null,
+    "shell_thickness_studs": 1,
+    "thicken_thin": false,
+    "thicken_box": null,
+    "thicken_sheet_boxes": [],
+    "sheet_direction": 1,
+    "prop_box": null,
+    "prop_size_studs": 2,
+    "prop_colour_id": null,
+    "drop_boxes": [],
+    "fill_pinholes_max_cells": 3,
+    "open_gaps": false,
+    "join_corners_max_cells": 0,
+    "ground_overhangs_max_plates": 0,
+    "ground_min_column_plates": 3
+   }
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "fix_gaps_and_pinholes_seed_2_pinholes.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   {
+    "array": "fix_gaps_and_pinholes_seed_2_pinholes.out.1",
+    "dtype": "uint8",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   }
+  ]
+ },
+ "join_corners_body_at_the_slab_edge": {
+  "function": "image_to_bricks.colours.corner_joins.join_corners",
+  "inputs": {
+   "grid": {
+    "array": "join_corners_body_at_the_slab_edge.in.grid",
+    "dtype": "bool",
+    "shape": [
+     3,
+     2,
+     8
+    ]
+   },
+   "max_part_cells": 3
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "join_corners_body_at_the_slab_edge.out.0",
+    "dtype": "bool",
+    "shape": [
+     3,
+     2,
+     8
+    ]
+   },
+   [
+    [
+     0,
+     0,
+     4
+    ]
+   ]
+  ]
+ },
+ "join_corners_body_one_layer_too_far": {
+  "function": "image_to_bricks.colours.corner_joins.join_corners",
+  "inputs": {
+   "grid": {
+    "array": "join_corners_body_one_layer_too_far.in.grid",
+    "dtype": "bool",
+    "shape": [
+     4,
+     2,
+     8
+    ]
+   },
+   "max_part_cells": 3
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "join_corners_body_one_layer_too_far.in.grid",
+    "dtype": "bool",
+    "shape": [
+     4,
+     2,
+     8
+    ]
+   },
+   []
+  ]
+ },
+ "join_corners_mirrored_staircase": {
+  "function": "image_to_bricks.colours.corner_joins.join_corners",
+  "inputs": {
+   "grid": {
+    "array": "join_corners_mirrored_staircase.in.grid",
+    "dtype": "bool",
+    "shape": [
+     2,
+     2,
+     8
+    ]
+   },
+   "max_part_cells": 3
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "join_corners_mirrored_staircase.out.0",
+    "dtype": "bool",
+    "shape": [
+     2,
+     2,
+     8
+    ]
+   },
+   [
+    [
+     0,
+     0,
+     3
+    ]
+   ]
+  ]
+ },
+ "join_corners_more_neighbours_beside": {
+  "function": "image_to_bricks.colours.corner_joins.join_corners",
+  "inputs": {
+   "grid": {
+    "array": "join_corners_more_neighbours_beside.in.grid",
+    "dtype": "bool",
+    "shape": [
+     2,
+     2,
+     8
+    ]
+   },
+   "max_part_cells": 3
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "join_corners_more_neighbours_beside.out.0",
+    "dtype": "bool",
+    "shape": [
+     2,
+     2,
+     8
+    ]
+   },
+   [
+    [
+     0,
+     0,
+     4
+    ]
+   ]
+  ]
+ },
+ "join_corners_more_neighbours_in_the_other_row": {
+  "function": "image_to_bricks.colours.corner_joins.join_corners",
+  "inputs": {
+   "grid": {
+    "array": "join_corners_more_neighbours_in_the_other_row.in.grid",
+    "dtype": "bool",
+    "shape": [
+     2,
+     2,
+     8
+    ]
+   },
+   "max_part_cells": 3
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "join_corners_more_neighbours_in_the_other_row.out.0",
+    "dtype": "bool",
+    "shape": [
+     2,
+     2,
+     8
+    ]
+   },
+   [
+    [
+     0,
+     1,
+     3
+    ]
+   ]
+  ]
+ },
+ "join_corners_no_body": {
+  "function": "image_to_bricks.colours.corner_joins.join_corners",
+  "inputs": {
+   "grid": {
+    "array": "join_corners_no_body.in.grid",
+    "dtype": "bool",
+    "shape": [
+     1,
+     2,
+     8
+    ]
+   },
+   "max_part_cells": 3
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "join_corners_no_body.in.grid",
+    "dtype": "bool",
+    "shape": [
+     1,
+     2,
+     8
+    ]
+   },
+   []
+  ]
+ },
+ "join_corners_part_of_the_limit": {
+  "function": "image_to_bricks.colours.corner_joins.join_corners",
+  "inputs": {
+   "grid": {
+    "array": "join_corners_part_of_the_limit.in.grid",
+    "dtype": "bool",
+    "shape": [
+     2,
+     2,
+     8
+    ]
+   },
+   "max_part_cells": 3
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "join_corners_part_of_the_limit.out.0",
+    "dtype": "bool",
+    "shape": [
+     2,
+     2,
+     8
+    ]
+   },
+   [
+    [
+     0,
+     0,
+     4
+    ]
+   ]
+  ]
+ },
+ "join_corners_part_over_the_limit": {
+  "function": "image_to_bricks.colours.corner_joins.join_corners",
+  "inputs": {
+   "grid": {
+    "array": "join_corners_part_over_the_limit.in.grid",
+    "dtype": "bool",
+    "shape": [
+     2,
+     2,
+     8
+    ]
+   },
+   "max_part_cells": 3
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "join_corners_part_over_the_limit.in.grid",
+    "dtype": "bool",
+    "shape": [
+     2,
+     2,
+     8
+    ]
+   },
+   []
+  ]
+ },
+ "join_corners_seed_0_limit_1": {
+  "function": "image_to_bricks.colours.corner_joins.join_corners",
+  "inputs": {
+   "grid": {
+    "array": "open_gaps_seed_0.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "max_part_cells": 1
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "join_corners_seed_0_limit_1.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   [
+    [
+     2,
+     2,
+     6
+    ],
+    [
+     2,
+     4,
+     3
+    ],
+    [
+     2,
+     6,
+     9
+    ],
+    [
+     3,
+     6,
+     8
+    ],
+    [
+     4,
+     6,
+     8
+    ],
+    [
+     4,
+     6,
+     2
+    ]
+   ]
+  ]
+ },
+ "join_corners_seed_0_limit_3": {
+  "function": "image_to_bricks.colours.corner_joins.join_corners",
+  "inputs": {
+   "grid": {
+    "array": "open_gaps_seed_0.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "max_part_cells": 3
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "join_corners_seed_0_limit_3.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   [
+    [
+     2,
+     2,
+     6
+    ],
+    [
+     2,
+     4,
+     3
+    ],
+    [
+     2,
+     4,
+     1
+    ],
+    [
+     2,
+     6,
+     9
+    ],
+    [
+     3,
+     6,
+     8
+    ],
+    [
+     3,
+     6,
+     7
+    ],
+    [
+     4,
+     6,
+     8
+    ],
+    [
+     4,
+     6,
+     2
+    ]
+   ]
+  ]
+ },
+ "join_corners_seed_0_limit_8": {
+  "function": "image_to_bricks.colours.corner_joins.join_corners",
+  "inputs": {
+   "grid": {
+    "array": "open_gaps_seed_0.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "max_part_cells": 8
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "join_corners_seed_0_limit_3.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   [
+    [
+     2,
+     2,
+     6
+    ],
+    [
+     2,
+     4,
+     3
+    ],
+    [
+     2,
+     4,
+     1
+    ],
+    [
+     2,
+     6,
+     9
+    ],
+    [
+     3,
+     6,
+     8
+    ],
+    [
+     3,
+     6,
+     7
+    ],
+    [
+     4,
+     6,
+     8
+    ],
+    [
+     4,
+     6,
+     2
+    ]
+   ]
+  ]
+ },
+ "join_corners_seed_1_limit_1": {
+  "function": "image_to_bricks.colours.corner_joins.join_corners",
+  "inputs": {
+   "grid": {
+    "array": "open_gaps_seed_1.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "max_part_cells": 1
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "join_corners_seed_1_limit_1.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   [
+    [
+     0,
+     5,
+     4
+    ],
+    [
+     0,
+     7,
+     4
+    ]
+   ]
+  ]
+ },
+ "join_corners_seed_1_limit_3": {
+  "function": "image_to_bricks.colours.corner_joins.join_corners",
+  "inputs": {
+   "grid": {
+    "array": "open_gaps_seed_1.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "max_part_cells": 3
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "join_corners_seed_1_limit_3.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   [
+    [
+     0,
+     5,
+     4
+    ],
+    [
+     0,
+     7,
+     4
+    ],
+    [
+     2,
+     4,
+     3
+    ]
+   ]
+  ]
+ },
+ "join_corners_seed_1_limit_8": {
+  "function": "image_to_bricks.colours.corner_joins.join_corners",
+  "inputs": {
+   "grid": {
+    "array": "open_gaps_seed_1.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "max_part_cells": 8
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "join_corners_seed_1_limit_3.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   [
+    [
+     0,
+     5,
+     4
+    ],
+    [
+     0,
+     7,
+     4
+    ],
+    [
+     2,
+     4,
+     3
+    ]
+   ]
+  ]
+ },
+ "join_corners_seed_2_limit_1": {
+  "function": "image_to_bricks.colours.corner_joins.join_corners",
+  "inputs": {
+   "grid": {
+    "array": "open_gaps_seed_2.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "max_part_cells": 1
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "join_corners_seed_2_limit_1.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   [
+    [
+     1,
+     0,
+     9
+    ],
+    [
+     1,
+     3,
+     7
+    ],
+    [
+     2,
+     0,
+     1
+    ],
+    [
+     2,
+     4,
+     2
+    ],
+    [
+     2,
+     5,
+     1
+    ],
+    [
+     2,
+     6,
+     0
+    ],
+    [
+     2,
+     7,
+     1
+    ],
+    [
+     3,
+     1,
+     5
+    ],
+    [
+     3,
+     4,
+     0
+    ],
+    [
+     4,
+     7,
+     8
+    ],
+    [
+     5,
+     1,
+     6
+    ]
+   ]
+  ]
+ },
+ "join_corners_seed_2_limit_3": {
+  "function": "image_to_bricks.colours.corner_joins.join_corners",
+  "inputs": {
+   "grid": {
+    "array": "open_gaps_seed_2.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "max_part_cells": 3
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "join_corners_seed_2_limit_3.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   [
+    [
+     1,
+     0,
+     9
+    ],
+    [
+     1,
+     3,
+     7
+    ],
+    [
+     2,
+     0,
+     1
+    ],
+    [
+     2,
+     4,
+     2
+    ],
+    [
+     2,
+     5,
+     1
+    ],
+    [
+     2,
+     6,
+     0
+    ],
+    [
+     2,
+     7,
+     1
+    ],
+    [
+     2,
+     7,
+     4
+    ],
+    [
+     3,
+     1,
+     5
+    ],
+    [
+     3,
+     4,
+     0
+    ],
+    [
+     3,
+     3,
+     1
+    ],
+    [
+     3,
+     4,
+     7
+    ],
+    [
+     3,
+     6,
+     5
+    ],
+    [
+     4,
+     6,
+     4
+    ],
+    [
+     4,
+     7,
+     8
+    ],
+    [
+     5,
+     1,
+     6
+    ]
+   ]
+  ]
+ },
+ "join_corners_seed_2_limit_8": {
+  "function": "image_to_bricks.colours.corner_joins.join_corners",
+  "inputs": {
+   "grid": {
+    "array": "open_gaps_seed_2.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "max_part_cells": 8
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "join_corners_seed_2_limit_8.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   [
+    [
+     1,
+     0,
+     9
+    ],
+    [
+     1,
+     3,
+     7
+    ],
+    [
+     2,
+     0,
+     1
+    ],
+    [
+     2,
+     4,
+     2
+    ],
+    [
+     2,
+     5,
+     1
+    ],
+    [
+     2,
+     6,
+     0
+    ],
+    [
+     2,
+     7,
+     1
+    ],
+    [
+     2,
+     7,
+     4
+    ],
+    [
+     3,
+     1,
+     5
+    ],
+    [
+     3,
+     4,
+     0
+    ],
+    [
+     3,
+     3,
+     1
+    ],
+    [
+     3,
+     4,
+     7
+    ],
+    [
+     3,
+     6,
+     5
+    ],
+    [
+     4,
+     2,
+     3
+    ],
+    [
+     4,
+     6,
+     4
+    ],
+    [
+     4,
+     7,
+     8
+    ],
+    [
+     5,
+     1,
+     6
+    ]
+   ]
+  ]
+ },
+ "join_corners_seed_3_limit_1": {
+  "function": "image_to_bricks.colours.corner_joins.join_corners",
+  "inputs": {
+   "grid": {
+    "array": "open_gaps_seed_3.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "max_part_cells": 1
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "join_corners_seed_3_limit_1.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   [
+    [
+     0,
+     3,
+     8
+    ],
+    [
+     1,
+     1,
+     7
+    ],
+    [
+     2,
+     2,
+     5
+    ],
+    [
+     4,
+     2,
+     3
+    ]
+   ]
+  ]
+ },
+ "join_corners_seed_3_limit_3": {
+  "function": "image_to_bricks.colours.corner_joins.join_corners",
+  "inputs": {
+   "grid": {
+    "array": "open_gaps_seed_3.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "max_part_cells": 3
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "join_corners_seed_3_limit_3.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   [
+    [
+     0,
+     3,
+     8
+    ],
+    [
+     1,
+     1,
+     7
+    ],
+    [
+     2,
+     2,
+     5
+    ],
+    [
+     2,
+     4,
+     8
+    ],
+    [
+     3,
+     2,
+     1
+    ],
+    [
+     4,
+     2,
+     3
+    ]
+   ]
+  ]
+ },
+ "join_corners_seed_3_limit_8": {
+  "function": "image_to_bricks.colours.corner_joins.join_corners",
+  "inputs": {
+   "grid": {
+    "array": "open_gaps_seed_3.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "max_part_cells": 8
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "join_corners_seed_3_limit_3.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   [
+    [
+     0,
+     3,
+     8
+    ],
+    [
+     1,
+     1,
+     7
+    ],
+    [
+     2,
+     2,
+     5
+    ],
+    [
+     2,
+     4,
+     8
+    ],
+    [
+     3,
+     2,
+     1
+    ],
+    [
+     4,
+     2,
+     3
+    ]
+   ]
+  ]
+ },
+ "join_corners_seed_4_limit_1": {
+  "function": "image_to_bricks.colours.corner_joins.join_corners",
+  "inputs": {
+   "grid": {
+    "array": "open_gaps_seed_4.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "max_part_cells": 1
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "join_corners_seed_4_limit_1.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   [
+    [
+     3,
+     2,
+     5
+    ],
+    [
+     3,
+     5,
+     3
+    ],
+    [
+     3,
+     7,
+     7
+    ]
+   ]
+  ]
+ },
+ "join_corners_seed_4_limit_3": {
+  "function": "image_to_bricks.colours.corner_joins.join_corners",
+  "inputs": {
+   "grid": {
+    "array": "open_gaps_seed_4.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "max_part_cells": 3
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "join_corners_seed_4_limit_3.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   [
+    [
+     3,
+     2,
+     5
+    ],
+    [
+     3,
+     4,
+     5
+    ],
+    [
+     3,
+     5,
+     3
+    ],
+    [
+     3,
+     7,
+     7
+    ]
+   ]
+  ]
+ },
+ "join_corners_seed_4_limit_8": {
+  "function": "image_to_bricks.colours.corner_joins.join_corners",
+  "inputs": {
+   "grid": {
+    "array": "open_gaps_seed_4.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   "max_part_cells": 8
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "join_corners_seed_4_limit_3.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   [
+    [
+     3,
+     2,
+     5
+    ],
+    [
+     3,
+     4,
+     5
+    ],
+    [
+     3,
+     5,
+     3
+    ],
+    [
+     3,
+     7,
+     7
+    ]
+   ]
+  ]
+ },
+ "join_corners_staircase_in_the_top_layer": {
+  "function": "image_to_bricks.colours.corner_joins.join_corners",
+  "inputs": {
+   "grid": {
+    "array": "join_corners_staircase_in_the_top_layer.in.grid",
+    "dtype": "bool",
+    "shape": [
+     2,
+     2,
+     8
+    ]
+   },
+   "max_part_cells": 3
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "join_corners_staircase_in_the_top_layer.out.0",
+    "dtype": "bool",
+    "shape": [
+     2,
+     2,
+     8
+    ]
+   },
+   [
+    [
+     1,
+     0,
+     4
+    ]
+   ]
+  ]
+ },
+ "join_corners_tie_between_the_two_cells": {
+  "function": "image_to_bricks.colours.corner_joins.join_corners",
+  "inputs": {
+   "grid": {
+    "array": "join_corners_tie_between_the_two_cells.in.grid",
+    "dtype": "bool",
+    "shape": [
+     2,
+     2,
+     8
+    ]
+   },
+   "max_part_cells": 3
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "join_corners_tie_between_the_two_cells.out.0",
+    "dtype": "bool",
+    "shape": [
+     2,
+     2,
+     8
+    ]
+   },
+   [
+    [
+     0,
+     0,
+     4
+    ]
+   ]
+  ]
+ },
+ "open_gaps_seed_0": {
+  "function": "image_to_bricks.colours.gap_spurs.open_gaps",
+  "inputs": {
+   "grid": {
+    "array": "open_gaps_seed_0.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   }
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "open_gaps_seed_0.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   [
+    [
+     0,
+     3,
+     4
+    ],
+    [
+     2,
+     1,
+     2
+    ],
+    [
+     2,
+     1,
+     6
+    ],
+    [
+     3,
+     6,
+     2
+    ],
+    [
+     3,
+     7,
+     1
+    ],
+    [
+     4,
+     3,
+     8
+    ],
+    [
+     4,
+     6,
+     3
+    ],
+    [
+     5,
+     0,
+     3
+    ]
+   ]
+  ]
+ },
+ "open_gaps_seed_1": {
+  "function": "image_to_bricks.colours.gap_spurs.open_gaps",
+  "inputs": {
+   "grid": {
+    "array": "open_gaps_seed_1.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   }
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "open_gaps_seed_1.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   [
+    [
+     0,
+     0,
+     7
+    ],
+    [
+     0,
+     2,
+     6
+    ],
+    [
+     0,
+     7,
+     1
+    ],
+    [
+     0,
+     7,
+     2
+    ],
+    [
+     0,
+     8,
+     3
+    ],
+    [
+     0,
+     8,
+     4
+    ],
+    [
+     1,
+     5,
+     1
+    ],
+    [
+     1,
+     8,
+     7
+    ],
+    [
+     4,
+     4,
+     6
+    ],
+    [
+     4,
+     5,
+     5
+    ],
+    [
+     5,
+     3,
+     6
+    ],
+    [
+     5,
+     3,
+     7
+    ],
+    [
+     5,
+     3,
+     9
+    ]
+   ]
+  ]
+ },
+ "open_gaps_seed_2": {
+  "function": "image_to_bricks.colours.gap_spurs.open_gaps",
+  "inputs": {
+   "grid": {
+    "array": "open_gaps_seed_2.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   }
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "open_gaps_seed_2.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   [
+    [
+     0,
+     0,
+     5
+    ],
+    [
+     0,
+     1,
+     4
+    ],
+    [
+     0,
+     2,
+     1
+    ],
+    [
+     0,
+     2,
+     3
+    ],
+    [
+     0,
+     5,
+     5
+    ],
+    [
+     0,
+     6,
+     3
+    ],
+    [
+     0,
+     7,
+     2
+    ],
+    [
+     1,
+     6,
+     6
+    ],
+    [
+     2,
+     5,
+     2
+    ],
+    [
+     2,
+     7,
+     5
+    ],
+    [
+     3,
+     4,
+     6
+    ],
+    [
+     3,
+     5,
+     5
+    ],
+    [
+     4,
+     0,
+     4
+    ],
+    [
+     4,
+     1,
+     1
+    ],
+    [
+     4,
+     2,
+     2
+    ],
+    [
+     4,
+     5,
+     4
+    ],
+    [
+     5,
+     8,
+     6
+    ]
+   ]
+  ]
+ },
+ "open_gaps_seed_3": {
+  "function": "image_to_bricks.colours.gap_spurs.open_gaps",
+  "inputs": {
+   "grid": {
+    "array": "open_gaps_seed_3.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   }
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "open_gaps_seed_3.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   [
+    [
+     0,
+     1,
+     3
+    ],
+    [
+     0,
+     7,
+     5
+    ],
+    [
+     1,
+     4,
+     0
+    ],
+    [
+     1,
+     6,
+     3
+    ],
+    [
+     2,
+     0,
+     6
+    ],
+    [
+     2,
+     1,
+     1
+    ],
+    [
+     2,
+     3,
+     2
+    ],
+    [
+     2,
+     3,
+     6
+    ],
+    [
+     2,
+     6,
+     5
+    ],
+    [
+     3,
+     7,
+     2
+    ]
+   ]
+  ]
+ },
+ "open_gaps_seed_4": {
+  "function": "image_to_bricks.colours.gap_spurs.open_gaps",
+  "inputs": {
+   "grid": {
+    "array": "open_gaps_seed_4.in.grid",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   }
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "open_gaps_seed_4.out.0",
+    "dtype": "bool",
+    "shape": [
+     6,
+     9,
+     10
+    ]
+   },
+   [
+    [
+     0,
+     5,
+     3
+    ],
+    [
+     1,
+     1,
+     0
+    ],
+    [
+     1,
+     3,
+     8
+    ],
+    [
+     1,
+     6,
+     1
+    ],
+    [
+     1,
+     7,
+     2
+    ],
+    [
+     1,
+     7,
+     3
+    ],
+    [
+     2,
+     1,
+     3
+    ],
+    [
+     2,
+     5,
+     8
+    ],
+    [
+     2,
+     6,
+     7
+    ],
+    [
+     2,
+     8,
+     2
+    ],
+    [
+     3,
+     4,
+     4
+    ],
+    [
+     3,
+     7,
+     2
+    ],
+    [
+     3,
+     7,
+     6
+    ],
+    [
+     4,
+     4,
+     2
+    ],
+    [
+     5,
+     1,
+     4
+    ],
+    [
+     5,
+     6,
+     4
+    ],
+    [
+     5,
+     7,
+     5
+    ]
+   ]
+  ]
+ },
+ "open_gaps_spur_in_the_middle_layer": {
+  "function": "image_to_bricks.colours.gap_spurs.open_gaps",
+  "inputs": {
+   "grid": {
+    "array": "open_gaps_spur_in_the_middle_layer.in.grid",
+    "dtype": "bool",
+    "shape": [
+     3,
+     4,
+     6
+    ]
+   }
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "open_gaps_spur_in_the_middle_layer.out.0",
+    "dtype": "bool",
+    "shape": [
+     3,
+     4,
+     6
+    ]
+   },
+   [
+    [
+     1,
+     2,
+     2
+    ]
+   ]
+  ]
+ },
+ "open_gaps_spur_in_the_only_layer": {
+  "function": "image_to_bricks.colours.gap_spurs.open_gaps",
+  "inputs": {
+   "grid": {
+    "array": "open_gaps_spur_in_the_only_layer.in.grid",
+    "dtype": "bool",
+    "shape": [
+     1,
+     4,
+     6
+    ]
+   }
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "open_gaps_spur_in_the_only_layer.out.0",
+    "dtype": "bool",
+    "shape": [
+     1,
+     4,
+     6
+    ]
+   },
+   [
+    [
+     0,
+     2,
+     2
+    ]
+   ]
+  ]
+ },
+ "open_gaps_spur_with_a_cell_above": {
+  "function": "image_to_bricks.colours.gap_spurs.open_gaps",
+  "inputs": {
+   "grid": {
+    "array": "open_gaps_spur_with_a_cell_above.in.grid",
+    "dtype": "bool",
+    "shape": [
+     2,
+     4,
+     6
+    ]
+   }
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "open_gaps_spur_with_a_cell_above.in.grid",
+    "dtype": "bool",
+    "shape": [
+     2,
+     4,
+     6
+    ]
+   },
+   []
+  ]
+ },
+ "open_gaps_spur_with_a_cell_below": {
+  "function": "image_to_bricks.colours.gap_spurs.open_gaps",
+  "inputs": {
+   "grid": {
+    "array": "open_gaps_spur_with_a_cell_below.in.grid",
+    "dtype": "bool",
+    "shape": [
+     2,
+     4,
+     6
+    ]
+   }
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "open_gaps_spur_with_a_cell_below.in.grid",
+    "dtype": "bool",
+    "shape": [
+     2,
+     4,
+     6
+    ]
+   },
+   []
+  ]
+ },
+ "open_gaps_tip_links_nothing": {
+  "function": "image_to_bricks.colours.gap_spurs.open_gaps",
+  "inputs": {
+   "grid": {
+    "array": "open_gaps_tip_links_nothing.in.grid",
+    "dtype": "bool",
+    "shape": [
+     1,
+     4,
+     6
+    ]
+   }
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "open_gaps_tip_links_nothing.in.grid",
+    "dtype": "bool",
+    "shape": [
+     1,
+     4,
+     6
+    ]
+   },
+   []
+  ]
+ },
+ "open_gaps_two_spurs_side_by_side": {
+  "function": "image_to_bricks.colours.gap_spurs.open_gaps",
+  "inputs": {
+   "grid": {
+    "array": "open_gaps_two_spurs_side_by_side.in.grid",
+    "dtype": "bool",
+    "shape": [
+     1,
+     4,
+     6
+    ]
+   }
+  },
+  "inputs_after": {},
+  "output": [
+   {
+    "array": "open_gaps_two_spurs_side_by_side.out.0",
+    "dtype": "bool",
+    "shape": [
+     1,
+     4,
+     6
+    ]
+   },
+   [
+    [
+     0,
+     1,
+     0
+    ],
+    [
+     0,
+     1,
+     2
+    ],
+    [
+     0,
+     1,
+     4
+    ]
+   ]
+  ]
+ }
+}
+}

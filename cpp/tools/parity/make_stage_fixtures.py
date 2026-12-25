@@ -9,7 +9,8 @@ the loader and what trimesh loads from them (mesh_fixtures.py), the folder `mesh
 (mesh_edit_fixtures.py), the folder `voxels` with trimesh's voxel matrices of small synthetic meshes
 (voxel_fixtures.py), the folder `voxel_grids` with the reconnecting, downsampling, voxelising, hollowing and surface
 of small synthetic grids and meshes (voxel_grid_fixtures.py), the folder `shape_edits` with the edits of small
-synthetic grids (shape_edit_fixtures.py), the folder `numeric` with the seeded arrays of the numpy / scipy replicas
+synthetic grids (shape_edit_fixtures.py), the folder `gap_fixes` with the gap, pinhole and corner fixes of small
+synthetic grids (gap_fix_fixtures.py), the folder `numeric` with the seeded arrays of the numpy / scipy replicas
 (numeric_fixtures.py), the folder `random` with the draws of the random replicas (random_fixtures.py), the folder
 `colour` with the tables of the OpenCV colour conversions (colour_fixtures.py), the folder `colour_sampling` with the
 closest points, barycentric weights and candidate triangles of the colour sampling (colour_sampling_fixtures.py), the
@@ -43,6 +44,7 @@ from parity.colour_fixtures import write_colour_fixtures
 from parity.colour_sampling_fixtures import write_colour_sampling_fixtures
 from parity.fixture_compare import describe_stale_fixtures
 from parity.fixture_pack import FixturePackWriter
+from parity.gap_fix_fixtures import write_gap_fix_fixtures
 from parity.mesh_edit_fixtures import write_mesh_edit_fixtures, write_rotation_matrix_fixture
 from parity.mesh_fixtures import write_mesh_fixtures
 from parity.numeric_fixtures import write_numeric_fixtures
@@ -152,10 +154,10 @@ def record_all_cases(destination: Path) -> None:
     """Record every public golden case into destination/<case>/, the option defaults into destination, the numeric
     fixtures into destination/numeric/, the GLB cases into destination/mesh/, the mesh edits into
     destination/mesh_edits/ and destination/mesh_rotation/, the voxel cases into destination/voxels/ and
-    destination/voxel_grids/, the shape edits into destination/shape_edits/, the random ones into destination/random/,
-    the colour ones into destination/colour/, the colour sampling ones into destination/colour_sampling/ and
-    destination/surface_colours/, the palette ones into destination/palette_matching/; fails when the installed
-    libraries are not the ones the goldens were frozen with."""
+    destination/voxel_grids/, the shape edits into destination/shape_edits/, the gap fixes into
+    destination/gap_fixes/, the random ones into destination/random/, the colour ones into destination/colour/, the
+    colour sampling ones into destination/colour_sampling/ and destination/surface_colours/, the palette ones into
+    destination/palette_matching/; fails when the installed libraries are not the ones the goldens were frozen with."""
     for case in test_golden_builds.load_cases(str(FIXTURES_DIR)):
         test_golden_builds.fail_if_frozen_elsewhere(case, str(FIXTURES_DIR))
         print(f"recording {case['name']} ...", flush=True)
@@ -172,6 +174,7 @@ def record_all_cases(destination: Path) -> None:
     write_voxel_fixtures(destination)
     write_voxel_grid_fixtures(destination)
     write_shape_edit_fixtures(destination)
+    write_gap_fix_fixtures(destination)
     write_numeric_fixtures(destination)
     write_random_fixtures(destination)
     write_colour_fixtures(destination)
