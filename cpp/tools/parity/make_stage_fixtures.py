@@ -66,6 +66,7 @@ from parity.stage_encoding import FixtureEncoder
 from parity.stage_model import write_final_model_file
 from parity.stage_recording import StageRecorder, Target
 from parity.surface_colour_fixtures import write_surface_colour_fixtures
+from parity.tie_repair_fixtures import write_tie_repair_fixtures
 from parity.voxel_fixtures import write_voxel_fixtures
 from parity.voxel_grid_fixtures import write_voxel_grid_fixtures
 
@@ -209,6 +210,7 @@ def record_all_cases(destination: Path) -> None:
     write_layer_packer_fixtures(destination, destination, public_stock)
     write_placement_fixtures(destination, destination, public_stock)
     write_assembly_fixtures(destination, destination, public_stock)
+    write_tie_repair_fixtures(destination, destination, public_stock)
 
 
 def load_public_stock() -> Stock:

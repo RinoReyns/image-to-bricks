@@ -420,3 +420,20 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
   `bugprone-unchecked-optional-access`: test `has_value()` in the same scope.
 - **A switched setting may change only a printed line.** Hidden any colour off on frog changes no piece (the frog's
   hidden cells are all in the base) but drops one line; the Python test compares pieces, counts and lines.
+
+## Joint re-tiling and tie repair (P5.3)
+
+- **`grid().values().begin()` and `.end()` of two temporaries are two different vectors**: a getter that returns an
+  `std::optional<Grid3D>` by value makes a new copy on each call. Hold the optional in a local first, then take
+  `begin` and `end` from it (the parity test showed "a grid of 56 x 15 x 17 cells cannot hold 28568 values").
+- **Set order is part of the result.** Where Python walks a `set` (or `set(frozenset(...))`, which may reorder), copy
+  CPython's order (`PythonSet`), check it against CPython, and plant insertion order once: the golden repairs must fail.
+- **The golden models may never meet an ordering detail.** Four of the planted defects changed no golden repair; a
+  search of 60 seeded scenes with Python mutants found a scene for each but the two that cannot change a result. Store
+  those scenes as cases (`SCENES`), with the reason in a comment.
+- **clang-tidy 23 nesting counts the function body**: a loop in a loop with an `if` inside is level 4. Loop over the
+  studs of a rectangle (`footprint_studs`) instead of two loops, or move the inner loop into a function. The trailing
+  commas that clang-tidy wants make clang-format put one field per line, so a function near 30 lines grows past it
+  and a file near 600 lines needs another split.
+- **Derive what the fixture can derive**: the grid after repair is the input grid without the dropped pieces and with
+  the pieces after repair; the writer asserts the rule and the test builds the grid (153 KB less).

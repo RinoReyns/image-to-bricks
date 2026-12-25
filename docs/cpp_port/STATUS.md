@@ -1146,7 +1146,7 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   repo, vulture, `test_cpp_layer_packer_fixtures.py` 11/11 and the other `test_cpp_*.py`. Not run: MSVC, macOS,
   Android, iOS, the recording on the PC, the full Python suite (no pipeline change).
 
-## P5.2 assembly, retile_setting and placement (2026-12-25, Opus 5.5): done in the branch
+## P5.2 assembly, retile_setting and placement (2026-12-25, Opus 5.5): done, merged (#74, `main` `9afdb65`)
 - Model rule PLAN 2.6: P5 needs Opus; the session ran Opus 5.5. P5.1 merged before the step: #73, `main` `239dd2b`
   (read from the user's local `main`); its PLAN row and the State are set to merged. Plan agreed with the user
   (2026-12-25, "go"): one PR, no Python pipeline change (so no run of the local model).
@@ -1173,6 +1173,36 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   `test_cpp_assembly_fixtures.py` 10/10, `test_cpp_placement_fixtures.py` 8/8, `test_cpp_layer_packer_fixtures.py`,
   `test_cpp_compact_json.py`, `test_cpp_stage_fixtures.py`, `test_cpp_source_rules.py`. Not run: MSVC, macOS,
   Android, iOS, sanitizers, `make_stage_fixtures.py --check` and the recording on the PC.
+
+## P5.3 joint_retile and tie_repair (2026-12-25, Opus 5.5): done in the branch, PR open
+- Model rule PLAN 2.6: P5 needs Opus; the session ran Opus 5.5. P5.2 merged before the step: #74, `main` `9afdb65`;
+  its PLAN row and the State are set to merged. Scope agreed with the user (2026-12-25): one PR for both modules ("I
+  don't have time for 3 PRs"), results exact with Python; no Python pipeline change (so no run of the local model).
+- What was built: see the PLAN.md Status row and ARCHITECTURE.md ("Joint re-tiling and tie repair (P5.3)"). The C++
+  files stay under 600 lines: `tilings.cpp`, `joint_retile.cpp`, `tie_candidates.cpp`, `tie_region.cpp`,
+  `tie_growth.cpp`, `tie_repair.cpp` (private header `tie_candidates.hpp`), `python_set.hpp/.cpp`.
+- Order: tie_repair.py walks Python sets (the hanging side, a loose group's `set(frozenset(...))`, the growth pairs,
+  the cells a re-tiling clears), and their order decides which repair is tried first and the order of the contact
+  lists after a rollback. `PythonSet` copies CPython 3.12/3.13 `setobject.c` (hashes, probing, resizes, `set_merge`);
+  the fixtures check it against CPython for drawn sets of ints and pairs. With insertion order instead, many golden
+  repairs differ.
+- Fixtures: `parity_data/tie_repair/` 30 cases, cases.json 568 lines, 513 775 bytes by `du -cb`. 18 golden cases
+  (robot, frog, bear: the build's own repair, hang_min 1, the stock switched, no ties, figure pieces only, a retile
+  box) name the golden pack, stage and `stock.csv` and store only the stand's pieces and the ledger; the C++ test packs
+  the figure itself. Four seeded scenes (`SCENES`) store their cells and pieces: the golden models never meet the
+  ordering details they show. Six tiling cases and two set-order cases. The grid after repair is not stored: the test
+  derives it from the input grid, the dropped pieces and the pieces after repair (the writer asserts that rule).
+- Planted defects (Python and C++), all reverted, all caught but two that cannot change a result: `in_rest` of a
+  footing as always true (the root is excluded as hanging first) and the re-merge test `>` as `>=` (a merge changes
+  the used pieces by -2, so owned in use and need cannot both stay equal). The 6th tie option, `set(frozenset)` copy
+  order, the layer above before the one below, and the cell order of a re-tiling's removals were caught only after the
+  seeded scenes were added (found by a search of 60 seeds with Python mutants).
+- Checks in the cloud: ctest 653/653 (clang Release and gcc Release, `-Werror`), parity `TieRepairFixture.*` 222 metric
+  lines, all 0; clang-tidy 23 and clang-format 23 on a clang compile database (`-DCMAKE_CXX_SCAN_FOR_MODULES=OFF`): 0
+  findings; Doxygen 1.9.8 clean; gersemi, source rules, ruff and mypy on the whole repo, vulture;
+  `test_cpp_tie_repair_fixtures.py`, `test_cpp_compact_json.py`, `test_cpp_source_rules.py`. Not run: MSVC, macOS,
+  Android, iOS, sanitizers, `make_stage_fixtures.py --check` (the cloud has opencv-python-headless, the golden builds
+  need opencv-python) and the recording on the PC.
 
 ## State
 - P0.1-P0.7 merged; Gate P0 passed. Docs PR "Gate P0 follow-ups" = #28.
@@ -1227,11 +1257,13 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   21 622 lines, same values and metric lines (section "FX2 compact fixture JSON").
 - P5.1 merged (#73, `main` `239dd2b`, 2026-12-25): `itb::packing` layer packer and the stock ledger
   (section "P5.1 layer packer").
-- P5.2 done in the branch `cpp/p5-2-assembly-placement` (2026-12-25): `Assembly`, its scores and issues, the contact
-  graph analysis (new module `itb::analysis`), `RetileSetting` and the figure packing (section "P5.2 assembly,
-  retile_setting and placement"). Merge and the PC recording are the user's.
-- Next: P5.3 (Opus), `joint_retile` and `tie_repair` (PLAN.md "P5 Packing"). Every step also updates the module
-  diagram when it adds a module (PLAN 2.5 item 4).
+- P5.2 merged (#74, `main` `9afdb65`, 2026-12-25): `Assembly`, its scores and issues, the contact graph analysis
+  (new module `itb::analysis`), `RetileSetting` and the figure packing (section "P5.2 assembly, retile_setting and
+  placement").
+- P5.3 done in the branch `cpp/p5-3-joint-retile-tie-repair` (2026-12-25): `PythonSet`, `sample_tilings`,
+  `colour_tiling`, `RetileJob`, `repair` without `cleanup_small` (section "P5.3 joint_retile and tie_repair").
+- Next: P5.4 (Opus), `anchor_floating`, `merge_plates`, `cleanup` (PLAN.md "P5 Packing"); it also adds
+  `cleanup_small` to `repair`. Every step also updates the module diagram when it adds a module (PLAN 2.5 item 4).
 - CI speed, second pass (user, 2026-12-25: after P5, before or with Gate P5): the C++ CI run grows with every step;
   look at it again once the packing steps are in.
 - Small later cleanup: the case-writing loop of `gap_fix_fixtures.py`, `colour_cleanup_fixtures.py` and

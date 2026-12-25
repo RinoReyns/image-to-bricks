@@ -143,4 +143,15 @@ TEST(Assembly, AnAssemblyWithoutLivePiecesHasNoMainPart) {
     EXPECT_THROW((void)assembly.analyse(), itb::Error);
 }
 
+TEST(Assembly, IsFilledReadsTheGridAndRejectsCellsOutsideIt) {
+    std::vector<std::uint8_t> cells(SHAPE.layers * SHAPE.rows * SHAPE.columns, 0);
+    cells.at(1) = 1;
+    const Assembly assembly(SHAPE, {plate(0, 0, 0, 1, 1)},
+                            {.grid = itb::Grid3D<std::uint8_t>{SHAPE, cells}, .fill = std::nullopt}, 0);
+    EXPECT_FALSE(assembly.is_filled({.z = 0, .y = 0, .x = 0}));
+    EXPECT_TRUE(assembly.is_filled({.z = 0, .y = 0, .x = 1}));
+    EXPECT_THROW(static_cast<void>(assembly.is_filled({.z = 3, .y = 0, .x = 0})), itb::Error);
+    EXPECT_THROW(static_cast<void>(bridged_pair().is_filled({.z = 0, .y = 0, .x = 0})), itb::Error);
+}
+
 }  // namespace

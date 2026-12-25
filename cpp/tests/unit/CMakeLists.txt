@@ -21,6 +21,7 @@ itb_add_test(
         ground_overhangs_test.cpp
         hand_edits_test.cpp
         integer_division_test.cpp
+        joint_retile_test.cpp
         label_test.cpp
         layer_packer_test.cpp
         legacy_random_state_test.cpp
@@ -42,6 +43,7 @@ itb_add_test(
         power_three_halves_test.cpp
         prop_test.cpp
         python_random_test.cpp
+        python_set_test.cpp
         random_double_test.cpp
         reconnect_test.cpp
         retile_setting_test.cpp
@@ -54,6 +56,7 @@ itb_add_test(
         surface_sampling_test.cpp
         texture_test.cpp
         thin_parts_test.cpp
+        tie_repair_test.cpp
         transform_test.cpp
         unique_test.cpp
         voxel_matrix_test.cpp

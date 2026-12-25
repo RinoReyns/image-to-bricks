@@ -15,6 +15,7 @@ itb_add_module(
         opencv_kmeans.cpp
         pairwise_sum.cpp
         power_three_halves.cpp
+        python_set.cpp
         random/legacy_random_state.cpp
         random/opencv_rng.cpp
         random/python_random.cpp
