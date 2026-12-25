@@ -24,6 +24,9 @@ inline constexpr double PLATE_MM = 3.2;
 /// A brick is as tall as this many plates.
 inline constexpr int BRICK_HEIGHT_PLATES = 3;
 
+/// A plate's height in plates (Python's `PLATE_HEIGHT_PLATES`).
+inline constexpr int PLATE_HEIGHT_PLATES = 1;
+
 /// Palette id of Black.
 inline constexpr int BLACK_COLOUR_ID = 6;
 

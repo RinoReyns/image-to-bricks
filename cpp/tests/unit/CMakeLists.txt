@@ -46,6 +46,7 @@ itb_add_test(
         python_set_test.cpp
         random_double_test.cpp
         reconnect_test.cpp
+        repair_passes_test.cpp
         retile_setting_test.cpp
         rotation_matrix_test.cpp
         stock_ledger_test.cpp

@@ -76,4 +76,36 @@ TEST(PythonSet, PairsOfASetDisplayComeInCPythonsOrder) {
     EXPECT_EQ(set.in_order(), expected);
 }
 
+TEST(PythonSet, AUnionMergesTheSecondSetIntoACopyOfTheFirst) {
+    auto both = itb::numeric::PythonSet<std::int64_t>::copy_of(set_of({0, 8, 16, 24, 3}));
+    both.update(set_of({100, 101, 102, 103, 104, 105, 106, 107, 108, 109}));
+    EXPECT_EQ(both.in_order(),
+              (std::vector<std::int64_t>{0, 3, 100, 101, 102, 103, 8, 104, 105, 106, 107, 108, 109, 16, 24}));
+}
+
+TEST(PythonSet, AnUpdateAddsTheOtherSetsItemsInItsSlotOrder) {
+    auto set = set_of({5, 13});
+    set.update(set_of({21, 29, 2}));
+    EXPECT_EQ(set.in_order(), (std::vector<std::int64_t>{29, 2, 5, 21, 13}));
+    set.update({});
+    EXPECT_EQ(set.size(), 5U);
+}
+
+TEST(PythonSet, AUnionOfSizePairsComesInCPythonsOrder) {
+    itb::numeric::PythonSet<Pair> sizes;
+    for (const Pair& size : std::vector<Pair>{{1, 1}, {2, 1}, {4, 4}, {3, 2}}) {
+        sizes.add(size);
+    }
+    itb::numeric::PythonSet<Pair> extra;
+    for (const Pair& size : std::vector<Pair>{{6, 1}, {1, 6}, {8, 1}, {1, 8}, {6, 2}, {2, 6}, {8, 2}, {2, 8}}) {
+        extra.add(size);
+    }
+    auto both = itb::numeric::PythonSet<Pair>::copy_of(sizes);
+    both.update(extra);
+    const std::vector<Pair> expected{
+        {4, 4}, {6, 2}, {2, 1}, {8, 1}, {6, 1}, {1, 1}, {1, 8}, {2, 6}, {8, 2}, {1, 6}, {3, 2}, {2, 8},
+    };
+    EXPECT_EQ(both.in_order(), expected);
+}
+
 }  // namespace

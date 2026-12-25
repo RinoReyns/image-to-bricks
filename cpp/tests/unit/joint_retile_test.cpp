@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "itb/core/error.hpp"
+#include "itb/core/piece_cells.hpp"
 #include "itb/core/stock_ledger.hpp"
 #include "itb/packing/layer_packer.hpp"
 

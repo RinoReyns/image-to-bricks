@@ -1174,7 +1174,7 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   `test_cpp_compact_json.py`, `test_cpp_stage_fixtures.py`, `test_cpp_source_rules.py`. Not run: MSVC, macOS,
   Android, iOS, sanitizers, `make_stage_fixtures.py --check` and the recording on the PC.
 
-## P5.3 joint_retile and tie_repair (2026-12-25, Opus 5.5): done in the branch, PR open
+## P5.3 joint_retile and tie_repair (2026-12-25, Opus 5.5): done, merged (#75, `main` `1ea5a0f`)
 - Model rule PLAN 2.6: P5 needs Opus; the session ran Opus 5.5. P5.2 merged before the step: #74, `main` `9afdb65`;
   its PLAN row and the State are set to merged. Scope agreed with the user (2026-12-25): one PR for both modules ("I
   don't have time for 3 PRs"), results exact with Python; no Python pipeline change (so no run of the local model).
@@ -1203,6 +1203,37 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   `test_cpp_tie_repair_fixtures.py`, `test_cpp_compact_json.py`, `test_cpp_source_rules.py`. Not run: MSVC, macOS,
   Android, iOS, sanitizers, `make_stage_fixtures.py --check` (the cloud has opencv-python-headless, the golden builds
   need opencv-python) and the recording on the PC.
+
+## P5.4 anchor_floating, merge_plates and cleanup (2026-12-25, Opus 5.5): done in the branch, PR open
+- Model rule PLAN 2.6: P5 needs Opus; the session ran Opus 5.5. P5.3 merged before the step: #75, `main` `1ea5a0f`
+  (read from the user's local `main`); its PLAN row and the State are set to merged. Plan agreed with the user
+  (2026-12-25, "go"): one PR; no Python pipeline change (so no run of the local model).
+- What was built: see the PLAN.md Status row and ARCHITECTURE.md ("Anchoring, plate merging and the 1x1 clean-up
+  (P5.4)"). `repair` now runs `cleanup_small`; the tie_repair fixtures and the C++ test no longer switch it off, so the
+  golden repairs are those of the builds.
+- Order: `set(sizes) | set(ANCHOR_EXTRA_SIZES)` keeps CPython's order (`PythonSet::update`, checked against CPython
+  3.13 values in the unit tests); the size order the anchoring hands its re-tilings is stored as two cases.
+- Fixtures: `parity_data/anchor_merge/` 29 cases, cases.json 423 lines, 625 263 bytes by `du -cb`: 18 golden cases name
+  their tie_repair case (Python's pieces after that repair, its grid derived, the golden visible cells, hang_min and
+  ledger), three with `--anchor-floating 1`, six seeded block scenes (`SCENES`: grid and pieces only), two size orders.
+  The writer checks that robot's and bear's builds hand the passes exactly the own repair case's pieces and ledger.
+  `parity_data/tie_repair/` 32 cases, 624 lines, 507 803 bytes (two clean-up block scenes, `CLEANUP_SCENES`).
+- Planted defects: Python 68 mutants of the three modules, C++ 30. Caught: every one that can change a result, except
+  three clean-up details that no golden case and no block scene of 250 seeds reaches (the score sort of the candidate
+  tilings, the changed-joint mask of the seam count, the window one stud around the group); C++ "candidates unsorted"
+  is the first of them. Cannot change a result: the order the stock gives back or takes pieces when the counts are
+  the same, the trial list's order, all sizes in the clean-up (the search only places fitting ones), the duplicate
+  filter of the eight variants, `floating_after` as floating before minus re-tilings (a re-tiling anchors exactly
+  its own piece in every case and scene), the sizes set union order (both orders equal for the reachable size lists) and 400 vs
+  399 tilings (no region reaches 400). The block scenes were added for the 20-tiling limit, the 1x1 tie-break, the
+  region limits 15 and 17, the take-before-give stock order, the merge score check, a group of exactly 30 cells and
+  the removal order of a re-tiling.
+- Checks in the cloud: ctest 665/665 (gcc Release, `-Werror`), clang Release unit 556 and parity both fixtures; parity
+  `AnchorMergeFixture.*` 178 and `TieRepairFixture.*` 242 metric lines, all 0; clang-tidy 23 and clang-format 23 on a
+  clang compile database (`-DCMAKE_CXX_SCAN_FOR_MODULES=OFF`): 0 findings; Doxygen 1.9.8 clean; gersemi, source
+  rules, ruff and mypy on the whole repo, vulture; `test_cpp_anchor_merge_fixtures.py`, `test_cpp_tie_repair_fixtures.py`,
+  `test_cpp_compact_json.py`. Not run: MSVC, macOS, Android, iOS, sanitizers, `make_stage_fixtures.py --check` and the
+  recording on the PC.
 
 ## State
 - P0.1-P0.7 merged; Gate P0 passed. Docs PR "Gate P0 follow-ups" = #28.
@@ -1260,12 +1291,21 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - P5.2 merged (#74, `main` `9afdb65`, 2026-12-25): `Assembly`, its scores and issues, the contact graph analysis
   (new module `itb::analysis`), `RetileSetting` and the figure packing (section "P5.2 assembly, retile_setting and
   placement").
-- P5.3 done in the branch `cpp/p5-3-joint-retile-tie-repair` (2026-12-25): `PythonSet`, `sample_tilings`,
-  `colour_tiling`, `RetileJob`, `repair` without `cleanup_small` (section "P5.3 joint_retile and tie_repair").
-- Next: P5.4 (Opus), `anchor_floating`, `merge_plates`, `cleanup` (PLAN.md "P5 Packing"); it also adds
-  `cleanup_small` to `repair`. Every step also updates the module diagram when it adds a module (PLAN 2.5 item 4).
-- CI speed, second pass (user, 2026-12-25: after P5, before or with Gate P5): the C++ CI run grows with every step;
-  look at it again once the packing steps are in.
+- P5.3 merged (#75, `main` `1ea5a0f`, 2026-12-25): `PythonSet`, `sample_tilings`, `colour_tiling`, `RetileJob`,
+  `repair` without `cleanup_small` (section "P5.3 joint_retile and tie_repair").
+- P5.4 done in the branch `cpp/p5-4-anchor-merge-cleanup` (2026-12-25): `anchor_floating`, `merge_plates`, `cleanup`,
+  `repair` with `cleanup_small` (section "P5.4 anchor_floating, merge_plates and cleanup").
+- Next: the speed step (Sonnet; below: fixture tools, fixture tests, CI), then P5.5 (Opus), `l_pieces`, `accents`,
+  `accent_merge` (PLAN.md "P5 Packing"). Every step also updates the module diagram when it adds a module (PLAN 2.5 item 4).
+- CI speed, second pass (user, 2026-12-25): the C++ CI run grows with every step; moved into the speed step below
+  (user, 2026-12-25: before P5.5).
+- Speed step (Sonnet, as CI1, FX1 and FX2: tooling and CI, no port; user, 2026-12-25: next, before P5.5):
+  `cpp/tools/parity/make_stage_fixtures.py`, the `tests/test_cpp_*_fixtures.py` that rebuild the packs
+  (`test_cpp_tie_repair_fixtures.py` above all) and CI (the second CI speed pass above) are too slow; measure and
+  speed them up in one step. The fixture bytes and metric lines must stay the same.
+  First finding (P5.4, the user's PC): each fixture test builds its cases more than once: `_fresh_folder()` writes
+  them, `_cases()` builds them again, and the tie_repair test's "two runs" test a third time (3 x 70 s there,
+  2 x 18 s in the anchor_merge test). Build once per test file and read both from that run.
 - Small later cleanup: the case-writing loop of `gap_fix_fixtures.py`, `colour_cleanup_fixtures.py` and
   `hand_edit_fixtures.py` is the same: a shared helper would be refactor-only.
 - For P4 (`denoise_voxel_colors`, if ever ported into the pipeline): float32 `np.hypot` of the uint8 Lab uses the

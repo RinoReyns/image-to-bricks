@@ -2,6 +2,7 @@
 itb_add_test(
     itb_parity_tests
     SOURCES
+        anchor_merge_fixture_test.cpp
         assembly_fixture_test.cpp
         colour_chain_fixture_test.cpp
         colour_cleanup_fixture_test.cpp
@@ -26,6 +27,7 @@ itb_add_test(
         options_json.cpp
         packing_checks.cpp
         palette_fixture_test.cpp
+        piece_rows.cpp
         placement_fixture_test.cpp
         random_fixture_test.cpp
         shape_edit_fixture_test.cpp

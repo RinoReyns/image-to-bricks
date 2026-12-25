@@ -1,0 +1,423 @@
+{
+ "format": "itb-fixture-pack-1",
+ "arrays": {
+  "anchor_sizes_standard.out": {"file": "arrays.0.bin", "offset": 0, "size": 168},
+  "anchor_sizes_stock.out": {"file": "arrays.0.bin", "offset": 168, "size": 184},
+  "bear_figure_only.out.anchored": {"file": "arrays.0.bin", "offset": 352, "size": 16324},
+  "bear_figure_only.out.merged": {"file": "arrays.0.bin", "offset": 16680, "size": 14980},
+  "bear_hang_min_1.out.anchored": {"file": "arrays.0.bin", "offset": 31664, "size": 17920},
+  "bear_hang_min_1.out.merged": {"file": "arrays.0.bin", "offset": 49584, "size": 16520},
+  "bear_no_ties.out.anchored": {"file": "arrays.0.bin", "offset": 66104, "size": 17192},
+  "bear_no_ties.out.merged": {"file": "arrays.0.bin", "offset": 83296, "size": 15008},
+  "bear_own.out.anchored": {"file": "arrays.0.bin", "offset": 98304, "size": 17360},
+  "bear_own.out.merged": {"file": "arrays.0.bin", "offset": 115664, "size": 15596},
+  "bear_plates_only.out.anchored": {"file": "arrays.0.bin", "offset": 131264, "size": 15540},
+  "bear_plates_only.out.merged": {"file": "arrays.0.bin", "offset": 146808, "size": 15316},
+  "bear_retile_box.out.anchored": {"file": "arrays.0.bin", "offset": 162128, "size": 17976},
+  "bear_retile_box.out.merged": {"file": "arrays.0.bin", "offset": 180104, "size": 16548},
+  "bear_stock.after.used": {"file": "arrays.0.bin", "offset": 196656, "size": 1640},
+  "bear_stock.out.anchored": {"file": "arrays.0.bin", "offset": 198296, "size": 17080},
+  "bear_stock.out.merged": {"file": "arrays.0.bin", "offset": 215376, "size": 15428},
+  "blocks_11.in.grid": {"file": "arrays.0.bin", "offset": 230808, "size": 400},
+  "blocks_11.in.pieces": {"file": "arrays.0.bin", "offset": 231208, "size": 644},
+  "blocks_11.out.anchored": {"file": "arrays.0.bin", "offset": 231856, "size": 588},
+  "blocks_11.out.merged": {"file": "arrays.0.bin", "offset": 232448, "size": 560},
+  "blocks_18.in.grid": {"file": "arrays.0.bin", "offset": 233008, "size": 400},
+  "blocks_18.in.pieces": {"file": "arrays.0.bin", "offset": 233408, "size": 756},
+  "blocks_18.out.anchored": {"file": "arrays.0.bin", "offset": 234168, "size": 756},
+  "blocks_30.in.grid": {"file": "arrays.0.bin", "offset": 234928, "size": 400},
+  "blocks_30.in.pieces": {"file": "arrays.0.bin", "offset": 235328, "size": 840},
+  "blocks_30.out.anchored": {"file": "arrays.0.bin", "offset": 236168, "size": 812},
+  "blocks_30.out.merged": {"file": "arrays.0.bin", "offset": 236984, "size": 784},
+  "blocks_4_stock.after.used": {"file": "arrays.0.bin", "offset": 237768, "size": 600},
+  "blocks_4_stock.in.grid": {"file": "arrays.0.bin", "offset": 238368, "size": 400},
+  "blocks_4_stock.in.pieces": {"file": "arrays.0.bin", "offset": 238768, "size": 700},
+  "blocks_4_stock.in.used": {"file": "arrays.0.bin", "offset": 239472, "size": 560},
+  "blocks_4_stock.out.anchored": {"file": "arrays.0.bin", "offset": 240032, "size": 700},
+  "blocks_4_stock.out.merged": {"file": "arrays.0.bin", "offset": 240736, "size": 644},
+  "blocks_6.in.grid": {"file": "arrays.0.bin", "offset": 241384, "size": 400},
+  "blocks_6.in.pieces": {"file": "arrays.0.bin", "offset": 241784, "size": 784},
+  "blocks_6.out.anchored": {"file": "arrays.0.bin", "offset": 242568, "size": 784},
+  "blocks_6.out.merged": {"file": "arrays.0.bin", "offset": 243352, "size": 728},
+  "frog_figure_only.after.used": {"file": "arrays.0.bin", "offset": 244080, "size": 680},
+  "frog_figure_only.out.anchored": {"file": "arrays.0.bin", "offset": 244760, "size": 13776},
+  "frog_figure_only.out.merged": {"file": "arrays.0.bin", "offset": 258536, "size": 12880},
+  "frog_hang_min_1.after.used": {"file": "arrays.0.bin", "offset": 271416, "size": 1000},
+  "frog_hang_min_1.out.anchored": {"file": "arrays.0.bin", "offset": 272416, "size": 15904},
+  "frog_hang_min_1.out.merged": {"file": "arrays.0.bin", "offset": 288320, "size": 14868},
+  "frog_no_stock.out.anchored": {"file": "arrays.0.bin", "offset": 303192, "size": 16884},
+  "frog_no_stock.out.merged": {"file": "arrays.0.bin", "offset": 320080, "size": 16100},
+  "frog_no_ties.after.used": {"file": "arrays.0.bin", "offset": 336184, "size": 880},
+  "frog_no_ties.out.anchored": {"file": "arrays.0.bin", "offset": 337064, "size": 15568},
+  "frog_no_ties.out.merged": {"file": "arrays.0.bin", "offset": 352632, "size": 14476},
+  "frog_own.after.used": {"file": "arrays.0.bin", "offset": 367112, "size": 1000},
+  "frog_own.out.anchored": {"file": "arrays.0.bin", "offset": 368112, "size": 16184},
+  "frog_own.out.merged": {"file": "arrays.0.bin", "offset": 384296, "size": 15064},
+  "frog_plates_only.after.used": {"file": "arrays.0.bin", "offset": 399360, "size": 1000},
+  "frog_plates_only.out.anchored": {"file": "arrays.0.bin", "offset": 400360, "size": 15904},
+  "frog_plates_only.out.merged": {"file": "arrays.0.bin", "offset": 416264, "size": 14868},
+  "frog_retile_box.after.used": {"file": "arrays.0.bin", "offset": 431136, "size": 1000},
+  "frog_retile_box.out.anchored": {"file": "arrays.0.bin", "offset": 432136, "size": 15904},
+  "frog_retile_box.out.merged": {"file": "arrays.0.bin", "offset": 448040, "size": 14868},
+  "robot_figure_only.after.used": {"file": "arrays.0.bin", "offset": 462912, "size": 1400},
+  "robot_figure_only.out.anchored": {"file": "arrays.0.bin", "offset": 464312, "size": 8344},
+  "robot_figure_only.out.merged": {"file": "arrays.0.bin", "offset": 472656, "size": 8036},
+  "robot_hang_min_1.after.used": {"file": "arrays.0.bin", "offset": 480696, "size": 2280},
+  "robot_hang_min_1.out.anchored": {"file": "arrays.0.bin", "offset": 482976, "size": 9660},
+  "robot_hang_min_1.out.merged": {"file": "arrays.0.bin", "offset": 492640, "size": 8820},
+  "robot_no_stock.out.anchored": {"file": "arrays.0.bin", "offset": 501464, "size": 9212},
+  "robot_no_stock.out.merged": {"file": "arrays.0.bin", "offset": 510680, "size": 8736},
+  "robot_no_ties.after.used": {"file": "arrays.0.bin", "offset": 519416, "size": 1920},
+  "robot_no_ties.out.anchored": {"file": "arrays.0.bin", "offset": 521336, "size": 8904},
+  "robot_no_ties.out.merged": {"file": "arrays.0.bin", "offset": 530240, "size": 8372},
+  "robot_own.after.used": {"file": "arrays.0.bin", "offset": 538616, "size": 2120},
+  "robot_own.out.anchored": {"file": "arrays.0.bin", "offset": 540736, "size": 9716},
+  "robot_own.out.merged": {"file": "arrays.0.bin", "offset": 550456, "size": 8960},
+  "robot_plates_only.after.used": {"file": "arrays.0.bin", "offset": 559416, "size": 2120},
+  "robot_plates_only.out.anchored": {"file": "arrays.0.bin", "offset": 561536, "size": 9408},
+  "robot_plates_only.out.merged": {"file": "arrays.0.bin", "offset": 570944, "size": 8764},
+  "robot_retile_box.after.used": {"file": "arrays.0.bin", "offset": 579712, "size": 2360},
+  "robot_retile_box.out.anchored": {"file": "arrays.0.bin", "offset": 582072, "size": 9772},
+  "robot_retile_box.out.merged": {"file": "arrays.0.bin", "offset": 591848, "size": 8820},
+  "wide_116.in.grid": {"file": "arrays.0.bin", "offset": 600672, "size": 576},
+  "wide_116.in.pieces": {"file": "arrays.0.bin", "offset": 601248, "size": 840},
+  "wide_116.out.merged": {"file": "arrays.0.bin", "offset": 602088, "size": 784}
+ },
+ "cases": {
+  "anchor_sizes_standard": {
+   "function": "sorted(set(sizes) | set(ANCHOR_EXTRA_SIZES), key=-area) of anchor_floating_pieces",
+   "inputs": {},
+   "inputs_after": {},
+   "output": {"array": "anchor_sizes_standard.out", "dtype": "int32", "shape": [21, 2]}
+  },
+  "anchor_sizes_stock": {
+   "function": "sorted(set(sizes) | set(ANCHOR_EXTRA_SIZES), key=-area) of anchor_floating_pieces",
+   "inputs": {"stock_file": "stock.csv"},
+   "inputs_after": {},
+   "output": {"array": "anchor_sizes_stock.out", "dtype": "int32", "shape": [23, 2]}
+  },
+  "bear_figure_only": {
+   "function": "image_to_bricks.packing.placement._anchor_floating, then _merge_plates",
+   "inputs": {"repair_case": "bear_figure_only"},
+   "inputs_after": {},
+   "output": {
+    "anchored": {"array": "bear_figure_only.out.anchored", "dtype": "int32", "shape": [583, 7]},
+    "anchor_counts": [69, 18, 51],
+    "merged": {"array": "bear_figure_only.out.merged", "dtype": "int32", "shape": [535, 7]},
+    "merge_counts": [583, 535, 43]
+   }
+  },
+  "bear_hang_min_1": {
+   "function": "image_to_bricks.packing.placement._anchor_floating, then _merge_plates",
+   "inputs": {"repair_case": "bear_hang_min_1"},
+   "inputs_after": {},
+   "output": {
+    "anchored": {"array": "bear_hang_min_1.out.anchored", "dtype": "int32", "shape": [640, 7]},
+    "anchor_counts": [14, 7, 7],
+    "merged": {"array": "bear_hang_min_1.out.merged", "dtype": "int32", "shape": [590, 7]},
+    "merge_counts": [640, 590, 46]
+   }
+  },
+  "bear_no_ties": {
+   "function": "image_to_bricks.packing.placement._anchor_floating, then _merge_plates",
+   "inputs": {"repair_case": "bear_no_ties"},
+   "inputs_after": {},
+   "output": {
+    "anchored": {"array": "bear_no_ties.out.anchored", "dtype": "int32", "shape": [614, 7]},
+    "anchor_counts": [87, 11, 76],
+    "merged": {"array": "bear_no_ties.out.merged", "dtype": "int32", "shape": [536, 7]},
+    "merge_counts": [614, 536, 73]
+   }
+  },
+  "bear_own": {
+   "function": "image_to_bricks.packing.placement._anchor_floating, then _merge_plates",
+   "inputs": {"repair_case": "bear_own"},
+   "inputs_after": {},
+   "output": {
+    "anchored": {"array": "bear_own.out.anchored", "dtype": "int32", "shape": [620, 7]},
+    "anchor_counts": [67, 9, 58],
+    "merged": {"array": "bear_own.out.merged", "dtype": "int32", "shape": [557, 7]},
+    "merge_counts": [620, 557, 56]
+   }
+  },
+  "bear_plates_only": {
+   "function": "image_to_bricks.packing.placement._anchor_floating, then _merge_plates",
+   "inputs": {"repair_case": "bear_own", "anchor_floating": 1},
+   "inputs_after": {},
+   "output": {
+    "anchored": {"array": "bear_plates_only.out.anchored", "dtype": "int32", "shape": [555, 7]},
+    "anchor_counts": [67, 62, 5],
+    "merged": {"array": "bear_plates_only.out.merged", "dtype": "int32", "shape": [547, 7]},
+    "merge_counts": [555, 547, 8]
+   }
+  },
+  "bear_retile_box": {
+   "function": "image_to_bricks.packing.placement._anchor_floating, then _merge_plates",
+   "inputs": {"repair_case": "bear_retile_box"},
+   "inputs_after": {},
+   "output": {
+    "anchored": {"array": "bear_retile_box.out.anchored", "dtype": "int32", "shape": [642, 7]},
+    "anchor_counts": [15, 6, 9],
+    "merged": {"array": "bear_retile_box.out.merged", "dtype": "int32", "shape": [591, 7]},
+    "merge_counts": [642, 591, 46]
+   }
+  },
+  "bear_stock": {
+   "function": "image_to_bricks.packing.placement._anchor_floating, then _merge_plates",
+   "inputs": {"repair_case": "bear_stock"},
+   "inputs_after": {"used": {"array": "bear_stock.after.used", "dtype": "int64", "shape": [41, 5]}},
+   "output": {
+    "anchored": {"array": "bear_stock.out.anchored", "dtype": "int32", "shape": [610, 7]},
+    "anchor_counts": [70, 8, 62],
+    "merged": {"array": "bear_stock.out.merged", "dtype": "int32", "shape": [551, 7]},
+    "merge_counts": [610, 551, 54]
+   }
+  },
+  "blocks_11": {
+   "function": "image_to_bricks.packing.placement._anchor_floating, then _merge_plates",
+   "inputs": {
+    "grid": {"array": "blocks_11.in.grid", "dtype": "bool", "shape": [4, 10, 10]},
+    "pieces": {"array": "blocks_11.in.pieces", "dtype": "int32", "shape": [23, 7]},
+    "tie_min_hanging_pieces": 1
+   },
+   "inputs_after": {},
+   "output": {
+    "anchored": {"array": "blocks_11.out.anchored", "dtype": "int32", "shape": [21, 7]},
+    "anchor_counts": [7, 4, 3],
+    "merged": {"array": "blocks_11.out.merged", "dtype": "int32", "shape": [20, 7]},
+    "merge_counts": [21, 20, 1]
+   }
+  },
+  "blocks_18": {
+   "function": "image_to_bricks.packing.placement._anchor_floating, then _merge_plates",
+   "inputs": {
+    "grid": {"array": "blocks_18.in.grid", "dtype": "bool", "shape": [4, 10, 10]},
+    "pieces": {"array": "blocks_18.in.pieces", "dtype": "int32", "shape": [27, 7]},
+    "tie_min_hanging_pieces": 1
+   },
+   "inputs_after": {},
+   "output": {
+    "anchored": {"array": "blocks_18.out.anchored", "dtype": "int32", "shape": [27, 7]},
+    "anchor_counts": [5, 3, 2],
+    "merged": {"array": "blocks_18.out.anchored", "dtype": "int32", "shape": [27, 7]},
+    "merge_counts": [27, 27, 0]
+   }
+  },
+  "blocks_30": {
+   "function": "image_to_bricks.packing.placement._anchor_floating, then _merge_plates",
+   "inputs": {
+    "grid": {"array": "blocks_30.in.grid", "dtype": "bool", "shape": [4, 10, 10]},
+    "pieces": {"array": "blocks_30.in.pieces", "dtype": "int32", "shape": [30, 7]},
+    "tie_min_hanging_pieces": 2
+   },
+   "inputs_after": {},
+   "output": {
+    "anchored": {"array": "blocks_30.out.anchored", "dtype": "int32", "shape": [29, 7]},
+    "anchor_counts": [6, 3, 3],
+    "merged": {"array": "blocks_30.out.merged", "dtype": "int32", "shape": [28, 7]},
+    "merge_counts": [29, 28, 1]
+   }
+  },
+  "blocks_4_stock": {
+   "function": "image_to_bricks.packing.placement._anchor_floating, then _merge_plates",
+   "inputs": {
+    "grid": {"array": "blocks_4_stock.in.grid", "dtype": "bool", "shape": [4, 10, 10]},
+    "pieces": {"array": "blocks_4_stock.in.pieces", "dtype": "int32", "shape": [25, 7]},
+    "tie_min_hanging_pieces": 1,
+    "stock_file": "stock.csv",
+    "used": {"array": "blocks_4_stock.in.used", "dtype": "int64", "shape": [14, 5]}
+   },
+   "inputs_after": {"used": {"array": "blocks_4_stock.after.used", "dtype": "int64", "shape": [15, 5]}},
+   "output": {
+    "anchored": {"array": "blocks_4_stock.out.anchored", "dtype": "int32", "shape": [25, 7]},
+    "anchor_counts": [6, 4, 2],
+    "merged": {"array": "blocks_4_stock.out.merged", "dtype": "int32", "shape": [23, 7]},
+    "merge_counts": [25, 23, 1]
+   }
+  },
+  "blocks_6": {
+   "function": "image_to_bricks.packing.placement._anchor_floating, then _merge_plates",
+   "inputs": {
+    "grid": {"array": "blocks_6.in.grid", "dtype": "bool", "shape": [4, 10, 10]},
+    "pieces": {"array": "blocks_6.in.pieces", "dtype": "int32", "shape": [28, 7]},
+    "tie_min_hanging_pieces": 2
+   },
+   "inputs_after": {},
+   "output": {
+    "anchored": {"array": "blocks_6.out.anchored", "dtype": "int32", "shape": [28, 7]},
+    "anchor_counts": [8, 6, 2],
+    "merged": {"array": "blocks_6.out.merged", "dtype": "int32", "shape": [26, 7]},
+    "merge_counts": [28, 26, 2]
+   }
+  },
+  "frog_figure_only": {
+   "function": "image_to_bricks.packing.placement._anchor_floating, then _merge_plates",
+   "inputs": {"repair_case": "frog_figure_only"},
+   "inputs_after": {"used": {"array": "frog_figure_only.after.used", "dtype": "int64", "shape": [17, 5]}},
+   "output": {
+    "anchored": {"array": "frog_figure_only.out.anchored", "dtype": "int32", "shape": [492, 7]},
+    "anchor_counts": [47, 39, 8],
+    "merged": {"array": "frog_figure_only.out.merged", "dtype": "int32", "shape": [460, 7]},
+    "merge_counts": [492, 460, 32]
+   }
+  },
+  "frog_hang_min_1": {
+   "function": "image_to_bricks.packing.placement._anchor_floating, then _merge_plates",
+   "inputs": {"repair_case": "frog_hang_min_1"},
+   "inputs_after": {"used": {"array": "frog_hang_min_1.after.used", "dtype": "int64", "shape": [25, 5]}},
+   "output": {
+    "anchored": {"array": "frog_hang_min_1.out.anchored", "dtype": "int32", "shape": [568, 7]},
+    "anchor_counts": [22, 21, 1],
+    "merged": {"array": "frog_hang_min_1.out.merged", "dtype": "int32", "shape": [531, 7]},
+    "merge_counts": [568, 531, 36]
+   }
+  },
+  "frog_no_stock": {
+   "function": "image_to_bricks.packing.placement._anchor_floating, then _merge_plates",
+   "inputs": {"repair_case": "frog_no_stock"},
+   "inputs_after": {},
+   "output": {
+    "anchored": {"array": "frog_no_stock.out.anchored", "dtype": "int32", "shape": [603, 7]},
+    "anchor_counts": [41, 35, 6],
+    "merged": {"array": "frog_no_stock.out.merged", "dtype": "int32", "shape": [575, 7]},
+    "merge_counts": [603, 575, 28]
+   }
+  },
+  "frog_no_ties": {
+   "function": "image_to_bricks.packing.placement._anchor_floating, then _merge_plates",
+   "inputs": {"repair_case": "frog_no_ties"},
+   "inputs_after": {"used": {"array": "frog_no_ties.after.used", "dtype": "int64", "shape": [22, 5]}},
+   "output": {
+    "anchored": {"array": "frog_no_ties.out.anchored", "dtype": "int32", "shape": [556, 7]},
+    "anchor_counts": [66, 59, 7],
+    "merged": {"array": "frog_no_ties.out.merged", "dtype": "int32", "shape": [517, 7]},
+    "merge_counts": [556, 517, 39]
+   }
+  },
+  "frog_own": {
+   "function": "image_to_bricks.packing.placement._anchor_floating, then _merge_plates",
+   "inputs": {"repair_case": "frog_own"},
+   "inputs_after": {"used": {"array": "frog_own.after.used", "dtype": "int64", "shape": [25, 5]}},
+   "output": {
+    "anchored": {"array": "frog_own.out.anchored", "dtype": "int32", "shape": [578, 7]},
+    "anchor_counts": [46, 34, 12],
+    "merged": {"array": "frog_own.out.merged", "dtype": "int32", "shape": [538, 7]},
+    "merge_counts": [578, 538, 39]
+   }
+  },
+  "frog_plates_only": {
+   "function": "image_to_bricks.packing.placement._anchor_floating, then _merge_plates",
+   "inputs": {"repair_case": "frog_own", "anchor_floating": 1},
+   "inputs_after": {"used": {"array": "frog_plates_only.after.used", "dtype": "int64", "shape": [25, 5]}},
+   "output": {
+    "anchored": {"array": "frog_plates_only.out.anchored", "dtype": "int32", "shape": [568, 7]},
+    "anchor_counts": [46, 43, 3],
+    "merged": {"array": "frog_plates_only.out.merged", "dtype": "int32", "shape": [531, 7]},
+    "merge_counts": [568, 531, 36]
+   }
+  },
+  "frog_retile_box": {
+   "function": "image_to_bricks.packing.placement._anchor_floating, then _merge_plates",
+   "inputs": {"repair_case": "frog_retile_box"},
+   "inputs_after": {"used": {"array": "frog_retile_box.after.used", "dtype": "int64", "shape": [25, 5]}},
+   "output": {
+    "anchored": {"array": "frog_retile_box.out.anchored", "dtype": "int32", "shape": [568, 7]},
+    "anchor_counts": [22, 20, 2],
+    "merged": {"array": "frog_retile_box.out.merged", "dtype": "int32", "shape": [531, 7]},
+    "merge_counts": [568, 531, 36]
+   }
+  },
+  "robot_figure_only": {
+   "function": "image_to_bricks.packing.placement._anchor_floating, then _merge_plates",
+   "inputs": {"repair_case": "robot_figure_only"},
+   "inputs_after": {"used": {"array": "robot_figure_only.after.used", "dtype": "int64", "shape": [35, 5]}},
+   "output": {
+    "anchored": {"array": "robot_figure_only.out.anchored", "dtype": "int32", "shape": [298, 7]},
+    "anchor_counts": [46, 33, 13],
+    "merged": {"array": "robot_figure_only.out.merged", "dtype": "int32", "shape": [287, 7]},
+    "merge_counts": [298, 287, 10]
+   }
+  },
+  "robot_hang_min_1": {
+   "function": "image_to_bricks.packing.placement._anchor_floating, then _merge_plates",
+   "inputs": {"repair_case": "robot_hang_min_1"},
+   "inputs_after": {"used": {"array": "robot_hang_min_1.after.used", "dtype": "int64", "shape": [57, 5]}},
+   "output": {
+    "anchored": {"array": "robot_hang_min_1.out.anchored", "dtype": "int32", "shape": [345, 7]},
+    "anchor_counts": [24, 17, 7],
+    "merged": {"array": "robot_hang_min_1.out.merged", "dtype": "int32", "shape": [315, 7]},
+    "merge_counts": [345, 315, 24]
+   }
+  },
+  "robot_no_stock": {
+   "function": "image_to_bricks.packing.placement._anchor_floating, then _merge_plates",
+   "inputs": {"repair_case": "robot_no_stock"},
+   "inputs_after": {},
+   "output": {
+    "anchored": {"array": "robot_no_stock.out.anchored", "dtype": "int32", "shape": [329, 7]},
+    "anchor_counts": [31, 19, 12],
+    "merged": {"array": "robot_no_stock.out.merged", "dtype": "int32", "shape": [312, 7]},
+    "merge_counts": [329, 312, 13]
+   }
+  },
+  "robot_no_ties": {
+   "function": "image_to_bricks.packing.placement._anchor_floating, then _merge_plates",
+   "inputs": {"repair_case": "robot_no_ties"},
+   "inputs_after": {"used": {"array": "robot_no_ties.after.used", "dtype": "int64", "shape": [48, 5]}},
+   "output": {
+    "anchored": {"array": "robot_no_ties.out.anchored", "dtype": "int32", "shape": [318, 7]},
+    "anchor_counts": [43, 27, 16],
+    "merged": {"array": "robot_no_ties.out.merged", "dtype": "int32", "shape": [299, 7]},
+    "merge_counts": [318, 299, 17]
+   }
+  },
+  "robot_own": {
+   "function": "image_to_bricks.packing.placement._anchor_floating, then _merge_plates",
+   "inputs": {"repair_case": "robot_own"},
+   "inputs_after": {"used": {"array": "robot_own.after.used", "dtype": "int64", "shape": [53, 5]}},
+   "output": {
+    "anchored": {"array": "robot_own.out.anchored", "dtype": "int32", "shape": [347, 7]},
+    "anchor_counts": [31, 20, 11],
+    "merged": {"array": "robot_own.out.merged", "dtype": "int32", "shape": [320, 7]},
+    "merge_counts": [347, 320, 23]
+   }
+  },
+  "robot_plates_only": {
+   "function": "image_to_bricks.packing.placement._anchor_floating, then _merge_plates",
+   "inputs": {"repair_case": "robot_own", "anchor_floating": 1},
+   "inputs_after": {"used": {"array": "robot_plates_only.after.used", "dtype": "int64", "shape": [53, 5]}},
+   "output": {
+    "anchored": {"array": "robot_plates_only.out.anchored", "dtype": "int32", "shape": [336, 7]},
+    "anchor_counts": [31, 31, 0],
+    "merged": {"array": "robot_plates_only.out.merged", "dtype": "int32", "shape": [313, 7]},
+    "merge_counts": [336, 313, 20]
+   }
+  },
+  "robot_retile_box": {
+   "function": "image_to_bricks.packing.placement._anchor_floating, then _merge_plates",
+   "inputs": {"repair_case": "robot_retile_box"},
+   "inputs_after": {"used": {"array": "robot_retile_box.after.used", "dtype": "int64", "shape": [59, 5]}},
+   "output": {
+    "anchored": {"array": "robot_retile_box.out.anchored", "dtype": "int32", "shape": [349, 7]},
+    "anchor_counts": [25, 18, 7],
+    "merged": {"array": "robot_retile_box.out.merged", "dtype": "int32", "shape": [315, 7]},
+    "merge_counts": [349, 315, 27]
+   }
+  },
+  "wide_116": {
+   "function": "image_to_bricks.packing.placement._anchor_floating, then _merge_plates",
+   "inputs": {
+    "grid": {"array": "wide_116.in.grid", "dtype": "bool", "shape": [4, 12, 12]},
+    "pieces": {"array": "wide_116.in.pieces", "dtype": "int32", "shape": [30, 7]},
+    "tie_min_hanging_pieces": 2
+   },
+   "inputs_after": {},
+   "output": {
+    "anchored": {"array": "wide_116.in.pieces", "dtype": "int32", "shape": [30, 7]},
+    "anchor_counts": [8, 8, 0],
+    "merged": {"array": "wide_116.out.merged", "dtype": "int32", "shape": [28, 7]},
+    "merge_counts": [30, 28, 2]
+   }
+  }
+ }
+}

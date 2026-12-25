@@ -1,28 +1,4 @@
-"""Record the stage fixtures of the C++ port: build the public golden cases with the real Python pipeline and write
-the inputs and outputs of its stages to the pack in cpp/tests/parity_data/<case>/ (formats: stage_encoding.py,
-fixture_pack.py: one `cases.json` and a few `arrays.<n>.bin` per folder). Next to the stage
-`build_model` it writes the final model as the model file `build_model.model.json` (format: model_json.py), which the
-C++ parity test compares with its own model file byte for byte. Next to the case folders it writes the defaults of the
-build options, `option_defaults.json` (format: option_defaults.py), the folder `mesh` with the synthetic GLB files of
-the loader and what trimesh loads from them (mesh_fixtures.py), the folder `mesh_edits` with the vertices after
-`rotate_mesh` and `scale_mesh` and the folder `mesh_rotation` with trimesh's rotation matrices
-(mesh_edit_fixtures.py), the folder `voxels` with trimesh's voxel matrices of small synthetic meshes
-(voxel_fixtures.py), the folder `voxel_grids` with the reconnecting, downsampling, voxelising, hollowing and surface
-of small synthetic grids and meshes (voxel_grid_fixtures.py), the folder `shape_edits` with the edits of small
-synthetic grids (shape_edit_fixtures.py), the folder `gap_fixes` with the gap, pinhole and corner fixes of small
-synthetic grids (gap_fix_fixtures.py), the folder `numeric` with the seeded arrays of the numpy / scipy replicas
-(numeric_fixtures.py), the folder `random` with the draws of the random replicas (random_fixtures.py), the folder
-`colour` with the tables of the OpenCV colour conversions (colour_fixtures.py), the folder `colour_sampling` with the
-closest points, barycentric weights and candidate triangles of the colour sampling (colour_sampling_fixtures.py), the
-folder `surface_colours` with its face points, sampled colours and fills (surface_colour_fixtures.py), the folder
-`palette_matching` with OpenCV's k-means and the palette matching (palette_fixtures.py), the folder
-`colour_cleanup` with the colour clean-up rules and trim rings (colour_cleanup_fixtures.py) and the folder
-`layer_packer` with the packing of synthetic layers and of every layer of the golden models
-(layer_packer_fixtures.py, which reads the golden packs just recorded), `placement` with the figure packing of the
-golden models and of seeded grids (placement_fixtures.py) and `assembly` with edit scripts on the golden models' pieces
-and on small scenes (assembly_fixtures.py).
-
-Run from anywhere, with the pinned packages of requirements.txt:
+"""Record the C++ parity fixtures (cpp/tests/parity_data) from the real Python pipeline.
 
     python cpp/tools/parity/make_stage_fixtures.py           record the fixtures anew (replaces parity_data)
     python cpp/tools/parity/make_stage_fixtures.py --check   fail (exit 1) when the committed fixtures are stale
@@ -45,6 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tests"))  # the go
 
 import support
 import test_golden_builds
+from parity.anchor_merge_fixtures import write_anchor_merge_fixtures
 from parity.assembly_fixtures import write_assembly_fixtures
 from parity.colour_cleanup_fixtures import write_colour_cleanup_fixtures
 from parity.colour_fixtures import write_colour_fixtures
@@ -211,6 +188,7 @@ def record_all_cases(destination: Path) -> None:
     write_placement_fixtures(destination, destination, public_stock)
     write_assembly_fixtures(destination, destination, public_stock)
     write_tie_repair_fixtures(destination, destination, public_stock)
+    write_anchor_merge_fixtures(destination, destination, public_stock)
 
 
 def load_public_stock() -> Stock:

@@ -1,6 +1,6 @@
 // itb::packing::repair, sample_tilings and itb::numeric::PythonSet against image_to_bricks/packing/tie_repair.py
-// `repair` (without the 1x1 clean-up of P5.4), joint_retile.py `sample_tilings` and CPython's set order, for the cases
-// of cpp/tools/parity/tie_repair_fixtures.py (parity_data/tie_repair/). A golden case names the golden pack and
+// `repair` (with the 1x1 clean-up of cleanup.py), joint_retile.py `sample_tilings` and CPython's set order, for the
+// cases of cpp/tools/parity/tie_repair_fixtures.py (parity_data/tie_repair/). A golden case names the golden pack and
 // stock.csv: this test packs the figure from the golden pack (as the placement parity test checks), adds the stand's
 // stored pieces and repairs them; a drawn scene stores its cells and pieces. Everything is exact (PLAN.md 4.2.1, "P5
 // packing"): the pieces as a set and in their order, the grid, the counts, the dropped pieces, the merges, the scores
@@ -8,7 +8,6 @@
 
 #include <gtest/gtest.h>
 
-#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -17,7 +16,6 @@
 #include <optional>
 #include <string>
 #include <string_view>
-#include <utility>
 #include <vector>
 
 #include "itb/core/grid.hpp"
@@ -35,6 +33,7 @@
 #include "parity/fixture.hpp"
 #include "parity/grid_checks.hpp"
 #include "parity/packing_checks.hpp"
+#include "parity/piece_rows.hpp"
 
 namespace {
 
@@ -42,87 +41,19 @@ using itb::parity::expect_zero_metric;
 using itb::parity::Fixture;
 using itb::parity::VoxelCheck;
 using Json = nlohmann::json;
-using PieceRow = std::array<std::int32_t, 7>;   // x, y, z, width, depth, height, colour
+using itb::parity::piece_rows;
+using itb::parity::PieceRow;
+using itb::parity::pieces_of;
 using TilingRow = std::array<std::int32_t, 5>;  // tiling number, x, y, width, depth
 using Pair = std::array<std::int64_t, 2>;
 
 constexpr std::string_view PARITY_DATA_DIR = ITB_PARITY_DATA_DIR;
 constexpr std::string_view TIE_REPAIR_FOLDER = "tie_repair";
-constexpr std::string_view REPAIR_FUNCTION = "image_to_bricks.packing.tie_repair.repair, without cleanup_small";
+constexpr std::string_view REPAIR_FUNCTION = "image_to_bricks.packing.tie_repair.repair";
 constexpr std::string_view TILINGS_FUNCTION = "image_to_bricks.packing.joint_retile.sample_tilings";
 constexpr std::string_view SET_ORDER_FUNCTION = "iteration order of a CPython set (set.add, then set(frozenset(...)))";
 constexpr std::size_t MINIMUM_CASES = 20;
 constexpr std::size_t TILINGS_WANTED = 400;  // RETILE_SAMPLES of the fixture writer
-
-/// Pieces as rows.
-/// @param bricks the pieces.
-/// @return one row per piece.
-std::vector<PieceRow> piece_rows(const std::vector<itb::PlacedBrick>& bricks) {
-    std::vector<PieceRow> rows;
-    rows.reserve(bricks.size());
-    for (const itb::PlacedBrick& brick : bricks) {
-        rows.push_back({brick.x, brick.y, brick.z, brick.w, brick.d, brick.h_plates, brick.colour});
-    }
-    return rows;
-}
-
-/// Pieces from rows.
-/// @param rows the rows.
-/// @return the pieces.
-std::vector<itb::PlacedBrick> pieces_of(const std::vector<PieceRow>& rows) {
-    std::vector<itb::PlacedBrick> pieces;
-    pieces.reserve(rows.size());
-    for (const PieceRow& row : rows) {
-        pieces.push_back({
-            .x = row.at(0),
-            .y = row.at(1),
-            .z = row.at(2),
-            .w = row.at(3),
-            .d = row.at(4),
-            .h_plates = row.at(5),
-            .colour = row.at(6),
-        });
-    }
-    return pieces;
-}
-
-/// Sets a piece's cells of a grid.
-/// @param cells [z, y, x] cells in C order.
-/// @param shape their shape.
-/// @param piece the piece.
-/// @param value the value.
-void set_cells(std::vector<std::uint8_t>& cells, const itb::GridShape& shape, const itb::PlacedBrick& piece,
-               std::uint8_t value) {
-    for (int z = piece.z; z < piece.z + piece.h_plates; ++z) {
-        for (int y = piece.y; y < piece.y + piece.d; ++y) {
-            const auto start = itb::ravel_index(
-                {
-                    .z = static_cast<std::size_t>(z),
-                    .y = static_cast<std::size_t>(y),
-                    .x = static_cast<std::size_t>(piece.x),
-                },
-                shape);
-            std::fill_n(cells.begin() + static_cast<std::ptrdiff_t>(start), piece.w, value);
-        }
-    }
-}
-
-/// Python's grid after repair, which the fixture does not store: the input grid without the dropped pieces' cells
-/// and with the cells of the pieces after repair (tie_repair_fixtures.py `repaired_grid`).
-/// @param fixture the case, with Python's pieces after repair and dropped pieces.
-/// @param grid the input grid.
-/// @return the grid.
-itb::Grid3D<std::uint8_t> repaired_grid(const Fixture& fixture, const itb::Grid3D<std::uint8_t>& grid) {
-    std::vector<std::uint8_t> cells(grid.values().begin(), grid.values().end());
-    for (const itb::PlacedBrick& piece :
-         pieces_of(fixture.read_rows<std::int32_t, 7>(fixture.output().at("dropped")))) {
-        set_cells(cells, grid.shape(), piece, 0);
-    }
-    for (const itb::PlacedBrick& piece : pieces_of(fixture.read_rows<std::int32_t, 7>(fixture.output().at("pieces")))) {
-        set_cells(cells, grid.shape(), piece, 1);
-    }
-    return {grid.shape(), std::move(cells)};
-}
 
 /// A score as a list.
 /// @param score the score.
@@ -183,7 +114,19 @@ std::vector<itb::PlacedBrick> golden_figure(const itb::parity::GoldenPlacement& 
         .packer.bricks();
 }
 
-/// The repair of a drawn scene: its stored cells and pieces, default options but the case's hang_min.
+/// An optional grid of a case: nothing when the key is missing.
+/// @param fixture the case.
+/// @param key the input's name.
+/// @return the grid, or nothing.
+std::optional<itb::Grid3D<std::uint8_t>> optional_grid(const Fixture& fixture, std::string_view key) {
+    const Json& inputs = fixture.inputs();
+    if (!inputs.contains(key)) {
+        return std::nullopt;
+    }
+    return fixture.read_grid<std::uint8_t>(inputs.at(key));
+}
+
+/// The repair of a drawn or block scene: its stored cells and pieces, default options but the case's switches.
 /// @param fixture the case.
 /// @return its inputs, without the stock.
 CaseRepair read_scene_repair(const Fixture& fixture) {
@@ -192,16 +135,21 @@ CaseRepair read_scene_repair(const Fixture& fixture) {
         .target =
             {
                 .grid = fixture.read_grid<std::uint8_t>(inputs.at("grid")),
-                .visible = fixture.read_grid<std::uint8_t>(inputs.at("visible")),
-                .fill = fixture.read_grid<std::uint8_t>(inputs.at("fill")),
-                .base_layers = inputs.at("base_layers").get<int>(),
+                .visible = optional_grid(fixture, "visible"),
+                .fill = optional_grid(fixture, "fill"),
+                .base_layers = inputs.value("base_layers", 0),
                 .retile_box = std::nullopt,
             },
         .bricks = pieces_of(fixture.read_rows<std::int32_t, 7>(inputs.at("pieces"))),
         .options = {},
         .stock = std::nullopt,
     };
-    repair.options.tie_min_hanging_pieces = inputs.at("tie_min_hanging_pieces").get<int>();
+    itb::RepairOptions& options = repair.options;
+    options.tie_min_hanging_pieces = inputs.at("tie_min_hanging_pieces").get<int>();
+    options.tie_repair = inputs.value("tie_repair", options.tie_repair);
+    options.cleanup_small = inputs.value("cleanup_small", options.cleanup_small);
+    options.cleanup_extra_stacks = inputs.value("cleanup_extra_stacks", options.cleanup_extra_stacks);
+    options.cleanup_extra_seams = inputs.value("cleanup_extra_seams", options.cleanup_extra_seams);
     return repair;
 }
 
@@ -231,7 +179,6 @@ CaseRepair read_golden_repair(const Fixture& fixture) {
             pieces_of(fixture.read_rows<std::int32_t, 7>(inputs.at("stand_pieces")));
         repair.bricks.insert(repair.bricks.end(), stand.begin(), stand.end());
     }
-    repair.options.cleanup_small = false;
     repair.options.tie_min_hanging_pieces =
         inputs.value("tie_min_hanging_pieces", repair.options.tie_min_hanging_pieces);
     repair.options.tie_repair = inputs.value("tie_repair", repair.options.tie_repair);
@@ -261,8 +208,8 @@ void check_repair(const VoxelCheck& check, const Fixture& fixture) {
     const Json& output = fixture.output();
     itb::parity::expect_same_rows(check, "pieces after repair", fixture.read_rows<std::int32_t, 7>(output.at("pieces")),
                                   piece_rows(result.bricks));
-    itb::parity::check_cells(check, "filled cells after repair", repaired_grid(fixture, repair.target.grid),
-                             result.grid);
+    itb::parity::check_cells(check, "filled cells after repair",
+                             itb::parity::repaired_grid(fixture, repair.target.grid), result.grid);
     const itb::packing::RepairCounts& counts = result.counts;
     expect_same_list(check, "ties, growths, recoloured cells, re-tilings",
                      output.at("counts").get<std::vector<std::int64_t>>(),

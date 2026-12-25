@@ -20,6 +20,7 @@
 #include "itb/core/stock_ledger.hpp"
 #include "itb/numeric/python_set.hpp"
 #include "itb/packing/assembly.hpp"
+#include "itb/packing/cleanup.hpp"
 #include "itb/packing/joint_retile.hpp"
 #include "itb/packing/structural_score.hpp"
 #include "tie_candidates.hpp"
@@ -381,9 +382,6 @@ std::vector<PlacedBrick> live_pieces(const Assembly& assembly) {
 
 RepairResult repair(const RepairTarget& target, const std::vector<PlacedBrick>& bricks, const RepairOptions& options,
                     Stock* stock) {
-    if (options.cleanup_small) {
-        throw Error("the clean-up of 1x1 pieces (cleanup_small) is not ported yet (P5.4)");
-    }
     Assembly assembly(target.grid.shape(), bricks, {.grid = target.grid, .fill = target.fill}, target.base_layers);
     if (stock != nullptr) {
         assembly.attach_stock(*stock);
@@ -402,6 +400,9 @@ RepairResult repair(const RepairTarget& target, const std::vector<PlacedBrick>& 
         run_tie_phases(assembly, target, options, result.counts);
     }
     result.dropped = drop_loose_groups(assembly, options.tie_repair ? options.tie_drop_max_pieces : 0);
+    if (options.cleanup_small) {
+        cleanup(assembly, hang_min, {.stacks = options.cleanup_extra_stacks, .seams = options.cleanup_extra_seams});
+    }
     result.merged = stock != nullptr ? remerge(assembly) : 0;
     result.grid = repaired_grid(assembly, result.dropped);
     result.after = score(assembly, hang_min);
