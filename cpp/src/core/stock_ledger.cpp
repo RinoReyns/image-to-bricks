@@ -96,4 +96,11 @@ void take_piece(Stock& stock, const PieceKey& key) {
     stock.used.add(key, 1);
 }
 
+void give_piece(Stock& stock, const PieceKey& key) {
+    stock.used.add(key, -1);
+    if (stock.used.count(key) == 0) {
+        stock.used.erase(key);
+    }
+}
+
 }  // namespace itb

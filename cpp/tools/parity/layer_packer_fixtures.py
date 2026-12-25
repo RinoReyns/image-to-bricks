@@ -98,7 +98,7 @@ class _Call(NamedTuple):
     stock_use: StockUse | None = None
 
 
-def _ledger_rows(counter: Counter[PieceKey]) -> NDArray[np.int64]:
+def ledger_rows(counter: Counter[PieceKey]) -> NDArray[np.int64]:
     """A ledger as rows (height, long side, short side, colour, count) in key order."""
     return np.asarray([[*key, count] for key, count in counter.items()], np.int64).reshape(-1, 5)
 
@@ -127,8 +127,8 @@ def _stock_inputs(stock_use: StockUse | None) -> dict[str, object]:
     if stock_use is None:
         return {}
     inputs: dict[str, object] = {
-        "have": _ledger_rows(stock_use.stock.have),
-        "used": _ledger_rows(stock_use.stock.used),
+        "have": ledger_rows(stock_use.stock.have),
+        "used": ledger_rows(stock_use.stock.used),
         "height_plates": stock_use.height_plates,
         "buy": stock_use.buy,
     }
@@ -160,7 +160,7 @@ def _pack_record(call: _Call) -> _Record:
     packed = layer_packer.pack_layer_staggered(
         call.layer.cells, call.layer.colours, call.below, call.style, call.stock_use
     )
-    after: dict[str, object] = {} if call.stock_use is None else {"used": _ledger_rows(call.stock_use.stock.used)}
+    after: dict[str, object] = {} if call.stock_use is None else {"used": ledger_rows(call.stock_use.stock.used)}
     return _Record(PACK_FUNCTION, inputs, after, _packed_rows(packed))
 
 
@@ -334,7 +334,7 @@ def _golden_cases(golden_dir: Path, public_stock: Stock) -> dict[str, _Record]:
             rules = _StockRules(public_stock.fork(), colours, buy)
             output = _chain(grid, hidden_wild, rules)
             inputs = {**_golden_input(model), "stock_file": PUBLIC_STOCK_NAME, "buy": buy}
-            after: dict[str, object] = {"used": _ledger_rows(rules.stock.used)}
+            after: dict[str, object] = {"used": ledger_rows(rules.stock.used)}
             cases[f"{model}_stock_{buy_name}_layers"] = _Record(CHAIN_FUNCTION, inputs, after, output)
     return cases
 

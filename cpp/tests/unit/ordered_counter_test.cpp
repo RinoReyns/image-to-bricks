@@ -42,4 +42,17 @@ TEST(OrderedCounter, TotalSumsEveryCountIncludingNegativeOnes) {
     EXPECT_EQ(OrderedCounter<int>{}.total(), 0);
 }
 
+TEST(OrderedCounter, EraseRemovesAKeySoItComesBackLast) {
+    OrderedCounter<std::string> counter;
+    counter.add("pear", 1);
+    counter.add("apple", 2);
+    counter.add("plum", 3);
+    counter.erase("pear");
+    counter.erase("missing");
+    EXPECT_EQ(counter.entries(), (Entries{{"apple", 2}, {"plum", 3}}));
+    EXPECT_EQ(counter.count("plum"), 3);
+    counter.add("pear", 4);
+    EXPECT_EQ(counter.entries(), (Entries{{"apple", 2}, {"plum", 3}, {"pear", 4}}));
+}
+
 }  // namespace

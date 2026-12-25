@@ -10,14 +10,15 @@ module, a test program or a platform updates this diagram and the table below (P
 ```mermaid
 flowchart TB
     python["Python package<br/>the reference"] --> tools["Parity tools<br/>recorder, report.py"]
-    tools --> fixtures["Parity fixtures<br/>stages, numeric, random, colour,<br/>mesh, voxels, voxel grids,<br/>colour sampling, palette matching,<br/>gap fixes, colour clean-up,<br/>layer packer, golden models"]
+    tools --> fixtures["Parity fixtures<br/>stages, numeric, random, colour,<br/>mesh, voxels, voxel grids,<br/>colour sampling, palette matching,<br/>gap fixes, colour clean-up,<br/>layer packer, figure packing,<br/>assembly edits, golden models"]
     subgraph lib["C++ library itb (cpp/, C++20)"]
         direction LR
         core["core<br/>options, consts, grid<br/>model + model file<br/>stock CSV loading, stock ledger"]
         mesh["mesh<br/>GLB loading (cgltf, json, stb PNG)<br/>node transforms, colours, texture<br/>centroid, rotate, scale<br/>subdivide, voxelise, fill<br/>downsample, reconnect<br/>hollow, surface<br/>shape edits"]
         numeric["numeric<br/>floor division, pairwise sum<br/>unique, bincount, convolve<br/>label, dilate, erode, fill<br/>EDT indices, gaussian filter<br/>random: numpy RandomState,<br/>CPython Random, area ** 1.5<br/>colour: OpenCV Lab both ways,<br/>float and uint8<br/>OpenCV k-means and RNG"]
         colours["colours<br/>closest point on triangles<br/>barycentric weights<br/>nearest triangles (nanoflann)<br/>mesh colours, face points<br/>sampled RGB, fills<br/>CIEDE2000, palette matching<br/>colour groups, regions<br/>gap, pinhole, corner fixes<br/>colour clean-up, trim rings"]
-        packing["packing<br/>layer packer, brick bands"]
+        analysis["analysis<br/>contact graph: parts, bridges"]
+        packing["packing<br/>layer packer, brick bands<br/>assembly, scores, issues<br/>retile setting, figure packing"]
     end
     lib --> cli["itb command<br/>loads a GLB"]
     lib --> unit["Unit tests<br/>synthetic data"]
@@ -41,7 +42,8 @@ flowchart TB
 | `itb::mesh` | `cpp/src/mesh`, `cpp/include/itb/mesh` | `mesh/loading.py` (`load_mesh`), trimesh's glTF loader and `apply_transform`; trimesh's `voxelized(pitch).fill()` (called by `mesh/voxelize.py`); `mesh/voxelize.py`; `mesh/shape_edits.py` (part), `mesh/drop_cells.py`, `mesh/ground_overhangs.py` | `load_mesh` (`glb_loading.hpp`): the scene node's transform in float64, vertex colours, texture coordinates, base colour factor and PNG texture (`triangle_mesh.hpp`: `TriangleMesh`, `Material`, `TextureImage`); `compute_bounds`; `Matrix4`, `multiply`, `multiply_chain`, `apply_transform` (`transform.hpp`); `compute_centroid` (`centroid.hpp`), `rotation_matrix_about_point` (`rotation_matrix.hpp`), `rotate_mesh`, `scale_mesh` (`mesh_edits.hpp`); `NodeTransform`, `local_matrix`, `scene_matrix` (`node_transform.hpp`); `decode_png_texture` (`texture.hpp`); `subdivide_to_size` (`subdivide.hpp`: `TriangleSurface`, `SubdivisionLimits`); `voxelize_subdivide`, `fill_voxel_holes` (`voxel_matrix.hpp`: `VoxelMatrix`, axis order [x, y, z]); `reconnect_pieces` (`reconnect.hpp`); `downsample_voxels` (`downsample.hpp`); `voxelize_mesh`, `hollow_to_shell`, `surface_mask` (`voxelize.hpp`: `VoxelizedMesh`); `thicken_thin`, `widen_joints`, `thicken_sheets` (`thin_parts.hpp`), `add_prop` (`prop.hpp`), `drop_cells_in_boxes` (`drop_cells.hpp`), `ground_overhangs` (`ground_overhangs.hpp`); private: `filled_cells.hpp` (reading cells and the cells of a box, shared by the shape edits), `gltf_json.hpp` (the numbers of the GLB's JSON in double), `cell_index.hpp` (cell indices and the matrix spanning them, shared by voxelising and downsampling) |
 | `itb::numeric` | `cpp/src/numeric`, `cpp/include/itb/numeric` | numpy / scipy as the package calls them | identical results: `floor_div` / `floor_mod`, `pairwise_sum`, `count_values` / `bincount`, `convolve`, `label`, `binary_dilation` / `binary_erosion` / `binary_fill_holes`, `distance_transform_edt_indices`, `gaussian_filter` (within 1e-12, DEVIATIONS.md D1; see "Numeric replicas"); in `random/`: `LegacyRandomState` (numpy `RandomState`), `PythonRandom` (CPython `random.Random`), `random_double_53bit`; `power_three_halves` (Python's `area ** 1.5`); in `colour/`: `OpenCvLabConverter` (OpenCV's `cvtColor` RGB->Lab and Lab->RGB of float pixels), `OpenCvByteLabConverter` (RGB->Lab of uint8 pixels), `opencv_cube_root` / `opencv_power` (OpenCV's own soft maths), `build_cubic_spline` / `interpolate_cubic_spline` (OpenCV's gamma spline), `opencv_srgb_to_linear` / `opencv_linear_to_srgb` and the table builders (OpenCV's Lab tables), the D65 constants (`opencv_colour_constants.hpp`); `opencv_kmeans`, `opencv_squared_distance`, `opencv_sum` (`opencv_kmeans.hpp`: OpenCV's `kmeans` with k-means++), `OpenCvRng` (`random/opencv_rng.hpp`: cv::RNG) |
 | `itb::colours` | `cpp/src/colours`, `cpp/include/itb/colours` | `colours/colour_sampling.py` (part: P4.1a, P4.1b), `colours/palette_matching.py` (P4.2), `colours/gap_spurs.py`, `colours/pinholes.py`, `colours/corner_joins.py` and `fix_gaps_and_pinholes` of `mesh/shape_edits.py` (P4.3a), `colours/color_cleanup.py`, `colours/trim_snap.py`, `colours/surface_cleanup.py` (P4.3b, without `denoise_voxel_colors` and `unify_layer_regions`); trimesh's `triangles.closest_point`; scipy's `cKDTree` as `_surface_sampler` uses it | `closest_point_on_triangle`, `barycentric_weights`, `NearestTriangleFinder` (nanoflann; equal distances in proxy order, D3); `MeshColours`, `SampledRgb` (`mesh_colours.hpp`); `face_sample_points`, `sample_surface_rgb`, `VoxelFrame` (`surface_sampling.hpp`); `fill_from_nearest` (template), `fill_missing_data` (`fill_from_nearest.hpp`); `ciede2000`, `PaletteMatcher` (`palette_lab.hpp`); `enhance_colours`, `cluster_to_lego`, `map_regions_to_lego` (`palette_matching.hpp`; within 1e-5 for distances, D4); `open_gaps` (`gap_spurs.hpp`), `fill_pinholes` (`pinholes.hpp`), `join_corners` (`corner_joins.hpp`), `fix_gaps_and_pinholes` (`gap_fixes.hpp`: `FixedShape`); `despeckle`, `neutral_enclaves`, `dark_enclaves` (`colour_cleanup.hpp`), `snap_all`, `clear_strays`, `part_outline` (`trim_snap.hpp`), `smooth_lego_colours`, `absorb_small_colour_regions`, `recolour_from_neighbours`, `apply_colour_aliases`, `hand_painted_mask`, `apply_automatic_colour_cleanup` (`surface_cleanup.hpp`), `trim_ring_mask`, `snap_trim_to_rings` (`trim_rings.hpp`); private: `cell_grid.hpp` (`CellGrid`, the filled cells the fixes edit one by one), `cell_masks.hpp` (`EditableGrid`, masks as lists of cells, the two tie rules of most common colours) |
-| `itb::packing` | `cpp/src/packing`, `cpp/include/itb/packing` | `packing/layer_packer.py` (P5.1) | `pack_layer_staggered` (without and with a stock), `brick_band`, `harmonize_bands`, `Rect`, `PackedRect`, `ColouredCells`, `LayerBelow`, `PackStyle`, `BondPhase`, `StockUse`, `BuyRule`, `FallbackColour` (`layer_packer.hpp`) |
+| `itb::analysis` | `cpp/src/analysis`, `cpp/include/itb/analysis` | `analysis/stability.py` (`analyse_graph` only, P5.2) | `Contact`, `ContactList` (Python dict order), `Contacts`, `Bridge`, `ComponentSize`, `GraphAnalysis`, `analyse_graph` (`contact_graph.hpp`) |
+| `itb::packing` | `cpp/src/packing`, `cpp/include/itb/packing` | `packing/layer_packer.py` (P5.1); `packing/assembly.py`, `packing/retile_setting.py`, `packing/placement.py` (figure packing only) (P5.2) | `pack_layer_staggered` (without and with a stock), `brick_band`, `harmonize_bands`, `Rect`, `PackedRect`, `ColouredCells`, `LayerBelow`, `PackStyle`, `BondPhase`, `StockUse`, `BuyRule`, `FallbackColour` (`layer_packer.hpp`); `Assembly`, `AssemblyCells`, `GrowRect`, `AssemblyAnalysis`, `LooseGroup` (`assembly.hpp`), `score`, `score_drop`, `find_issues`, `to_plates` (`structural_score.hpp`), `RetileSetting`, `is_not_worse` (`retile_setting.hpp`), `FigurePacker`, `pack_figure`, `packing_colours` (`placement.hpp`), `standard_sizes` |
 | `itb::cli` | `cpp/apps/itb`, `cpp/include/itb/cli` | `cli.py` (part) | the code of the program `itb` |
 
 `core` is a folder, not a namespace: its content mirrors modules at the top of the Python package, so it lives in
@@ -411,6 +413,38 @@ One golden case holds every layer of a model (rows start with z): it names the g
 (`golden_case`, `stage`) and `stock.csv` (`stock_file`) instead of copying them, and the C++ test reads both and packs
 each layer over Python's pieces of the layer below, so every layer is checked on its own. A band case holds the bands
 of every layer of its grid. Inputs that are None and style flags that are False are left out. 163 cases, 2 248 lines.
+
+## Assembly, retile setting and figure packing (P5.2)
+
+`packing/assembly.py`, `packing/retile_setting.py` and the figure part of `packing/placement.py` in `itb::packing`;
+`analyse_graph` of `analysis/stability.py` in the new module `itb::analysis`. All integer: E0, no deviation.
+
+- **Contact graph (`itb::analysis`):** one `ContactList` per piece, in Python's dict order: setting a contact again
+  keeps its place, a removed one comes back last. `analyse_graph` is Tarjan's bridge search, iterative, walking the
+  lists in that order; components are numbered by their first piece, the main one is the first largest. Bridges come
+  in Python's order with the size of the child's side.
+- **`Assembly`:** the pieces (a removed one leaves an empty slot), the owner of every cell, the contacts (studs shared
+  with the pieces above and below), the filled grid and the fill cells if given. `add`, `remove`, `grow` keep all of
+  them in step; between `start_log` and `stop_log` every change is logged and `rollback` undoes it in reverse. With an
+  attached `Stock`, adding takes the piece and removing gives it back (`give_piece`); an L piece with a stock throws (the
+  L pieces are P5.5). A box that runs past the grid is clipped as numpy slices are (`cell_box.hpp`).
+- **Scores (`structural_score.hpp`):** `score` (loose pieces, loose groups, weak joints and their pieces, footings) and
+  `score_drop` (the same after dropping loose groups up to `drop_max`, plus the orphan pieces) compare as tuples;
+  `find_issues` lists footing, loose and weak issues in Python's order; `to_plates` splits a piece into plates.
+- **`RetileSetting`:** the grid shape, the sizes, a score function and the stock; `is_not_worse` compares two scores
+  as Python's lists (throws on a length mismatch).
+- **Figure packing (`placement.hpp`):** `pack_figure` runs `harmonize_bands` (if on), `packing_colours` (hidden cells
+  any colour, base cells hidden any colour, the stock), then `FigurePacker::pack_figure_bands` or, with prefer bricks,
+  `pack_bricks_all_phases_then_plates`; it returns the pieces, the counts (bricks, plates, bridged, stacked) and the
+  printed lines. The stand (base layers) is P6, the passes after packing P5.3-P5.5.
+
+Parity cases: `parity_data/placement/` (`placement_fixtures.py`) packs the cells of the stage `optimize_brick_placement`
+of robot, frog and bear with their own setting and one setting switched each, plus five seeded grids; a golden case
+names the pack, stage and `stock.csv`. `parity_data/assembly/` (`assembly_fixtures.py`) runs a seeded edit script of
+60 steps on the final pieces (read from the pack) and on the figure pieces (stored) of each model, and has four small
+scenes for bridges, footings, the main-part tie and loose groups; each case checks the result and both scores after
+every step, then the contact graph in list order, the analysis, the issues, the pieces, the grid and the stock.
+33 cases, 696 lines.
 
 ## Test data
 

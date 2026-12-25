@@ -6,6 +6,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <iterator>
 #include <map>
 #include <utility>
 #include <vector>
@@ -30,6 +31,21 @@ public:
             entries_.emplace_back(key, 0);
         }
         entries_.at(position->second).second += amount;
+    }
+
+    /// Removes a key and its count, as `del counter[key]` does in Python; the keys after it move up one place.
+    /// @param key the key; nothing happens when it is not listed.
+    void erase(const Key& key) {
+        const auto position = position_by_key_.find(key);
+        if (position == position_by_key_.end()) {
+            return;
+        }
+        const std::size_t removed = position->second;
+        entries_.erase(std::next(entries_.begin(), static_cast<std::ptrdiff_t>(removed)));
+        position_by_key_.erase(position);
+        for (auto& [listed_key, place] : position_by_key_) {
+            place -= place > removed ? 1U : 0U;
+        }
     }
 
     /// The count of a key.

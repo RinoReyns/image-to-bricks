@@ -18,7 +18,9 @@ folder `surface_colours` with its face points, sampled colours and fills (surfac
 `palette_matching` with OpenCV's k-means and the palette matching (palette_fixtures.py), the folder
 `colour_cleanup` with the colour clean-up rules and trim rings (colour_cleanup_fixtures.py) and the folder
 `layer_packer` with the packing of synthetic layers and of every layer of the golden models
-(layer_packer_fixtures.py, which reads the golden packs just recorded).
+(layer_packer_fixtures.py, which reads the golden packs just recorded), `placement` with the figure packing of the
+golden models and of seeded grids (placement_fixtures.py) and `assembly` with edit scripts on the golden models' pieces
+and on small scenes (assembly_fixtures.py).
 
 Run from anywhere, with the pinned packages of requirements.txt:
 
@@ -43,6 +45,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tests"))  # the go
 
 import support
 import test_golden_builds
+from parity.assembly_fixtures import write_assembly_fixtures
 from parity.colour_cleanup_fixtures import write_colour_cleanup_fixtures
 from parity.colour_fixtures import write_colour_fixtures
 from parity.colour_sampling_fixtures import write_colour_sampling_fixtures
@@ -56,6 +59,7 @@ from parity.mesh_fixtures import write_mesh_fixtures
 from parity.numeric_fixtures import write_numeric_fixtures
 from parity.option_defaults import write_option_defaults_file
 from parity.palette_fixtures import write_palette_fixtures
+from parity.placement_fixtures import write_placement_fixtures
 from parity.random_fixtures import write_random_fixtures
 from parity.shape_edit_fixtures import write_shape_edit_fixtures
 from parity.stage_encoding import FixtureEncoder
@@ -174,7 +178,8 @@ def record_all_cases(destination: Path) -> None:
     destination/gap_fixes/, the random ones into destination/random/, the colour ones into destination/colour/, the
     colour sampling ones into destination/colour_sampling/ and destination/surface_colours/, the palette ones into
     destination/palette_matching/, the colour clean-up ones into destination/colour_cleanup/, the layer packer ones into
-    destination/layer_packer/; fails when the installed libraries are not the ones the goldens were frozen with."""
+    destination/layer_packer/, the figure packing ones into destination/placement/ and the assembly ones into
+    destination/assembly/; fails when the installed libraries are not the ones the goldens were frozen with."""
     for case in test_golden_builds.load_cases(str(FIXTURES_DIR)):
         test_golden_builds.fail_if_frozen_elsewhere(case, str(FIXTURES_DIR))
         print(f"recording {case['name']} ...", flush=True)
@@ -200,7 +205,10 @@ def record_all_cases(destination: Path) -> None:
     write_palette_fixtures(destination)
     write_colour_cleanup_fixtures(destination)
     write_hand_edit_fixtures(destination)
-    write_layer_packer_fixtures(destination, destination, load_public_stock())
+    public_stock = load_public_stock()
+    write_layer_packer_fixtures(destination, destination, public_stock)
+    write_placement_fixtures(destination, destination, public_stock)
+    write_assembly_fixtures(destination, destination, public_stock)
 
 
 def load_public_stock() -> Stock:

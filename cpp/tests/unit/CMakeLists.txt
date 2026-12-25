@@ -1,12 +1,14 @@
 itb_add_test(
     itb_unit_tests
     SOURCES
+        assembly_test.cpp
         cell_range_test.cpp
         centroid_test.cpp
         closest_point_test.cpp
         colour_cleanup_test.cpp
         command_line_test.cpp
         consts_test.cpp
+        contact_graph_test.cpp
         convolve_test.cpp
         csv_reader_test.cpp
         distance_transform_test.cpp
@@ -25,25 +27,28 @@ itb_add_test(
         mesh_colours_test.cpp
         mesh_edits_test.cpp
         model_json_test.cpp
-        opencv_kmeans_test.cpp
-        opencv_lab_bytes_test.cpp
-        opencv_lab_test.cpp
-        opencv_spline_test.cpp
-        opencv_soft_math_test.cpp
         morphology_test.cpp
         nearest_triangles_test.cpp
         node_transform_test.cpp
+        opencv_kmeans_test.cpp
+        opencv_lab_bytes_test.cpp
+        opencv_lab_test.cpp
+        opencv_soft_math_test.cpp
+        opencv_spline_test.cpp
         ordered_counter_test.cpp
-        palette_matching_test.cpp
         pairwise_sum_test.cpp
+        palette_matching_test.cpp
+        placement_test.cpp
         power_three_halves_test.cpp
         prop_test.cpp
         python_random_test.cpp
         random_double_test.cpp
         reconnect_test.cpp
+        retile_setting_test.cpp
         rotation_matrix_test.cpp
         stock_ledger_test.cpp
         stock_test.cpp
+        structural_score_test.cpp
         structure_test.cpp
         subdivide_test.cpp
         surface_sampling_test.cpp
@@ -53,5 +58,5 @@ itb_add_test(
         unique_test.cpp
         voxel_matrix_test.cpp
         voxelize_test.cpp
-    DEPENDS itb::cli itb::colours itb::core itb::json itb::mesh itb::numeric itb::packing
+    DEPENDS itb::analysis itb::cli itb::colours itb::core itb::json itb::mesh itb::numeric itb::packing
 )
