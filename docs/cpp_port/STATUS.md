@@ -982,7 +982,7 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   written in the cloud; re-record on the PC and run `--check` before committing).
 - Next step: P4.3c (Opus), `fur_ovals` (Python fix of `band_index` first), `hand_edits`, `cape_carve`.
 
-## P4.3c hand edits (2026-12-25, Opus 5.5): done in the branch, PR not opened yet
+## P4.3c hand edits (2026-12-25, Opus 5.5): done, merged (#70, `main` `e95c1d4`)
 - Model rule PLAN 2.6: P4.3 needs Opus; the session ran Opus 5.5 (the user switched with /model). P4.3b's PLAN.md row
   and State set to merged (#69, `main` `c741d65`, read from `main` on GitHub). Plan agreed with the user (2026-12-25,
   "go"): the `band_index` Python fix first, one PR.
@@ -1023,6 +1023,47 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - Not verified: MSVC, macOS, Android, iOS (CI), the recording on the PC (`hand_edits` and the golden packs were
   written in the cloud; re-record on the PC and run `--check` before committing).
 - Next step: Gate P4 (Opus): colour grids of all three golden cases E0.
+
+## Gate P4 review (2026-12-25, Opus 5.5): PASSED
+- Model rule PLAN 2.6: every gate review is Opus; the session ran Opus 5.5 (the user switched with /model). P4.3c's
+  PLAN.md row and State set to merged (#70, `main` `e95c1d4`, read from `main` on GitHub). Plan agreed with the user
+  (2026-12-25, "yes, go"), including a negative test of the chain's guard besides the planted defects.
+- CI on `main` at `e95c1d4`: green on the user's word (2026-12-25). Read from the GitHub API during the review: 19 of 20
+  check runs success (Python `checks` x4, C++ `changes`, desktop x5, quality x5, Android x2, ios-device, parity),
+  ios-simulator still running. The job summaries (the parity report) need a login: the report itself was checked
+  locally (`report.py`: 1243 metrics, 779 of them "P4 colours", 0 outside tolerance), and every desktop, Android and
+  iOS job appends it to its summary.
+- The gate: "colour grids of all three golden cases E0" (PLAN 6, P4; 4.2.1 rows "P4 colours"). Each colour stage of
+  robot, frog, bear and textured_robot is compared with tolerance 0 on Python's recorded input (P4.1a-P4.3c), and now
+  also chained.
+- Kernel check before any change (user's request): `make_stage_fixtures.py --check` (every fixture writer) up to date
+  under the default kernel; under `OPENBLAS_CORETYPE=Nehalem` only the known `mesh/parent_child` and
+  `mesh_edits/no_rotation` differ. Nothing was re-recorded.
+- Added (test-only, as Gate P3): `ColourChainFixture.TheVoxelGridGivesTheColourGridsOfTheGoldenBuilds`
+  (`colour_chain_fixture_test.cpp`) runs the colour steps of `build_model` in C++ on their own outputs, from the GLB
+  file: `voxelize_mesh`, `surface_mask`, `sample_surface_rgb` (frame from the voxeliser), `fill_missing_data`,
+  `enhance_colours` + `cluster_to_lego`, the trim rings (`trim_ring_mask`, `snap_trim_to_rings`,
+  `recolour_from_neighbours`), smoothing, absorbing, the rings again, `apply_automatic_colour_cleanup`, `clear_strays`,
+  `finish_colours`, the cape gap when on, `fix_gaps_and_pinholes`. 20 metric lines (sampled RGB, k-means ids, ids of
+  `assign_voxel_colors`, grid and colours after `fix_gaps_and_pinholes`, per case), all 0. A build with a step the
+  chain does not run (thickening, sheets, the prop, `--color-groups 0`) fails it;
+  `ColourChainFixture.RefusesABuildWithAStepTheChainDoesNotRun` checks that guard. The golden helpers of
+  `VoxelChainFixture` moved to `tests/parity/golden_build.hpp` / `.cpp` (shared, now documented).
+- Planted defects, 22 in the chain, 15 caught: enhance skipped, allowed colours ignored, max colours 2, frame origin
+  wrong, smooth majority 3, absorb 26-connected, absorb skipped, rings not set again, trim rings skipped, snap skipped,
+  clean-up rules skipped, `finish_colours` on the surface only, `finish_colours` skipped, fixes off, sampling on every
+  filled cell. Not caught, because they cannot act on the goldens (checked on the recorded stages): max colours
+  ignored (k-means gives at most 8 colours), smoothing one pass more or less (pass 2 changes no cell in any golden),
+  `clear_strays` skipped (it clears 0 cells in bear), strays not recoloured after snapping (snapping leaves no
+  strays), trim min cells 1 and min fraction 0.9 (bear's rings and strays unchanged). The per-stage synthetic fixtures
+  cover these.
+- Evidence (cloud): linux-gcc Release 578/578, linux-clang Release the two chain tests; clang-tidy 23.1.7 and
+  clang-format 23.1.5 on the new and changed files (clang compile database, `-DCMAKE_CXX_SCAN_FOR_MODULES=OFF`);
+  Doxygen 1.9.8 clean on `Doxyfile`, and with `EXTRACT_ANON_NSPACES = YES` on the new and changed test files; gersemi;
+  source rules 0 findings; ruff check and ruff format on the whole repo clean. No Python change, so the local model
+  was not run. Not run in the cloud: MSVC, macOS, Android, iOS, linux-sanitize, coverage (CI on the PR).
+- No deviation, no fixture change. New trap in CHECK_LESSONS.md: `std::span` has no `at()` before C++26.
+- Next step: P5 (Opus), packing, first module `layer_packer`.
 
 ## State
 - P0.1-P0.7 merged; Gate P0 passed. Docs PR "Gate P0 follow-ups" = #28.
@@ -1070,9 +1111,10 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   `fix_gaps_and_pinholes` in `itb::colours`; no Python change.
 - P4.3b merged (#69, `main` `c741d65`, 2026-12-25): `color_cleanup`, `trim_snap`, `surface_cleanup` in
   `itb::colours`; no Python change.
-- P4.3c done in the branch `cpp/p4-3c-hand-edits` (2026-12-25): `fur_ovals`, `hand_edits`, `cape_carve`,
-  `_finish_colours` in `itb::colours`; Python `band_index` in exact integers. PR and the PC recording are the user's.
-- Next: Gate P4 (Opus). Every step also updates the module diagram when it adds a module (PLAN 2.5 item 4).
+- P4.3c merged (#70, `main` `e95c1d4`, 2026-12-25): `fur_ovals`, `hand_edits`, `cape_carve`, `_finish_colours` in
+  `itb::colours`; Python `band_index` in exact integers.
+- Gate P4 passed (2026-12-25); its PR (branch `cpp/gate-p4`: the chained golden colour test, docs) is the user's.
+- Next: P5 (Opus), packing. Every step also updates the module diagram when it adds a module (PLAN 2.5 item 4).
 - Small later cleanup: the case-writing loop of `gap_fix_fixtures.py`, `colour_cleanup_fixtures.py` and
   `hand_edit_fixtures.py` is the same: a shared helper would be refactor-only.
 - For P4 (`denoise_voxel_colors`, if ever ported into the pipeline): float32 `np.hypot` of the uint8 Lab uses the

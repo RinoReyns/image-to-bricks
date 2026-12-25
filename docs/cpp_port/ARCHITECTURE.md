@@ -189,6 +189,18 @@ that turns on a step the chain does not run (thickening, sheets, prop, drop boxe
 P4.3 fixes of `fix_gaps_and_pinholes` are not run: they change no cell in the golden builds, which the recorded grid
 after that stage shows.
 
+### The colour steps chained (Gate P4)
+
+`ColourChainFixture` (`cpp/tests/parity/colour_chain_fixture_test.cpp`) does the same for the colour steps: from the
+voxel grid of the GLB file it runs `assign_voxel_colors` (`surface_mask`, `sample_surface_rgb` with the voxeliser's
+origin and pitch, `fill_missing_data`, `enhance_colours` and `cluster_to_lego`, the trim rings with snapping,
+`smooth_lego_colours`, `absorb_small_colour_regions`, the rings set again, `apply_automatic_colour_cleanup`,
+`clear_strays`, `finish_colours`), then the cape gap when it is on and `fix_gaps_and_pinholes`, each on the C++
+output before it. It compares the sampled RGB, the k-means ids, the ids of `assign_voxel_colors` and the grid and
+colours after `fix_gaps_and_pinholes` for every golden case. A golden case that turns on a step the chain does not run
+(thickening, sheets, the prop and its colour, region growing with `--color-groups 0`) fails the test. The golden
+build settings, stage files and mesh loading of both chain tests are in `cpp/tests/parity/golden_build.hpp`.
+
 ### stb_image
 
 stb has no release tags, so `cpp/third_party/stb` is pinned to one commit, the exception to the rule that submodules

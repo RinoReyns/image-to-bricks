@@ -1,0 +1,52 @@
+#include "parity/golden_build.hpp"
+
+#include <filesystem>
+#include <nlohmann/json.hpp>
+#include <string>
+#include <string_view>
+
+#include "itb/core/options.hpp"
+#include "itb/mesh/glb_loading.hpp"
+#include "itb/mesh/mesh_edits.hpp"
+#include "itb/mesh/triangle_mesh.hpp"
+#include "parity/fixture.hpp"
+#include "parity/options_json.hpp"
+
+namespace itb::parity {
+
+namespace {
+
+/// The folder of the recorded stages (set by CMake).
+constexpr std::string_view PARITY_DATA_DIR = ITB_PARITY_DATA_DIR;
+/// The folder of the GLB files (set by CMake).
+constexpr std::string_view TEST_DATA_DIR = ITB_TEST_DATA_DIR;
+
+}  // namespace
+
+Fixture read_golden_stage(std::string_view case_name, std::string_view stage) {
+    return {std::filesystem::path(PARITY_DATA_DIR) / case_name, stage};
+}
+
+GoldenBuild read_golden_build(std::string_view case_name) {
+    const Fixture fixture = read_golden_stage(case_name, "build_model");
+    const nlohmann::json& build_input = fixture.inputs().at("build_input");
+    const nlohmann::json& rotation = build_input.at("rotation_degrees");
+    return {
+        .glb_file_name = std::string(case_name) + ".glb",
+        .rotation = {.x_degrees = rotation.at(0), .y_degrees = rotation.at(1), .z_degrees = rotation.at(2)},
+        .target_studs = build_input.at("target_studs"),
+        .is_hollow = build_input.at("is_hollow"),
+        .options = read_build_options(fixture.inputs().at("options")),
+    };
+}
+
+mesh::TriangleMesh load_turned_scaled_mesh(const GoldenBuild& build) {
+    const mesh::TriangleMesh loaded = mesh::load_mesh(std::filesystem::path(TEST_DATA_DIR) / build.glb_file_name);
+    return mesh::scale_mesh(mesh::rotate_mesh(loaded, build.rotation), build.target_studs);
+}
+
+bool uses_shape_edits(const ShapeOptions& shape) {
+    return shape.thicken_thin || !shape.thicken_sheet_boxes.empty() || shape.prop_box.has_value();
+}
+
+}  // namespace itb::parity

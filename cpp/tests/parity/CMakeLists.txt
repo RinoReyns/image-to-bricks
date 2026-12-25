@@ -2,6 +2,7 @@
 itb_add_test(
     itb_parity_tests
     SOURCES
+        colour_chain_fixture_test.cpp
         colour_cleanup_fixture_test.cpp
         colour_fixture_test.cpp
         colour_grids.cpp
@@ -10,6 +11,7 @@ itb_add_test(
         fixture_test.cpp
         fixture_data_test.cpp
         gap_fix_fixture_test.cpp
+        golden_build.cpp
         grid_checks.cpp
         hand_edit_fixture_test.cpp
         metric.cpp

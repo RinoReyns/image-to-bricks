@@ -357,3 +357,9 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
   showed the float code changing band on an edge cell, which the integer code does not.
 - **Rebuild after a planting run.** The script restores each source file but leaves the last plant's binaries: a test
   run right after it fails for no reason. Build again before the final runs.
+
+## Gate P4
+
+- **`std::span` has no `at()` before C++26**, and clang-tidy 23 refuses its `operator[]`
+  (`cppcoreguidelines-pro-bounds-avoid-unchecked-container-access`). To combine two grids cell by cell, use
+  `std::ranges::transform` over both `values()` spans into a sized vector.
