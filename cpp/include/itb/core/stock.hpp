@@ -4,7 +4,7 @@
 /// @file
 /// The stock of owned pieces (`--stock`): the loading rules of `Stock.from_csv` in `image_to_bricks/stock.py`. A stock
 /// file has the columns of the inventory CSV: piece_type, width_studs, depth_studs, height_plates, color_name,
-/// quantity, and optionally shape. The ledger of used pieces and the report come with the steps that need them.
+/// quantity, and optionally shape. The ledger of used pieces is in stock_ledger.hpp; the report comes with P7.
 
 #include <compare>
 #include <filesystem>
@@ -48,11 +48,12 @@ struct LKey {
     friend auto operator<=>(const LKey& left, const LKey& right) = default;
 };
 
-/// The pieces the user owns. Counts of pieces placed so far are not part of it yet.
+/// The pieces the user owns and the rectangular pieces placed so far. A copy is Python's `Stock.fork`.
 struct Stock {
     OrderedCounter<PieceKey> have;        ///< Owned rectangular pieces.
     OrderedCounter<SpecialKey> specials;  ///< Owned special pieces, in file order.
     OrderedCounter<LKey> l_have;          ///< Owned L pieces, taken from the specials.
+    OrderedCounter<PieceKey> used;        ///< Rectangular pieces placed so far, owned or not (stock_ledger.hpp).
 };
 
 /// A loaded stock and the lines Python prints while loading it.

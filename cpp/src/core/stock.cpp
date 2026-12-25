@@ -327,7 +327,7 @@ Stock make_stock(OrderedCounter<PieceKey> have, OrderedCounter<SpecialKey> speci
             l_have.add({.height_plates = key.height_plates, .colour_id = key.colour_id}, count);
         }
     }
-    return {.have = std::move(have), .specials = std::move(specials), .l_have = std::move(l_have)};
+    return {.have = std::move(have), .specials = std::move(specials), .l_have = std::move(l_have), .used = {}};
 }
 
 StockLoading load_stock_text(std::string_view csv_text, std::string_view source_name) {

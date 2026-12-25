@@ -374,3 +374,19 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
 - **`std::span` has no `at()` before C++26**, and clang-tidy 23 refuses its `operator[]`
   (`cppcoreguidelines-pro-bounds-avoid-unchecked-container-access`). To combine two grids cell by cell, use
   `std::ranges::transform` over both `values()` spans into a sized vector.
+
+## Layer packer (P5.1)
+
+- **A vector of small structs written as brace pairs is a clang-tidy 23 finding** (`modernize-use-designated-initializers`,
+  13 findings for `{{4, 4}, {2, 4}, ...}` of `Footprint`): keep such a table as `std::to_array<std::array<int, 2>>` and
+  build the structs in a loop with designated initializers (`standard_sizes`, the test helper `footprints`).
+- **`std::ranges::contains` is C++23**: with C++20 write `std::ranges::find(range, value) == range.end()`.
+- **A `std::optional` member breaks partial designated initializers** (`{.is_flipped = true}` failed clang's
+  `-Wmissing-field-initializers`): give it `{std::nullopt}`; tidy 23 does not call that redundant.
+- **A penalty constant can hide behind other sizes.** Halving the stack penalty changed no case without stock: a
+  smaller piece inside the stacked footprint always scores more. Only a stock that owns just the stacked size and single
+  studs, with buying off, puts the two on a tie (`stock_stacked_square_or_studs`). Likewise the order of equal-area stock
+  sizes (`sizes_with`) needs a stock that owns 4 x 4, 8 x 2 and 6 x 2 in one colour. Find such cases with Python mutants
+  first (30 of 31 mutants change the fixtures now; the last cannot change a result).
+- **Nested dicts in a fixture record are written as `{"pairs": ...}`** by the encoder; keep the inputs of a case flat
+  (`below_piece_ids`, `is_flipped`, ...) instead of NamedTuples, which vulture flags when only the encoder reads them.

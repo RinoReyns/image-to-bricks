@@ -1065,7 +1065,7 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - No deviation, no fixture change. New trap in CHECK_LESSONS.md: `std::span` has no `at()` before C++26.
 - Next step: P5 (Opus), packing, first module `layer_packer`.
 
-## FX2 compact fixture JSON (2026-12-25, Sonnet 5.5): done in the branch
+## FX2 compact fixture JSON (2026-12-25, Sonnet 5.5): done, merged (#72, `main` `d78d014`)
 - Model rule PLAN 2.6: FX2 was not in the table; its heading says Sonnet and the user named Sonnet ("FX2 (Sonnet)"),
   so it was added to the Sonnet row; this session is Sonnet 5.5. Gate P4 merged before the step: PR #71, `main`
   `30d348e` (read with `git ls-remote`); its PLAN row and the State are set to merged.
@@ -1104,6 +1104,40 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - Open: `palette_matching/arrays.0.bin` of a fresh cloud recording differs from the committed one (as at the
   baseline, `--check` accepts it); the numeric, mesh_edits and mesh_rotation blobs differ as before (D1 / D2).
 - Next step: P5 (Opus), packing.
+
+## P5.1 layer packer (2026-12-25, Opus 5.5): done in the branch
+- Model rule PLAN 2.6: P5 needs Opus; the session ran Opus 5.5 (the user switched with /model). FX2 merged before the
+  step: #72, `main` `d78d014` (read from the user's local `main`); its PLAN row and the State are set to merged. Plan
+  agreed with the user (2026-12-25, "go"): one PR, no Python change.
+- What was built: see the PLAN.md Status row and ARCHITECTURE.md ("Layer packer (P5.1)"). The ledger half of `Stock`
+  came with it (`stock_ledger.hpp`, `Stock::used`); `give` and the L-piece ledger wait for the steps that use them.
+- numpy calls of the ported code against PORTABLE_NUMERICS.md: slices, `.all()`, `np.unique` of int ids (a count only),
+  `np.where` and comparisons of uint8: all exact; the only floats are the scores (sums of areas and multiples of 0.5).
+  The fixture writer draws integers only; its output is the same under `OPENBLAS_CORETYPE=Nehalem`.
+- Fixtures: `parity_data/layer_packer/` 513 cases (cases.json 10 583 lines; 1 162 416 bytes by `du -cb`): every style on
+  seeded layers and a strip layer, with and without a layer below, layers over their own packing (stacks), edge cases
+  (empty, all hidden, one row, one column, a checkerboard), every buy rule and fallback with a fresh and a used stock,
+  hidden-only layers (ties of `any_owned_colour`, a stock that runs out), equal-area stock sizes, a stack against single
+  studs; every layer of robot (48), frog (48) and bear (56) packed over the layer below, robot also with the public stock
+  (hidden cells WILD, colours as fallback) under each buy rule; `brick_band` of every band start and `harmonize_bands`
+  of three seeded grids and robot. `make_stage_fixtures.py --check` in the cloud (numpy of `requirements.txt`, trimesh
+  installed): up to date, the new folder written from the freshly recorded golden packs.
+- Python mutants (copied into `layer_packer.py` / `stock.py`, fixtures written again): 30 of 31 change the fixtures
+  (tie `>=`, key order, bonus 1.0 / 2.5, penalties 0 / 1, per-stud penalty 0, scan order, free run, thin strip along x
+  only or from the rectangle's row, phase axis, beyond-cell checks, edges when flipped, tier order, exhausted rule,
+  fallback cell, standard-size check, no `any_owned_colour`, no `take`, `any_owned_colour` tie, `sizes_with` orders,
+  `colour_has_stock` without the used ledger, harmonize tie, band colour order, band agreement, stack test by size only,
+  bonus capped at 1); the 31st (the order of the visible cells in `visible_colour`) cannot change a result.
+- Planted C++ defects, each fails the parity test (metric lines over 0): tie `>=` (296), key order (3), bonus 1.0 (22),
+  penalty 1.0 (3), scan order (383), free run (62), phase axis (36), fallback cell (12), `any_owned_colour` tie (298),
+  `sizes_with` width order (3), `colour_has_stock` without the used ledger (39), harmonize tie (3), band colour (49),
+  standard-size check (54), no `take` (473), piece ids not deduplicated (437), thin strip from the rectangle's row (16).
+- Checks in the cloud: ctest 593/593 (clang Release, `-Werror`), linux-sanitize (gcc, ASan + UBSan) of the new unit
+  and parity tests, clang-tidy and clang-format of `requirements-dev.in` on a clang compile database
+  (`-DCMAKE_CXX_SCAN_FOR_MODULES=OFF`), Doxygen 1.9.8 (`doxygen Doxyfile` clean; the new files once more with
+  `EXTRACT_ANON_NSPACES = YES`: every helper has `@param` / `@return`), gersemi, source rules, ruff and mypy on the whole
+  repo, vulture, `test_cpp_layer_packer_fixtures.py` 10/10 and the other `test_cpp_*.py`. Not run: MSVC, macOS,
+  Android, iOS, the recording on the PC, the full Python suite (no pipeline change).
 
 ## State
 - P0.1-P0.7 merged; Gate P0 passed. Docs PR "Gate P0 follow-ups" = #28.
@@ -1154,9 +1188,11 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - P4.3c merged (#70, `main` `e95c1d4`, 2026-12-25): `fur_ovals`, `hand_edits`, `cape_carve`, `_finish_colours` in
   `itb::colours`; Python `band_index` in exact integers.
 - Gate P4 passed (2026-12-25); its PR (branch `cpp/gate-p4`: the chained golden colour test, docs) is merged (#71, `main` `30d348e`).
-- FX2 done in the branch `cpp/fx2-compact-fixture-json` (2026-12-25): the `cases.json` of 19 packs 104 396 -> 21 622 lines, same
-  values and metric lines (section "FX2 compact fixture JSON"). Merge and the PC recording are the user's.
-- Next: P5 (Opus), packing. Every step also updates the module diagram when it adds a module (PLAN 2.5 item 4).
+- FX2 merged (#72, `main` `d78d014`, 2026-12-25; CI green on the user's word): the `cases.json` of 19 packs 104 396 ->
+  21 622 lines, same values and metric lines (section "FX2 compact fixture JSON").
+- P5.1 done in the branch `cpp/p5-1-layer-packer` (2026-12-25): `itb::packing` layer packer and the stock ledger
+  (section "P5.1 layer packer"). Merge and the PC recording are the user's.
+- Next: P5.2 (Opus), `assembly`. Every step also updates the module diagram when it adds a module (PLAN 2.5 item 4).
 - Small later cleanup: the case-writing loop of `gap_fix_fixtures.py`, `colour_cleanup_fixtures.py` and
   `hand_edit_fixtures.py` is the same: a shared helper would be refactor-only.
 - For P4 (`denoise_voxel_colors`, if ever ported into the pipeline): float32 `np.hypot` of the uint8 Lab uses the

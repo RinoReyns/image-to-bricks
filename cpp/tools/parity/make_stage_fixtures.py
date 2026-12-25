@@ -15,8 +15,10 @@ synthetic grids (gap_fix_fixtures.py), the folder `numeric` with the seeded arra
 `colour` with the tables of the OpenCV colour conversions (colour_fixtures.py), the folder `colour_sampling` with the
 closest points, barycentric weights and candidate triangles of the colour sampling (colour_sampling_fixtures.py), the
 folder `surface_colours` with its face points, sampled colours and fills (surface_colour_fixtures.py), the folder
-`palette_matching` with OpenCV's k-means and the palette matching (palette_fixtures.py) and the folder
-`colour_cleanup` with the colour clean-up rules and trim rings (colour_cleanup_fixtures.py).
+`palette_matching` with OpenCV's k-means and the palette matching (palette_fixtures.py), the folder
+`colour_cleanup` with the colour clean-up rules and trim rings (colour_cleanup_fixtures.py) and the folder
+`layer_packer` with the packing of synthetic layers and of every layer of the golden models
+(layer_packer_fixtures.py, which reads the golden packs just recorded).
 
 Run from anywhere, with the pinned packages of requirements.txt:
 
@@ -48,6 +50,7 @@ from parity.fixture_compare import describe_stale_fixtures
 from parity.fixture_pack import FixturePackWriter
 from parity.gap_fix_fixtures import write_gap_fix_fixtures
 from parity.hand_edit_fixtures import write_hand_edit_fixtures
+from parity.layer_packer_fixtures import write_layer_packer_fixtures
 from parity.mesh_edit_fixtures import write_mesh_edit_fixtures, write_rotation_matrix_fixture
 from parity.mesh_fixtures import write_mesh_fixtures
 from parity.numeric_fixtures import write_numeric_fixtures
@@ -69,6 +72,7 @@ from image_to_bricks.stock import Stock
 
 PARITY_DATA_DIR = Path(support.PROJECT_DIR) / "cpp" / "tests" / "parity_data"
 FIXTURES_DIR = Path(support.PUBLIC_FIXTURES_DIR)
+PUBLIC_STOCK_FILE_NAME = "stock.csv"
 # Each function is patched in the namespace its caller looks it up in.
 RECORDED_FUNCTIONS: tuple[Target, ...] = (
     ("image_to_bricks.cli", "load_stock"),
@@ -169,8 +173,8 @@ def record_all_cases(destination: Path) -> None:
     destination/voxel_grids/, the shape edits into destination/shape_edits/, the gap fixes into
     destination/gap_fixes/, the random ones into destination/random/, the colour ones into destination/colour/, the
     colour sampling ones into destination/colour_sampling/ and destination/surface_colours/, the palette ones into
-    destination/palette_matching/, the colour clean-up ones into destination/colour_cleanup/; fails when the installed
-    libraries are not the ones the goldens were frozen with."""
+    destination/palette_matching/, the colour clean-up ones into destination/colour_cleanup/, the layer packer ones into
+    destination/layer_packer/; fails when the installed libraries are not the ones the goldens were frozen with."""
     for case in test_golden_builds.load_cases(str(FIXTURES_DIR)):
         test_golden_builds.fail_if_frozen_elsewhere(case, str(FIXTURES_DIR))
         print(f"recording {case['name']} ...", flush=True)
@@ -196,6 +200,13 @@ def record_all_cases(destination: Path) -> None:
     write_palette_fixtures(destination)
     write_colour_cleanup_fixtures(destination)
     write_hand_edit_fixtures(destination)
+    write_layer_packer_fixtures(destination, destination, load_public_stock())
+
+
+def load_public_stock() -> Stock:
+    """The public stock.csv of the golden cases, without the lines Stock.from_csv prints."""
+    with open(os.devnull, "w", encoding="utf-8") as devnull, contextlib.redirect_stdout(devnull):
+        return Stock.from_csv(str(FIXTURES_DIR / PUBLIC_STOCK_FILE_NAME))
 
 
 def check_committed_fixtures(committed_root: Path, fresh_root: Path) -> int:
