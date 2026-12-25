@@ -8,80 +8,61 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <filesystem>
 #include <nlohmann/json.hpp>
-#include <string>
 #include <string_view>
 
 #include "itb/core/consts.hpp"
 #include "itb/core/grid.hpp"
 #include "itb/core/options.hpp"
-#include "itb/mesh/glb_loading.hpp"
 #include "itb/mesh/ground_overhangs.hpp"
-#include "itb/mesh/mesh_edits.hpp"
-#include "itb/mesh/triangle_mesh.hpp"
 #include "itb/mesh/voxelize.hpp"
 #include "parity/fixture.hpp"
+#include "parity/golden_build.hpp"
 #include "parity/golden_cases.hpp"
 #include "parity/grid_checks.hpp"
-#include "parity/options_json.hpp"
 
 namespace {
 
-using itb::BuildOptions;
 using itb::Grid3D;
 using itb::ShapeOptions;
-using itb::mesh::TriangleMesh;
 using itb::parity::check_cells;
 using itb::parity::check_values;
 using itb::parity::Fixture;
 using itb::parity::GOLDEN_CASE_NAMES;
+using itb::parity::GoldenBuild;
+using itb::parity::load_turned_scaled_mesh;
+using itb::parity::read_golden_build;
+using itb::parity::read_golden_stage;
 using itb::parity::VoxelCheck;
+/// A JSON value of a stage file.
 using Json = nlohmann::json;
 
-constexpr std::string_view PARITY_DATA_DIR = ITB_PARITY_DATA_DIR;
-constexpr std::string_view TEST_DATA_DIR = ITB_TEST_DATA_DIR;
+/// The phase of the metric lines (PLAN.md 4.2.1).
 constexpr std::string_view PHASE = "P3 voxels";
+/// The grid in the output of voxelize_mesh.
 constexpr std::size_t VOXELIZE_GRID_OUTPUT = 0;
+/// The origin in the output of voxelize_mesh.
 constexpr std::size_t VOXELIZE_ORIGIN_OUTPUT = 1;
+/// The pitch in the output of voxelize_mesh.
 constexpr std::size_t VOXELIZE_PITCH_OUTPUT = 2;
+/// The grid in the output of fix_gaps_and_pinholes.
 constexpr std::size_t FIXED_GRID_OUTPUT = 0;
 
-/// The build settings of a golden case: what build_model of the Python package was called with.
-struct GoldenBuild {
-    std::string glb_file_name;
-    itb::mesh::RotationDegrees rotation;
-    int target_studs = 0;
-    bool is_hollow = false;
-    BuildOptions options;
-};
-
-Fixture read_golden_stage(std::string_view case_name, std::string_view stage) {
-    return {std::filesystem::path(PARITY_DATA_DIR) / case_name, stage};
-}
-
-GoldenBuild read_golden_build(std::string_view case_name) {
-    const Fixture fixture = read_golden_stage(case_name, "build_model");
-    const Json& build_input = fixture.inputs().at("build_input");
-    const Json& rotation = build_input.at("rotation_degrees");
-    return {
-        .glb_file_name = std::string(case_name) + ".glb",
-        .rotation = {.x_degrees = rotation.at(0), .y_degrees = rotation.at(1), .z_degrees = rotation.at(2)},
-        .target_studs = build_input.at("target_studs"),
-        .is_hollow = build_input.at("is_hollow"),
-        .options = itb::parity::read_build_options(fixture.inputs().at("options")),
-    };
-}
-
-/// Whether the golden build turns on only the shape steps the chain runs. The thickening, the sheets, the prop, the
-/// drop boxes and the cape gap are not chained, because no golden build uses them. The P4.3 fixes of
-/// fix_gaps_and_pinholes (open_gaps, fill_pinholes, join_corners) are on in some golden builds but change no cell
-/// there: ground_overhangs alone gives the recorded grid after that stage, which the test compares.
+/// Whether the golden build turns on only the shape steps the chain runs. The shape edits, the drop boxes and the cape
+/// gap are not chained, because no golden build uses them. The P4.3 fixes of fix_gaps_and_pinholes (open_gaps,
+/// fill_pinholes, join_corners) are on in some golden builds but change no cell there: ground_overhangs alone gives
+/// the recorded grid after that stage, which the test compares.
+/// @param shape the shape options.
+/// @param is_carving_gap --carve-gap.
+/// @return true when the chain runs every step the build turns on.
 bool uses_only_chained_shape_steps(const ShapeOptions& shape, bool is_carving_gap) {
-    return !shape.thicken_thin && shape.thicken_sheet_boxes.empty() && !shape.prop_box.has_value() &&
-           shape.drop_boxes.empty() && !is_carving_gap;
+    return !itb::parity::uses_shape_edits(shape) && shape.drop_boxes.empty() && !is_carving_gap;
 }
 
+/// --ground-overhangs when the build turns it on.
+/// @param grid 1 for a filled cell.
+/// @param shape the shape options.
+/// @return the grid with its overhangs grounded, or the grid as it is.
 Grid3D<std::uint8_t> ground_if_asked(const Grid3D<std::uint8_t>& grid, const ShapeOptions& shape) {
     if (shape.ground_overhangs_max_plates == 0) {
         return grid;
@@ -94,15 +75,17 @@ Grid3D<std::uint8_t> ground_if_asked(const Grid3D<std::uint8_t>& grid, const Sha
         .grid;
 }
 
+/// The shell of a hollow build, or the grid of a solid one.
+/// @param grid 1 for a filled cell.
+/// @param build the golden build.
+/// @return the cells that are built.
 Grid3D<std::uint8_t> hollow_if_asked(const Grid3D<std::uint8_t>& grid, const GoldenBuild& build) {
     return build.is_hollow ? itb::mesh::hollow_to_shell(grid, build.options.shape.shell_thickness_studs) : grid;
 }
 
-TriangleMesh load_turned_scaled_mesh(const GoldenBuild& build) {
-    const TriangleMesh loaded = itb::mesh::load_mesh(std::filesystem::path(TEST_DATA_DIR) / build.glb_file_name);
-    return itb::mesh::scale_mesh(itb::mesh::rotate_mesh(loaded, build.rotation), build.target_studs);
-}
-
+/// Compares the chained voxelize_mesh result with the recorded one (grid, origin, pitch).
+/// @param check the phase and case.
+/// @param voxelized the C++ result.
 void check_voxelized(const VoxelCheck& check, const itb::mesh::VoxelizedMesh& voxelized) {
     const Fixture fixture = read_golden_stage(check.case_name, "voxelize_mesh");
     const Json& output = fixture.output();
@@ -116,10 +99,16 @@ void check_voxelized(const VoxelCheck& check, const itb::mesh::VoxelizedMesh& vo
 }
 
 /// The first value of a returned tuple (a list in the stage file), or the returned value itself.
+/// @param fixture the recorded stage.
+/// @return the entry of that value.
 const Json& first_output(const Fixture& fixture) {
     return fixture.output().is_array() ? fixture.output().at(0) : fixture.output();
 }
 
+/// Compares the chained grid after fix_gaps_and_pinholes, its surface and its shell with the recorded ones.
+/// @param check the phase and case.
+/// @param fixed_grid the C++ grid after the fixes.
+/// @param build the golden build.
 void check_final_grids(const VoxelCheck& check, const Grid3D<std::uint8_t>& fixed_grid, const GoldenBuild& build) {
     const Fixture fixed = read_golden_stage(check.case_name, "fix_gaps_and_pinholes");
     check_cells(check, "chained grid after fix_gaps_and_pinholes",
@@ -132,6 +121,7 @@ void check_final_grids(const VoxelCheck& check, const Grid3D<std::uint8_t>& fixe
                 hollow_if_asked(fixed_grid, build));
 }
 
+/// The voxel steps chained on their own outputs give the recorded voxel grids of every golden build.
 TEST(VoxelChainFixture, TheGlbFileGivesTheVoxelGridsOfTheGoldenBuilds) {
     for (const std::string_view case_name : GOLDEN_CASE_NAMES) {
         const GoldenBuild build = read_golden_build(case_name);
