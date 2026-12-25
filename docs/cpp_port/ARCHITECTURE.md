@@ -445,6 +445,18 @@ single files.
 | `colour_sampling/` (in `parity_data`, next to the case folders; one case per synthetic case) | triangles and points and trimesh's closest points, the barycentric weights of `colour_sampling.py`, and small meshes with sample points and their candidate triangles in the order of D3, in the stage-file form; written by `colour_sampling_fixtures.py` (see "Colour sampling") |
 | `colour/` (in `parity_data`, next to the case folders; one case per conversion) | the sha256 of full tables of the OpenCV colour conversions and seeded samples, in the stage-file form: `rgb_to_lab`, `lab_to_rgb`, `rgb_to_lab_bytes`; written by `colour_fixtures.py` (see "Numeric replicas", P2.5) |
 
+**Compact text (FX2, 2026-12-25; `cpp/tools/parity/compact_json.py`).** The cases of `cases.json` are written with
+`compact_json_text`, not `json.dumps(indent=1)`: a list of numbers (a shape, a grid size, a colour list) is one line,
+an object or list of lists that fits in 120 characters (a brick, an array entry `{"array", "dtype", "shape"}`) is one
+line, anything longer has one member per line. The text parses to the same value, so the C++ reader, `--check`
+(which compares parsed packs) and every tolerance are unchanged; only the line count fell (104 396 -> about 21 600
+lines). Rules for every later phase: a fixture writer must go through `FixturePackWriter` (never write `cases.json`
+with `json.dumps(indent=...)`); `tests/test_cpp_compact_json.py` fails when a committed `cases.json` is not exactly
+what the writer writes (a hand edit or an old-style file). The three `build_model.model.json` stay as `model_json.py`
+writes them (the C++ test compares their text). Generating fixtures at test time instead of committing them was
+considered (user, 2026-12-25) and not done: the Android, iOS and MSVC jobs only run C++ against committed files, and
+Python with trimesh does not run there; `make_stage_fixtures.py --check` is the bit-exact check of the committed packs.
+
 An array equal to an earlier one of the same encoder (one case or one folder) is stored once, under the earlier name.
 The JSON forms of dicts, slices, meshes and the stock are listed at the top of `cpp/tools/parity/stage_encoding.py`.
 Folders of the recording computer are written as `{fixtures}` and `{outdir}`. No file may exceed 1 MiB (an array above

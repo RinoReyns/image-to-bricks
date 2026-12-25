@@ -107,1427 +107,128 @@
   "paints_seed_2_surface.out": {"file": "arrays.0.bin", "offset": 120864, "size": 504}
  },
  "cases": {
- "band_index_table": {
-  "function": "image_to_bricks.colours.fur_ovals.band_index",
-  "inputs": {
-   "sides": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12
-   ],
-   "band_counts": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6
-   ],
-   "z0": 1,
-   "h0": -2
+  "band_index_table": {
+   "function": "image_to_bricks.colours.fur_ovals.band_index",
+   "inputs": {"sides": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "band_counts": [1, 2, 3, 4, 5, 6], "z0": 1, "h0": -2},
+   "inputs_after": {},
+   "output": {"array": "band_index_table.out", "dtype": "uint8", "shape": [62424]}
   },
-  "inputs_after": {},
-  "output": {
-   "array": "band_index_table.out",
-   "dtype": "uint8",
-   "shape": [
-    62424
-   ]
-  }
- },
- "carve_back_direction_cape_x+": {
-  "function": "image_to_bricks.colours.cape_carve._back_direction",
-  "inputs": {
-   "grid": {
-    "array": "carve_cape_x+_default.in.grid",
-    "dtype": "bool",
-    "shape": [
-     10,
-     9,
-     9
-    ]
+  "carve_back_direction_cape_x+": {
+   "function": "image_to_bricks.colours.cape_carve._back_direction",
+   "inputs": {
+    "grid": {"array": "carve_cape_x+_default.in.grid", "dtype": "bool", "shape": [10, 9, 9]},
+    "lego": {"array": "carve_cape_x+_default.in.lego", "dtype": "uint8", "shape": [10, 9, 9]},
+    "z0": 0,
+    "z1": 10,
+    "carve_colour_id": 6
    },
-   "lego": {
-    "array": "carve_cape_x+_default.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   },
-   "z0": 0,
-   "z1": 10,
-   "carve_colour_id": 6
+   "inputs_after": {},
+   "output": [[2, 1], 0.6666666666666666]
   },
-  "inputs_after": {},
-  "output": [
-   [
-    2,
-    1
-   ],
-   0.6666666666666666
-  ]
- },
- "carve_back_direction_cape_x-": {
-  "function": "image_to_bricks.colours.cape_carve._back_direction",
-  "inputs": {
-   "grid": {
-    "array": "carve_cape_x-_default.in.grid",
-    "dtype": "bool",
-    "shape": [
-     10,
-     9,
-     9
-    ]
+  "carve_back_direction_cape_x-": {
+   "function": "image_to_bricks.colours.cape_carve._back_direction",
+   "inputs": {
+    "grid": {"array": "carve_cape_x-_default.in.grid", "dtype": "bool", "shape": [10, 9, 9]},
+    "lego": {"array": "carve_cape_x-_default.in.lego", "dtype": "uint8", "shape": [10, 9, 9]},
+    "z0": 0,
+    "z1": 10,
+    "carve_colour_id": 6
    },
-   "lego": {
-    "array": "carve_cape_x-_default.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   },
-   "z0": 0,
-   "z1": 10,
-   "carve_colour_id": 6
+   "inputs_after": {},
+   "output": [[2, -1], 0.6666666666666666]
   },
-  "inputs_after": {},
-  "output": [
-   [
-    2,
-    -1
-   ],
-   0.6666666666666666
-  ]
- },
- "carve_back_direction_cape_y+": {
-  "function": "image_to_bricks.colours.cape_carve._back_direction",
-  "inputs": {
-   "grid": {
-    "array": "carve_cape_y+_default.in.grid",
-    "dtype": "bool",
-    "shape": [
-     10,
-     9,
-     9
-    ]
+  "carve_back_direction_cape_y+": {
+   "function": "image_to_bricks.colours.cape_carve._back_direction",
+   "inputs": {
+    "grid": {"array": "carve_cape_y+_default.in.grid", "dtype": "bool", "shape": [10, 9, 9]},
+    "lego": {"array": "carve_cape_y+_default.in.lego", "dtype": "uint8", "shape": [10, 9, 9]},
+    "z0": 0,
+    "z1": 10,
+    "carve_colour_id": 6
    },
-   "lego": {
-    "array": "carve_cape_y+_default.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   },
-   "z0": 0,
-   "z1": 10,
-   "carve_colour_id": 6
+   "inputs_after": {},
+   "output": [[1, 1], 0.6666666666666666]
   },
-  "inputs_after": {},
-  "output": [
-   [
-    1,
-    1
-   ],
-   0.6666666666666666
-  ]
- },
- "carve_back_direction_cape_y-": {
-  "function": "image_to_bricks.colours.cape_carve._back_direction",
-  "inputs": {
-   "grid": {
-    "array": "carve_cape_y-_default.in.grid",
-    "dtype": "bool",
-    "shape": [
-     10,
-     9,
-     9
-    ]
+  "carve_back_direction_cape_y-": {
+   "function": "image_to_bricks.colours.cape_carve._back_direction",
+   "inputs": {
+    "grid": {"array": "carve_cape_y-_default.in.grid", "dtype": "bool", "shape": [10, 9, 9]},
+    "lego": {"array": "carve_cape_y-_default.in.lego", "dtype": "uint8", "shape": [10, 9, 9]},
+    "z0": 0,
+    "z1": 10,
+    "carve_colour_id": 6
    },
-   "lego": {
-    "array": "carve_cape_y-_default.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   },
-   "z0": 0,
-   "z1": 10,
-   "carve_colour_id": 6
+   "inputs_after": {},
+   "output": [[1, -1], 0.6666666666666666]
   },
-  "inputs_after": {},
-  "output": [
-   [
-    1,
-    -1
-   ],
-   0.6666666666666666
-  ]
- },
- "carve_back_direction_no_cape_colour": {
-  "function": "image_to_bricks.colours.cape_carve._back_direction",
-  "inputs": {
-   "grid": {
-    "array": "carve_back_direction_tie_takes_the_first_side.in.grid",
-    "dtype": "bool",
-    "shape": [
-     4,
-     4,
-     4
-    ]
+  "carve_back_direction_no_cape_colour": {
+   "function": "image_to_bricks.colours.cape_carve._back_direction",
+   "inputs": {
+    "grid": {"array": "carve_back_direction_tie_takes_the_first_side.in.grid", "dtype": "bool", "shape": [4, 4, 4]},
+    "lego": {"array": "carve_back_direction_no_cape_colour.in.lego", "dtype": "uint8", "shape": [4, 4, 4]},
+    "z0": 0,
+    "z1": 4,
+    "carve_colour_id": 6
    },
-   "lego": {
-    "array": "carve_back_direction_no_cape_colour.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     4,
-     4,
-     4
-    ]
-   },
-   "z0": 0,
-   "z1": 4,
-   "carve_colour_id": 6
+   "inputs_after": {},
+   "output": [[1, -1], 0.0]
   },
-  "inputs_after": {},
-  "output": [
-   [
-    1,
-    -1
-   ],
-   0.0
-  ]
- },
- "carve_back_direction_seed_0": {
-  "function": "image_to_bricks.colours.cape_carve._back_direction",
-  "inputs": {
-   "grid": {
-    "array": "front_ovals_seed_0_front_-y.in.grid",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
+  "carve_back_direction_seed_0": {
+   "function": "image_to_bricks.colours.cape_carve._back_direction",
+   "inputs": {
+    "grid": {"array": "front_ovals_seed_0_front_-y.in.grid", "dtype": "bool", "shape": [7, 8, 9]},
+    "lego": {"array": "carve_seed_0.in.lego", "dtype": "uint8", "shape": [7, 8, 9]},
+    "z0": 2,
+    "z1": 6,
+    "carve_colour_id": 6
    },
-   "lego": {
-    "array": "carve_seed_0.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "z0": 2,
-   "z1": 6,
-   "carve_colour_id": 6
+   "inputs_after": {},
+   "output": [[1, 1], 0.6231884057971014]
   },
-  "inputs_after": {},
-  "output": [
-   [
-    1,
-    1
-   ],
-   0.6231884057971014
-  ]
- },
- "carve_back_direction_seed_1": {
-  "function": "image_to_bricks.colours.cape_carve._back_direction",
-  "inputs": {
-   "grid": {
-    "array": "front_ovals_seed_1_front_-y.in.grid",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
+  "carve_back_direction_seed_1": {
+   "function": "image_to_bricks.colours.cape_carve._back_direction",
+   "inputs": {
+    "grid": {"array": "front_ovals_seed_1_front_-y.in.grid", "dtype": "bool", "shape": [7, 8, 9]},
+    "lego": {"array": "carve_seed_1.in.lego", "dtype": "uint8", "shape": [7, 8, 9]},
+    "z0": 2,
+    "z1": 6,
+    "carve_colour_id": 6
    },
-   "lego": {
-    "array": "carve_seed_1.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "z0": 2,
-   "z1": 6,
-   "carve_colour_id": 6
+   "inputs_after": {},
+   "output": [[2, 1], 0.5652173913043478]
   },
-  "inputs_after": {},
-  "output": [
-   [
-    2,
-    1
-   ],
-   0.5652173913043478
-  ]
- },
- "carve_back_direction_seed_2": {
-  "function": "image_to_bricks.colours.cape_carve._back_direction",
-  "inputs": {
-   "grid": {
-    "array": "front_ovals_seed_2_front_-y.in.grid",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
+  "carve_back_direction_seed_2": {
+   "function": "image_to_bricks.colours.cape_carve._back_direction",
+   "inputs": {
+    "grid": {"array": "front_ovals_seed_2_front_-y.in.grid", "dtype": "bool", "shape": [7, 8, 9]},
+    "lego": {"array": "carve_seed_2.in.lego", "dtype": "uint8", "shape": [7, 8, 9]},
+    "z0": 2,
+    "z1": 6,
+    "carve_colour_id": 6
    },
-   "lego": {
-    "array": "carve_seed_2.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "z0": 2,
-   "z1": 6,
-   "carve_colour_id": 6
+   "inputs_after": {},
+   "output": [[1, 1], 0.5285714285714286]
   },
-  "inputs_after": {},
-  "output": [
-   [
-    1,
-    1
-   ],
-   0.5285714285714286
-  ]
- },
- "carve_back_direction_tie_takes_the_first_side": {
-  "function": "image_to_bricks.colours.cape_carve._back_direction",
-  "inputs": {
-   "grid": {
-    "array": "carve_back_direction_tie_takes_the_first_side.in.grid",
-    "dtype": "bool",
-    "shape": [
-     4,
-     4,
-     4
-    ]
+  "carve_back_direction_tie_takes_the_first_side": {
+   "function": "image_to_bricks.colours.cape_carve._back_direction",
+   "inputs": {
+    "grid": {"array": "carve_back_direction_tie_takes_the_first_side.in.grid", "dtype": "bool", "shape": [4, 4, 4]},
+    "lego": {"array": "carve_back_direction_tie_takes_the_first_side.in.lego", "dtype": "uint8", "shape": [4, 4, 4]},
+    "z0": 1,
+    "z1": 3,
+    "carve_colour_id": 6
    },
-   "lego": {
-    "array": "carve_back_direction_tie_takes_the_first_side.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     4,
-     4,
-     4
-    ]
-   },
-   "z0": 1,
-   "z1": 3,
-   "carve_colour_id": 6
+   "inputs_after": {},
+   "output": [[1, -1], 1.0]
   },
-  "inputs_after": {},
-  "output": [
-   [
-    1,
-    -1
-   ],
-   1.0
-  ]
- },
- "carve_cape_x+_default": {
-  "function": "image_to_bricks.colours.cape_carve.carve_cape_gap",
-  "inputs": {
-   "grid": {
-    "array": "carve_cape_x+_default.in.grid",
-    "dtype": "bool",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   },
-   "lego": {
-    "array": "carve_cape_x+_default.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   },
-   "colour": {
-    "allowed_colour_ids": null,
-    "colour_alias": {
-     "pairs": []
-    },
-    "max_colours": 8,
-    "colour_groups": 16,
-    "smooth_iterations": 2,
-    "absorb_min_region": 3,
-    "missing_rgb": null,
-    "trim_colour_ids": [],
-    "trim_min_fraction": 0.15,
-    "trim_snap_layers": 0,
-    "trim_snap_min_area_ratio": 0.65,
-    "despeckle_max_cells": 0,
-    "neutral_enclaves": false,
-    "dark_enclave_max_cells": 0,
-    "front_ovals": [],
-    "paints": [],
-    "accents": [],
-    "carve_gap": true,
-    "carve_colour_id": 6,
-    "carve_from_height": 0.22,
-    "carve_to_height": 0.48
-   }
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "carve_cape_x+_default.out.0",
-    "dtype": "bool",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   },
-   {
-    "array": "carve_cape_x+_default.out.1",
-    "dtype": "uint8",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   }
-  ]
- },
- "carve_cape_x+_upper": {
-  "function": "image_to_bricks.colours.cape_carve.carve_cape_gap",
-  "inputs": {
-   "grid": {
-    "array": "carve_cape_x+_default.in.grid",
-    "dtype": "bool",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   },
-   "lego": {
-    "array": "carve_cape_x+_default.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   },
-   "colour": {
-    "allowed_colour_ids": null,
-    "colour_alias": {
-     "pairs": []
-    },
-    "max_colours": 8,
-    "colour_groups": 16,
-    "smooth_iterations": 2,
-    "absorb_min_region": 3,
-    "missing_rgb": null,
-    "trim_colour_ids": [],
-    "trim_min_fraction": 0.15,
-    "trim_snap_layers": 0,
-    "trim_snap_min_area_ratio": 0.65,
-    "despeckle_max_cells": 0,
-    "neutral_enclaves": false,
-    "dark_enclave_max_cells": 0,
-    "front_ovals": [],
-    "paints": [],
-    "accents": [],
-    "carve_gap": true,
-    "carve_colour_id": 6,
-    "carve_from_height": 0.5,
-    "carve_to_height": 0.9
-   }
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "carve_cape_x+_upper.out.0",
-    "dtype": "bool",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   },
-   {
-    "array": "carve_cape_x+_upper.out.1",
-    "dtype": "uint8",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   }
-  ]
- },
- "carve_cape_x+_whole": {
-  "function": "image_to_bricks.colours.cape_carve.carve_cape_gap",
-  "inputs": {
-   "grid": {
-    "array": "carve_cape_x+_default.in.grid",
-    "dtype": "bool",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   },
-   "lego": {
-    "array": "carve_cape_x+_default.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   },
-   "colour": {
-    "allowed_colour_ids": null,
-    "colour_alias": {
-     "pairs": []
-    },
-    "max_colours": 8,
-    "colour_groups": 16,
-    "smooth_iterations": 2,
-    "absorb_min_region": 3,
-    "missing_rgb": null,
-    "trim_colour_ids": [],
-    "trim_min_fraction": 0.15,
-    "trim_snap_layers": 0,
-    "trim_snap_min_area_ratio": 0.65,
-    "despeckle_max_cells": 0,
-    "neutral_enclaves": false,
-    "dark_enclave_max_cells": 0,
-    "front_ovals": [],
-    "paints": [],
-    "accents": [],
-    "carve_gap": true,
-    "carve_colour_id": 6,
-    "carve_from_height": 0.0,
-    "carve_to_height": 1.0
-   }
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "carve_cape_x+_whole.out.0",
-    "dtype": "bool",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   },
-   {
-    "array": "carve_cape_x+_whole.out.1",
-    "dtype": "uint8",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   }
-  ]
- },
- "carve_cape_x-_default": {
-  "function": "image_to_bricks.colours.cape_carve.carve_cape_gap",
-  "inputs": {
-   "grid": {
-    "array": "carve_cape_x-_default.in.grid",
-    "dtype": "bool",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   },
-   "lego": {
-    "array": "carve_cape_x-_default.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   },
-   "colour": {
-    "allowed_colour_ids": null,
-    "colour_alias": {
-     "pairs": []
-    },
-    "max_colours": 8,
-    "colour_groups": 16,
-    "smooth_iterations": 2,
-    "absorb_min_region": 3,
-    "missing_rgb": null,
-    "trim_colour_ids": [],
-    "trim_min_fraction": 0.15,
-    "trim_snap_layers": 0,
-    "trim_snap_min_area_ratio": 0.65,
-    "despeckle_max_cells": 0,
-    "neutral_enclaves": false,
-    "dark_enclave_max_cells": 0,
-    "front_ovals": [],
-    "paints": [],
-    "accents": [],
-    "carve_gap": true,
-    "carve_colour_id": 6,
-    "carve_from_height": 0.22,
-    "carve_to_height": 0.48
-   }
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "carve_cape_x-_default.out.0",
-    "dtype": "bool",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   },
-   {
-    "array": "carve_cape_x-_default.out.1",
-    "dtype": "uint8",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   }
-  ]
- },
- "carve_cape_x-_upper": {
-  "function": "image_to_bricks.colours.cape_carve.carve_cape_gap",
-  "inputs": {
-   "grid": {
-    "array": "carve_cape_x-_default.in.grid",
-    "dtype": "bool",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   },
-   "lego": {
-    "array": "carve_cape_x-_default.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   },
-   "colour": {
-    "allowed_colour_ids": null,
-    "colour_alias": {
-     "pairs": []
-    },
-    "max_colours": 8,
-    "colour_groups": 16,
-    "smooth_iterations": 2,
-    "absorb_min_region": 3,
-    "missing_rgb": null,
-    "trim_colour_ids": [],
-    "trim_min_fraction": 0.15,
-    "trim_snap_layers": 0,
-    "trim_snap_min_area_ratio": 0.65,
-    "despeckle_max_cells": 0,
-    "neutral_enclaves": false,
-    "dark_enclave_max_cells": 0,
-    "front_ovals": [],
-    "paints": [],
-    "accents": [],
-    "carve_gap": true,
-    "carve_colour_id": 6,
-    "carve_from_height": 0.5,
-    "carve_to_height": 0.9
-   }
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "carve_cape_x-_upper.out.0",
-    "dtype": "bool",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   },
-   {
-    "array": "carve_cape_x-_upper.out.1",
-    "dtype": "uint8",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   }
-  ]
- },
- "carve_cape_x-_whole": {
-  "function": "image_to_bricks.colours.cape_carve.carve_cape_gap",
-  "inputs": {
-   "grid": {
-    "array": "carve_cape_x-_default.in.grid",
-    "dtype": "bool",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   },
-   "lego": {
-    "array": "carve_cape_x-_default.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   },
-   "colour": {
-    "allowed_colour_ids": null,
-    "colour_alias": {
-     "pairs": []
-    },
-    "max_colours": 8,
-    "colour_groups": 16,
-    "smooth_iterations": 2,
-    "absorb_min_region": 3,
-    "missing_rgb": null,
-    "trim_colour_ids": [],
-    "trim_min_fraction": 0.15,
-    "trim_snap_layers": 0,
-    "trim_snap_min_area_ratio": 0.65,
-    "despeckle_max_cells": 0,
-    "neutral_enclaves": false,
-    "dark_enclave_max_cells": 0,
-    "front_ovals": [],
-    "paints": [],
-    "accents": [],
-    "carve_gap": true,
-    "carve_colour_id": 6,
-    "carve_from_height": 0.0,
-    "carve_to_height": 1.0
-   }
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "carve_cape_x-_whole.out.0",
-    "dtype": "bool",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   },
-   {
-    "array": "carve_cape_x-_whole.out.1",
-    "dtype": "uint8",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   }
-  ]
- },
- "carve_cape_y+_default": {
-  "function": "image_to_bricks.colours.cape_carve.carve_cape_gap",
-  "inputs": {
-   "grid": {
-    "array": "carve_cape_y+_default.in.grid",
-    "dtype": "bool",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   },
-   "lego": {
-    "array": "carve_cape_y+_default.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   },
-   "colour": {
-    "allowed_colour_ids": null,
-    "colour_alias": {
-     "pairs": []
-    },
-    "max_colours": 8,
-    "colour_groups": 16,
-    "smooth_iterations": 2,
-    "absorb_min_region": 3,
-    "missing_rgb": null,
-    "trim_colour_ids": [],
-    "trim_min_fraction": 0.15,
-    "trim_snap_layers": 0,
-    "trim_snap_min_area_ratio": 0.65,
-    "despeckle_max_cells": 0,
-    "neutral_enclaves": false,
-    "dark_enclave_max_cells": 0,
-    "front_ovals": [],
-    "paints": [],
-    "accents": [],
-    "carve_gap": true,
-    "carve_colour_id": 6,
-    "carve_from_height": 0.22,
-    "carve_to_height": 0.48
-   }
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "carve_cape_y+_default.out.0",
-    "dtype": "bool",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   },
-   {
-    "array": "carve_cape_y+_default.out.1",
-    "dtype": "uint8",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   }
-  ]
- },
- "carve_cape_y+_upper": {
-  "function": "image_to_bricks.colours.cape_carve.carve_cape_gap",
-  "inputs": {
-   "grid": {
-    "array": "carve_cape_y+_default.in.grid",
-    "dtype": "bool",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   },
-   "lego": {
-    "array": "carve_cape_y+_default.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   },
-   "colour": {
-    "allowed_colour_ids": null,
-    "colour_alias": {
-     "pairs": []
-    },
-    "max_colours": 8,
-    "colour_groups": 16,
-    "smooth_iterations": 2,
-    "absorb_min_region": 3,
-    "missing_rgb": null,
-    "trim_colour_ids": [],
-    "trim_min_fraction": 0.15,
-    "trim_snap_layers": 0,
-    "trim_snap_min_area_ratio": 0.65,
-    "despeckle_max_cells": 0,
-    "neutral_enclaves": false,
-    "dark_enclave_max_cells": 0,
-    "front_ovals": [],
-    "paints": [],
-    "accents": [],
-    "carve_gap": true,
-    "carve_colour_id": 6,
-    "carve_from_height": 0.5,
-    "carve_to_height": 0.9
-   }
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "carve_cape_y+_upper.out.0",
-    "dtype": "bool",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   },
-   {
-    "array": "carve_cape_y+_upper.out.1",
-    "dtype": "uint8",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   }
-  ]
- },
- "carve_cape_y+_whole": {
-  "function": "image_to_bricks.colours.cape_carve.carve_cape_gap",
-  "inputs": {
-   "grid": {
-    "array": "carve_cape_y+_default.in.grid",
-    "dtype": "bool",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   },
-   "lego": {
-    "array": "carve_cape_y+_default.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   },
-   "colour": {
-    "allowed_colour_ids": null,
-    "colour_alias": {
-     "pairs": []
-    },
-    "max_colours": 8,
-    "colour_groups": 16,
-    "smooth_iterations": 2,
-    "absorb_min_region": 3,
-    "missing_rgb": null,
-    "trim_colour_ids": [],
-    "trim_min_fraction": 0.15,
-    "trim_snap_layers": 0,
-    "trim_snap_min_area_ratio": 0.65,
-    "despeckle_max_cells": 0,
-    "neutral_enclaves": false,
-    "dark_enclave_max_cells": 0,
-    "front_ovals": [],
-    "paints": [],
-    "accents": [],
-    "carve_gap": true,
-    "carve_colour_id": 6,
-    "carve_from_height": 0.0,
-    "carve_to_height": 1.0
-   }
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "carve_cape_y+_whole.out.0",
-    "dtype": "bool",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   },
-   {
-    "array": "carve_cape_y+_whole.out.1",
-    "dtype": "uint8",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   }
-  ]
- },
- "carve_cape_y-_default": {
-  "function": "image_to_bricks.colours.cape_carve.carve_cape_gap",
-  "inputs": {
-   "grid": {
-    "array": "carve_cape_y-_default.in.grid",
-    "dtype": "bool",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   },
-   "lego": {
-    "array": "carve_cape_y-_default.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   },
-   "colour": {
-    "allowed_colour_ids": null,
-    "colour_alias": {
-     "pairs": []
-    },
-    "max_colours": 8,
-    "colour_groups": 16,
-    "smooth_iterations": 2,
-    "absorb_min_region": 3,
-    "missing_rgb": null,
-    "trim_colour_ids": [],
-    "trim_min_fraction": 0.15,
-    "trim_snap_layers": 0,
-    "trim_snap_min_area_ratio": 0.65,
-    "despeckle_max_cells": 0,
-    "neutral_enclaves": false,
-    "dark_enclave_max_cells": 0,
-    "front_ovals": [],
-    "paints": [],
-    "accents": [],
-    "carve_gap": true,
-    "carve_colour_id": 6,
-    "carve_from_height": 0.22,
-    "carve_to_height": 0.48
-   }
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "carve_cape_y-_default.out.0",
-    "dtype": "bool",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   },
-   {
-    "array": "carve_cape_y-_default.out.1",
-    "dtype": "uint8",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   }
-  ]
- },
- "carve_cape_y-_upper": {
-  "function": "image_to_bricks.colours.cape_carve.carve_cape_gap",
-  "inputs": {
-   "grid": {
-    "array": "carve_cape_y-_default.in.grid",
-    "dtype": "bool",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   },
-   "lego": {
-    "array": "carve_cape_y-_default.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   },
-   "colour": {
-    "allowed_colour_ids": null,
-    "colour_alias": {
-     "pairs": []
-    },
-    "max_colours": 8,
-    "colour_groups": 16,
-    "smooth_iterations": 2,
-    "absorb_min_region": 3,
-    "missing_rgb": null,
-    "trim_colour_ids": [],
-    "trim_min_fraction": 0.15,
-    "trim_snap_layers": 0,
-    "trim_snap_min_area_ratio": 0.65,
-    "despeckle_max_cells": 0,
-    "neutral_enclaves": false,
-    "dark_enclave_max_cells": 0,
-    "front_ovals": [],
-    "paints": [],
-    "accents": [],
-    "carve_gap": true,
-    "carve_colour_id": 6,
-    "carve_from_height": 0.5,
-    "carve_to_height": 0.9
-   }
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "carve_cape_y-_upper.out.0",
-    "dtype": "bool",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   },
-   {
-    "array": "carve_cape_y-_upper.out.1",
-    "dtype": "uint8",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   }
-  ]
- },
- "carve_cape_y-_whole": {
-  "function": "image_to_bricks.colours.cape_carve.carve_cape_gap",
-  "inputs": {
-   "grid": {
-    "array": "carve_cape_y-_default.in.grid",
-    "dtype": "bool",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   },
-   "lego": {
-    "array": "carve_cape_y-_default.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   },
-   "colour": {
-    "allowed_colour_ids": null,
-    "colour_alias": {
-     "pairs": []
-    },
-    "max_colours": 8,
-    "colour_groups": 16,
-    "smooth_iterations": 2,
-    "absorb_min_region": 3,
-    "missing_rgb": null,
-    "trim_colour_ids": [],
-    "trim_min_fraction": 0.15,
-    "trim_snap_layers": 0,
-    "trim_snap_min_area_ratio": 0.65,
-    "despeckle_max_cells": 0,
-    "neutral_enclaves": false,
-    "dark_enclave_max_cells": 0,
-    "front_ovals": [],
-    "paints": [],
-    "accents": [],
-    "carve_gap": true,
-    "carve_colour_id": 6,
-    "carve_from_height": 0.0,
-    "carve_to_height": 1.0
-   }
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "carve_cape_y-_whole.out.0",
-    "dtype": "bool",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   },
-   {
-    "array": "carve_cape_y-_whole.out.1",
-    "dtype": "uint8",
-    "shape": [
-     10,
-     9,
-     9
-    ]
-   }
-  ]
- },
- "carve_seed_0": {
-  "function": "image_to_bricks.colours.cape_carve.carve_cape_gap",
-  "inputs": {
-   "grid": {
-    "array": "front_ovals_seed_0_front_-y.in.grid",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "lego": {
-    "array": "carve_seed_0.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "colour": {
-    "allowed_colour_ids": null,
-    "colour_alias": {
-     "pairs": []
-    },
-    "max_colours": 8,
-    "colour_groups": 16,
-    "smooth_iterations": 2,
-    "absorb_min_region": 3,
-    "missing_rgb": null,
-    "trim_colour_ids": [],
-    "trim_min_fraction": 0.15,
-    "trim_snap_layers": 0,
-    "trim_snap_min_area_ratio": 0.65,
-    "despeckle_max_cells": 0,
-    "neutral_enclaves": false,
-    "dark_enclave_max_cells": 0,
-    "front_ovals": [],
-    "paints": [],
-    "accents": [],
-    "carve_gap": true,
-    "carve_colour_id": 6,
-    "carve_from_height": 0.22,
-    "carve_to_height": 1.0
-   }
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "carve_seed_0.out.0",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   {
-    "array": "carve_seed_0.out.1",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   }
-  ]
- },
- "carve_seed_1": {
-  "function": "image_to_bricks.colours.cape_carve.carve_cape_gap",
-  "inputs": {
-   "grid": {
-    "array": "front_ovals_seed_1_front_-y.in.grid",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "lego": {
-    "array": "carve_seed_1.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "colour": {
-    "allowed_colour_ids": null,
-    "colour_alias": {
-     "pairs": []
-    },
-    "max_colours": 8,
-    "colour_groups": 16,
-    "smooth_iterations": 2,
-    "absorb_min_region": 3,
-    "missing_rgb": null,
-    "trim_colour_ids": [],
-    "trim_min_fraction": 0.15,
-    "trim_snap_layers": 0,
-    "trim_snap_min_area_ratio": 0.65,
-    "despeckle_max_cells": 0,
-    "neutral_enclaves": false,
-    "dark_enclave_max_cells": 0,
-    "front_ovals": [],
-    "paints": [],
-    "accents": [],
-    "carve_gap": true,
-    "carve_colour_id": 6,
-    "carve_from_height": 0.22,
-    "carve_to_height": 1.0
-   }
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "carve_seed_1.out.0",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   {
-    "array": "carve_seed_1.out.1",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   }
-  ]
- },
- "carve_seed_2": {
-  "function": "image_to_bricks.colours.cape_carve.carve_cape_gap",
-  "inputs": {
-   "grid": {
-    "array": "front_ovals_seed_2_front_-y.in.grid",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "lego": {
-    "array": "carve_seed_2.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "colour": {
-    "allowed_colour_ids": null,
-    "colour_alias": {
-     "pairs": []
-    },
-    "max_colours": 8,
-    "colour_groups": 16,
-    "smooth_iterations": 2,
-    "absorb_min_region": 3,
-    "missing_rgb": null,
-    "trim_colour_ids": [],
-    "trim_min_fraction": 0.15,
-    "trim_snap_layers": 0,
-    "trim_snap_min_area_ratio": 0.65,
-    "despeckle_max_cells": 0,
-    "neutral_enclaves": false,
-    "dark_enclave_max_cells": 0,
-    "front_ovals": [],
-    "paints": [],
-    "accents": [],
-    "carve_gap": true,
-    "carve_colour_id": 6,
-    "carve_from_height": 0.22,
-    "carve_to_height": 1.0
-   }
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "carve_seed_2.out.0",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   {
-    "array": "carve_seed_2.out.1",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   }
-  ]
- },
- "finish_colours_seed_0_defaults": {
-  "function": "image_to_bricks.colours.colour_sampling._finish_colours",
-  "inputs": {
-   "lego": {
-    "array": "finish_colours_seed_0_defaults.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_seed_0_front_-y.in.grid",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "surface": {
-    "array": "paints_seed_0_surface.in.surface",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "options": {
-    "voxel": {
-     "supersample": 1,
-     "threshold": 0.4,
-     "thin_threshold": 0.2,
-     "box": null,
-     "box_threshold": null
-    },
+  "carve_cape_x+_default": {
+   "function": "image_to_bricks.colours.cape_carve.carve_cape_gap",
+   "inputs": {
+    "grid": {"array": "carve_cape_x+_default.in.grid", "dtype": "bool", "shape": [10, 9, 9]},
+    "lego": {"array": "carve_cape_x+_default.in.lego", "dtype": "uint8", "shape": [10, 9, 9]},
     "colour": {
      "allowed_colour_ids": null,
-     "colour_alias": {
-      "pairs": []
-     },
+     "colour_alias": {"pairs": []},
      "max_colours": 8,
      "colour_groups": 16,
      "smooth_iterations": 2,
@@ -1543,345 +244,26 @@
      "front_ovals": [],
      "paints": [],
      "accents": [],
-     "carve_gap": false,
+     "carve_gap": true,
      "carve_colour_id": 6,
      "carve_from_height": 0.22,
      "carve_to_height": 0.48
-    },
-    "shape": {
-     "front": null,
-     "shell_thickness_studs": 1,
-     "thicken_thin": false,
-     "thicken_box": null,
-     "thicken_sheet_boxes": [],
-     "sheet_direction": 1,
-     "prop_box": null,
-     "prop_size_studs": 2,
-     "prop_colour_id": null,
-     "drop_boxes": [],
-     "fill_pinholes_max_cells": 0,
-     "open_gaps": false,
-     "join_corners_max_cells": 0,
-     "ground_overhangs_max_plates": 0,
-     "ground_min_column_plates": 3
-    },
-    "packing": {
-     "hidden_any_colour": true,
-     "prefer_bricks": false,
-     "harmonize_bricks": false,
-     "merge_plates": false,
-     "anchor_floating": 0
-    },
-    "repair": {
-     "tie_repair": true,
-     "tie_max_recoloured_cells": 4,
-     "tie_min_hanging_pieces": 5,
-     "tie_drop_max_pieces": 6,
-     "retile": true,
-     "retile_box": null,
-     "retile_reach_studs": 3,
-     "retile_drop_max_pieces": 1,
-     "cleanup_small": false,
-     "cleanup_extra_stacks": 0,
-     "cleanup_extra_seams": 0,
-     "use_l_pieces": false,
-     "l_skip_boxes": []
-    },
-    "base": {
-     "plates": 0,
-     "brick_bands": 0,
-     "margin_studs": 3,
-     "is_margin_auto": true,
-     "min_tip_angle_degrees": 15.0,
-     "shape": "rect",
-     "corner_radius_studs": 3,
-     "colour_id": 8,
-     "footprint_layers": 3,
-     "zones": [],
-     "zone_seed": 1,
-     "hidden_any_colour": true,
-     "layered": null,
-     "layout": [],
-     "layout_path": "",
-     "fill_colour_ids": []
-    },
-    "output": {
-     "write_views": true,
-     "debug": false,
-     "make_pdf": false,
-     "show_layer_below": true
     }
-   }
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "finish_colours_seed_0_defaults.out",
-   "dtype": "uint8",
-   "shape": [
-    7,
-    8,
-    9
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "carve_cape_x+_default.out.0", "dtype": "bool", "shape": [10, 9, 9]},
+    {"array": "carve_cape_x+_default.out.1", "dtype": "uint8", "shape": [10, 9, 9]}
    ]
-  }
- },
- "finish_colours_seed_0_every_edit": {
-  "function": "image_to_bricks.colours.colour_sampling._finish_colours",
-  "inputs": {
-   "lego": {
-    "array": "finish_colours_seed_0_defaults.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_seed_0_front_-y.in.grid",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "surface": {
-    "array": "paints_seed_0_surface.in.surface",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "options": {
-    "voxel": {
-     "supersample": 1,
-     "threshold": 0.4,
-     "thin_threshold": 0.2,
-     "box": null,
-     "box_threshold": null
-    },
+  },
+  "carve_cape_x+_upper": {
+   "function": "image_to_bricks.colours.cape_carve.carve_cape_gap",
+   "inputs": {
+    "grid": {"array": "carve_cape_x+_default.in.grid", "dtype": "bool", "shape": [10, 9, 9]},
+    "lego": {"array": "carve_cape_x+_default.in.lego", "dtype": "uint8", "shape": [10, 9, 9]},
     "colour": {
      "allowed_colour_ids": null,
-     "colour_alias": {
-      "pairs": [
-       [
-        2,
-        4
-       ],
-       [
-        4,
-        1
-       ]
-      ]
-     },
-     "max_colours": 8,
-     "colour_groups": 16,
-     "smooth_iterations": 2,
-     "absorb_min_region": 3,
-     "missing_rgb": null,
-     "trim_colour_ids": [],
-     "trim_min_fraction": 0.15,
-     "trim_snap_layers": 0,
-     "trim_snap_min_area_ratio": 0.65,
-     "despeckle_max_cells": 0,
-     "neutral_enclaves": false,
-     "dark_enclave_max_cells": 0,
-     "front_ovals": [
-      {
-       "z0": 0,
-       "z1": 7,
-       "h0": 0,
-       "h1": 9,
-       "colour_ids": [
-        5,
-        9,
-        19
-       ]
-      }
-     ],
-     "paints": [
-      {
-       "box": [
-        {
-         "slice": [
-          1,
-          3,
-          null
-         ]
-        },
-        {
-         "slice": [
-          0,
-          4,
-          null
-         ]
-        },
-        {
-         "slice": [
-          0,
-          9,
-          null
-         ]
-        }
-       ],
-       "colour_id": 2,
-       "is_deep": false
-      },
-      {
-       "box": [
-        {
-         "slice": [
-          5,
-          7,
-          null
-         ]
-        },
-        {
-         "slice": [
-          2,
-          5,
-          null
-         ]
-        },
-        {
-         "slice": [
-          3,
-          6,
-          null
-         ]
-        }
-       ],
-       "colour_id": 6,
-       "is_deep": true
-      }
-     ],
-     "accents": [],
-     "carve_gap": false,
-     "carve_colour_id": 6,
-     "carve_from_height": 0.22,
-     "carve_to_height": 0.48
-    },
-    "shape": {
-     "front": "+x",
-     "shell_thickness_studs": 2,
-     "thicken_thin": false,
-     "thicken_box": null,
-     "thicken_sheet_boxes": [],
-     "sheet_direction": 1,
-     "prop_box": null,
-     "prop_size_studs": 2,
-     "prop_colour_id": null,
-     "drop_boxes": [],
-     "fill_pinholes_max_cells": 0,
-     "open_gaps": false,
-     "join_corners_max_cells": 0,
-     "ground_overhangs_max_plates": 0,
-     "ground_min_column_plates": 3
-    },
-    "packing": {
-     "hidden_any_colour": true,
-     "prefer_bricks": false,
-     "harmonize_bricks": false,
-     "merge_plates": false,
-     "anchor_floating": 0
-    },
-    "repair": {
-     "tie_repair": true,
-     "tie_max_recoloured_cells": 4,
-     "tie_min_hanging_pieces": 5,
-     "tie_drop_max_pieces": 6,
-     "retile": true,
-     "retile_box": null,
-     "retile_reach_studs": 3,
-     "retile_drop_max_pieces": 1,
-     "cleanup_small": false,
-     "cleanup_extra_stacks": 0,
-     "cleanup_extra_seams": 0,
-     "use_l_pieces": false,
-     "l_skip_boxes": []
-    },
-    "base": {
-     "plates": 0,
-     "brick_bands": 0,
-     "margin_studs": 3,
-     "is_margin_auto": true,
-     "min_tip_angle_degrees": 15.0,
-     "shape": "rect",
-     "corner_radius_studs": 3,
-     "colour_id": 8,
-     "footprint_layers": 3,
-     "zones": [],
-     "zone_seed": 1,
-     "hidden_any_colour": true,
-     "layered": null,
-     "layout": [],
-     "layout_path": "",
-     "fill_colour_ids": []
-    },
-    "output": {
-     "write_views": true,
-     "debug": false,
-     "make_pdf": false,
-     "show_layer_below": true
-    }
-   }
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "finish_colours_seed_0_every_edit.out",
-   "dtype": "uint8",
-   "shape": [
-    7,
-    8,
-    9
-   ]
-  }
- },
- "finish_colours_seed_1_defaults": {
-  "function": "image_to_bricks.colours.colour_sampling._finish_colours",
-  "inputs": {
-   "lego": {
-    "array": "finish_colours_seed_1_defaults.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_seed_1_front_-y.in.grid",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "surface": {
-    "array": "paints_seed_1_surface.in.surface",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "options": {
-    "voxel": {
-     "supersample": 1,
-     "threshold": 0.4,
-     "thin_threshold": 0.2,
-     "box": null,
-     "box_threshold": null
-    },
-    "colour": {
-     "allowed_colour_ids": null,
-     "colour_alias": {
-      "pairs": []
-     },
+     "colour_alias": {"pairs": []},
      "max_colours": 8,
      "colour_groups": 16,
      "smooth_iterations": 2,
@@ -1897,345 +279,26 @@
      "front_ovals": [],
      "paints": [],
      "accents": [],
-     "carve_gap": false,
+     "carve_gap": true,
      "carve_colour_id": 6,
-     "carve_from_height": 0.22,
-     "carve_to_height": 0.48
-    },
-    "shape": {
-     "front": null,
-     "shell_thickness_studs": 1,
-     "thicken_thin": false,
-     "thicken_box": null,
-     "thicken_sheet_boxes": [],
-     "sheet_direction": 1,
-     "prop_box": null,
-     "prop_size_studs": 2,
-     "prop_colour_id": null,
-     "drop_boxes": [],
-     "fill_pinholes_max_cells": 0,
-     "open_gaps": false,
-     "join_corners_max_cells": 0,
-     "ground_overhangs_max_plates": 0,
-     "ground_min_column_plates": 3
-    },
-    "packing": {
-     "hidden_any_colour": true,
-     "prefer_bricks": false,
-     "harmonize_bricks": false,
-     "merge_plates": false,
-     "anchor_floating": 0
-    },
-    "repair": {
-     "tie_repair": true,
-     "tie_max_recoloured_cells": 4,
-     "tie_min_hanging_pieces": 5,
-     "tie_drop_max_pieces": 6,
-     "retile": true,
-     "retile_box": null,
-     "retile_reach_studs": 3,
-     "retile_drop_max_pieces": 1,
-     "cleanup_small": false,
-     "cleanup_extra_stacks": 0,
-     "cleanup_extra_seams": 0,
-     "use_l_pieces": false,
-     "l_skip_boxes": []
-    },
-    "base": {
-     "plates": 0,
-     "brick_bands": 0,
-     "margin_studs": 3,
-     "is_margin_auto": true,
-     "min_tip_angle_degrees": 15.0,
-     "shape": "rect",
-     "corner_radius_studs": 3,
-     "colour_id": 8,
-     "footprint_layers": 3,
-     "zones": [],
-     "zone_seed": 1,
-     "hidden_any_colour": true,
-     "layered": null,
-     "layout": [],
-     "layout_path": "",
-     "fill_colour_ids": []
-    },
-    "output": {
-     "write_views": true,
-     "debug": false,
-     "make_pdf": false,
-     "show_layer_below": true
+     "carve_from_height": 0.5,
+     "carve_to_height": 0.9
     }
-   }
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "finish_colours_seed_1_defaults.out",
-   "dtype": "uint8",
-   "shape": [
-    7,
-    8,
-    9
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "carve_cape_x+_upper.out.0", "dtype": "bool", "shape": [10, 9, 9]},
+    {"array": "carve_cape_x+_upper.out.1", "dtype": "uint8", "shape": [10, 9, 9]}
    ]
-  }
- },
- "finish_colours_seed_1_every_edit": {
-  "function": "image_to_bricks.colours.colour_sampling._finish_colours",
-  "inputs": {
-   "lego": {
-    "array": "finish_colours_seed_1_defaults.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_seed_1_front_-y.in.grid",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "surface": {
-    "array": "paints_seed_1_surface.in.surface",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "options": {
-    "voxel": {
-     "supersample": 1,
-     "threshold": 0.4,
-     "thin_threshold": 0.2,
-     "box": null,
-     "box_threshold": null
-    },
+  },
+  "carve_cape_x+_whole": {
+   "function": "image_to_bricks.colours.cape_carve.carve_cape_gap",
+   "inputs": {
+    "grid": {"array": "carve_cape_x+_default.in.grid", "dtype": "bool", "shape": [10, 9, 9]},
+    "lego": {"array": "carve_cape_x+_default.in.lego", "dtype": "uint8", "shape": [10, 9, 9]},
     "colour": {
      "allowed_colour_ids": null,
-     "colour_alias": {
-      "pairs": [
-       [
-        2,
-        4
-       ],
-       [
-        4,
-        1
-       ]
-      ]
-     },
-     "max_colours": 8,
-     "colour_groups": 16,
-     "smooth_iterations": 2,
-     "absorb_min_region": 3,
-     "missing_rgb": null,
-     "trim_colour_ids": [],
-     "trim_min_fraction": 0.15,
-     "trim_snap_layers": 0,
-     "trim_snap_min_area_ratio": 0.65,
-     "despeckle_max_cells": 0,
-     "neutral_enclaves": false,
-     "dark_enclave_max_cells": 0,
-     "front_ovals": [
-      {
-       "z0": 0,
-       "z1": 7,
-       "h0": 0,
-       "h1": 9,
-       "colour_ids": [
-        5,
-        9,
-        19
-       ]
-      }
-     ],
-     "paints": [
-      {
-       "box": [
-        {
-         "slice": [
-          1,
-          3,
-          null
-         ]
-        },
-        {
-         "slice": [
-          0,
-          4,
-          null
-         ]
-        },
-        {
-         "slice": [
-          0,
-          9,
-          null
-         ]
-        }
-       ],
-       "colour_id": 2,
-       "is_deep": false
-      },
-      {
-       "box": [
-        {
-         "slice": [
-          5,
-          7,
-          null
-         ]
-        },
-        {
-         "slice": [
-          2,
-          5,
-          null
-         ]
-        },
-        {
-         "slice": [
-          3,
-          6,
-          null
-         ]
-        }
-       ],
-       "colour_id": 6,
-       "is_deep": true
-      }
-     ],
-     "accents": [],
-     "carve_gap": false,
-     "carve_colour_id": 6,
-     "carve_from_height": 0.22,
-     "carve_to_height": 0.48
-    },
-    "shape": {
-     "front": "+x",
-     "shell_thickness_studs": 2,
-     "thicken_thin": false,
-     "thicken_box": null,
-     "thicken_sheet_boxes": [],
-     "sheet_direction": 1,
-     "prop_box": null,
-     "prop_size_studs": 2,
-     "prop_colour_id": null,
-     "drop_boxes": [],
-     "fill_pinholes_max_cells": 0,
-     "open_gaps": false,
-     "join_corners_max_cells": 0,
-     "ground_overhangs_max_plates": 0,
-     "ground_min_column_plates": 3
-    },
-    "packing": {
-     "hidden_any_colour": true,
-     "prefer_bricks": false,
-     "harmonize_bricks": false,
-     "merge_plates": false,
-     "anchor_floating": 0
-    },
-    "repair": {
-     "tie_repair": true,
-     "tie_max_recoloured_cells": 4,
-     "tie_min_hanging_pieces": 5,
-     "tie_drop_max_pieces": 6,
-     "retile": true,
-     "retile_box": null,
-     "retile_reach_studs": 3,
-     "retile_drop_max_pieces": 1,
-     "cleanup_small": false,
-     "cleanup_extra_stacks": 0,
-     "cleanup_extra_seams": 0,
-     "use_l_pieces": false,
-     "l_skip_boxes": []
-    },
-    "base": {
-     "plates": 0,
-     "brick_bands": 0,
-     "margin_studs": 3,
-     "is_margin_auto": true,
-     "min_tip_angle_degrees": 15.0,
-     "shape": "rect",
-     "corner_radius_studs": 3,
-     "colour_id": 8,
-     "footprint_layers": 3,
-     "zones": [],
-     "zone_seed": 1,
-     "hidden_any_colour": true,
-     "layered": null,
-     "layout": [],
-     "layout_path": "",
-     "fill_colour_ids": []
-    },
-    "output": {
-     "write_views": true,
-     "debug": false,
-     "make_pdf": false,
-     "show_layer_below": true
-    }
-   }
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "finish_colours_seed_1_every_edit.out",
-   "dtype": "uint8",
-   "shape": [
-    7,
-    8,
-    9
-   ]
-  }
- },
- "finish_colours_seed_2_defaults": {
-  "function": "image_to_bricks.colours.colour_sampling._finish_colours",
-  "inputs": {
-   "lego": {
-    "array": "finish_colours_seed_2_defaults.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_seed_2_front_-y.in.grid",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "surface": {
-    "array": "paints_seed_2_surface.in.surface",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "options": {
-    "voxel": {
-     "supersample": 1,
-     "threshold": 0.4,
-     "thin_threshold": 0.2,
-     "box": null,
-     "box_threshold": null
-    },
-    "colour": {
-     "allowed_colour_ids": null,
-     "colour_alias": {
-      "pairs": []
-     },
+     "colour_alias": {"pairs": []},
      "max_colours": 8,
      "colour_groups": 16,
      "smooth_iterations": 2,
@@ -2251,139 +314,26 @@
      "front_ovals": [],
      "paints": [],
      "accents": [],
-     "carve_gap": false,
+     "carve_gap": true,
      "carve_colour_id": 6,
-     "carve_from_height": 0.22,
-     "carve_to_height": 0.48
-    },
-    "shape": {
-     "front": null,
-     "shell_thickness_studs": 1,
-     "thicken_thin": false,
-     "thicken_box": null,
-     "thicken_sheet_boxes": [],
-     "sheet_direction": 1,
-     "prop_box": null,
-     "prop_size_studs": 2,
-     "prop_colour_id": null,
-     "drop_boxes": [],
-     "fill_pinholes_max_cells": 0,
-     "open_gaps": false,
-     "join_corners_max_cells": 0,
-     "ground_overhangs_max_plates": 0,
-     "ground_min_column_plates": 3
-    },
-    "packing": {
-     "hidden_any_colour": true,
-     "prefer_bricks": false,
-     "harmonize_bricks": false,
-     "merge_plates": false,
-     "anchor_floating": 0
-    },
-    "repair": {
-     "tie_repair": true,
-     "tie_max_recoloured_cells": 4,
-     "tie_min_hanging_pieces": 5,
-     "tie_drop_max_pieces": 6,
-     "retile": true,
-     "retile_box": null,
-     "retile_reach_studs": 3,
-     "retile_drop_max_pieces": 1,
-     "cleanup_small": false,
-     "cleanup_extra_stacks": 0,
-     "cleanup_extra_seams": 0,
-     "use_l_pieces": false,
-     "l_skip_boxes": []
-    },
-    "base": {
-     "plates": 0,
-     "brick_bands": 0,
-     "margin_studs": 3,
-     "is_margin_auto": true,
-     "min_tip_angle_degrees": 15.0,
-     "shape": "rect",
-     "corner_radius_studs": 3,
-     "colour_id": 8,
-     "footprint_layers": 3,
-     "zones": [],
-     "zone_seed": 1,
-     "hidden_any_colour": true,
-     "layered": null,
-     "layout": [],
-     "layout_path": "",
-     "fill_colour_ids": []
-    },
-    "output": {
-     "write_views": true,
-     "debug": false,
-     "make_pdf": false,
-     "show_layer_below": true
+     "carve_from_height": 0.0,
+     "carve_to_height": 1.0
     }
-   }
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "finish_colours_seed_2_defaults.out",
-   "dtype": "uint8",
-   "shape": [
-    7,
-    8,
-    9
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "carve_cape_x+_whole.out.0", "dtype": "bool", "shape": [10, 9, 9]},
+    {"array": "carve_cape_x+_whole.out.1", "dtype": "uint8", "shape": [10, 9, 9]}
    ]
-  }
- },
- "finish_colours_seed_2_every_edit": {
-  "function": "image_to_bricks.colours.colour_sampling._finish_colours",
-  "inputs": {
-   "lego": {
-    "array": "finish_colours_seed_2_defaults.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_seed_2_front_-y.in.grid",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "surface": {
-    "array": "paints_seed_2_surface.in.surface",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "options": {
-    "voxel": {
-     "supersample": 1,
-     "threshold": 0.4,
-     "thin_threshold": 0.2,
-     "box": null,
-     "box_threshold": null
-    },
+  },
+  "carve_cape_x-_default": {
+   "function": "image_to_bricks.colours.cape_carve.carve_cape_gap",
+   "inputs": {
+    "grid": {"array": "carve_cape_x-_default.in.grid", "dtype": "bool", "shape": [10, 9, 9]},
+    "lego": {"array": "carve_cape_x-_default.in.lego", "dtype": "uint8", "shape": [10, 9, 9]},
     "colour": {
      "allowed_colour_ids": null,
-     "colour_alias": {
-      "pairs": [
-       [
-        2,
-        4
-       ],
-       [
-        4,
-        1
-       ]
-      ]
-     },
+     "colour_alias": {"pairs": []},
      "max_colours": 8,
      "colour_groups": 16,
      "smooth_iterations": 2,
@@ -2396,3821 +346,1758 @@
      "despeckle_max_cells": 0,
      "neutral_enclaves": false,
      "dark_enclave_max_cells": 0,
-     "front_ovals": [
-      {
-       "z0": 0,
-       "z1": 7,
-       "h0": 0,
-       "h1": 9,
-       "colour_ids": [
-        5,
-        9,
-        19
-       ]
-      }
-     ],
-     "paints": [
-      {
-       "box": [
-        {
-         "slice": [
-          1,
-          3,
-          null
-         ]
-        },
-        {
-         "slice": [
-          0,
-          4,
-          null
-         ]
-        },
-        {
-         "slice": [
-          0,
-          9,
-          null
-         ]
-        }
-       ],
-       "colour_id": 2,
-       "is_deep": false
-      },
-      {
-       "box": [
-        {
-         "slice": [
-          5,
-          7,
-          null
-         ]
-        },
-        {
-         "slice": [
-          2,
-          5,
-          null
-         ]
-        },
-        {
-         "slice": [
-          3,
-          6,
-          null
-         ]
-        }
-       ],
-       "colour_id": 6,
-       "is_deep": true
-      }
-     ],
+     "front_ovals": [],
+     "paints": [],
      "accents": [],
-     "carve_gap": false,
+     "carve_gap": true,
      "carve_colour_id": 6,
      "carve_from_height": 0.22,
      "carve_to_height": 0.48
-    },
-    "shape": {
-     "front": "+x",
-     "shell_thickness_studs": 2,
-     "thicken_thin": false,
-     "thicken_box": null,
-     "thicken_sheet_boxes": [],
-     "sheet_direction": 1,
-     "prop_box": null,
-     "prop_size_studs": 2,
-     "prop_colour_id": null,
-     "drop_boxes": [],
-     "fill_pinholes_max_cells": 0,
-     "open_gaps": false,
-     "join_corners_max_cells": 0,
-     "ground_overhangs_max_plates": 0,
-     "ground_min_column_plates": 3
-    },
-    "packing": {
-     "hidden_any_colour": true,
-     "prefer_bricks": false,
-     "harmonize_bricks": false,
-     "merge_plates": false,
-     "anchor_floating": 0
-    },
-    "repair": {
-     "tie_repair": true,
-     "tie_max_recoloured_cells": 4,
-     "tie_min_hanging_pieces": 5,
-     "tie_drop_max_pieces": 6,
-     "retile": true,
-     "retile_box": null,
-     "retile_reach_studs": 3,
-     "retile_drop_max_pieces": 1,
-     "cleanup_small": false,
-     "cleanup_extra_stacks": 0,
-     "cleanup_extra_seams": 0,
-     "use_l_pieces": false,
-     "l_skip_boxes": []
-    },
-    "base": {
-     "plates": 0,
-     "brick_bands": 0,
-     "margin_studs": 3,
-     "is_margin_auto": true,
-     "min_tip_angle_degrees": 15.0,
-     "shape": "rect",
-     "corner_radius_studs": 3,
-     "colour_id": 8,
-     "footprint_layers": 3,
-     "zones": [],
-     "zone_seed": 1,
-     "hidden_any_colour": true,
-     "layered": null,
-     "layout": [],
-     "layout_path": "",
-     "fill_colour_ids": []
-    },
-    "output": {
-     "write_views": true,
-     "debug": false,
-     "make_pdf": false,
-     "show_layer_below": true
     }
-   }
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "finish_colours_seed_2_every_edit.out",
-   "dtype": "uint8",
-   "shape": [
-    7,
-    8,
-    9
-   ]
-  }
- },
- "front_ovals_block_front_+x_wall_1": {
-  "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_block_front_default_wall_1.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     9,
-     5,
-     9
-    ]
    },
-   "grid": {
-    "array": "front_ovals_block_front_default_wall_1.in.grid",
-    "dtype": "bool",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   "ovals": [
-    {
-     "z0": 0,
-     "z1": 9,
-     "h0": 0,
-     "h1": 9,
-     "colour_ids": [
-      5,
-      9,
-      19
-     ]
-    }
-   ],
-   "front": "+x",
-   "wall_cells": 1
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "front_ovals_block_front_+x_wall_1.out.0",
-    "dtype": "uint8",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   {
-    "pairs": [
-     [
-      19,
-      22
-     ],
-     [
-      9,
-      8
-     ],
-     [
-      5,
-      4
-     ]
-    ]
-   }
-  ]
- },
- "front_ovals_block_front_+x_wall_2": {
-  "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_block_front_default_wall_1.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_block_front_default_wall_1.in.grid",
-    "dtype": "bool",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   "ovals": [
-    {
-     "z0": 0,
-     "z1": 9,
-     "h0": 0,
-     "h1": 9,
-     "colour_ids": [
-      5,
-      9,
-      19
-     ]
-    }
-   ],
-   "front": "+x",
-   "wall_cells": 2
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "front_ovals_block_front_+x_wall_2.out.0",
-    "dtype": "uint8",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   {
-    "pairs": [
-     [
-      19,
-      22
-     ],
-     [
-      9,
-      8
-     ],
-     [
-      5,
-      4
-     ]
-    ]
-   }
-  ]
- },
- "front_ovals_block_front_+x_wall_3": {
-  "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_block_front_default_wall_1.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_block_front_default_wall_1.in.grid",
-    "dtype": "bool",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   "ovals": [
-    {
-     "z0": 0,
-     "z1": 9,
-     "h0": 0,
-     "h1": 9,
-     "colour_ids": [
-      5,
-      9,
-      19
-     ]
-    }
-   ],
-   "front": "+x",
-   "wall_cells": 3
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "front_ovals_block_front_+x_wall_3.out.0",
-    "dtype": "uint8",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   {
-    "pairs": [
-     [
-      19,
-      22
-     ],
-     [
-      9,
-      8
-     ],
-     [
-      5,
-      4
-     ]
-    ]
-   }
-  ]
- },
- "front_ovals_block_front_+y_wall_1": {
-  "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_block_front_default_wall_1.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_block_front_default_wall_1.in.grid",
-    "dtype": "bool",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   "ovals": [
-    {
-     "z0": 0,
-     "z1": 9,
-     "h0": 0,
-     "h1": 9,
-     "colour_ids": [
-      5,
-      9,
-      19
-     ]
-    }
-   ],
-   "front": "+y",
-   "wall_cells": 1
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "front_ovals_block_front_+y_wall_1.out.0",
-    "dtype": "uint8",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   {
-    "pairs": [
-     [
-      19,
-      39
-     ],
-     [
-      9,
-      14
-     ],
-     [
-      5,
-      6
-     ]
-    ]
-   }
-  ]
- },
- "front_ovals_block_front_+y_wall_2": {
-  "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_block_front_default_wall_1.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_block_front_default_wall_1.in.grid",
-    "dtype": "bool",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   "ovals": [
-    {
-     "z0": 0,
-     "z1": 9,
-     "h0": 0,
-     "h1": 9,
-     "colour_ids": [
-      5,
-      9,
-      19
-     ]
-    }
-   ],
-   "front": "+y",
-   "wall_cells": 2
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "front_ovals_block_front_+y_wall_2.out.0",
-    "dtype": "uint8",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   {
-    "pairs": [
-     [
-      19,
-      39
-     ],
-     [
-      9,
-      14
-     ],
-     [
-      5,
-      6
-     ]
-    ]
-   }
-  ]
- },
- "front_ovals_block_front_+y_wall_3": {
-  "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_block_front_default_wall_1.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_block_front_default_wall_1.in.grid",
-    "dtype": "bool",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   "ovals": [
-    {
-     "z0": 0,
-     "z1": 9,
-     "h0": 0,
-     "h1": 9,
-     "colour_ids": [
-      5,
-      9,
-      19
-     ]
-    }
-   ],
-   "front": "+y",
-   "wall_cells": 3
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "front_ovals_block_front_+y_wall_3.out.0",
-    "dtype": "uint8",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   {
-    "pairs": [
-     [
-      19,
-      39
-     ],
-     [
-      9,
-      14
-     ],
-     [
-      5,
-      6
-     ]
-    ]
-   }
-  ]
- },
- "front_ovals_block_front_-x_wall_1": {
-  "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_block_front_default_wall_1.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_block_front_default_wall_1.in.grid",
-    "dtype": "bool",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   "ovals": [
-    {
-     "z0": 0,
-     "z1": 9,
-     "h0": 0,
-     "h1": 9,
-     "colour_ids": [
-      5,
-      9,
-      19
-     ]
-    }
-   ],
-   "front": "-x",
-   "wall_cells": 1
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "front_ovals_block_front_-x_wall_1.out.0",
-    "dtype": "uint8",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   {
-    "pairs": [
-     [
-      19,
-      22
-     ],
-     [
-      9,
-      8
-     ],
-     [
-      5,
-      4
-     ]
-    ]
-   }
-  ]
- },
- "front_ovals_block_front_-x_wall_2": {
-  "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_block_front_default_wall_1.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_block_front_default_wall_1.in.grid",
-    "dtype": "bool",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   "ovals": [
-    {
-     "z0": 0,
-     "z1": 9,
-     "h0": 0,
-     "h1": 9,
-     "colour_ids": [
-      5,
-      9,
-      19
-     ]
-    }
-   ],
-   "front": "-x",
-   "wall_cells": 2
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "front_ovals_block_front_-x_wall_2.out.0",
-    "dtype": "uint8",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   {
-    "pairs": [
-     [
-      19,
-      22
-     ],
-     [
-      9,
-      8
-     ],
-     [
-      5,
-      4
-     ]
-    ]
-   }
-  ]
- },
- "front_ovals_block_front_-x_wall_3": {
-  "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_block_front_default_wall_1.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_block_front_default_wall_1.in.grid",
-    "dtype": "bool",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   "ovals": [
-    {
-     "z0": 0,
-     "z1": 9,
-     "h0": 0,
-     "h1": 9,
-     "colour_ids": [
-      5,
-      9,
-      19
-     ]
-    }
-   ],
-   "front": "-x",
-   "wall_cells": 3
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "front_ovals_block_front_-x_wall_3.out.0",
-    "dtype": "uint8",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   {
-    "pairs": [
-     [
-      19,
-      22
-     ],
-     [
-      9,
-      8
-     ],
-     [
-      5,
-      4
-     ]
-    ]
-   }
-  ]
- },
- "front_ovals_block_front_-y_wall_1": {
-  "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_block_front_default_wall_1.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_block_front_default_wall_1.in.grid",
-    "dtype": "bool",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   "ovals": [
-    {
-     "z0": 0,
-     "z1": 9,
-     "h0": 0,
-     "h1": 9,
-     "colour_ids": [
-      5,
-      9,
-      19
-     ]
-    }
-   ],
-   "front": "-y",
-   "wall_cells": 1
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "front_ovals_block_front_default_wall_1.out.0",
-    "dtype": "uint8",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   {
-    "pairs": [
-     [
-      19,
-      39
-     ],
-     [
-      9,
-      13
-     ],
-     [
-      5,
-      6
-     ]
-    ]
-   }
-  ]
- },
- "front_ovals_block_front_-y_wall_2": {
-  "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_block_front_default_wall_1.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_block_front_default_wall_1.in.grid",
-    "dtype": "bool",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   "ovals": [
-    {
-     "z0": 0,
-     "z1": 9,
-     "h0": 0,
-     "h1": 9,
-     "colour_ids": [
-      5,
-      9,
-      19
-     ]
-    }
-   ],
-   "front": "-y",
-   "wall_cells": 2
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "front_ovals_block_front_default_wall_2.out.0",
-    "dtype": "uint8",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   {
-    "pairs": [
-     [
-      19,
-      39
-     ],
-     [
-      9,
-      13
-     ],
-     [
-      5,
-      6
-     ]
-    ]
-   }
-  ]
- },
- "front_ovals_block_front_-y_wall_3": {
-  "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_block_front_default_wall_1.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_block_front_default_wall_1.in.grid",
-    "dtype": "bool",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   "ovals": [
-    {
-     "z0": 0,
-     "z1": 9,
-     "h0": 0,
-     "h1": 9,
-     "colour_ids": [
-      5,
-      9,
-      19
-     ]
-    }
-   ],
-   "front": "-y",
-   "wall_cells": 3
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "front_ovals_block_front_default_wall_3.out.0",
-    "dtype": "uint8",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   {
-    "pairs": [
-     [
-      19,
-      39
-     ],
-     [
-      9,
-      13
-     ],
-     [
-      5,
-      6
-     ]
-    ]
-   }
-  ]
- },
- "front_ovals_block_front_default_wall_1": {
-  "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_block_front_default_wall_1.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_block_front_default_wall_1.in.grid",
-    "dtype": "bool",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   "ovals": [
-    {
-     "z0": 0,
-     "z1": 9,
-     "h0": 0,
-     "h1": 9,
-     "colour_ids": [
-      5,
-      9,
-      19
-     ]
-    }
-   ],
-   "front": null,
-   "wall_cells": 1
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "front_ovals_block_front_default_wall_1.out.0",
-    "dtype": "uint8",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   {
-    "pairs": [
-     [
-      19,
-      39
-     ],
-     [
-      9,
-      13
-     ],
-     [
-      5,
-      6
-     ]
-    ]
-   }
-  ]
- },
- "front_ovals_block_front_default_wall_2": {
-  "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_block_front_default_wall_1.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_block_front_default_wall_1.in.grid",
-    "dtype": "bool",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   "ovals": [
-    {
-     "z0": 0,
-     "z1": 9,
-     "h0": 0,
-     "h1": 9,
-     "colour_ids": [
-      5,
-      9,
-      19
-     ]
-    }
-   ],
-   "front": null,
-   "wall_cells": 2
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "front_ovals_block_front_default_wall_2.out.0",
-    "dtype": "uint8",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   {
-    "pairs": [
-     [
-      19,
-      39
-     ],
-     [
-      9,
-      13
-     ],
-     [
-      5,
-      6
-     ]
-    ]
-   }
-  ]
- },
- "front_ovals_block_front_default_wall_3": {
-  "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_block_front_default_wall_1.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_block_front_default_wall_1.in.grid",
-    "dtype": "bool",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   "ovals": [
-    {
-     "z0": 0,
-     "z1": 9,
-     "h0": 0,
-     "h1": 9,
-     "colour_ids": [
-      5,
-      9,
-      19
-     ]
-    }
-   ],
-   "front": null,
-   "wall_cells": 3
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "front_ovals_block_front_default_wall_3.out.0",
-    "dtype": "uint8",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   {
-    "pairs": [
-     [
-      19,
-      39
-     ],
-     [
-      9,
-      13
-     ],
-     [
-      5,
-      6
-     ]
-    ]
-   }
-  ]
- },
- "front_ovals_later_oval_covers_earlier": {
-  "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_block_front_default_wall_1.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_block_front_default_wall_1.in.grid",
-    "dtype": "bool",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   "ovals": [
-    {
-     "z0": 0,
-     "z1": 9,
-     "h0": 0,
-     "h1": 9,
-     "colour_ids": [
-      5,
-      9,
-      19
-     ]
-    },
-    {
-     "z0": 2,
-     "z1": 7,
-     "h0": 2,
-     "h1": 7,
-     "colour_ids": [
-      9,
-      5
-     ]
-    }
-   ],
-   "front": "-y",
-   "wall_cells": 2
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "front_ovals_later_oval_covers_earlier.out.0",
-    "dtype": "uint8",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   {
-    "pairs": [
-     [
-      19,
-      39
-     ],
-     [
-      9,
-      15
-     ],
-     [
-      5,
-      19
-     ]
-    ]
-   }
-  ]
- },
- "front_ovals_no_oval": {
-  "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_block_front_default_wall_1.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_block_front_default_wall_1.in.grid",
-    "dtype": "bool",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   "ovals": [],
-   "front": "-y",
-   "wall_cells": 1
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "front_ovals_block_front_default_wall_1.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   {
-    "pairs": []
-   }
-  ]
- },
- "front_ovals_one_cell_oval": {
-  "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_block_front_default_wall_1.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_block_front_default_wall_1.in.grid",
-    "dtype": "bool",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   "ovals": [
-    {
-     "z0": 3,
-     "z1": 4,
-     "h0": 4,
-     "h1": 5,
-     "colour_ids": [
-      5
-     ]
-    }
-   ],
-   "front": "-y",
-   "wall_cells": 1
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "front_ovals_block_front_default_wall_1.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   {
-    "pairs": []
-   }
-  ]
- },
- "front_ovals_oval_beyond_the_grid": {
-  "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_block_front_default_wall_1.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_block_front_default_wall_1.in.grid",
-    "dtype": "bool",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   "ovals": [
-    {
-     "z0": -3,
-     "z1": 14,
-     "h0": 5,
-     "h1": 20,
-     "colour_ids": [
-      5,
-      9,
-      19
-     ]
-    }
-   ],
-   "front": "-x",
-   "wall_cells": 2
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "front_ovals_block_front_default_wall_1.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   {
-    "pairs": []
-   }
-  ]
- },
- "front_ovals_seed_0_front_+x": {
-  "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_seed_0_front_-y.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_seed_0_front_-y.in.grid",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "ovals": [
-    {
-     "z0": 0,
-     "z1": 7,
-     "h0": 1,
-     "h1": 8,
-     "colour_ids": [
-      5,
-      9,
-      19
-     ]
-    },
-    {
-     "z0": 1,
-     "z1": 5,
-     "h0": 0,
-     "h1": 4,
-     "colour_ids": [
-      19,
-      9,
-      5
-     ]
-    }
-   ],
-   "front": "+x",
-   "wall_cells": 2
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "front_ovals_seed_0_front_+x.out.0",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   {
-    "pairs": [
-     [
-      19,
-      9
-     ],
-     [
-      9,
-      13
-     ],
-     [
-      5,
-      10
-     ]
-    ]
-   }
-  ]
- },
- "front_ovals_seed_0_front_+y": {
-  "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_seed_0_front_-y.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_seed_0_front_-y.in.grid",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "ovals": [
-    {
-     "z0": 0,
-     "z1": 7,
-     "h0": 1,
-     "h1": 8,
-     "colour_ids": [
-      5,
-      9,
-      19
-     ]
-    },
-    {
-     "z0": 1,
-     "z1": 5,
-     "h0": 0,
-     "h1": 4,
-     "colour_ids": [
-      19,
-      9,
-      5
-     ]
-    }
-   ],
-   "front": "+y",
-   "wall_cells": 2
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "front_ovals_seed_0_front_+y.out.0",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   {
-    "pairs": [
-     [
-      19,
-      13
-     ],
-     [
-      9,
-      14
-     ],
-     [
-      5,
-      5
-     ]
-    ]
-   }
-  ]
- },
- "front_ovals_seed_0_front_-x": {
-  "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_seed_0_front_-y.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_seed_0_front_-y.in.grid",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "ovals": [
-    {
-     "z0": 0,
-     "z1": 7,
-     "h0": 1,
-     "h1": 8,
-     "colour_ids": [
-      5,
-      9,
-      19
-     ]
-    },
-    {
-     "z0": 1,
-     "z1": 5,
-     "h0": 0,
-     "h1": 4,
-     "colour_ids": [
-      19,
-      9,
-      5
-     ]
-    }
-   ],
-   "front": "-x",
-   "wall_cells": 2
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "front_ovals_seed_0_front_-x.out.0",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   {
-    "pairs": [
-     [
-      19,
-      9
-     ],
-     [
-      9,
-      15
-     ],
-     [
-      5,
-      5
-     ]
-    ]
-   }
-  ]
- },
- "front_ovals_seed_0_front_-y": {
-  "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_seed_0_front_-y.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_seed_0_front_-y.in.grid",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "ovals": [
-    {
-     "z0": 0,
-     "z1": 7,
-     "h0": 1,
-     "h1": 8,
-     "colour_ids": [
-      5,
-      9,
-      19
-     ]
-    },
-    {
-     "z0": 1,
-     "z1": 5,
-     "h0": 0,
-     "h1": 4,
-     "colour_ids": [
-      19,
-      9,
-      5
-     ]
-    }
-   ],
-   "front": "-y",
-   "wall_cells": 2
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "front_ovals_seed_0_front_-y.out.0",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   {
-    "pairs": [
-     [
-      19,
-      10
-     ],
-     [
-      9,
-      14
-     ],
-     [
-      5,
-      10
-     ]
-    ]
-   }
-  ]
- },
- "front_ovals_seed_1_front_+x": {
-  "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_seed_1_front_-y.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_seed_1_front_-y.in.grid",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "ovals": [
-    {
-     "z0": 0,
-     "z1": 7,
-     "h0": 1,
-     "h1": 8,
-     "colour_ids": [
-      5,
-      9,
-      19
-     ]
-    },
-    {
-     "z0": 1,
-     "z1": 5,
-     "h0": 0,
-     "h1": 4,
-     "colour_ids": [
-      19,
-      9,
-      5
-     ]
-    }
-   ],
-   "front": "+x",
-   "wall_cells": 2
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "front_ovals_seed_1_front_+x.out.0",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   {
-    "pairs": [
-     [
-      19,
-      9
-     ],
-     [
-      9,
-      16
-     ],
-     [
-      5,
-      9
-     ]
-    ]
-   }
-  ]
- },
- "front_ovals_seed_1_front_+y": {
-  "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_seed_1_front_-y.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_seed_1_front_-y.in.grid",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "ovals": [
-    {
-     "z0": 0,
-     "z1": 7,
-     "h0": 1,
-     "h1": 8,
-     "colour_ids": [
-      5,
-      9,
-      19
-     ]
-    },
-    {
-     "z0": 1,
-     "z1": 5,
-     "h0": 0,
-     "h1": 4,
-     "colour_ids": [
-      19,
-      9,
-      5
-     ]
-    }
-   ],
-   "front": "+y",
-   "wall_cells": 2
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "front_ovals_seed_1_front_+y.out.0",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   {
-    "pairs": [
-     [
-      9,
-      14
-     ],
-     [
-      19,
-      8
-     ],
-     [
-      5,
-      9
-     ]
-    ]
-   }
-  ]
- },
- "front_ovals_seed_1_front_-x": {
-  "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_seed_1_front_-y.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_seed_1_front_-y.in.grid",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "ovals": [
-    {
-     "z0": 0,
-     "z1": 7,
-     "h0": 1,
-     "h1": 8,
-     "colour_ids": [
-      5,
-      9,
-      19
-     ]
-    },
-    {
-     "z0": 1,
-     "z1": 5,
-     "h0": 0,
-     "h1": 4,
-     "colour_ids": [
-      19,
-      9,
-      5
-     ]
-    }
-   ],
-   "front": "-x",
-   "wall_cells": 2
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "front_ovals_seed_1_front_-x.out.0",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   {
-    "pairs": [
-     [
-      19,
-      8
-     ],
-     [
-      9,
-      17
-     ],
-     [
-      5,
-      8
-     ]
-    ]
-   }
-  ]
- },
- "front_ovals_seed_1_front_-y": {
-  "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_seed_1_front_-y.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_seed_1_front_-y.in.grid",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "ovals": [
-    {
-     "z0": 0,
-     "z1": 7,
-     "h0": 1,
-     "h1": 8,
-     "colour_ids": [
-      5,
-      9,
-      19
-     ]
-    },
-    {
-     "z0": 1,
-     "z1": 5,
-     "h0": 0,
-     "h1": 4,
-     "colour_ids": [
-      19,
-      9,
-      5
-     ]
-    }
-   ],
-   "front": "-y",
-   "wall_cells": 2
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "front_ovals_seed_1_front_-y.out.0",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   {
-    "pairs": [
-     [
-      19,
-      8
-     ],
-     [
-      9,
-      16
-     ],
-     [
-      5,
-      8
-     ]
-    ]
-   }
-  ]
- },
- "front_ovals_seed_2_front_+x": {
-  "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_seed_2_front_-y.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_seed_2_front_-y.in.grid",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "ovals": [
-    {
-     "z0": 0,
-     "z1": 7,
-     "h0": 1,
-     "h1": 8,
-     "colour_ids": [
-      5,
-      9,
-      19
-     ]
-    },
-    {
-     "z0": 1,
-     "z1": 5,
-     "h0": 0,
-     "h1": 4,
-     "colour_ids": [
-      19,
-      9,
-      5
-     ]
-    }
-   ],
-   "front": "+x",
-   "wall_cells": 2
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "front_ovals_seed_2_front_+x.out.0",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   {
-    "pairs": [
-     [
-      19,
-      8
-     ],
-     [
-      9,
-      9
-     ],
-     [
-      5,
-      6
-     ]
-    ]
-   }
-  ]
- },
- "front_ovals_seed_2_front_+y": {
-  "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_seed_2_front_-y.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_seed_2_front_-y.in.grid",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "ovals": [
-    {
-     "z0": 0,
-     "z1": 7,
-     "h0": 1,
-     "h1": 8,
-     "colour_ids": [
-      5,
-      9,
-      19
-     ]
-    },
-    {
-     "z0": 1,
-     "z1": 5,
-     "h0": 0,
-     "h1": 4,
-     "colour_ids": [
-      19,
-      9,
-      5
-     ]
-    }
-   ],
-   "front": "+y",
-   "wall_cells": 2
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "front_ovals_seed_2_front_+y.out.0",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   {
-    "pairs": [
-     [
-      19,
-      8
-     ],
-     [
-      9,
-      17
-     ],
-     [
-      5,
-      8
-     ]
-    ]
-   }
-  ]
- },
- "front_ovals_seed_2_front_-x": {
-  "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_seed_2_front_-y.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_seed_2_front_-y.in.grid",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "ovals": [
-    {
-     "z0": 0,
-     "z1": 7,
-     "h0": 1,
-     "h1": 8,
-     "colour_ids": [
-      5,
-      9,
-      19
-     ]
-    },
-    {
-     "z0": 1,
-     "z1": 5,
-     "h0": 0,
-     "h1": 4,
-     "colour_ids": [
-      19,
-      9,
-      5
-     ]
-    }
-   ],
-   "front": "-x",
-   "wall_cells": 2
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "front_ovals_seed_2_front_-x.out.0",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   {
-    "pairs": [
-     [
-      19,
-      11
-     ],
-     [
-      9,
-      17
-     ],
-     [
-      5,
-      8
-     ]
-    ]
-   }
-  ]
- },
- "front_ovals_seed_2_front_-y": {
-  "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_seed_2_front_-y.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_seed_2_front_-y.in.grid",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "ovals": [
-    {
-     "z0": 0,
-     "z1": 7,
-     "h0": 1,
-     "h1": 8,
-     "colour_ids": [
-      5,
-      9,
-      19
-     ]
-    },
-    {
-     "z0": 1,
-     "z1": 5,
-     "h0": 0,
-     "h1": 4,
-     "colour_ids": [
-      19,
-      9,
-      5
-     ]
-    }
-   ],
-   "front": "-y",
-   "wall_cells": 2
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "front_ovals_seed_2_front_-y.out.0",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   {
-    "pairs": [
-     [
-      19,
-      10
-     ],
-     [
-      9,
-      10
-     ],
-     [
-      5,
-      6
-     ]
-    ]
-   }
-  ]
- },
- "paint_front_ovals_shell_0": {
-  "function": "image_to_bricks.colours.hand_edits.paint_front_ovals",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_block_front_default_wall_1.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_block_front_default_wall_1.in.grid",
-    "dtype": "bool",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   "ovals": [
-    {
-     "z0": 0,
-     "z1": 9,
-     "h0": 0,
-     "h1": 9,
-     "colour_ids": [
-      5,
-      9,
-      19
-     ]
-    },
-    {
-     "z0": 1,
-     "z1": 8,
-     "h0": 1,
-     "h1": 6,
-     "colour_ids": [
-      5,
-      2
-     ]
-    }
-   ],
-   "front": "+y",
-   "shell_thickness_studs": 0
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "paint_front_ovals_shell_0.out",
-   "dtype": "uint8",
-   "shape": [
-    9,
-    5,
-    9
-   ]
-  }
- },
- "paint_front_ovals_shell_1": {
-  "function": "image_to_bricks.colours.hand_edits.paint_front_ovals",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_block_front_default_wall_1.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_block_front_default_wall_1.in.grid",
-    "dtype": "bool",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   "ovals": [
-    {
-     "z0": 0,
-     "z1": 9,
-     "h0": 0,
-     "h1": 9,
-     "colour_ids": [
-      5,
-      9,
-      19
-     ]
-    },
-    {
-     "z0": 1,
-     "z1": 8,
-     "h0": 1,
-     "h1": 6,
-     "colour_ids": [
-      5,
-      2
-     ]
-    }
-   ],
-   "front": "+y",
-   "shell_thickness_studs": 1
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "paint_front_ovals_shell_0.out",
-   "dtype": "uint8",
-   "shape": [
-    9,
-    5,
-    9
-   ]
-  }
- },
- "paint_front_ovals_shell_3": {
-  "function": "image_to_bricks.colours.hand_edits.paint_front_ovals",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_block_front_default_wall_1.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_block_front_default_wall_1.in.grid",
-    "dtype": "bool",
-    "shape": [
-     9,
-     5,
-     9
-    ]
-   },
-   "ovals": [
-    {
-     "z0": 0,
-     "z1": 9,
-     "h0": 0,
-     "h1": 9,
-     "colour_ids": [
-      5,
-      9,
-      19
-     ]
-    },
-    {
-     "z0": 1,
-     "z1": 8,
-     "h0": 1,
-     "h1": 6,
-     "colour_ids": [
-      5,
-      2
-     ]
-    }
-   ],
-   "front": "+y",
-   "shell_thickness_studs": 3
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "paint_front_ovals_shell_3.out",
-   "dtype": "uint8",
-   "shape": [
-    9,
-    5,
-    9
-   ]
-  }
- },
- "paints_seed_0_deep": {
-  "function": "image_to_bricks.colours.hand_edits.apply_paints",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_seed_0_front_-y.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "surface": {
-    "array": "paints_seed_0_surface.in.surface",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_seed_0_front_-y.in.grid",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "paints": [
-    {
-     "box": [
-      {
-       "slice": [
-        2,
-        5,
-        null
-       ]
-      },
-      {
-       "slice": [
-        1,
-        6,
-        null
-       ]
-      },
-      {
-       "slice": [
-        2,
-        7,
-        null
-       ]
-      }
-     ],
-     "colour_id": 2,
-     "is_deep": true
-    }
+   "inputs_after": {},
+   "output": [
+    {"array": "carve_cape_x-_default.out.0", "dtype": "bool", "shape": [10, 9, 9]},
+    {"array": "carve_cape_x-_default.out.1", "dtype": "uint8", "shape": [10, 9, 9]}
    ]
   },
-  "inputs_after": {},
-  "output": {
-   "array": "paints_seed_0_deep.out",
-   "dtype": "uint8",
-   "shape": [
-    7,
-    8,
-    9
-   ]
-  }
- },
- "paints_seed_0_later_covers_earlier": {
-  "function": "image_to_bricks.colours.hand_edits.apply_paints",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_seed_0_front_-y.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "surface": {
-    "array": "paints_seed_0_surface.in.surface",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_seed_0_front_-y.in.grid",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "paints": [
-    {
-     "box": [
-      {
-       "slice": [
-        2,
-        5,
-        null
-       ]
-      },
-      {
-       "slice": [
-        1,
-        6,
-        null
-       ]
-      },
-      {
-       "slice": [
-        2,
-        7,
-        null
-       ]
-      }
-     ],
-     "colour_id": 2,
-     "is_deep": true
-    },
-    {
-     "box": [
-      {
-       "slice": [
-        -3,
-        -1,
-        null
-       ]
-      },
-      {
-       "slice": [
-        -20,
-        3,
-        null
-       ]
-      },
-      {
-       "slice": [
-        -4,
-        99,
-        null
-       ]
-      }
-     ],
-     "colour_id": 1,
-     "is_deep": false
-    },
-    {
-     "box": [
-      {
-       "slice": [
-        2,
-        5,
-        null
-       ]
-      },
-      {
-       "slice": [
-        1,
-        6,
-        null
-       ]
-      },
-      {
-       "slice": [
-        2,
-        7,
-        null
-       ]
-      }
-     ],
-     "colour_id": 4,
-     "is_deep": false
+  "carve_cape_x-_upper": {
+   "function": "image_to_bricks.colours.cape_carve.carve_cape_gap",
+   "inputs": {
+    "grid": {"array": "carve_cape_x-_default.in.grid", "dtype": "bool", "shape": [10, 9, 9]},
+    "lego": {"array": "carve_cape_x-_default.in.lego", "dtype": "uint8", "shape": [10, 9, 9]},
+    "colour": {
+     "allowed_colour_ids": null,
+     "colour_alias": {"pairs": []},
+     "max_colours": 8,
+     "colour_groups": 16,
+     "smooth_iterations": 2,
+     "absorb_min_region": 3,
+     "missing_rgb": null,
+     "trim_colour_ids": [],
+     "trim_min_fraction": 0.15,
+     "trim_snap_layers": 0,
+     "trim_snap_min_area_ratio": 0.65,
+     "despeckle_max_cells": 0,
+     "neutral_enclaves": false,
+     "dark_enclave_max_cells": 0,
+     "front_ovals": [],
+     "paints": [],
+     "accents": [],
+     "carve_gap": true,
+     "carve_colour_id": 6,
+     "carve_from_height": 0.5,
+     "carve_to_height": 0.9
     }
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "carve_cape_x-_upper.out.0", "dtype": "bool", "shape": [10, 9, 9]},
+    {"array": "carve_cape_x-_upper.out.1", "dtype": "uint8", "shape": [10, 9, 9]}
    ]
   },
-  "inputs_after": {},
-  "output": {
-   "array": "paints_seed_0_later_covers_earlier.out",
-   "dtype": "uint8",
-   "shape": [
-    7,
-    8,
-    9
-   ]
-  }
- },
- "paints_seed_0_negative_bounds": {
-  "function": "image_to_bricks.colours.hand_edits.apply_paints",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_seed_0_front_-y.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "surface": {
-    "array": "paints_seed_0_surface.in.surface",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_seed_0_front_-y.in.grid",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "paints": [
-    {
-     "box": [
-      {
-       "slice": [
-        -3,
-        -1,
-        null
-       ]
-      },
-      {
-       "slice": [
-        -20,
-        3,
-        null
-       ]
-      },
-      {
-       "slice": [
-        -4,
-        99,
-        null
-       ]
-      }
-     ],
-     "colour_id": 4,
-     "is_deep": true
+  "carve_cape_x-_whole": {
+   "function": "image_to_bricks.colours.cape_carve.carve_cape_gap",
+   "inputs": {
+    "grid": {"array": "carve_cape_x-_default.in.grid", "dtype": "bool", "shape": [10, 9, 9]},
+    "lego": {"array": "carve_cape_x-_default.in.lego", "dtype": "uint8", "shape": [10, 9, 9]},
+    "colour": {
+     "allowed_colour_ids": null,
+     "colour_alias": {"pairs": []},
+     "max_colours": 8,
+     "colour_groups": 16,
+     "smooth_iterations": 2,
+     "absorb_min_region": 3,
+     "missing_rgb": null,
+     "trim_colour_ids": [],
+     "trim_min_fraction": 0.15,
+     "trim_snap_layers": 0,
+     "trim_snap_min_area_ratio": 0.65,
+     "despeckle_max_cells": 0,
+     "neutral_enclaves": false,
+     "dark_enclave_max_cells": 0,
+     "front_ovals": [],
+     "paints": [],
+     "accents": [],
+     "carve_gap": true,
+     "carve_colour_id": 6,
+     "carve_from_height": 0.0,
+     "carve_to_height": 1.0
     }
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "carve_cape_x-_whole.out.0", "dtype": "bool", "shape": [10, 9, 9]},
+    {"array": "carve_cape_x-_whole.out.1", "dtype": "uint8", "shape": [10, 9, 9]}
    ]
   },
-  "inputs_after": {},
-  "output": {
-   "array": "paints_seed_0_negative_bounds.out",
-   "dtype": "uint8",
-   "shape": [
-    7,
-    8,
-    9
-   ]
-  }
- },
- "paints_seed_0_none": {
-  "function": "image_to_bricks.colours.hand_edits.apply_paints",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_seed_0_front_-y.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "surface": {
-    "array": "paints_seed_0_surface.in.surface",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_seed_0_front_-y.in.grid",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "paints": []
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "front_ovals_seed_0_front_-y.in.lego",
-   "dtype": "uint8",
-   "shape": [
-    7,
-    8,
-    9
-   ]
-  }
- },
- "paints_seed_0_reversed_box": {
-  "function": "image_to_bricks.colours.hand_edits.apply_paints",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_seed_0_front_-y.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "surface": {
-    "array": "paints_seed_0_surface.in.surface",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_seed_0_front_-y.in.grid",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "paints": [
-    {
-     "box": [
-      {
-       "slice": [
-        4,
-        2,
-        null
-       ]
-      },
-      {
-       "slice": [
-        0,
-        9,
-        null
-       ]
-      },
-      {
-       "slice": [
-        0,
-        9,
-        null
-       ]
-      }
-     ],
-     "colour_id": 4,
-     "is_deep": true
+  "carve_cape_y+_default": {
+   "function": "image_to_bricks.colours.cape_carve.carve_cape_gap",
+   "inputs": {
+    "grid": {"array": "carve_cape_y+_default.in.grid", "dtype": "bool", "shape": [10, 9, 9]},
+    "lego": {"array": "carve_cape_y+_default.in.lego", "dtype": "uint8", "shape": [10, 9, 9]},
+    "colour": {
+     "allowed_colour_ids": null,
+     "colour_alias": {"pairs": []},
+     "max_colours": 8,
+     "colour_groups": 16,
+     "smooth_iterations": 2,
+     "absorb_min_region": 3,
+     "missing_rgb": null,
+     "trim_colour_ids": [],
+     "trim_min_fraction": 0.15,
+     "trim_snap_layers": 0,
+     "trim_snap_min_area_ratio": 0.65,
+     "despeckle_max_cells": 0,
+     "neutral_enclaves": false,
+     "dark_enclave_max_cells": 0,
+     "front_ovals": [],
+     "paints": [],
+     "accents": [],
+     "carve_gap": true,
+     "carve_colour_id": 6,
+     "carve_from_height": 0.22,
+     "carve_to_height": 0.48
     }
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "carve_cape_y+_default.out.0", "dtype": "bool", "shape": [10, 9, 9]},
+    {"array": "carve_cape_y+_default.out.1", "dtype": "uint8", "shape": [10, 9, 9]}
    ]
   },
-  "inputs_after": {},
-  "output": {
-   "array": "front_ovals_seed_0_front_-y.in.lego",
-   "dtype": "uint8",
-   "shape": [
-    7,
-    8,
-    9
-   ]
-  }
- },
- "paints_seed_0_surface": {
-  "function": "image_to_bricks.colours.hand_edits.apply_paints",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_seed_0_front_-y.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "surface": {
-    "array": "paints_seed_0_surface.in.surface",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_seed_0_front_-y.in.grid",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "paints": [
-    {
-     "box": [
-      {
-       "slice": [
-        2,
-        5,
-        null
-       ]
-      },
-      {
-       "slice": [
-        1,
-        6,
-        null
-       ]
-      },
-      {
-       "slice": [
-        2,
-        7,
-        null
-       ]
-      }
-     ],
-     "colour_id": 2,
-     "is_deep": false
+  "carve_cape_y+_upper": {
+   "function": "image_to_bricks.colours.cape_carve.carve_cape_gap",
+   "inputs": {
+    "grid": {"array": "carve_cape_y+_default.in.grid", "dtype": "bool", "shape": [10, 9, 9]},
+    "lego": {"array": "carve_cape_y+_default.in.lego", "dtype": "uint8", "shape": [10, 9, 9]},
+    "colour": {
+     "allowed_colour_ids": null,
+     "colour_alias": {"pairs": []},
+     "max_colours": 8,
+     "colour_groups": 16,
+     "smooth_iterations": 2,
+     "absorb_min_region": 3,
+     "missing_rgb": null,
+     "trim_colour_ids": [],
+     "trim_min_fraction": 0.15,
+     "trim_snap_layers": 0,
+     "trim_snap_min_area_ratio": 0.65,
+     "despeckle_max_cells": 0,
+     "neutral_enclaves": false,
+     "dark_enclave_max_cells": 0,
+     "front_ovals": [],
+     "paints": [],
+     "accents": [],
+     "carve_gap": true,
+     "carve_colour_id": 6,
+     "carve_from_height": 0.5,
+     "carve_to_height": 0.9
     }
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "carve_cape_y+_upper.out.0", "dtype": "bool", "shape": [10, 9, 9]},
+    {"array": "carve_cape_y+_upper.out.1", "dtype": "uint8", "shape": [10, 9, 9]}
    ]
   },
-  "inputs_after": {},
-  "output": {
-   "array": "paints_seed_0_surface.out",
-   "dtype": "uint8",
-   "shape": [
-    7,
-    8,
-    9
-   ]
-  }
- },
- "paints_seed_1_deep": {
-  "function": "image_to_bricks.colours.hand_edits.apply_paints",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_seed_1_front_-y.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "surface": {
-    "array": "paints_seed_1_surface.in.surface",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_seed_1_front_-y.in.grid",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "paints": [
-    {
-     "box": [
-      {
-       "slice": [
-        2,
-        5,
-        null
-       ]
-      },
-      {
-       "slice": [
-        1,
-        6,
-        null
-       ]
-      },
-      {
-       "slice": [
-        2,
-        7,
-        null
-       ]
-      }
-     ],
-     "colour_id": 2,
-     "is_deep": true
+  "carve_cape_y+_whole": {
+   "function": "image_to_bricks.colours.cape_carve.carve_cape_gap",
+   "inputs": {
+    "grid": {"array": "carve_cape_y+_default.in.grid", "dtype": "bool", "shape": [10, 9, 9]},
+    "lego": {"array": "carve_cape_y+_default.in.lego", "dtype": "uint8", "shape": [10, 9, 9]},
+    "colour": {
+     "allowed_colour_ids": null,
+     "colour_alias": {"pairs": []},
+     "max_colours": 8,
+     "colour_groups": 16,
+     "smooth_iterations": 2,
+     "absorb_min_region": 3,
+     "missing_rgb": null,
+     "trim_colour_ids": [],
+     "trim_min_fraction": 0.15,
+     "trim_snap_layers": 0,
+     "trim_snap_min_area_ratio": 0.65,
+     "despeckle_max_cells": 0,
+     "neutral_enclaves": false,
+     "dark_enclave_max_cells": 0,
+     "front_ovals": [],
+     "paints": [],
+     "accents": [],
+     "carve_gap": true,
+     "carve_colour_id": 6,
+     "carve_from_height": 0.0,
+     "carve_to_height": 1.0
     }
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "carve_cape_y+_whole.out.0", "dtype": "bool", "shape": [10, 9, 9]},
+    {"array": "carve_cape_y+_whole.out.1", "dtype": "uint8", "shape": [10, 9, 9]}
    ]
   },
-  "inputs_after": {},
-  "output": {
-   "array": "paints_seed_1_deep.out",
-   "dtype": "uint8",
-   "shape": [
-    7,
-    8,
-    9
-   ]
-  }
- },
- "paints_seed_1_later_covers_earlier": {
-  "function": "image_to_bricks.colours.hand_edits.apply_paints",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_seed_1_front_-y.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "surface": {
-    "array": "paints_seed_1_surface.in.surface",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_seed_1_front_-y.in.grid",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "paints": [
-    {
-     "box": [
-      {
-       "slice": [
-        2,
-        5,
-        null
-       ]
-      },
-      {
-       "slice": [
-        1,
-        6,
-        null
-       ]
-      },
-      {
-       "slice": [
-        2,
-        7,
-        null
-       ]
-      }
-     ],
-     "colour_id": 2,
-     "is_deep": true
-    },
-    {
-     "box": [
-      {
-       "slice": [
-        -3,
-        -1,
-        null
-       ]
-      },
-      {
-       "slice": [
-        -20,
-        3,
-        null
-       ]
-      },
-      {
-       "slice": [
-        -4,
-        99,
-        null
-       ]
-      }
-     ],
-     "colour_id": 1,
-     "is_deep": false
-    },
-    {
-     "box": [
-      {
-       "slice": [
-        2,
-        5,
-        null
-       ]
-      },
-      {
-       "slice": [
-        1,
-        6,
-        null
-       ]
-      },
-      {
-       "slice": [
-        2,
-        7,
-        null
-       ]
-      }
-     ],
-     "colour_id": 4,
-     "is_deep": false
+  "carve_cape_y-_default": {
+   "function": "image_to_bricks.colours.cape_carve.carve_cape_gap",
+   "inputs": {
+    "grid": {"array": "carve_cape_y-_default.in.grid", "dtype": "bool", "shape": [10, 9, 9]},
+    "lego": {"array": "carve_cape_y-_default.in.lego", "dtype": "uint8", "shape": [10, 9, 9]},
+    "colour": {
+     "allowed_colour_ids": null,
+     "colour_alias": {"pairs": []},
+     "max_colours": 8,
+     "colour_groups": 16,
+     "smooth_iterations": 2,
+     "absorb_min_region": 3,
+     "missing_rgb": null,
+     "trim_colour_ids": [],
+     "trim_min_fraction": 0.15,
+     "trim_snap_layers": 0,
+     "trim_snap_min_area_ratio": 0.65,
+     "despeckle_max_cells": 0,
+     "neutral_enclaves": false,
+     "dark_enclave_max_cells": 0,
+     "front_ovals": [],
+     "paints": [],
+     "accents": [],
+     "carve_gap": true,
+     "carve_colour_id": 6,
+     "carve_from_height": 0.22,
+     "carve_to_height": 0.48
     }
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "carve_cape_y-_default.out.0", "dtype": "bool", "shape": [10, 9, 9]},
+    {"array": "carve_cape_y-_default.out.1", "dtype": "uint8", "shape": [10, 9, 9]}
    ]
   },
-  "inputs_after": {},
-  "output": {
-   "array": "paints_seed_1_later_covers_earlier.out",
-   "dtype": "uint8",
-   "shape": [
-    7,
-    8,
-    9
-   ]
-  }
- },
- "paints_seed_1_negative_bounds": {
-  "function": "image_to_bricks.colours.hand_edits.apply_paints",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_seed_1_front_-y.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "surface": {
-    "array": "paints_seed_1_surface.in.surface",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_seed_1_front_-y.in.grid",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "paints": [
-    {
-     "box": [
-      {
-       "slice": [
-        -3,
-        -1,
-        null
-       ]
-      },
-      {
-       "slice": [
-        -20,
-        3,
-        null
-       ]
-      },
-      {
-       "slice": [
-        -4,
-        99,
-        null
-       ]
-      }
-     ],
-     "colour_id": 4,
-     "is_deep": true
+  "carve_cape_y-_upper": {
+   "function": "image_to_bricks.colours.cape_carve.carve_cape_gap",
+   "inputs": {
+    "grid": {"array": "carve_cape_y-_default.in.grid", "dtype": "bool", "shape": [10, 9, 9]},
+    "lego": {"array": "carve_cape_y-_default.in.lego", "dtype": "uint8", "shape": [10, 9, 9]},
+    "colour": {
+     "allowed_colour_ids": null,
+     "colour_alias": {"pairs": []},
+     "max_colours": 8,
+     "colour_groups": 16,
+     "smooth_iterations": 2,
+     "absorb_min_region": 3,
+     "missing_rgb": null,
+     "trim_colour_ids": [],
+     "trim_min_fraction": 0.15,
+     "trim_snap_layers": 0,
+     "trim_snap_min_area_ratio": 0.65,
+     "despeckle_max_cells": 0,
+     "neutral_enclaves": false,
+     "dark_enclave_max_cells": 0,
+     "front_ovals": [],
+     "paints": [],
+     "accents": [],
+     "carve_gap": true,
+     "carve_colour_id": 6,
+     "carve_from_height": 0.5,
+     "carve_to_height": 0.9
     }
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "carve_cape_y-_upper.out.0", "dtype": "bool", "shape": [10, 9, 9]},
+    {"array": "carve_cape_y-_upper.out.1", "dtype": "uint8", "shape": [10, 9, 9]}
    ]
   },
-  "inputs_after": {},
-  "output": {
-   "array": "paints_seed_1_negative_bounds.out",
-   "dtype": "uint8",
-   "shape": [
-    7,
-    8,
-    9
-   ]
-  }
- },
- "paints_seed_1_none": {
-  "function": "image_to_bricks.colours.hand_edits.apply_paints",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_seed_1_front_-y.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "surface": {
-    "array": "paints_seed_1_surface.in.surface",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_seed_1_front_-y.in.grid",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "paints": []
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "front_ovals_seed_1_front_-y.in.lego",
-   "dtype": "uint8",
-   "shape": [
-    7,
-    8,
-    9
-   ]
-  }
- },
- "paints_seed_1_reversed_box": {
-  "function": "image_to_bricks.colours.hand_edits.apply_paints",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_seed_1_front_-y.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "surface": {
-    "array": "paints_seed_1_surface.in.surface",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_seed_1_front_-y.in.grid",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "paints": [
-    {
-     "box": [
-      {
-       "slice": [
-        4,
-        2,
-        null
-       ]
-      },
-      {
-       "slice": [
-        0,
-        9,
-        null
-       ]
-      },
-      {
-       "slice": [
-        0,
-        9,
-        null
-       ]
-      }
-     ],
-     "colour_id": 4,
-     "is_deep": true
+  "carve_cape_y-_whole": {
+   "function": "image_to_bricks.colours.cape_carve.carve_cape_gap",
+   "inputs": {
+    "grid": {"array": "carve_cape_y-_default.in.grid", "dtype": "bool", "shape": [10, 9, 9]},
+    "lego": {"array": "carve_cape_y-_default.in.lego", "dtype": "uint8", "shape": [10, 9, 9]},
+    "colour": {
+     "allowed_colour_ids": null,
+     "colour_alias": {"pairs": []},
+     "max_colours": 8,
+     "colour_groups": 16,
+     "smooth_iterations": 2,
+     "absorb_min_region": 3,
+     "missing_rgb": null,
+     "trim_colour_ids": [],
+     "trim_min_fraction": 0.15,
+     "trim_snap_layers": 0,
+     "trim_snap_min_area_ratio": 0.65,
+     "despeckle_max_cells": 0,
+     "neutral_enclaves": false,
+     "dark_enclave_max_cells": 0,
+     "front_ovals": [],
+     "paints": [],
+     "accents": [],
+     "carve_gap": true,
+     "carve_colour_id": 6,
+     "carve_from_height": 0.0,
+     "carve_to_height": 1.0
     }
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "carve_cape_y-_whole.out.0", "dtype": "bool", "shape": [10, 9, 9]},
+    {"array": "carve_cape_y-_whole.out.1", "dtype": "uint8", "shape": [10, 9, 9]}
    ]
   },
-  "inputs_after": {},
-  "output": {
-   "array": "front_ovals_seed_1_front_-y.in.lego",
-   "dtype": "uint8",
-   "shape": [
-    7,
-    8,
-    9
-   ]
-  }
- },
- "paints_seed_1_surface": {
-  "function": "image_to_bricks.colours.hand_edits.apply_paints",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_seed_1_front_-y.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "surface": {
-    "array": "paints_seed_1_surface.in.surface",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_seed_1_front_-y.in.grid",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "paints": [
-    {
-     "box": [
-      {
-       "slice": [
-        2,
-        5,
-        null
-       ]
-      },
-      {
-       "slice": [
-        1,
-        6,
-        null
-       ]
-      },
-      {
-       "slice": [
-        2,
-        7,
-        null
-       ]
-      }
-     ],
-     "colour_id": 2,
-     "is_deep": false
+  "carve_seed_0": {
+   "function": "image_to_bricks.colours.cape_carve.carve_cape_gap",
+   "inputs": {
+    "grid": {"array": "front_ovals_seed_0_front_-y.in.grid", "dtype": "bool", "shape": [7, 8, 9]},
+    "lego": {"array": "carve_seed_0.in.lego", "dtype": "uint8", "shape": [7, 8, 9]},
+    "colour": {
+     "allowed_colour_ids": null,
+     "colour_alias": {"pairs": []},
+     "max_colours": 8,
+     "colour_groups": 16,
+     "smooth_iterations": 2,
+     "absorb_min_region": 3,
+     "missing_rgb": null,
+     "trim_colour_ids": [],
+     "trim_min_fraction": 0.15,
+     "trim_snap_layers": 0,
+     "trim_snap_min_area_ratio": 0.65,
+     "despeckle_max_cells": 0,
+     "neutral_enclaves": false,
+     "dark_enclave_max_cells": 0,
+     "front_ovals": [],
+     "paints": [],
+     "accents": [],
+     "carve_gap": true,
+     "carve_colour_id": 6,
+     "carve_from_height": 0.22,
+     "carve_to_height": 1.0
     }
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "carve_seed_0.out.0", "dtype": "bool", "shape": [7, 8, 9]},
+    {"array": "carve_seed_0.out.1", "dtype": "uint8", "shape": [7, 8, 9]}
    ]
   },
-  "inputs_after": {},
-  "output": {
-   "array": "paints_seed_1_surface.out",
-   "dtype": "uint8",
-   "shape": [
-    7,
-    8,
-    9
-   ]
-  }
- },
- "paints_seed_2_deep": {
-  "function": "image_to_bricks.colours.hand_edits.apply_paints",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_seed_2_front_-y.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "surface": {
-    "array": "paints_seed_2_surface.in.surface",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_seed_2_front_-y.in.grid",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "paints": [
-    {
-     "box": [
-      {
-       "slice": [
-        2,
-        5,
-        null
-       ]
-      },
-      {
-       "slice": [
-        1,
-        6,
-        null
-       ]
-      },
-      {
-       "slice": [
-        2,
-        7,
-        null
-       ]
-      }
-     ],
-     "colour_id": 2,
-     "is_deep": true
+  "carve_seed_1": {
+   "function": "image_to_bricks.colours.cape_carve.carve_cape_gap",
+   "inputs": {
+    "grid": {"array": "front_ovals_seed_1_front_-y.in.grid", "dtype": "bool", "shape": [7, 8, 9]},
+    "lego": {"array": "carve_seed_1.in.lego", "dtype": "uint8", "shape": [7, 8, 9]},
+    "colour": {
+     "allowed_colour_ids": null,
+     "colour_alias": {"pairs": []},
+     "max_colours": 8,
+     "colour_groups": 16,
+     "smooth_iterations": 2,
+     "absorb_min_region": 3,
+     "missing_rgb": null,
+     "trim_colour_ids": [],
+     "trim_min_fraction": 0.15,
+     "trim_snap_layers": 0,
+     "trim_snap_min_area_ratio": 0.65,
+     "despeckle_max_cells": 0,
+     "neutral_enclaves": false,
+     "dark_enclave_max_cells": 0,
+     "front_ovals": [],
+     "paints": [],
+     "accents": [],
+     "carve_gap": true,
+     "carve_colour_id": 6,
+     "carve_from_height": 0.22,
+     "carve_to_height": 1.0
     }
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "carve_seed_1.out.0", "dtype": "bool", "shape": [7, 8, 9]},
+    {"array": "carve_seed_1.out.1", "dtype": "uint8", "shape": [7, 8, 9]}
    ]
   },
-  "inputs_after": {},
-  "output": {
-   "array": "paints_seed_2_deep.out",
-   "dtype": "uint8",
-   "shape": [
-    7,
-    8,
-    9
-   ]
-  }
- },
- "paints_seed_2_later_covers_earlier": {
-  "function": "image_to_bricks.colours.hand_edits.apply_paints",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_seed_2_front_-y.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "surface": {
-    "array": "paints_seed_2_surface.in.surface",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_seed_2_front_-y.in.grid",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "paints": [
-    {
-     "box": [
-      {
-       "slice": [
-        2,
-        5,
-        null
-       ]
-      },
-      {
-       "slice": [
-        1,
-        6,
-        null
-       ]
-      },
-      {
-       "slice": [
-        2,
-        7,
-        null
-       ]
-      }
-     ],
-     "colour_id": 2,
-     "is_deep": true
-    },
-    {
-     "box": [
-      {
-       "slice": [
-        -3,
-        -1,
-        null
-       ]
-      },
-      {
-       "slice": [
-        -20,
-        3,
-        null
-       ]
-      },
-      {
-       "slice": [
-        -4,
-        99,
-        null
-       ]
-      }
-     ],
-     "colour_id": 1,
-     "is_deep": false
-    },
-    {
-     "box": [
-      {
-       "slice": [
-        2,
-        5,
-        null
-       ]
-      },
-      {
-       "slice": [
-        1,
-        6,
-        null
-       ]
-      },
-      {
-       "slice": [
-        2,
-        7,
-        null
-       ]
-      }
-     ],
-     "colour_id": 4,
-     "is_deep": false
+  "carve_seed_2": {
+   "function": "image_to_bricks.colours.cape_carve.carve_cape_gap",
+   "inputs": {
+    "grid": {"array": "front_ovals_seed_2_front_-y.in.grid", "dtype": "bool", "shape": [7, 8, 9]},
+    "lego": {"array": "carve_seed_2.in.lego", "dtype": "uint8", "shape": [7, 8, 9]},
+    "colour": {
+     "allowed_colour_ids": null,
+     "colour_alias": {"pairs": []},
+     "max_colours": 8,
+     "colour_groups": 16,
+     "smooth_iterations": 2,
+     "absorb_min_region": 3,
+     "missing_rgb": null,
+     "trim_colour_ids": [],
+     "trim_min_fraction": 0.15,
+     "trim_snap_layers": 0,
+     "trim_snap_min_area_ratio": 0.65,
+     "despeckle_max_cells": 0,
+     "neutral_enclaves": false,
+     "dark_enclave_max_cells": 0,
+     "front_ovals": [],
+     "paints": [],
+     "accents": [],
+     "carve_gap": true,
+     "carve_colour_id": 6,
+     "carve_from_height": 0.22,
+     "carve_to_height": 1.0
     }
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "carve_seed_2.out.0", "dtype": "bool", "shape": [7, 8, 9]},
+    {"array": "carve_seed_2.out.1", "dtype": "uint8", "shape": [7, 8, 9]}
    ]
   },
-  "inputs_after": {},
-  "output": {
-   "array": "paints_seed_2_later_covers_earlier.out",
-   "dtype": "uint8",
-   "shape": [
-    7,
-    8,
-    9
-   ]
-  }
- },
- "paints_seed_2_negative_bounds": {
-  "function": "image_to_bricks.colours.hand_edits.apply_paints",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_seed_2_front_-y.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "surface": {
-    "array": "paints_seed_2_surface.in.surface",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_seed_2_front_-y.in.grid",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "paints": [
-    {
-     "box": [
-      {
-       "slice": [
-        -3,
-        -1,
-        null
-       ]
-      },
-      {
-       "slice": [
-        -20,
-        3,
-        null
-       ]
-      },
-      {
-       "slice": [
-        -4,
-        99,
-        null
-       ]
-      }
-     ],
-     "colour_id": 4,
-     "is_deep": true
+  "finish_colours_seed_0_defaults": {
+   "function": "image_to_bricks.colours.colour_sampling._finish_colours",
+   "inputs": {
+    "lego": {"array": "finish_colours_seed_0_defaults.in.lego", "dtype": "uint8", "shape": [7, 8, 9]},
+    "grid": {"array": "front_ovals_seed_0_front_-y.in.grid", "dtype": "bool", "shape": [7, 8, 9]},
+    "surface": {"array": "paints_seed_0_surface.in.surface", "dtype": "bool", "shape": [7, 8, 9]},
+    "options": {
+     "voxel": {"supersample": 1, "threshold": 0.4, "thin_threshold": 0.2, "box": null, "box_threshold": null},
+     "colour": {
+      "allowed_colour_ids": null,
+      "colour_alias": {"pairs": []},
+      "max_colours": 8,
+      "colour_groups": 16,
+      "smooth_iterations": 2,
+      "absorb_min_region": 3,
+      "missing_rgb": null,
+      "trim_colour_ids": [],
+      "trim_min_fraction": 0.15,
+      "trim_snap_layers": 0,
+      "trim_snap_min_area_ratio": 0.65,
+      "despeckle_max_cells": 0,
+      "neutral_enclaves": false,
+      "dark_enclave_max_cells": 0,
+      "front_ovals": [],
+      "paints": [],
+      "accents": [],
+      "carve_gap": false,
+      "carve_colour_id": 6,
+      "carve_from_height": 0.22,
+      "carve_to_height": 0.48
+     },
+     "shape": {
+      "front": null,
+      "shell_thickness_studs": 1,
+      "thicken_thin": false,
+      "thicken_box": null,
+      "thicken_sheet_boxes": [],
+      "sheet_direction": 1,
+      "prop_box": null,
+      "prop_size_studs": 2,
+      "prop_colour_id": null,
+      "drop_boxes": [],
+      "fill_pinholes_max_cells": 0,
+      "open_gaps": false,
+      "join_corners_max_cells": 0,
+      "ground_overhangs_max_plates": 0,
+      "ground_min_column_plates": 3
+     },
+     "packing": {
+      "hidden_any_colour": true,
+      "prefer_bricks": false,
+      "harmonize_bricks": false,
+      "merge_plates": false,
+      "anchor_floating": 0
+     },
+     "repair": {
+      "tie_repair": true,
+      "tie_max_recoloured_cells": 4,
+      "tie_min_hanging_pieces": 5,
+      "tie_drop_max_pieces": 6,
+      "retile": true,
+      "retile_box": null,
+      "retile_reach_studs": 3,
+      "retile_drop_max_pieces": 1,
+      "cleanup_small": false,
+      "cleanup_extra_stacks": 0,
+      "cleanup_extra_seams": 0,
+      "use_l_pieces": false,
+      "l_skip_boxes": []
+     },
+     "base": {
+      "plates": 0,
+      "brick_bands": 0,
+      "margin_studs": 3,
+      "is_margin_auto": true,
+      "min_tip_angle_degrees": 15.0,
+      "shape": "rect",
+      "corner_radius_studs": 3,
+      "colour_id": 8,
+      "footprint_layers": 3,
+      "zones": [],
+      "zone_seed": 1,
+      "hidden_any_colour": true,
+      "layered": null,
+      "layout": [],
+      "layout_path": "",
+      "fill_colour_ids": []
+     },
+     "output": {"write_views": true, "debug": false, "make_pdf": false, "show_layer_below": true}
     }
-   ]
+   },
+   "inputs_after": {},
+   "output": {"array": "finish_colours_seed_0_defaults.out", "dtype": "uint8", "shape": [7, 8, 9]}
   },
-  "inputs_after": {},
-  "output": {
-   "array": "paints_seed_2_negative_bounds.out",
-   "dtype": "uint8",
-   "shape": [
-    7,
-    8,
-    9
-   ]
-  }
- },
- "paints_seed_2_none": {
-  "function": "image_to_bricks.colours.hand_edits.apply_paints",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_seed_2_front_-y.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "surface": {
-    "array": "paints_seed_2_surface.in.surface",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_seed_2_front_-y.in.grid",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "paints": []
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "front_ovals_seed_2_front_-y.in.lego",
-   "dtype": "uint8",
-   "shape": [
-    7,
-    8,
-    9
-   ]
-  }
- },
- "paints_seed_2_reversed_box": {
-  "function": "image_to_bricks.colours.hand_edits.apply_paints",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_seed_2_front_-y.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "surface": {
-    "array": "paints_seed_2_surface.in.surface",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_seed_2_front_-y.in.grid",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "paints": [
-    {
-     "box": [
-      {
-       "slice": [
-        4,
-        2,
-        null
-       ]
-      },
-      {
-       "slice": [
-        0,
-        9,
-        null
-       ]
-      },
-      {
-       "slice": [
-        0,
-        9,
-        null
-       ]
-      }
-     ],
-     "colour_id": 4,
-     "is_deep": true
+  "finish_colours_seed_0_every_edit": {
+   "function": "image_to_bricks.colours.colour_sampling._finish_colours",
+   "inputs": {
+    "lego": {"array": "finish_colours_seed_0_defaults.in.lego", "dtype": "uint8", "shape": [7, 8, 9]},
+    "grid": {"array": "front_ovals_seed_0_front_-y.in.grid", "dtype": "bool", "shape": [7, 8, 9]},
+    "surface": {"array": "paints_seed_0_surface.in.surface", "dtype": "bool", "shape": [7, 8, 9]},
+    "options": {
+     "voxel": {"supersample": 1, "threshold": 0.4, "thin_threshold": 0.2, "box": null, "box_threshold": null},
+     "colour": {
+      "allowed_colour_ids": null,
+      "colour_alias": {"pairs": [[2, 4], [4, 1]]},
+      "max_colours": 8,
+      "colour_groups": 16,
+      "smooth_iterations": 2,
+      "absorb_min_region": 3,
+      "missing_rgb": null,
+      "trim_colour_ids": [],
+      "trim_min_fraction": 0.15,
+      "trim_snap_layers": 0,
+      "trim_snap_min_area_ratio": 0.65,
+      "despeckle_max_cells": 0,
+      "neutral_enclaves": false,
+      "dark_enclave_max_cells": 0,
+      "front_ovals": [{"z0": 0, "z1": 7, "h0": 0, "h1": 9, "colour_ids": [5, 9, 19]}],
+      "paints": [
+       {"box": [{"slice": [1, 3, null]}, {"slice": [0, 4, null]}, {"slice": [0, 9, null]}], "colour_id": 2, "is_deep": false},
+       {"box": [{"slice": [5, 7, null]}, {"slice": [2, 5, null]}, {"slice": [3, 6, null]}], "colour_id": 6, "is_deep": true}
+      ],
+      "accents": [],
+      "carve_gap": false,
+      "carve_colour_id": 6,
+      "carve_from_height": 0.22,
+      "carve_to_height": 0.48
+     },
+     "shape": {
+      "front": "+x",
+      "shell_thickness_studs": 2,
+      "thicken_thin": false,
+      "thicken_box": null,
+      "thicken_sheet_boxes": [],
+      "sheet_direction": 1,
+      "prop_box": null,
+      "prop_size_studs": 2,
+      "prop_colour_id": null,
+      "drop_boxes": [],
+      "fill_pinholes_max_cells": 0,
+      "open_gaps": false,
+      "join_corners_max_cells": 0,
+      "ground_overhangs_max_plates": 0,
+      "ground_min_column_plates": 3
+     },
+     "packing": {
+      "hidden_any_colour": true,
+      "prefer_bricks": false,
+      "harmonize_bricks": false,
+      "merge_plates": false,
+      "anchor_floating": 0
+     },
+     "repair": {
+      "tie_repair": true,
+      "tie_max_recoloured_cells": 4,
+      "tie_min_hanging_pieces": 5,
+      "tie_drop_max_pieces": 6,
+      "retile": true,
+      "retile_box": null,
+      "retile_reach_studs": 3,
+      "retile_drop_max_pieces": 1,
+      "cleanup_small": false,
+      "cleanup_extra_stacks": 0,
+      "cleanup_extra_seams": 0,
+      "use_l_pieces": false,
+      "l_skip_boxes": []
+     },
+     "base": {
+      "plates": 0,
+      "brick_bands": 0,
+      "margin_studs": 3,
+      "is_margin_auto": true,
+      "min_tip_angle_degrees": 15.0,
+      "shape": "rect",
+      "corner_radius_studs": 3,
+      "colour_id": 8,
+      "footprint_layers": 3,
+      "zones": [],
+      "zone_seed": 1,
+      "hidden_any_colour": true,
+      "layered": null,
+      "layout": [],
+      "layout_path": "",
+      "fill_colour_ids": []
+     },
+     "output": {"write_views": true, "debug": false, "make_pdf": false, "show_layer_below": true}
     }
-   ]
+   },
+   "inputs_after": {},
+   "output": {"array": "finish_colours_seed_0_every_edit.out", "dtype": "uint8", "shape": [7, 8, 9]}
   },
-  "inputs_after": {},
-  "output": {
-   "array": "front_ovals_seed_2_front_-y.in.lego",
-   "dtype": "uint8",
-   "shape": [
-    7,
-    8,
-    9
-   ]
-  }
- },
- "paints_seed_2_surface": {
-  "function": "image_to_bricks.colours.hand_edits.apply_paints",
-  "inputs": {
-   "lego": {
-    "array": "front_ovals_seed_2_front_-y.in.lego",
-    "dtype": "uint8",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "surface": {
-    "array": "paints_seed_2_surface.in.surface",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "grid": {
-    "array": "front_ovals_seed_2_front_-y.in.grid",
-    "dtype": "bool",
-    "shape": [
-     7,
-     8,
-     9
-    ]
-   },
-   "paints": [
-    {
-     "box": [
-      {
-       "slice": [
-        2,
-        5,
-        null
-       ]
-      },
-      {
-       "slice": [
-        1,
-        6,
-        null
-       ]
-      },
-      {
-       "slice": [
-        2,
-        7,
-        null
-       ]
-      }
-     ],
-     "colour_id": 2,
-     "is_deep": false
+  "finish_colours_seed_1_defaults": {
+   "function": "image_to_bricks.colours.colour_sampling._finish_colours",
+   "inputs": {
+    "lego": {"array": "finish_colours_seed_1_defaults.in.lego", "dtype": "uint8", "shape": [7, 8, 9]},
+    "grid": {"array": "front_ovals_seed_1_front_-y.in.grid", "dtype": "bool", "shape": [7, 8, 9]},
+    "surface": {"array": "paints_seed_1_surface.in.surface", "dtype": "bool", "shape": [7, 8, 9]},
+    "options": {
+     "voxel": {"supersample": 1, "threshold": 0.4, "thin_threshold": 0.2, "box": null, "box_threshold": null},
+     "colour": {
+      "allowed_colour_ids": null,
+      "colour_alias": {"pairs": []},
+      "max_colours": 8,
+      "colour_groups": 16,
+      "smooth_iterations": 2,
+      "absorb_min_region": 3,
+      "missing_rgb": null,
+      "trim_colour_ids": [],
+      "trim_min_fraction": 0.15,
+      "trim_snap_layers": 0,
+      "trim_snap_min_area_ratio": 0.65,
+      "despeckle_max_cells": 0,
+      "neutral_enclaves": false,
+      "dark_enclave_max_cells": 0,
+      "front_ovals": [],
+      "paints": [],
+      "accents": [],
+      "carve_gap": false,
+      "carve_colour_id": 6,
+      "carve_from_height": 0.22,
+      "carve_to_height": 0.48
+     },
+     "shape": {
+      "front": null,
+      "shell_thickness_studs": 1,
+      "thicken_thin": false,
+      "thicken_box": null,
+      "thicken_sheet_boxes": [],
+      "sheet_direction": 1,
+      "prop_box": null,
+      "prop_size_studs": 2,
+      "prop_colour_id": null,
+      "drop_boxes": [],
+      "fill_pinholes_max_cells": 0,
+      "open_gaps": false,
+      "join_corners_max_cells": 0,
+      "ground_overhangs_max_plates": 0,
+      "ground_min_column_plates": 3
+     },
+     "packing": {
+      "hidden_any_colour": true,
+      "prefer_bricks": false,
+      "harmonize_bricks": false,
+      "merge_plates": false,
+      "anchor_floating": 0
+     },
+     "repair": {
+      "tie_repair": true,
+      "tie_max_recoloured_cells": 4,
+      "tie_min_hanging_pieces": 5,
+      "tie_drop_max_pieces": 6,
+      "retile": true,
+      "retile_box": null,
+      "retile_reach_studs": 3,
+      "retile_drop_max_pieces": 1,
+      "cleanup_small": false,
+      "cleanup_extra_stacks": 0,
+      "cleanup_extra_seams": 0,
+      "use_l_pieces": false,
+      "l_skip_boxes": []
+     },
+     "base": {
+      "plates": 0,
+      "brick_bands": 0,
+      "margin_studs": 3,
+      "is_margin_auto": true,
+      "min_tip_angle_degrees": 15.0,
+      "shape": "rect",
+      "corner_radius_studs": 3,
+      "colour_id": 8,
+      "footprint_layers": 3,
+      "zones": [],
+      "zone_seed": 1,
+      "hidden_any_colour": true,
+      "layered": null,
+      "layout": [],
+      "layout_path": "",
+      "fill_colour_ids": []
+     },
+     "output": {"write_views": true, "debug": false, "make_pdf": false, "show_layer_below": true}
     }
+   },
+   "inputs_after": {},
+   "output": {"array": "finish_colours_seed_1_defaults.out", "dtype": "uint8", "shape": [7, 8, 9]}
+  },
+  "finish_colours_seed_1_every_edit": {
+   "function": "image_to_bricks.colours.colour_sampling._finish_colours",
+   "inputs": {
+    "lego": {"array": "finish_colours_seed_1_defaults.in.lego", "dtype": "uint8", "shape": [7, 8, 9]},
+    "grid": {"array": "front_ovals_seed_1_front_-y.in.grid", "dtype": "bool", "shape": [7, 8, 9]},
+    "surface": {"array": "paints_seed_1_surface.in.surface", "dtype": "bool", "shape": [7, 8, 9]},
+    "options": {
+     "voxel": {"supersample": 1, "threshold": 0.4, "thin_threshold": 0.2, "box": null, "box_threshold": null},
+     "colour": {
+      "allowed_colour_ids": null,
+      "colour_alias": {"pairs": [[2, 4], [4, 1]]},
+      "max_colours": 8,
+      "colour_groups": 16,
+      "smooth_iterations": 2,
+      "absorb_min_region": 3,
+      "missing_rgb": null,
+      "trim_colour_ids": [],
+      "trim_min_fraction": 0.15,
+      "trim_snap_layers": 0,
+      "trim_snap_min_area_ratio": 0.65,
+      "despeckle_max_cells": 0,
+      "neutral_enclaves": false,
+      "dark_enclave_max_cells": 0,
+      "front_ovals": [{"z0": 0, "z1": 7, "h0": 0, "h1": 9, "colour_ids": [5, 9, 19]}],
+      "paints": [
+       {"box": [{"slice": [1, 3, null]}, {"slice": [0, 4, null]}, {"slice": [0, 9, null]}], "colour_id": 2, "is_deep": false},
+       {"box": [{"slice": [5, 7, null]}, {"slice": [2, 5, null]}, {"slice": [3, 6, null]}], "colour_id": 6, "is_deep": true}
+      ],
+      "accents": [],
+      "carve_gap": false,
+      "carve_colour_id": 6,
+      "carve_from_height": 0.22,
+      "carve_to_height": 0.48
+     },
+     "shape": {
+      "front": "+x",
+      "shell_thickness_studs": 2,
+      "thicken_thin": false,
+      "thicken_box": null,
+      "thicken_sheet_boxes": [],
+      "sheet_direction": 1,
+      "prop_box": null,
+      "prop_size_studs": 2,
+      "prop_colour_id": null,
+      "drop_boxes": [],
+      "fill_pinholes_max_cells": 0,
+      "open_gaps": false,
+      "join_corners_max_cells": 0,
+      "ground_overhangs_max_plates": 0,
+      "ground_min_column_plates": 3
+     },
+     "packing": {
+      "hidden_any_colour": true,
+      "prefer_bricks": false,
+      "harmonize_bricks": false,
+      "merge_plates": false,
+      "anchor_floating": 0
+     },
+     "repair": {
+      "tie_repair": true,
+      "tie_max_recoloured_cells": 4,
+      "tie_min_hanging_pieces": 5,
+      "tie_drop_max_pieces": 6,
+      "retile": true,
+      "retile_box": null,
+      "retile_reach_studs": 3,
+      "retile_drop_max_pieces": 1,
+      "cleanup_small": false,
+      "cleanup_extra_stacks": 0,
+      "cleanup_extra_seams": 0,
+      "use_l_pieces": false,
+      "l_skip_boxes": []
+     },
+     "base": {
+      "plates": 0,
+      "brick_bands": 0,
+      "margin_studs": 3,
+      "is_margin_auto": true,
+      "min_tip_angle_degrees": 15.0,
+      "shape": "rect",
+      "corner_radius_studs": 3,
+      "colour_id": 8,
+      "footprint_layers": 3,
+      "zones": [],
+      "zone_seed": 1,
+      "hidden_any_colour": true,
+      "layered": null,
+      "layout": [],
+      "layout_path": "",
+      "fill_colour_ids": []
+     },
+     "output": {"write_views": true, "debug": false, "make_pdf": false, "show_layer_below": true}
+    }
+   },
+   "inputs_after": {},
+   "output": {"array": "finish_colours_seed_1_every_edit.out", "dtype": "uint8", "shape": [7, 8, 9]}
+  },
+  "finish_colours_seed_2_defaults": {
+   "function": "image_to_bricks.colours.colour_sampling._finish_colours",
+   "inputs": {
+    "lego": {"array": "finish_colours_seed_2_defaults.in.lego", "dtype": "uint8", "shape": [7, 8, 9]},
+    "grid": {"array": "front_ovals_seed_2_front_-y.in.grid", "dtype": "bool", "shape": [7, 8, 9]},
+    "surface": {"array": "paints_seed_2_surface.in.surface", "dtype": "bool", "shape": [7, 8, 9]},
+    "options": {
+     "voxel": {"supersample": 1, "threshold": 0.4, "thin_threshold": 0.2, "box": null, "box_threshold": null},
+     "colour": {
+      "allowed_colour_ids": null,
+      "colour_alias": {"pairs": []},
+      "max_colours": 8,
+      "colour_groups": 16,
+      "smooth_iterations": 2,
+      "absorb_min_region": 3,
+      "missing_rgb": null,
+      "trim_colour_ids": [],
+      "trim_min_fraction": 0.15,
+      "trim_snap_layers": 0,
+      "trim_snap_min_area_ratio": 0.65,
+      "despeckle_max_cells": 0,
+      "neutral_enclaves": false,
+      "dark_enclave_max_cells": 0,
+      "front_ovals": [],
+      "paints": [],
+      "accents": [],
+      "carve_gap": false,
+      "carve_colour_id": 6,
+      "carve_from_height": 0.22,
+      "carve_to_height": 0.48
+     },
+     "shape": {
+      "front": null,
+      "shell_thickness_studs": 1,
+      "thicken_thin": false,
+      "thicken_box": null,
+      "thicken_sheet_boxes": [],
+      "sheet_direction": 1,
+      "prop_box": null,
+      "prop_size_studs": 2,
+      "prop_colour_id": null,
+      "drop_boxes": [],
+      "fill_pinholes_max_cells": 0,
+      "open_gaps": false,
+      "join_corners_max_cells": 0,
+      "ground_overhangs_max_plates": 0,
+      "ground_min_column_plates": 3
+     },
+     "packing": {
+      "hidden_any_colour": true,
+      "prefer_bricks": false,
+      "harmonize_bricks": false,
+      "merge_plates": false,
+      "anchor_floating": 0
+     },
+     "repair": {
+      "tie_repair": true,
+      "tie_max_recoloured_cells": 4,
+      "tie_min_hanging_pieces": 5,
+      "tie_drop_max_pieces": 6,
+      "retile": true,
+      "retile_box": null,
+      "retile_reach_studs": 3,
+      "retile_drop_max_pieces": 1,
+      "cleanup_small": false,
+      "cleanup_extra_stacks": 0,
+      "cleanup_extra_seams": 0,
+      "use_l_pieces": false,
+      "l_skip_boxes": []
+     },
+     "base": {
+      "plates": 0,
+      "brick_bands": 0,
+      "margin_studs": 3,
+      "is_margin_auto": true,
+      "min_tip_angle_degrees": 15.0,
+      "shape": "rect",
+      "corner_radius_studs": 3,
+      "colour_id": 8,
+      "footprint_layers": 3,
+      "zones": [],
+      "zone_seed": 1,
+      "hidden_any_colour": true,
+      "layered": null,
+      "layout": [],
+      "layout_path": "",
+      "fill_colour_ids": []
+     },
+     "output": {"write_views": true, "debug": false, "make_pdf": false, "show_layer_below": true}
+    }
+   },
+   "inputs_after": {},
+   "output": {"array": "finish_colours_seed_2_defaults.out", "dtype": "uint8", "shape": [7, 8, 9]}
+  },
+  "finish_colours_seed_2_every_edit": {
+   "function": "image_to_bricks.colours.colour_sampling._finish_colours",
+   "inputs": {
+    "lego": {"array": "finish_colours_seed_2_defaults.in.lego", "dtype": "uint8", "shape": [7, 8, 9]},
+    "grid": {"array": "front_ovals_seed_2_front_-y.in.grid", "dtype": "bool", "shape": [7, 8, 9]},
+    "surface": {"array": "paints_seed_2_surface.in.surface", "dtype": "bool", "shape": [7, 8, 9]},
+    "options": {
+     "voxel": {"supersample": 1, "threshold": 0.4, "thin_threshold": 0.2, "box": null, "box_threshold": null},
+     "colour": {
+      "allowed_colour_ids": null,
+      "colour_alias": {"pairs": [[2, 4], [4, 1]]},
+      "max_colours": 8,
+      "colour_groups": 16,
+      "smooth_iterations": 2,
+      "absorb_min_region": 3,
+      "missing_rgb": null,
+      "trim_colour_ids": [],
+      "trim_min_fraction": 0.15,
+      "trim_snap_layers": 0,
+      "trim_snap_min_area_ratio": 0.65,
+      "despeckle_max_cells": 0,
+      "neutral_enclaves": false,
+      "dark_enclave_max_cells": 0,
+      "front_ovals": [{"z0": 0, "z1": 7, "h0": 0, "h1": 9, "colour_ids": [5, 9, 19]}],
+      "paints": [
+       {"box": [{"slice": [1, 3, null]}, {"slice": [0, 4, null]}, {"slice": [0, 9, null]}], "colour_id": 2, "is_deep": false},
+       {"box": [{"slice": [5, 7, null]}, {"slice": [2, 5, null]}, {"slice": [3, 6, null]}], "colour_id": 6, "is_deep": true}
+      ],
+      "accents": [],
+      "carve_gap": false,
+      "carve_colour_id": 6,
+      "carve_from_height": 0.22,
+      "carve_to_height": 0.48
+     },
+     "shape": {
+      "front": "+x",
+      "shell_thickness_studs": 2,
+      "thicken_thin": false,
+      "thicken_box": null,
+      "thicken_sheet_boxes": [],
+      "sheet_direction": 1,
+      "prop_box": null,
+      "prop_size_studs": 2,
+      "prop_colour_id": null,
+      "drop_boxes": [],
+      "fill_pinholes_max_cells": 0,
+      "open_gaps": false,
+      "join_corners_max_cells": 0,
+      "ground_overhangs_max_plates": 0,
+      "ground_min_column_plates": 3
+     },
+     "packing": {
+      "hidden_any_colour": true,
+      "prefer_bricks": false,
+      "harmonize_bricks": false,
+      "merge_plates": false,
+      "anchor_floating": 0
+     },
+     "repair": {
+      "tie_repair": true,
+      "tie_max_recoloured_cells": 4,
+      "tie_min_hanging_pieces": 5,
+      "tie_drop_max_pieces": 6,
+      "retile": true,
+      "retile_box": null,
+      "retile_reach_studs": 3,
+      "retile_drop_max_pieces": 1,
+      "cleanup_small": false,
+      "cleanup_extra_stacks": 0,
+      "cleanup_extra_seams": 0,
+      "use_l_pieces": false,
+      "l_skip_boxes": []
+     },
+     "base": {
+      "plates": 0,
+      "brick_bands": 0,
+      "margin_studs": 3,
+      "is_margin_auto": true,
+      "min_tip_angle_degrees": 15.0,
+      "shape": "rect",
+      "corner_radius_studs": 3,
+      "colour_id": 8,
+      "footprint_layers": 3,
+      "zones": [],
+      "zone_seed": 1,
+      "hidden_any_colour": true,
+      "layered": null,
+      "layout": [],
+      "layout_path": "",
+      "fill_colour_ids": []
+     },
+     "output": {"write_views": true, "debug": false, "make_pdf": false, "show_layer_below": true}
+    }
+   },
+   "inputs_after": {},
+   "output": {"array": "finish_colours_seed_2_every_edit.out", "dtype": "uint8", "shape": [7, 8, 9]}
+  },
+  "front_ovals_block_front_+x_wall_1": {
+   "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
+   "inputs": {
+    "lego": {"array": "front_ovals_block_front_default_wall_1.in.lego", "dtype": "uint8", "shape": [9, 5, 9]},
+    "grid": {"array": "front_ovals_block_front_default_wall_1.in.grid", "dtype": "bool", "shape": [9, 5, 9]},
+    "ovals": [{"z0": 0, "z1": 9, "h0": 0, "h1": 9, "colour_ids": [5, 9, 19]}],
+    "front": "+x",
+    "wall_cells": 1
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "front_ovals_block_front_+x_wall_1.out.0", "dtype": "uint8", "shape": [9, 5, 9]},
+    {"pairs": [[19, 22], [9, 8], [5, 4]]}
    ]
   },
-  "inputs_after": {},
-  "output": {
-   "array": "paints_seed_2_surface.out",
-   "dtype": "uint8",
-   "shape": [
-    7,
-    8,
-    9
+  "front_ovals_block_front_+x_wall_2": {
+   "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
+   "inputs": {
+    "lego": {"array": "front_ovals_block_front_default_wall_1.in.lego", "dtype": "uint8", "shape": [9, 5, 9]},
+    "grid": {"array": "front_ovals_block_front_default_wall_1.in.grid", "dtype": "bool", "shape": [9, 5, 9]},
+    "ovals": [{"z0": 0, "z1": 9, "h0": 0, "h1": 9, "colour_ids": [5, 9, 19]}],
+    "front": "+x",
+    "wall_cells": 2
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "front_ovals_block_front_+x_wall_2.out.0", "dtype": "uint8", "shape": [9, 5, 9]},
+    {"pairs": [[19, 22], [9, 8], [5, 4]]}
    ]
+  },
+  "front_ovals_block_front_+x_wall_3": {
+   "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
+   "inputs": {
+    "lego": {"array": "front_ovals_block_front_default_wall_1.in.lego", "dtype": "uint8", "shape": [9, 5, 9]},
+    "grid": {"array": "front_ovals_block_front_default_wall_1.in.grid", "dtype": "bool", "shape": [9, 5, 9]},
+    "ovals": [{"z0": 0, "z1": 9, "h0": 0, "h1": 9, "colour_ids": [5, 9, 19]}],
+    "front": "+x",
+    "wall_cells": 3
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "front_ovals_block_front_+x_wall_3.out.0", "dtype": "uint8", "shape": [9, 5, 9]},
+    {"pairs": [[19, 22], [9, 8], [5, 4]]}
+   ]
+  },
+  "front_ovals_block_front_+y_wall_1": {
+   "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
+   "inputs": {
+    "lego": {"array": "front_ovals_block_front_default_wall_1.in.lego", "dtype": "uint8", "shape": [9, 5, 9]},
+    "grid": {"array": "front_ovals_block_front_default_wall_1.in.grid", "dtype": "bool", "shape": [9, 5, 9]},
+    "ovals": [{"z0": 0, "z1": 9, "h0": 0, "h1": 9, "colour_ids": [5, 9, 19]}],
+    "front": "+y",
+    "wall_cells": 1
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "front_ovals_block_front_+y_wall_1.out.0", "dtype": "uint8", "shape": [9, 5, 9]},
+    {"pairs": [[19, 39], [9, 14], [5, 6]]}
+   ]
+  },
+  "front_ovals_block_front_+y_wall_2": {
+   "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
+   "inputs": {
+    "lego": {"array": "front_ovals_block_front_default_wall_1.in.lego", "dtype": "uint8", "shape": [9, 5, 9]},
+    "grid": {"array": "front_ovals_block_front_default_wall_1.in.grid", "dtype": "bool", "shape": [9, 5, 9]},
+    "ovals": [{"z0": 0, "z1": 9, "h0": 0, "h1": 9, "colour_ids": [5, 9, 19]}],
+    "front": "+y",
+    "wall_cells": 2
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "front_ovals_block_front_+y_wall_2.out.0", "dtype": "uint8", "shape": [9, 5, 9]},
+    {"pairs": [[19, 39], [9, 14], [5, 6]]}
+   ]
+  },
+  "front_ovals_block_front_+y_wall_3": {
+   "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
+   "inputs": {
+    "lego": {"array": "front_ovals_block_front_default_wall_1.in.lego", "dtype": "uint8", "shape": [9, 5, 9]},
+    "grid": {"array": "front_ovals_block_front_default_wall_1.in.grid", "dtype": "bool", "shape": [9, 5, 9]},
+    "ovals": [{"z0": 0, "z1": 9, "h0": 0, "h1": 9, "colour_ids": [5, 9, 19]}],
+    "front": "+y",
+    "wall_cells": 3
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "front_ovals_block_front_+y_wall_3.out.0", "dtype": "uint8", "shape": [9, 5, 9]},
+    {"pairs": [[19, 39], [9, 14], [5, 6]]}
+   ]
+  },
+  "front_ovals_block_front_-x_wall_1": {
+   "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
+   "inputs": {
+    "lego": {"array": "front_ovals_block_front_default_wall_1.in.lego", "dtype": "uint8", "shape": [9, 5, 9]},
+    "grid": {"array": "front_ovals_block_front_default_wall_1.in.grid", "dtype": "bool", "shape": [9, 5, 9]},
+    "ovals": [{"z0": 0, "z1": 9, "h0": 0, "h1": 9, "colour_ids": [5, 9, 19]}],
+    "front": "-x",
+    "wall_cells": 1
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "front_ovals_block_front_-x_wall_1.out.0", "dtype": "uint8", "shape": [9, 5, 9]},
+    {"pairs": [[19, 22], [9, 8], [5, 4]]}
+   ]
+  },
+  "front_ovals_block_front_-x_wall_2": {
+   "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
+   "inputs": {
+    "lego": {"array": "front_ovals_block_front_default_wall_1.in.lego", "dtype": "uint8", "shape": [9, 5, 9]},
+    "grid": {"array": "front_ovals_block_front_default_wall_1.in.grid", "dtype": "bool", "shape": [9, 5, 9]},
+    "ovals": [{"z0": 0, "z1": 9, "h0": 0, "h1": 9, "colour_ids": [5, 9, 19]}],
+    "front": "-x",
+    "wall_cells": 2
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "front_ovals_block_front_-x_wall_2.out.0", "dtype": "uint8", "shape": [9, 5, 9]},
+    {"pairs": [[19, 22], [9, 8], [5, 4]]}
+   ]
+  },
+  "front_ovals_block_front_-x_wall_3": {
+   "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
+   "inputs": {
+    "lego": {"array": "front_ovals_block_front_default_wall_1.in.lego", "dtype": "uint8", "shape": [9, 5, 9]},
+    "grid": {"array": "front_ovals_block_front_default_wall_1.in.grid", "dtype": "bool", "shape": [9, 5, 9]},
+    "ovals": [{"z0": 0, "z1": 9, "h0": 0, "h1": 9, "colour_ids": [5, 9, 19]}],
+    "front": "-x",
+    "wall_cells": 3
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "front_ovals_block_front_-x_wall_3.out.0", "dtype": "uint8", "shape": [9, 5, 9]},
+    {"pairs": [[19, 22], [9, 8], [5, 4]]}
+   ]
+  },
+  "front_ovals_block_front_-y_wall_1": {
+   "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
+   "inputs": {
+    "lego": {"array": "front_ovals_block_front_default_wall_1.in.lego", "dtype": "uint8", "shape": [9, 5, 9]},
+    "grid": {"array": "front_ovals_block_front_default_wall_1.in.grid", "dtype": "bool", "shape": [9, 5, 9]},
+    "ovals": [{"z0": 0, "z1": 9, "h0": 0, "h1": 9, "colour_ids": [5, 9, 19]}],
+    "front": "-y",
+    "wall_cells": 1
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "front_ovals_block_front_default_wall_1.out.0", "dtype": "uint8", "shape": [9, 5, 9]},
+    {"pairs": [[19, 39], [9, 13], [5, 6]]}
+   ]
+  },
+  "front_ovals_block_front_-y_wall_2": {
+   "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
+   "inputs": {
+    "lego": {"array": "front_ovals_block_front_default_wall_1.in.lego", "dtype": "uint8", "shape": [9, 5, 9]},
+    "grid": {"array": "front_ovals_block_front_default_wall_1.in.grid", "dtype": "bool", "shape": [9, 5, 9]},
+    "ovals": [{"z0": 0, "z1": 9, "h0": 0, "h1": 9, "colour_ids": [5, 9, 19]}],
+    "front": "-y",
+    "wall_cells": 2
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "front_ovals_block_front_default_wall_2.out.0", "dtype": "uint8", "shape": [9, 5, 9]},
+    {"pairs": [[19, 39], [9, 13], [5, 6]]}
+   ]
+  },
+  "front_ovals_block_front_-y_wall_3": {
+   "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
+   "inputs": {
+    "lego": {"array": "front_ovals_block_front_default_wall_1.in.lego", "dtype": "uint8", "shape": [9, 5, 9]},
+    "grid": {"array": "front_ovals_block_front_default_wall_1.in.grid", "dtype": "bool", "shape": [9, 5, 9]},
+    "ovals": [{"z0": 0, "z1": 9, "h0": 0, "h1": 9, "colour_ids": [5, 9, 19]}],
+    "front": "-y",
+    "wall_cells": 3
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "front_ovals_block_front_default_wall_3.out.0", "dtype": "uint8", "shape": [9, 5, 9]},
+    {"pairs": [[19, 39], [9, 13], [5, 6]]}
+   ]
+  },
+  "front_ovals_block_front_default_wall_1": {
+   "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
+   "inputs": {
+    "lego": {"array": "front_ovals_block_front_default_wall_1.in.lego", "dtype": "uint8", "shape": [9, 5, 9]},
+    "grid": {"array": "front_ovals_block_front_default_wall_1.in.grid", "dtype": "bool", "shape": [9, 5, 9]},
+    "ovals": [{"z0": 0, "z1": 9, "h0": 0, "h1": 9, "colour_ids": [5, 9, 19]}],
+    "front": null,
+    "wall_cells": 1
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "front_ovals_block_front_default_wall_1.out.0", "dtype": "uint8", "shape": [9, 5, 9]},
+    {"pairs": [[19, 39], [9, 13], [5, 6]]}
+   ]
+  },
+  "front_ovals_block_front_default_wall_2": {
+   "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
+   "inputs": {
+    "lego": {"array": "front_ovals_block_front_default_wall_1.in.lego", "dtype": "uint8", "shape": [9, 5, 9]},
+    "grid": {"array": "front_ovals_block_front_default_wall_1.in.grid", "dtype": "bool", "shape": [9, 5, 9]},
+    "ovals": [{"z0": 0, "z1": 9, "h0": 0, "h1": 9, "colour_ids": [5, 9, 19]}],
+    "front": null,
+    "wall_cells": 2
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "front_ovals_block_front_default_wall_2.out.0", "dtype": "uint8", "shape": [9, 5, 9]},
+    {"pairs": [[19, 39], [9, 13], [5, 6]]}
+   ]
+  },
+  "front_ovals_block_front_default_wall_3": {
+   "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
+   "inputs": {
+    "lego": {"array": "front_ovals_block_front_default_wall_1.in.lego", "dtype": "uint8", "shape": [9, 5, 9]},
+    "grid": {"array": "front_ovals_block_front_default_wall_1.in.grid", "dtype": "bool", "shape": [9, 5, 9]},
+    "ovals": [{"z0": 0, "z1": 9, "h0": 0, "h1": 9, "colour_ids": [5, 9, 19]}],
+    "front": null,
+    "wall_cells": 3
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "front_ovals_block_front_default_wall_3.out.0", "dtype": "uint8", "shape": [9, 5, 9]},
+    {"pairs": [[19, 39], [9, 13], [5, 6]]}
+   ]
+  },
+  "front_ovals_later_oval_covers_earlier": {
+   "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
+   "inputs": {
+    "lego": {"array": "front_ovals_block_front_default_wall_1.in.lego", "dtype": "uint8", "shape": [9, 5, 9]},
+    "grid": {"array": "front_ovals_block_front_default_wall_1.in.grid", "dtype": "bool", "shape": [9, 5, 9]},
+    "ovals": [
+     {"z0": 0, "z1": 9, "h0": 0, "h1": 9, "colour_ids": [5, 9, 19]},
+     {"z0": 2, "z1": 7, "h0": 2, "h1": 7, "colour_ids": [9, 5]}
+    ],
+    "front": "-y",
+    "wall_cells": 2
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "front_ovals_later_oval_covers_earlier.out.0", "dtype": "uint8", "shape": [9, 5, 9]},
+    {"pairs": [[19, 39], [9, 15], [5, 19]]}
+   ]
+  },
+  "front_ovals_no_oval": {
+   "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
+   "inputs": {
+    "lego": {"array": "front_ovals_block_front_default_wall_1.in.lego", "dtype": "uint8", "shape": [9, 5, 9]},
+    "grid": {"array": "front_ovals_block_front_default_wall_1.in.grid", "dtype": "bool", "shape": [9, 5, 9]},
+    "ovals": [],
+    "front": "-y",
+    "wall_cells": 1
+   },
+   "inputs_after": {},
+   "output": [{"array": "front_ovals_block_front_default_wall_1.in.lego", "dtype": "uint8", "shape": [9, 5, 9]}, {"pairs": []}]
+  },
+  "front_ovals_one_cell_oval": {
+   "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
+   "inputs": {
+    "lego": {"array": "front_ovals_block_front_default_wall_1.in.lego", "dtype": "uint8", "shape": [9, 5, 9]},
+    "grid": {"array": "front_ovals_block_front_default_wall_1.in.grid", "dtype": "bool", "shape": [9, 5, 9]},
+    "ovals": [{"z0": 3, "z1": 4, "h0": 4, "h1": 5, "colour_ids": [5]}],
+    "front": "-y",
+    "wall_cells": 1
+   },
+   "inputs_after": {},
+   "output": [{"array": "front_ovals_block_front_default_wall_1.in.lego", "dtype": "uint8", "shape": [9, 5, 9]}, {"pairs": []}]
+  },
+  "front_ovals_oval_beyond_the_grid": {
+   "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
+   "inputs": {
+    "lego": {"array": "front_ovals_block_front_default_wall_1.in.lego", "dtype": "uint8", "shape": [9, 5, 9]},
+    "grid": {"array": "front_ovals_block_front_default_wall_1.in.grid", "dtype": "bool", "shape": [9, 5, 9]},
+    "ovals": [{"z0": -3, "z1": 14, "h0": 5, "h1": 20, "colour_ids": [5, 9, 19]}],
+    "front": "-x",
+    "wall_cells": 2
+   },
+   "inputs_after": {},
+   "output": [{"array": "front_ovals_block_front_default_wall_1.in.lego", "dtype": "uint8", "shape": [9, 5, 9]}, {"pairs": []}]
+  },
+  "front_ovals_seed_0_front_+x": {
+   "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
+   "inputs": {
+    "lego": {"array": "front_ovals_seed_0_front_-y.in.lego", "dtype": "uint8", "shape": [7, 8, 9]},
+    "grid": {"array": "front_ovals_seed_0_front_-y.in.grid", "dtype": "bool", "shape": [7, 8, 9]},
+    "ovals": [
+     {"z0": 0, "z1": 7, "h0": 1, "h1": 8, "colour_ids": [5, 9, 19]},
+     {"z0": 1, "z1": 5, "h0": 0, "h1": 4, "colour_ids": [19, 9, 5]}
+    ],
+    "front": "+x",
+    "wall_cells": 2
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "front_ovals_seed_0_front_+x.out.0", "dtype": "uint8", "shape": [7, 8, 9]},
+    {"pairs": [[19, 9], [9, 13], [5, 10]]}
+   ]
+  },
+  "front_ovals_seed_0_front_+y": {
+   "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
+   "inputs": {
+    "lego": {"array": "front_ovals_seed_0_front_-y.in.lego", "dtype": "uint8", "shape": [7, 8, 9]},
+    "grid": {"array": "front_ovals_seed_0_front_-y.in.grid", "dtype": "bool", "shape": [7, 8, 9]},
+    "ovals": [
+     {"z0": 0, "z1": 7, "h0": 1, "h1": 8, "colour_ids": [5, 9, 19]},
+     {"z0": 1, "z1": 5, "h0": 0, "h1": 4, "colour_ids": [19, 9, 5]}
+    ],
+    "front": "+y",
+    "wall_cells": 2
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "front_ovals_seed_0_front_+y.out.0", "dtype": "uint8", "shape": [7, 8, 9]},
+    {"pairs": [[19, 13], [9, 14], [5, 5]]}
+   ]
+  },
+  "front_ovals_seed_0_front_-x": {
+   "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
+   "inputs": {
+    "lego": {"array": "front_ovals_seed_0_front_-y.in.lego", "dtype": "uint8", "shape": [7, 8, 9]},
+    "grid": {"array": "front_ovals_seed_0_front_-y.in.grid", "dtype": "bool", "shape": [7, 8, 9]},
+    "ovals": [
+     {"z0": 0, "z1": 7, "h0": 1, "h1": 8, "colour_ids": [5, 9, 19]},
+     {"z0": 1, "z1": 5, "h0": 0, "h1": 4, "colour_ids": [19, 9, 5]}
+    ],
+    "front": "-x",
+    "wall_cells": 2
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "front_ovals_seed_0_front_-x.out.0", "dtype": "uint8", "shape": [7, 8, 9]},
+    {"pairs": [[19, 9], [9, 15], [5, 5]]}
+   ]
+  },
+  "front_ovals_seed_0_front_-y": {
+   "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
+   "inputs": {
+    "lego": {"array": "front_ovals_seed_0_front_-y.in.lego", "dtype": "uint8", "shape": [7, 8, 9]},
+    "grid": {"array": "front_ovals_seed_0_front_-y.in.grid", "dtype": "bool", "shape": [7, 8, 9]},
+    "ovals": [
+     {"z0": 0, "z1": 7, "h0": 1, "h1": 8, "colour_ids": [5, 9, 19]},
+     {"z0": 1, "z1": 5, "h0": 0, "h1": 4, "colour_ids": [19, 9, 5]}
+    ],
+    "front": "-y",
+    "wall_cells": 2
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "front_ovals_seed_0_front_-y.out.0", "dtype": "uint8", "shape": [7, 8, 9]},
+    {"pairs": [[19, 10], [9, 14], [5, 10]]}
+   ]
+  },
+  "front_ovals_seed_1_front_+x": {
+   "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
+   "inputs": {
+    "lego": {"array": "front_ovals_seed_1_front_-y.in.lego", "dtype": "uint8", "shape": [7, 8, 9]},
+    "grid": {"array": "front_ovals_seed_1_front_-y.in.grid", "dtype": "bool", "shape": [7, 8, 9]},
+    "ovals": [
+     {"z0": 0, "z1": 7, "h0": 1, "h1": 8, "colour_ids": [5, 9, 19]},
+     {"z0": 1, "z1": 5, "h0": 0, "h1": 4, "colour_ids": [19, 9, 5]}
+    ],
+    "front": "+x",
+    "wall_cells": 2
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "front_ovals_seed_1_front_+x.out.0", "dtype": "uint8", "shape": [7, 8, 9]},
+    {"pairs": [[19, 9], [9, 16], [5, 9]]}
+   ]
+  },
+  "front_ovals_seed_1_front_+y": {
+   "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
+   "inputs": {
+    "lego": {"array": "front_ovals_seed_1_front_-y.in.lego", "dtype": "uint8", "shape": [7, 8, 9]},
+    "grid": {"array": "front_ovals_seed_1_front_-y.in.grid", "dtype": "bool", "shape": [7, 8, 9]},
+    "ovals": [
+     {"z0": 0, "z1": 7, "h0": 1, "h1": 8, "colour_ids": [5, 9, 19]},
+     {"z0": 1, "z1": 5, "h0": 0, "h1": 4, "colour_ids": [19, 9, 5]}
+    ],
+    "front": "+y",
+    "wall_cells": 2
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "front_ovals_seed_1_front_+y.out.0", "dtype": "uint8", "shape": [7, 8, 9]},
+    {"pairs": [[9, 14], [19, 8], [5, 9]]}
+   ]
+  },
+  "front_ovals_seed_1_front_-x": {
+   "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
+   "inputs": {
+    "lego": {"array": "front_ovals_seed_1_front_-y.in.lego", "dtype": "uint8", "shape": [7, 8, 9]},
+    "grid": {"array": "front_ovals_seed_1_front_-y.in.grid", "dtype": "bool", "shape": [7, 8, 9]},
+    "ovals": [
+     {"z0": 0, "z1": 7, "h0": 1, "h1": 8, "colour_ids": [5, 9, 19]},
+     {"z0": 1, "z1": 5, "h0": 0, "h1": 4, "colour_ids": [19, 9, 5]}
+    ],
+    "front": "-x",
+    "wall_cells": 2
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "front_ovals_seed_1_front_-x.out.0", "dtype": "uint8", "shape": [7, 8, 9]},
+    {"pairs": [[19, 8], [9, 17], [5, 8]]}
+   ]
+  },
+  "front_ovals_seed_1_front_-y": {
+   "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
+   "inputs": {
+    "lego": {"array": "front_ovals_seed_1_front_-y.in.lego", "dtype": "uint8", "shape": [7, 8, 9]},
+    "grid": {"array": "front_ovals_seed_1_front_-y.in.grid", "dtype": "bool", "shape": [7, 8, 9]},
+    "ovals": [
+     {"z0": 0, "z1": 7, "h0": 1, "h1": 8, "colour_ids": [5, 9, 19]},
+     {"z0": 1, "z1": 5, "h0": 0, "h1": 4, "colour_ids": [19, 9, 5]}
+    ],
+    "front": "-y",
+    "wall_cells": 2
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "front_ovals_seed_1_front_-y.out.0", "dtype": "uint8", "shape": [7, 8, 9]},
+    {"pairs": [[19, 8], [9, 16], [5, 8]]}
+   ]
+  },
+  "front_ovals_seed_2_front_+x": {
+   "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
+   "inputs": {
+    "lego": {"array": "front_ovals_seed_2_front_-y.in.lego", "dtype": "uint8", "shape": [7, 8, 9]},
+    "grid": {"array": "front_ovals_seed_2_front_-y.in.grid", "dtype": "bool", "shape": [7, 8, 9]},
+    "ovals": [
+     {"z0": 0, "z1": 7, "h0": 1, "h1": 8, "colour_ids": [5, 9, 19]},
+     {"z0": 1, "z1": 5, "h0": 0, "h1": 4, "colour_ids": [19, 9, 5]}
+    ],
+    "front": "+x",
+    "wall_cells": 2
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "front_ovals_seed_2_front_+x.out.0", "dtype": "uint8", "shape": [7, 8, 9]},
+    {"pairs": [[19, 8], [9, 9], [5, 6]]}
+   ]
+  },
+  "front_ovals_seed_2_front_+y": {
+   "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
+   "inputs": {
+    "lego": {"array": "front_ovals_seed_2_front_-y.in.lego", "dtype": "uint8", "shape": [7, 8, 9]},
+    "grid": {"array": "front_ovals_seed_2_front_-y.in.grid", "dtype": "bool", "shape": [7, 8, 9]},
+    "ovals": [
+     {"z0": 0, "z1": 7, "h0": 1, "h1": 8, "colour_ids": [5, 9, 19]},
+     {"z0": 1, "z1": 5, "h0": 0, "h1": 4, "colour_ids": [19, 9, 5]}
+    ],
+    "front": "+y",
+    "wall_cells": 2
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "front_ovals_seed_2_front_+y.out.0", "dtype": "uint8", "shape": [7, 8, 9]},
+    {"pairs": [[19, 8], [9, 17], [5, 8]]}
+   ]
+  },
+  "front_ovals_seed_2_front_-x": {
+   "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
+   "inputs": {
+    "lego": {"array": "front_ovals_seed_2_front_-y.in.lego", "dtype": "uint8", "shape": [7, 8, 9]},
+    "grid": {"array": "front_ovals_seed_2_front_-y.in.grid", "dtype": "bool", "shape": [7, 8, 9]},
+    "ovals": [
+     {"z0": 0, "z1": 7, "h0": 1, "h1": 8, "colour_ids": [5, 9, 19]},
+     {"z0": 1, "z1": 5, "h0": 0, "h1": 4, "colour_ids": [19, 9, 5]}
+    ],
+    "front": "-x",
+    "wall_cells": 2
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "front_ovals_seed_2_front_-x.out.0", "dtype": "uint8", "shape": [7, 8, 9]},
+    {"pairs": [[19, 11], [9, 17], [5, 8]]}
+   ]
+  },
+  "front_ovals_seed_2_front_-y": {
+   "function": "image_to_bricks.colours.fur_ovals.apply_front_ovals",
+   "inputs": {
+    "lego": {"array": "front_ovals_seed_2_front_-y.in.lego", "dtype": "uint8", "shape": [7, 8, 9]},
+    "grid": {"array": "front_ovals_seed_2_front_-y.in.grid", "dtype": "bool", "shape": [7, 8, 9]},
+    "ovals": [
+     {"z0": 0, "z1": 7, "h0": 1, "h1": 8, "colour_ids": [5, 9, 19]},
+     {"z0": 1, "z1": 5, "h0": 0, "h1": 4, "colour_ids": [19, 9, 5]}
+    ],
+    "front": "-y",
+    "wall_cells": 2
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "front_ovals_seed_2_front_-y.out.0", "dtype": "uint8", "shape": [7, 8, 9]},
+    {"pairs": [[19, 10], [9, 10], [5, 6]]}
+   ]
+  },
+  "paint_front_ovals_shell_0": {
+   "function": "image_to_bricks.colours.hand_edits.paint_front_ovals",
+   "inputs": {
+    "lego": {"array": "front_ovals_block_front_default_wall_1.in.lego", "dtype": "uint8", "shape": [9, 5, 9]},
+    "grid": {"array": "front_ovals_block_front_default_wall_1.in.grid", "dtype": "bool", "shape": [9, 5, 9]},
+    "ovals": [
+     {"z0": 0, "z1": 9, "h0": 0, "h1": 9, "colour_ids": [5, 9, 19]},
+     {"z0": 1, "z1": 8, "h0": 1, "h1": 6, "colour_ids": [5, 2]}
+    ],
+    "front": "+y",
+    "shell_thickness_studs": 0
+   },
+   "inputs_after": {},
+   "output": {"array": "paint_front_ovals_shell_0.out", "dtype": "uint8", "shape": [9, 5, 9]}
+  },
+  "paint_front_ovals_shell_1": {
+   "function": "image_to_bricks.colours.hand_edits.paint_front_ovals",
+   "inputs": {
+    "lego": {"array": "front_ovals_block_front_default_wall_1.in.lego", "dtype": "uint8", "shape": [9, 5, 9]},
+    "grid": {"array": "front_ovals_block_front_default_wall_1.in.grid", "dtype": "bool", "shape": [9, 5, 9]},
+    "ovals": [
+     {"z0": 0, "z1": 9, "h0": 0, "h1": 9, "colour_ids": [5, 9, 19]},
+     {"z0": 1, "z1": 8, "h0": 1, "h1": 6, "colour_ids": [5, 2]}
+    ],
+    "front": "+y",
+    "shell_thickness_studs": 1
+   },
+   "inputs_after": {},
+   "output": {"array": "paint_front_ovals_shell_0.out", "dtype": "uint8", "shape": [9, 5, 9]}
+  },
+  "paint_front_ovals_shell_3": {
+   "function": "image_to_bricks.colours.hand_edits.paint_front_ovals",
+   "inputs": {
+    "lego": {"array": "front_ovals_block_front_default_wall_1.in.lego", "dtype": "uint8", "shape": [9, 5, 9]},
+    "grid": {"array": "front_ovals_block_front_default_wall_1.in.grid", "dtype": "bool", "shape": [9, 5, 9]},
+    "ovals": [
+     {"z0": 0, "z1": 9, "h0": 0, "h1": 9, "colour_ids": [5, 9, 19]},
+     {"z0": 1, "z1": 8, "h0": 1, "h1": 6, "colour_ids": [5, 2]}
+    ],
+    "front": "+y",
+    "shell_thickness_studs": 3
+   },
+   "inputs_after": {},
+   "output": {"array": "paint_front_ovals_shell_3.out", "dtype": "uint8", "shape": [9, 5, 9]}
+  },
+  "paints_seed_0_deep": {
+   "function": "image_to_bricks.colours.hand_edits.apply_paints",
+   "inputs": {
+    "lego": {"array": "front_ovals_seed_0_front_-y.in.lego", "dtype": "uint8", "shape": [7, 8, 9]},
+    "surface": {"array": "paints_seed_0_surface.in.surface", "dtype": "bool", "shape": [7, 8, 9]},
+    "grid": {"array": "front_ovals_seed_0_front_-y.in.grid", "dtype": "bool", "shape": [7, 8, 9]},
+    "paints": [{"box": [{"slice": [2, 5, null]}, {"slice": [1, 6, null]}, {"slice": [2, 7, null]}], "colour_id": 2, "is_deep": true}]
+   },
+   "inputs_after": {},
+   "output": {"array": "paints_seed_0_deep.out", "dtype": "uint8", "shape": [7, 8, 9]}
+  },
+  "paints_seed_0_later_covers_earlier": {
+   "function": "image_to_bricks.colours.hand_edits.apply_paints",
+   "inputs": {
+    "lego": {"array": "front_ovals_seed_0_front_-y.in.lego", "dtype": "uint8", "shape": [7, 8, 9]},
+    "surface": {"array": "paints_seed_0_surface.in.surface", "dtype": "bool", "shape": [7, 8, 9]},
+    "grid": {"array": "front_ovals_seed_0_front_-y.in.grid", "dtype": "bool", "shape": [7, 8, 9]},
+    "paints": [
+     {"box": [{"slice": [2, 5, null]}, {"slice": [1, 6, null]}, {"slice": [2, 7, null]}], "colour_id": 2, "is_deep": true},
+     {
+      "box": [{"slice": [-3, -1, null]}, {"slice": [-20, 3, null]}, {"slice": [-4, 99, null]}],
+      "colour_id": 1,
+      "is_deep": false
+     },
+     {"box": [{"slice": [2, 5, null]}, {"slice": [1, 6, null]}, {"slice": [2, 7, null]}], "colour_id": 4, "is_deep": false}
+    ]
+   },
+   "inputs_after": {},
+   "output": {"array": "paints_seed_0_later_covers_earlier.out", "dtype": "uint8", "shape": [7, 8, 9]}
+  },
+  "paints_seed_0_negative_bounds": {
+   "function": "image_to_bricks.colours.hand_edits.apply_paints",
+   "inputs": {
+    "lego": {"array": "front_ovals_seed_0_front_-y.in.lego", "dtype": "uint8", "shape": [7, 8, 9]},
+    "surface": {"array": "paints_seed_0_surface.in.surface", "dtype": "bool", "shape": [7, 8, 9]},
+    "grid": {"array": "front_ovals_seed_0_front_-y.in.grid", "dtype": "bool", "shape": [7, 8, 9]},
+    "paints": [
+     {
+      "box": [{"slice": [-3, -1, null]}, {"slice": [-20, 3, null]}, {"slice": [-4, 99, null]}],
+      "colour_id": 4,
+      "is_deep": true
+     }
+    ]
+   },
+   "inputs_after": {},
+   "output": {"array": "paints_seed_0_negative_bounds.out", "dtype": "uint8", "shape": [7, 8, 9]}
+  },
+  "paints_seed_0_none": {
+   "function": "image_to_bricks.colours.hand_edits.apply_paints",
+   "inputs": {
+    "lego": {"array": "front_ovals_seed_0_front_-y.in.lego", "dtype": "uint8", "shape": [7, 8, 9]},
+    "surface": {"array": "paints_seed_0_surface.in.surface", "dtype": "bool", "shape": [7, 8, 9]},
+    "grid": {"array": "front_ovals_seed_0_front_-y.in.grid", "dtype": "bool", "shape": [7, 8, 9]},
+    "paints": []
+   },
+   "inputs_after": {},
+   "output": {"array": "front_ovals_seed_0_front_-y.in.lego", "dtype": "uint8", "shape": [7, 8, 9]}
+  },
+  "paints_seed_0_reversed_box": {
+   "function": "image_to_bricks.colours.hand_edits.apply_paints",
+   "inputs": {
+    "lego": {"array": "front_ovals_seed_0_front_-y.in.lego", "dtype": "uint8", "shape": [7, 8, 9]},
+    "surface": {"array": "paints_seed_0_surface.in.surface", "dtype": "bool", "shape": [7, 8, 9]},
+    "grid": {"array": "front_ovals_seed_0_front_-y.in.grid", "dtype": "bool", "shape": [7, 8, 9]},
+    "paints": [{"box": [{"slice": [4, 2, null]}, {"slice": [0, 9, null]}, {"slice": [0, 9, null]}], "colour_id": 4, "is_deep": true}]
+   },
+   "inputs_after": {},
+   "output": {"array": "front_ovals_seed_0_front_-y.in.lego", "dtype": "uint8", "shape": [7, 8, 9]}
+  },
+  "paints_seed_0_surface": {
+   "function": "image_to_bricks.colours.hand_edits.apply_paints",
+   "inputs": {
+    "lego": {"array": "front_ovals_seed_0_front_-y.in.lego", "dtype": "uint8", "shape": [7, 8, 9]},
+    "surface": {"array": "paints_seed_0_surface.in.surface", "dtype": "bool", "shape": [7, 8, 9]},
+    "grid": {"array": "front_ovals_seed_0_front_-y.in.grid", "dtype": "bool", "shape": [7, 8, 9]},
+    "paints": [{"box": [{"slice": [2, 5, null]}, {"slice": [1, 6, null]}, {"slice": [2, 7, null]}], "colour_id": 2, "is_deep": false}]
+   },
+   "inputs_after": {},
+   "output": {"array": "paints_seed_0_surface.out", "dtype": "uint8", "shape": [7, 8, 9]}
+  },
+  "paints_seed_1_deep": {
+   "function": "image_to_bricks.colours.hand_edits.apply_paints",
+   "inputs": {
+    "lego": {"array": "front_ovals_seed_1_front_-y.in.lego", "dtype": "uint8", "shape": [7, 8, 9]},
+    "surface": {"array": "paints_seed_1_surface.in.surface", "dtype": "bool", "shape": [7, 8, 9]},
+    "grid": {"array": "front_ovals_seed_1_front_-y.in.grid", "dtype": "bool", "shape": [7, 8, 9]},
+    "paints": [{"box": [{"slice": [2, 5, null]}, {"slice": [1, 6, null]}, {"slice": [2, 7, null]}], "colour_id": 2, "is_deep": true}]
+   },
+   "inputs_after": {},
+   "output": {"array": "paints_seed_1_deep.out", "dtype": "uint8", "shape": [7, 8, 9]}
+  },
+  "paints_seed_1_later_covers_earlier": {
+   "function": "image_to_bricks.colours.hand_edits.apply_paints",
+   "inputs": {
+    "lego": {"array": "front_ovals_seed_1_front_-y.in.lego", "dtype": "uint8", "shape": [7, 8, 9]},
+    "surface": {"array": "paints_seed_1_surface.in.surface", "dtype": "bool", "shape": [7, 8, 9]},
+    "grid": {"array": "front_ovals_seed_1_front_-y.in.grid", "dtype": "bool", "shape": [7, 8, 9]},
+    "paints": [
+     {"box": [{"slice": [2, 5, null]}, {"slice": [1, 6, null]}, {"slice": [2, 7, null]}], "colour_id": 2, "is_deep": true},
+     {
+      "box": [{"slice": [-3, -1, null]}, {"slice": [-20, 3, null]}, {"slice": [-4, 99, null]}],
+      "colour_id": 1,
+      "is_deep": false
+     },
+     {"box": [{"slice": [2, 5, null]}, {"slice": [1, 6, null]}, {"slice": [2, 7, null]}], "colour_id": 4, "is_deep": false}
+    ]
+   },
+   "inputs_after": {},
+   "output": {"array": "paints_seed_1_later_covers_earlier.out", "dtype": "uint8", "shape": [7, 8, 9]}
+  },
+  "paints_seed_1_negative_bounds": {
+   "function": "image_to_bricks.colours.hand_edits.apply_paints",
+   "inputs": {
+    "lego": {"array": "front_ovals_seed_1_front_-y.in.lego", "dtype": "uint8", "shape": [7, 8, 9]},
+    "surface": {"array": "paints_seed_1_surface.in.surface", "dtype": "bool", "shape": [7, 8, 9]},
+    "grid": {"array": "front_ovals_seed_1_front_-y.in.grid", "dtype": "bool", "shape": [7, 8, 9]},
+    "paints": [
+     {
+      "box": [{"slice": [-3, -1, null]}, {"slice": [-20, 3, null]}, {"slice": [-4, 99, null]}],
+      "colour_id": 4,
+      "is_deep": true
+     }
+    ]
+   },
+   "inputs_after": {},
+   "output": {"array": "paints_seed_1_negative_bounds.out", "dtype": "uint8", "shape": [7, 8, 9]}
+  },
+  "paints_seed_1_none": {
+   "function": "image_to_bricks.colours.hand_edits.apply_paints",
+   "inputs": {
+    "lego": {"array": "front_ovals_seed_1_front_-y.in.lego", "dtype": "uint8", "shape": [7, 8, 9]},
+    "surface": {"array": "paints_seed_1_surface.in.surface", "dtype": "bool", "shape": [7, 8, 9]},
+    "grid": {"array": "front_ovals_seed_1_front_-y.in.grid", "dtype": "bool", "shape": [7, 8, 9]},
+    "paints": []
+   },
+   "inputs_after": {},
+   "output": {"array": "front_ovals_seed_1_front_-y.in.lego", "dtype": "uint8", "shape": [7, 8, 9]}
+  },
+  "paints_seed_1_reversed_box": {
+   "function": "image_to_bricks.colours.hand_edits.apply_paints",
+   "inputs": {
+    "lego": {"array": "front_ovals_seed_1_front_-y.in.lego", "dtype": "uint8", "shape": [7, 8, 9]},
+    "surface": {"array": "paints_seed_1_surface.in.surface", "dtype": "bool", "shape": [7, 8, 9]},
+    "grid": {"array": "front_ovals_seed_1_front_-y.in.grid", "dtype": "bool", "shape": [7, 8, 9]},
+    "paints": [{"box": [{"slice": [4, 2, null]}, {"slice": [0, 9, null]}, {"slice": [0, 9, null]}], "colour_id": 4, "is_deep": true}]
+   },
+   "inputs_after": {},
+   "output": {"array": "front_ovals_seed_1_front_-y.in.lego", "dtype": "uint8", "shape": [7, 8, 9]}
+  },
+  "paints_seed_1_surface": {
+   "function": "image_to_bricks.colours.hand_edits.apply_paints",
+   "inputs": {
+    "lego": {"array": "front_ovals_seed_1_front_-y.in.lego", "dtype": "uint8", "shape": [7, 8, 9]},
+    "surface": {"array": "paints_seed_1_surface.in.surface", "dtype": "bool", "shape": [7, 8, 9]},
+    "grid": {"array": "front_ovals_seed_1_front_-y.in.grid", "dtype": "bool", "shape": [7, 8, 9]},
+    "paints": [{"box": [{"slice": [2, 5, null]}, {"slice": [1, 6, null]}, {"slice": [2, 7, null]}], "colour_id": 2, "is_deep": false}]
+   },
+   "inputs_after": {},
+   "output": {"array": "paints_seed_1_surface.out", "dtype": "uint8", "shape": [7, 8, 9]}
+  },
+  "paints_seed_2_deep": {
+   "function": "image_to_bricks.colours.hand_edits.apply_paints",
+   "inputs": {
+    "lego": {"array": "front_ovals_seed_2_front_-y.in.lego", "dtype": "uint8", "shape": [7, 8, 9]},
+    "surface": {"array": "paints_seed_2_surface.in.surface", "dtype": "bool", "shape": [7, 8, 9]},
+    "grid": {"array": "front_ovals_seed_2_front_-y.in.grid", "dtype": "bool", "shape": [7, 8, 9]},
+    "paints": [{"box": [{"slice": [2, 5, null]}, {"slice": [1, 6, null]}, {"slice": [2, 7, null]}], "colour_id": 2, "is_deep": true}]
+   },
+   "inputs_after": {},
+   "output": {"array": "paints_seed_2_deep.out", "dtype": "uint8", "shape": [7, 8, 9]}
+  },
+  "paints_seed_2_later_covers_earlier": {
+   "function": "image_to_bricks.colours.hand_edits.apply_paints",
+   "inputs": {
+    "lego": {"array": "front_ovals_seed_2_front_-y.in.lego", "dtype": "uint8", "shape": [7, 8, 9]},
+    "surface": {"array": "paints_seed_2_surface.in.surface", "dtype": "bool", "shape": [7, 8, 9]},
+    "grid": {"array": "front_ovals_seed_2_front_-y.in.grid", "dtype": "bool", "shape": [7, 8, 9]},
+    "paints": [
+     {"box": [{"slice": [2, 5, null]}, {"slice": [1, 6, null]}, {"slice": [2, 7, null]}], "colour_id": 2, "is_deep": true},
+     {
+      "box": [{"slice": [-3, -1, null]}, {"slice": [-20, 3, null]}, {"slice": [-4, 99, null]}],
+      "colour_id": 1,
+      "is_deep": false
+     },
+     {"box": [{"slice": [2, 5, null]}, {"slice": [1, 6, null]}, {"slice": [2, 7, null]}], "colour_id": 4, "is_deep": false}
+    ]
+   },
+   "inputs_after": {},
+   "output": {"array": "paints_seed_2_later_covers_earlier.out", "dtype": "uint8", "shape": [7, 8, 9]}
+  },
+  "paints_seed_2_negative_bounds": {
+   "function": "image_to_bricks.colours.hand_edits.apply_paints",
+   "inputs": {
+    "lego": {"array": "front_ovals_seed_2_front_-y.in.lego", "dtype": "uint8", "shape": [7, 8, 9]},
+    "surface": {"array": "paints_seed_2_surface.in.surface", "dtype": "bool", "shape": [7, 8, 9]},
+    "grid": {"array": "front_ovals_seed_2_front_-y.in.grid", "dtype": "bool", "shape": [7, 8, 9]},
+    "paints": [
+     {
+      "box": [{"slice": [-3, -1, null]}, {"slice": [-20, 3, null]}, {"slice": [-4, 99, null]}],
+      "colour_id": 4,
+      "is_deep": true
+     }
+    ]
+   },
+   "inputs_after": {},
+   "output": {"array": "paints_seed_2_negative_bounds.out", "dtype": "uint8", "shape": [7, 8, 9]}
+  },
+  "paints_seed_2_none": {
+   "function": "image_to_bricks.colours.hand_edits.apply_paints",
+   "inputs": {
+    "lego": {"array": "front_ovals_seed_2_front_-y.in.lego", "dtype": "uint8", "shape": [7, 8, 9]},
+    "surface": {"array": "paints_seed_2_surface.in.surface", "dtype": "bool", "shape": [7, 8, 9]},
+    "grid": {"array": "front_ovals_seed_2_front_-y.in.grid", "dtype": "bool", "shape": [7, 8, 9]},
+    "paints": []
+   },
+   "inputs_after": {},
+   "output": {"array": "front_ovals_seed_2_front_-y.in.lego", "dtype": "uint8", "shape": [7, 8, 9]}
+  },
+  "paints_seed_2_reversed_box": {
+   "function": "image_to_bricks.colours.hand_edits.apply_paints",
+   "inputs": {
+    "lego": {"array": "front_ovals_seed_2_front_-y.in.lego", "dtype": "uint8", "shape": [7, 8, 9]},
+    "surface": {"array": "paints_seed_2_surface.in.surface", "dtype": "bool", "shape": [7, 8, 9]},
+    "grid": {"array": "front_ovals_seed_2_front_-y.in.grid", "dtype": "bool", "shape": [7, 8, 9]},
+    "paints": [{"box": [{"slice": [4, 2, null]}, {"slice": [0, 9, null]}, {"slice": [0, 9, null]}], "colour_id": 4, "is_deep": true}]
+   },
+   "inputs_after": {},
+   "output": {"array": "front_ovals_seed_2_front_-y.in.lego", "dtype": "uint8", "shape": [7, 8, 9]}
+  },
+  "paints_seed_2_surface": {
+   "function": "image_to_bricks.colours.hand_edits.apply_paints",
+   "inputs": {
+    "lego": {"array": "front_ovals_seed_2_front_-y.in.lego", "dtype": "uint8", "shape": [7, 8, 9]},
+    "surface": {"array": "paints_seed_2_surface.in.surface", "dtype": "bool", "shape": [7, 8, 9]},
+    "grid": {"array": "front_ovals_seed_2_front_-y.in.grid", "dtype": "bool", "shape": [7, 8, 9]},
+    "paints": [{"box": [{"slice": [2, 5, null]}, {"slice": [1, 6, null]}, {"slice": [2, 7, null]}], "colour_id": 2, "is_deep": false}]
+   },
+   "inputs_after": {},
+   "output": {"array": "paints_seed_2_surface.out", "dtype": "uint8", "shape": [7, 8, 9]}
   }
  }
-}
 }

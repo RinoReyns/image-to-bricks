@@ -61,1461 +61,477 @@
   "regions_tight.out": {"file": "arrays.0.bin", "offset": 205808, "size": 336}
  },
  "cases": {
- "ciede2000_grey_and_half_turns": {
-  "function": "image_to_bricks.colours.palette_matching.ciede2000",
-  "inputs": {
-   "lab1": {
-    "array": "ciede2000_grey_and_half_turns.in.lab1",
-    "dtype": "float32",
-    "shape": [
-     45,
-     3
-    ]
+  "ciede2000_grey_and_half_turns": {
+   "function": "image_to_bricks.colours.palette_matching.ciede2000",
+   "inputs": {
+    "lab1": {"array": "ciede2000_grey_and_half_turns.in.lab1", "dtype": "float32", "shape": [45, 3]},
+    "lab2": {"array": "ciede2000_seeded_against_palette.in.lab2", "dtype": "float32", "shape": [28, 3]}
    },
-   "lab2": {
-    "array": "ciede2000_seeded_against_palette.in.lab2",
-    "dtype": "float32",
-    "shape": [
-     28,
-     3
-    ]
-   }
+   "inputs_after": {},
+   "output": {"array": "ciede2000_grey_and_half_turns.out", "dtype": "float32", "shape": [45, 28]}
   },
-  "inputs_after": {},
-  "output": {
-   "array": "ciede2000_grey_and_half_turns.out",
-   "dtype": "float32",
-   "shape": [
-    45,
-    28
-   ]
-  }
- },
- "ciede2000_seeded_against_palette": {
-  "function": "image_to_bricks.colours.palette_matching.ciede2000",
-  "inputs": {
-   "lab1": {
-    "array": "ciede2000_seeded_against_palette.in.lab1",
-    "dtype": "float32",
-    "shape": [
-     300,
-     3
-    ]
+  "ciede2000_seeded_against_palette": {
+   "function": "image_to_bricks.colours.palette_matching.ciede2000",
+   "inputs": {
+    "lab1": {"array": "ciede2000_seeded_against_palette.in.lab1", "dtype": "float32", "shape": [300, 3]},
+    "lab2": {"array": "ciede2000_seeded_against_palette.in.lab2", "dtype": "float32", "shape": [28, 3]}
    },
-   "lab2": {
-    "array": "ciede2000_seeded_against_palette.in.lab2",
-    "dtype": "float32",
-    "shape": [
-     28,
-     3
-    ]
-   }
+   "inputs_after": {},
+   "output": {"array": "ciede2000_seeded_against_palette.out", "dtype": "float32", "shape": [300, 28]}
   },
-  "inputs_after": {},
-  "output": {
-   "array": "ciede2000_seeded_against_palette.out",
-   "dtype": "float32",
-   "shape": [
-    300,
-    28
-   ]
-  }
- },
- "ciede2000_seeded_pairs": {
-  "function": "image_to_bricks.colours.palette_matching.ciede2000",
-  "inputs": {
-   "lab1": {
-    "array": "ciede2000_seeded_pairs.in.lab1",
-    "dtype": "float32",
-    "shape": [
-     60,
-     3
-    ]
+  "ciede2000_seeded_pairs": {
+   "function": "image_to_bricks.colours.palette_matching.ciede2000",
+   "inputs": {
+    "lab1": {"array": "ciede2000_seeded_pairs.in.lab1", "dtype": "float32", "shape": [60, 3]},
+    "lab2": {"array": "ciede2000_seeded_pairs.in.lab2", "dtype": "float32", "shape": [50, 3]}
    },
-   "lab2": {
-    "array": "ciede2000_seeded_pairs.in.lab2",
-    "dtype": "float32",
-    "shape": [
-     50,
-     3
-    ]
-   }
+   "inputs_after": {},
+   "output": {"array": "ciede2000_seeded_pairs.out", "dtype": "float32", "shape": [60, 50]}
   },
-  "inputs_after": {},
-  "output": {
-   "array": "ciede2000_seeded_pairs.out",
-   "dtype": "float32",
-   "shape": [
-    60,
-    50
-   ]
-  }
- },
- "cluster_dark_allowed_with_black": {
-  "function": "image_to_bricks.colours.palette_matching.cluster_to_lego",
-  "inputs": {
-   "colors": {
-    "array": "enhance_dark.in.colors",
-    "dtype": "uint8",
-    "shape": [
-     6,
-     7,
-     8,
-     3
-    ]
+  "cluster_dark_allowed_with_black": {
+   "function": "image_to_bricks.colours.palette_matching.cluster_to_lego",
+   "inputs": {
+    "colors": {"array": "enhance_dark.in.colors", "dtype": "uint8", "shape": [6, 7, 8, 3]},
+    "mask": {"array": "enhance_noisy.in.mask", "dtype": "bool", "shape": [6, 7, 8]},
+    "k": 8,
+    "allowed_ids": [1, 6, 7, 8, 20],
+    "max_colours": 0
    },
-   "mask": {
-    "array": "enhance_noisy.in.mask",
-    "dtype": "bool",
-    "shape": [
-     6,
-     7,
-     8
-    ]
-   },
-   "k": 8,
-   "allowed_ids": [
-    1,
-    6,
-    7,
-    8,
-    20
-   ],
-   "max_colours": 0
+   "inputs_after": {},
+   "output": {"array": "cluster_dark_default.out", "dtype": "uint8", "shape": [6, 7, 8]}
   },
-  "inputs_after": {},
-  "output": {
-   "array": "cluster_dark_default.out",
-   "dtype": "uint8",
-   "shape": [
-    6,
-    7,
-    8
-   ]
-  }
- },
- "cluster_dark_allowed_without_black": {
-  "function": "image_to_bricks.colours.palette_matching.cluster_to_lego",
-  "inputs": {
-   "colors": {
-    "array": "enhance_dark.in.colors",
-    "dtype": "uint8",
-    "shape": [
-     6,
-     7,
-     8,
-     3
-    ]
+  "cluster_dark_allowed_without_black": {
+   "function": "image_to_bricks.colours.palette_matching.cluster_to_lego",
+   "inputs": {
+    "colors": {"array": "enhance_dark.in.colors", "dtype": "uint8", "shape": [6, 7, 8, 3]},
+    "mask": {"array": "enhance_noisy.in.mask", "dtype": "bool", "shape": [6, 7, 8]},
+    "k": 16,
+    "allowed_ids": [1, 2, 4, 5, 9],
+    "max_colours": 3
    },
-   "mask": {
-    "array": "enhance_noisy.in.mask",
-    "dtype": "bool",
-    "shape": [
-     6,
-     7,
-     8
-    ]
-   },
-   "k": 16,
-   "allowed_ids": [
-    1,
-    2,
-    4,
-    5,
-    9
-   ],
-   "max_colours": 3
+   "inputs_after": {},
+   "output": {"array": "cluster_dark_allowed_without_black.out", "dtype": "uint8", "shape": [6, 7, 8]}
   },
-  "inputs_after": {},
-  "output": {
-   "array": "cluster_dark_allowed_without_black.out",
-   "dtype": "uint8",
-   "shape": [
-    6,
-    7,
-    8
-   ]
-  }
- },
- "cluster_dark_default": {
-  "function": "image_to_bricks.colours.palette_matching.cluster_to_lego",
-  "inputs": {
-   "colors": {
-    "array": "enhance_dark.in.colors",
-    "dtype": "uint8",
-    "shape": [
-     6,
-     7,
-     8,
-     3
-    ]
+  "cluster_dark_default": {
+   "function": "image_to_bricks.colours.palette_matching.cluster_to_lego",
+   "inputs": {
+    "colors": {"array": "enhance_dark.in.colors", "dtype": "uint8", "shape": [6, 7, 8, 3]},
+    "mask": {"array": "enhance_noisy.in.mask", "dtype": "bool", "shape": [6, 7, 8]},
+    "k": 16,
+    "allowed_ids": null,
+    "max_colours": 8
    },
-   "mask": {
-    "array": "enhance_noisy.in.mask",
-    "dtype": "bool",
-    "shape": [
-     6,
-     7,
-     8
-    ]
-   },
-   "k": 16,
-   "allowed_ids": null,
-   "max_colours": 8
+   "inputs_after": {},
+   "output": {"array": "cluster_dark_default.out", "dtype": "uint8", "shape": [6, 7, 8]}
   },
-  "inputs_after": {},
-  "output": {
-   "array": "cluster_dark_default.out",
-   "dtype": "uint8",
-   "shape": [
-    6,
-    7,
-    8
-   ]
-  }
- },
- "cluster_dark_few_groups": {
-  "function": "image_to_bricks.colours.palette_matching.cluster_to_lego",
-  "inputs": {
-   "colors": {
-    "array": "enhance_dark.in.colors",
-    "dtype": "uint8",
-    "shape": [
-     6,
-     7,
-     8,
-     3
-    ]
+  "cluster_dark_few_groups": {
+   "function": "image_to_bricks.colours.palette_matching.cluster_to_lego",
+   "inputs": {
+    "colors": {"array": "enhance_dark.in.colors", "dtype": "uint8", "shape": [6, 7, 8, 3]},
+    "mask": {"array": "enhance_noisy.in.mask", "dtype": "bool", "shape": [6, 7, 8]},
+    "k": 3,
+    "allowed_ids": null,
+    "max_colours": 8
    },
-   "mask": {
-    "array": "enhance_noisy.in.mask",
-    "dtype": "bool",
-    "shape": [
-     6,
-     7,
-     8
-    ]
-   },
-   "k": 3,
-   "allowed_ids": null,
-   "max_colours": 8
+   "inputs_after": {},
+   "output": {"array": "cluster_dark_default.out", "dtype": "uint8", "shape": [6, 7, 8]}
   },
-  "inputs_after": {},
-  "output": {
-   "array": "cluster_dark_default.out",
-   "dtype": "uint8",
-   "shape": [
-    6,
-    7,
-    8
-   ]
-  }
- },
- "cluster_dark_no_limit": {
-  "function": "image_to_bricks.colours.palette_matching.cluster_to_lego",
-  "inputs": {
-   "colors": {
-    "array": "enhance_dark.in.colors",
-    "dtype": "uint8",
-    "shape": [
-     6,
-     7,
-     8,
-     3
-    ]
+  "cluster_dark_no_limit": {
+   "function": "image_to_bricks.colours.palette_matching.cluster_to_lego",
+   "inputs": {
+    "colors": {"array": "enhance_dark.in.colors", "dtype": "uint8", "shape": [6, 7, 8, 3]},
+    "mask": {"array": "enhance_noisy.in.mask", "dtype": "bool", "shape": [6, 7, 8]},
+    "k": 16,
+    "allowed_ids": null,
+    "max_colours": 0
    },
-   "mask": {
-    "array": "enhance_noisy.in.mask",
-    "dtype": "bool",
-    "shape": [
-     6,
-     7,
-     8
-    ]
-   },
-   "k": 16,
-   "allowed_ids": null,
-   "max_colours": 0
+   "inputs_after": {},
+   "output": {"array": "cluster_dark_default.out", "dtype": "uint8", "shape": [6, 7, 8]}
   },
-  "inputs_after": {},
-  "output": {
-   "array": "cluster_dark_default.out",
-   "dtype": "uint8",
-   "shape": [
-    6,
-    7,
-    8
-   ]
-  }
- },
- "cluster_dark_tight_limit": {
-  "function": "image_to_bricks.colours.palette_matching.cluster_to_lego",
-  "inputs": {
-   "colors": {
-    "array": "enhance_dark.in.colors",
-    "dtype": "uint8",
-    "shape": [
-     6,
-     7,
-     8,
-     3
-    ]
+  "cluster_dark_tight_limit": {
+   "function": "image_to_bricks.colours.palette_matching.cluster_to_lego",
+   "inputs": {
+    "colors": {"array": "enhance_dark.in.colors", "dtype": "uint8", "shape": [6, 7, 8, 3]},
+    "mask": {"array": "enhance_noisy.in.mask", "dtype": "bool", "shape": [6, 7, 8]},
+    "k": 12,
+    "allowed_ids": null,
+    "max_colours": 2
    },
-   "mask": {
-    "array": "enhance_noisy.in.mask",
-    "dtype": "bool",
-    "shape": [
-     6,
-     7,
-     8
-    ]
-   },
-   "k": 12,
-   "allowed_ids": null,
-   "max_colours": 2
+   "inputs_after": {},
+   "output": {"array": "cluster_dark_default.out", "dtype": "uint8", "shape": [6, 7, 8]}
   },
-  "inputs_after": {},
-  "output": {
-   "array": "cluster_dark_default.out",
-   "dtype": "uint8",
-   "shape": [
-    6,
-    7,
-    8
-   ]
-  }
- },
- "cluster_equal_sizes_cut_by_the_limit": {
-  "function": "image_to_bricks.colours.palette_matching.cluster_to_lego",
-  "inputs": {
-   "colors": {
-    "array": "cluster_equal_sizes_cut_by_the_limit.in.colors",
-    "dtype": "uint8",
-    "shape": [
-     1,
-     4,
-     5,
-     3
-    ]
+  "cluster_equal_sizes_cut_by_the_limit": {
+   "function": "image_to_bricks.colours.palette_matching.cluster_to_lego",
+   "inputs": {
+    "colors": {"array": "cluster_equal_sizes_cut_by_the_limit.in.colors", "dtype": "uint8", "shape": [1, 4, 5, 3]},
+    "mask": {"array": "cluster_equal_sizes_cut_by_the_limit.in.mask", "dtype": "bool", "shape": [1, 4, 5]},
+    "k": 16,
+    "allowed_ids": null,
+    "max_colours": 7
    },
-   "mask": {
-    "array": "cluster_equal_sizes_cut_by_the_limit.in.mask",
-    "dtype": "bool",
-    "shape": [
-     1,
-     4,
-     5
-    ]
-   },
-   "k": 16,
-   "allowed_ids": null,
-   "max_colours": 7
+   "inputs_after": {},
+   "output": {"array": "cluster_equal_sizes_cut_by_the_limit.out", "dtype": "uint8", "shape": [1, 4, 5]}
   },
-  "inputs_after": {},
-  "output": {
-   "array": "cluster_equal_sizes_cut_by_the_limit.out",
-   "dtype": "uint8",
-   "shape": [
-    1,
-    4,
-    5
-   ]
-  }
- },
- "cluster_noisy_allowed_with_black": {
-  "function": "image_to_bricks.colours.palette_matching.cluster_to_lego",
-  "inputs": {
-   "colors": {
-    "array": "enhance_noisy.in.colors",
-    "dtype": "uint8",
-    "shape": [
-     6,
-     7,
-     8,
-     3
-    ]
+  "cluster_noisy_allowed_with_black": {
+   "function": "image_to_bricks.colours.palette_matching.cluster_to_lego",
+   "inputs": {
+    "colors": {"array": "enhance_noisy.in.colors", "dtype": "uint8", "shape": [6, 7, 8, 3]},
+    "mask": {"array": "enhance_noisy.in.mask", "dtype": "bool", "shape": [6, 7, 8]},
+    "k": 8,
+    "allowed_ids": [1, 6, 7, 8, 20],
+    "max_colours": 0
    },
-   "mask": {
-    "array": "enhance_noisy.in.mask",
-    "dtype": "bool",
-    "shape": [
-     6,
-     7,
-     8
-    ]
-   },
-   "k": 8,
-   "allowed_ids": [
-    1,
-    6,
-    7,
-    8,
-    20
-   ],
-   "max_colours": 0
+   "inputs_after": {},
+   "output": {"array": "cluster_noisy_allowed_with_black.out", "dtype": "uint8", "shape": [6, 7, 8]}
   },
-  "inputs_after": {},
-  "output": {
-   "array": "cluster_noisy_allowed_with_black.out",
-   "dtype": "uint8",
-   "shape": [
-    6,
-    7,
-    8
-   ]
-  }
- },
- "cluster_noisy_allowed_without_black": {
-  "function": "image_to_bricks.colours.palette_matching.cluster_to_lego",
-  "inputs": {
-   "colors": {
-    "array": "enhance_noisy.in.colors",
-    "dtype": "uint8",
-    "shape": [
-     6,
-     7,
-     8,
-     3
-    ]
+  "cluster_noisy_allowed_without_black": {
+   "function": "image_to_bricks.colours.palette_matching.cluster_to_lego",
+   "inputs": {
+    "colors": {"array": "enhance_noisy.in.colors", "dtype": "uint8", "shape": [6, 7, 8, 3]},
+    "mask": {"array": "enhance_noisy.in.mask", "dtype": "bool", "shape": [6, 7, 8]},
+    "k": 16,
+    "allowed_ids": [1, 2, 4, 5, 9],
+    "max_colours": 3
    },
-   "mask": {
-    "array": "enhance_noisy.in.mask",
-    "dtype": "bool",
-    "shape": [
-     6,
-     7,
-     8
-    ]
-   },
-   "k": 16,
-   "allowed_ids": [
-    1,
-    2,
-    4,
-    5,
-    9
-   ],
-   "max_colours": 3
+   "inputs_after": {},
+   "output": {"array": "cluster_noisy_allowed_without_black.out", "dtype": "uint8", "shape": [6, 7, 8]}
   },
-  "inputs_after": {},
-  "output": {
-   "array": "cluster_noisy_allowed_without_black.out",
-   "dtype": "uint8",
-   "shape": [
-    6,
-    7,
-    8
-   ]
-  }
- },
- "cluster_noisy_default": {
-  "function": "image_to_bricks.colours.palette_matching.cluster_to_lego",
-  "inputs": {
-   "colors": {
-    "array": "enhance_noisy.in.colors",
-    "dtype": "uint8",
-    "shape": [
-     6,
-     7,
-     8,
-     3
-    ]
+  "cluster_noisy_default": {
+   "function": "image_to_bricks.colours.palette_matching.cluster_to_lego",
+   "inputs": {
+    "colors": {"array": "enhance_noisy.in.colors", "dtype": "uint8", "shape": [6, 7, 8, 3]},
+    "mask": {"array": "enhance_noisy.in.mask", "dtype": "bool", "shape": [6, 7, 8]},
+    "k": 16,
+    "allowed_ids": null,
+    "max_colours": 8
    },
-   "mask": {
-    "array": "enhance_noisy.in.mask",
-    "dtype": "bool",
-    "shape": [
-     6,
-     7,
-     8
-    ]
-   },
-   "k": 16,
-   "allowed_ids": null,
-   "max_colours": 8
+   "inputs_after": {},
+   "output": {"array": "cluster_noisy_default.out", "dtype": "uint8", "shape": [6, 7, 8]}
   },
-  "inputs_after": {},
-  "output": {
-   "array": "cluster_noisy_default.out",
-   "dtype": "uint8",
-   "shape": [
-    6,
-    7,
-    8
-   ]
-  }
- },
- "cluster_noisy_few_groups": {
-  "function": "image_to_bricks.colours.palette_matching.cluster_to_lego",
-  "inputs": {
-   "colors": {
-    "array": "enhance_noisy.in.colors",
-    "dtype": "uint8",
-    "shape": [
-     6,
-     7,
-     8,
-     3
-    ]
+  "cluster_noisy_few_groups": {
+   "function": "image_to_bricks.colours.palette_matching.cluster_to_lego",
+   "inputs": {
+    "colors": {"array": "enhance_noisy.in.colors", "dtype": "uint8", "shape": [6, 7, 8, 3]},
+    "mask": {"array": "enhance_noisy.in.mask", "dtype": "bool", "shape": [6, 7, 8]},
+    "k": 3,
+    "allowed_ids": null,
+    "max_colours": 8
    },
-   "mask": {
-    "array": "enhance_noisy.in.mask",
-    "dtype": "bool",
-    "shape": [
-     6,
-     7,
-     8
-    ]
-   },
-   "k": 3,
-   "allowed_ids": null,
-   "max_colours": 8
+   "inputs_after": {},
+   "output": {"array": "cluster_noisy_few_groups.out", "dtype": "uint8", "shape": [6, 7, 8]}
   },
-  "inputs_after": {},
-  "output": {
-   "array": "cluster_noisy_few_groups.out",
-   "dtype": "uint8",
-   "shape": [
-    6,
-    7,
-    8
-   ]
-  }
- },
- "cluster_noisy_no_limit": {
-  "function": "image_to_bricks.colours.palette_matching.cluster_to_lego",
-  "inputs": {
-   "colors": {
-    "array": "enhance_noisy.in.colors",
-    "dtype": "uint8",
-    "shape": [
-     6,
-     7,
-     8,
-     3
-    ]
+  "cluster_noisy_no_limit": {
+   "function": "image_to_bricks.colours.palette_matching.cluster_to_lego",
+   "inputs": {
+    "colors": {"array": "enhance_noisy.in.colors", "dtype": "uint8", "shape": [6, 7, 8, 3]},
+    "mask": {"array": "enhance_noisy.in.mask", "dtype": "bool", "shape": [6, 7, 8]},
+    "k": 16,
+    "allowed_ids": null,
+    "max_colours": 0
    },
-   "mask": {
-    "array": "enhance_noisy.in.mask",
-    "dtype": "bool",
-    "shape": [
-     6,
-     7,
-     8
-    ]
-   },
-   "k": 16,
-   "allowed_ids": null,
-   "max_colours": 0
+   "inputs_after": {},
+   "output": {"array": "cluster_noisy_no_limit.out", "dtype": "uint8", "shape": [6, 7, 8]}
   },
-  "inputs_after": {},
-  "output": {
-   "array": "cluster_noisy_no_limit.out",
-   "dtype": "uint8",
-   "shape": [
-    6,
-    7,
-    8
-   ]
-  }
- },
- "cluster_noisy_tight_limit": {
-  "function": "image_to_bricks.colours.palette_matching.cluster_to_lego",
-  "inputs": {
-   "colors": {
-    "array": "enhance_noisy.in.colors",
-    "dtype": "uint8",
-    "shape": [
-     6,
-     7,
-     8,
-     3
-    ]
+  "cluster_noisy_tight_limit": {
+   "function": "image_to_bricks.colours.palette_matching.cluster_to_lego",
+   "inputs": {
+    "colors": {"array": "enhance_noisy.in.colors", "dtype": "uint8", "shape": [6, 7, 8, 3]},
+    "mask": {"array": "enhance_noisy.in.mask", "dtype": "bool", "shape": [6, 7, 8]},
+    "k": 12,
+    "allowed_ids": null,
+    "max_colours": 2
    },
-   "mask": {
-    "array": "enhance_noisy.in.mask",
-    "dtype": "bool",
-    "shape": [
-     6,
-     7,
-     8
-    ]
-   },
-   "k": 12,
-   "allowed_ids": null,
-   "max_colours": 2
+   "inputs_after": {},
+   "output": {"array": "cluster_noisy_tight_limit.out", "dtype": "uint8", "shape": [6, 7, 8]}
   },
-  "inputs_after": {},
-  "output": {
-   "array": "cluster_noisy_tight_limit.out",
-   "dtype": "uint8",
-   "shape": [
-    6,
-    7,
-    8
-   ]
-  }
- },
- "cluster_patchy_allowed_with_black": {
-  "function": "image_to_bricks.colours.palette_matching.cluster_to_lego",
-  "inputs": {
-   "colors": {
-    "array": "enhance_patchy.in.colors",
-    "dtype": "uint8",
-    "shape": [
-     6,
-     7,
-     8,
-     3
-    ]
+  "cluster_patchy_allowed_with_black": {
+   "function": "image_to_bricks.colours.palette_matching.cluster_to_lego",
+   "inputs": {
+    "colors": {"array": "enhance_patchy.in.colors", "dtype": "uint8", "shape": [6, 7, 8, 3]},
+    "mask": {"array": "enhance_noisy.in.mask", "dtype": "bool", "shape": [6, 7, 8]},
+    "k": 8,
+    "allowed_ids": [1, 6, 7, 8, 20],
+    "max_colours": 0
    },
-   "mask": {
-    "array": "enhance_noisy.in.mask",
-    "dtype": "bool",
-    "shape": [
-     6,
-     7,
-     8
-    ]
-   },
-   "k": 8,
-   "allowed_ids": [
-    1,
-    6,
-    7,
-    8,
-    20
-   ],
-   "max_colours": 0
+   "inputs_after": {},
+   "output": {"array": "cluster_patchy_allowed_with_black.out", "dtype": "uint8", "shape": [6, 7, 8]}
   },
-  "inputs_after": {},
-  "output": {
-   "array": "cluster_patchy_allowed_with_black.out",
-   "dtype": "uint8",
-   "shape": [
-    6,
-    7,
-    8
-   ]
-  }
- },
- "cluster_patchy_allowed_without_black": {
-  "function": "image_to_bricks.colours.palette_matching.cluster_to_lego",
-  "inputs": {
-   "colors": {
-    "array": "enhance_patchy.in.colors",
-    "dtype": "uint8",
-    "shape": [
-     6,
-     7,
-     8,
-     3
-    ]
+  "cluster_patchy_allowed_without_black": {
+   "function": "image_to_bricks.colours.palette_matching.cluster_to_lego",
+   "inputs": {
+    "colors": {"array": "enhance_patchy.in.colors", "dtype": "uint8", "shape": [6, 7, 8, 3]},
+    "mask": {"array": "enhance_noisy.in.mask", "dtype": "bool", "shape": [6, 7, 8]},
+    "k": 16,
+    "allowed_ids": [1, 2, 4, 5, 9],
+    "max_colours": 3
    },
-   "mask": {
-    "array": "enhance_noisy.in.mask",
-    "dtype": "bool",
-    "shape": [
-     6,
-     7,
-     8
-    ]
-   },
-   "k": 16,
-   "allowed_ids": [
-    1,
-    2,
-    4,
-    5,
-    9
-   ],
-   "max_colours": 3
+   "inputs_after": {},
+   "output": {"array": "cluster_patchy_allowed_without_black.out", "dtype": "uint8", "shape": [6, 7, 8]}
   },
-  "inputs_after": {},
-  "output": {
-   "array": "cluster_patchy_allowed_without_black.out",
-   "dtype": "uint8",
-   "shape": [
-    6,
-    7,
-    8
-   ]
-  }
- },
- "cluster_patchy_default": {
-  "function": "image_to_bricks.colours.palette_matching.cluster_to_lego",
-  "inputs": {
-   "colors": {
-    "array": "enhance_patchy.in.colors",
-    "dtype": "uint8",
-    "shape": [
-     6,
-     7,
-     8,
-     3
-    ]
+  "cluster_patchy_default": {
+   "function": "image_to_bricks.colours.palette_matching.cluster_to_lego",
+   "inputs": {
+    "colors": {"array": "enhance_patchy.in.colors", "dtype": "uint8", "shape": [6, 7, 8, 3]},
+    "mask": {"array": "enhance_noisy.in.mask", "dtype": "bool", "shape": [6, 7, 8]},
+    "k": 16,
+    "allowed_ids": null,
+    "max_colours": 8
    },
-   "mask": {
-    "array": "enhance_noisy.in.mask",
-    "dtype": "bool",
-    "shape": [
-     6,
-     7,
-     8
-    ]
-   },
-   "k": 16,
-   "allowed_ids": null,
-   "max_colours": 8
+   "inputs_after": {},
+   "output": {"array": "cluster_patchy_default.out", "dtype": "uint8", "shape": [6, 7, 8]}
   },
-  "inputs_after": {},
-  "output": {
-   "array": "cluster_patchy_default.out",
-   "dtype": "uint8",
-   "shape": [
-    6,
-    7,
-    8
-   ]
-  }
- },
- "cluster_patchy_few_groups": {
-  "function": "image_to_bricks.colours.palette_matching.cluster_to_lego",
-  "inputs": {
-   "colors": {
-    "array": "enhance_patchy.in.colors",
-    "dtype": "uint8",
-    "shape": [
-     6,
-     7,
-     8,
-     3
-    ]
+  "cluster_patchy_few_groups": {
+   "function": "image_to_bricks.colours.palette_matching.cluster_to_lego",
+   "inputs": {
+    "colors": {"array": "enhance_patchy.in.colors", "dtype": "uint8", "shape": [6, 7, 8, 3]},
+    "mask": {"array": "enhance_noisy.in.mask", "dtype": "bool", "shape": [6, 7, 8]},
+    "k": 3,
+    "allowed_ids": null,
+    "max_colours": 8
    },
-   "mask": {
-    "array": "enhance_noisy.in.mask",
-    "dtype": "bool",
-    "shape": [
-     6,
-     7,
-     8
-    ]
-   },
-   "k": 3,
-   "allowed_ids": null,
-   "max_colours": 8
+   "inputs_after": {},
+   "output": {"array": "cluster_patchy_few_groups.out", "dtype": "uint8", "shape": [6, 7, 8]}
   },
-  "inputs_after": {},
-  "output": {
-   "array": "cluster_patchy_few_groups.out",
-   "dtype": "uint8",
-   "shape": [
-    6,
-    7,
-    8
-   ]
-  }
- },
- "cluster_patchy_no_limit": {
-  "function": "image_to_bricks.colours.palette_matching.cluster_to_lego",
-  "inputs": {
-   "colors": {
-    "array": "enhance_patchy.in.colors",
-    "dtype": "uint8",
-    "shape": [
-     6,
-     7,
-     8,
-     3
-    ]
+  "cluster_patchy_no_limit": {
+   "function": "image_to_bricks.colours.palette_matching.cluster_to_lego",
+   "inputs": {
+    "colors": {"array": "enhance_patchy.in.colors", "dtype": "uint8", "shape": [6, 7, 8, 3]},
+    "mask": {"array": "enhance_noisy.in.mask", "dtype": "bool", "shape": [6, 7, 8]},
+    "k": 16,
+    "allowed_ids": null,
+    "max_colours": 0
    },
-   "mask": {
-    "array": "enhance_noisy.in.mask",
-    "dtype": "bool",
-    "shape": [
-     6,
-     7,
-     8
-    ]
-   },
-   "k": 16,
-   "allowed_ids": null,
-   "max_colours": 0
+   "inputs_after": {},
+   "output": {"array": "cluster_patchy_default.out", "dtype": "uint8", "shape": [6, 7, 8]}
   },
-  "inputs_after": {},
-  "output": {
-   "array": "cluster_patchy_default.out",
-   "dtype": "uint8",
-   "shape": [
-    6,
-    7,
-    8
-   ]
-  }
- },
- "cluster_patchy_tight_limit": {
-  "function": "image_to_bricks.colours.palette_matching.cluster_to_lego",
-  "inputs": {
-   "colors": {
-    "array": "enhance_patchy.in.colors",
-    "dtype": "uint8",
-    "shape": [
-     6,
-     7,
-     8,
-     3
-    ]
+  "cluster_patchy_tight_limit": {
+   "function": "image_to_bricks.colours.palette_matching.cluster_to_lego",
+   "inputs": {
+    "colors": {"array": "enhance_patchy.in.colors", "dtype": "uint8", "shape": [6, 7, 8, 3]},
+    "mask": {"array": "enhance_noisy.in.mask", "dtype": "bool", "shape": [6, 7, 8]},
+    "k": 12,
+    "allowed_ids": null,
+    "max_colours": 2
    },
-   "mask": {
-    "array": "enhance_noisy.in.mask",
-    "dtype": "bool",
-    "shape": [
-     6,
-     7,
-     8
-    ]
-   },
-   "k": 12,
-   "allowed_ids": null,
-   "max_colours": 2
+   "inputs_after": {},
+   "output": {"array": "cluster_patchy_tight_limit.out", "dtype": "uint8", "shape": [6, 7, 8]}
   },
-  "inputs_after": {},
-  "output": {
-   "array": "cluster_patchy_tight_limit.out",
-   "dtype": "uint8",
-   "shape": [
-    6,
-    7,
-    8
-   ]
-  }
- },
- "enhance_dark": {
-  "function": "image_to_bricks.colours.palette_matching.enhance_colors",
-  "inputs": {
-   "colors": {
-    "array": "enhance_dark.in.colors",
-    "dtype": "uint8",
-    "shape": [
-     6,
-     7,
-     8,
-     3
-    ]
+  "enhance_dark": {
+   "function": "image_to_bricks.colours.palette_matching.enhance_colors",
+   "inputs": {
+    "colors": {"array": "enhance_dark.in.colors", "dtype": "uint8", "shape": [6, 7, 8, 3]},
+    "mask": {"array": "enhance_noisy.in.mask", "dtype": "bool", "shape": [6, 7, 8]}
    },
-   "mask": {
-    "array": "enhance_noisy.in.mask",
-    "dtype": "bool",
-    "shape": [
-     6,
-     7,
-     8
-    ]
-   }
+   "inputs_after": {},
+   "output": {"array": "enhance_dark.out", "dtype": "uint8", "shape": [6, 7, 8, 3]}
   },
-  "inputs_after": {},
-  "output": {
-   "array": "enhance_dark.out",
-   "dtype": "uint8",
-   "shape": [
-    6,
-    7,
-    8,
-    3
-   ]
-  }
- },
- "enhance_noisy": {
-  "function": "image_to_bricks.colours.palette_matching.enhance_colors",
-  "inputs": {
-   "colors": {
-    "array": "enhance_noisy.in.colors",
-    "dtype": "uint8",
-    "shape": [
-     6,
-     7,
-     8,
-     3
-    ]
+  "enhance_noisy": {
+   "function": "image_to_bricks.colours.palette_matching.enhance_colors",
+   "inputs": {
+    "colors": {"array": "enhance_noisy.in.colors", "dtype": "uint8", "shape": [6, 7, 8, 3]},
+    "mask": {"array": "enhance_noisy.in.mask", "dtype": "bool", "shape": [6, 7, 8]}
    },
-   "mask": {
-    "array": "enhance_noisy.in.mask",
-    "dtype": "bool",
-    "shape": [
-     6,
-     7,
-     8
-    ]
-   }
+   "inputs_after": {},
+   "output": {"array": "enhance_noisy.out", "dtype": "uint8", "shape": [6, 7, 8, 3]}
   },
-  "inputs_after": {},
-  "output": {
-   "array": "enhance_noisy.out",
-   "dtype": "uint8",
-   "shape": [
-    6,
-    7,
-    8,
-    3
-   ]
-  }
- },
- "enhance_patchy": {
-  "function": "image_to_bricks.colours.palette_matching.enhance_colors",
-  "inputs": {
-   "colors": {
-    "array": "enhance_patchy.in.colors",
-    "dtype": "uint8",
-    "shape": [
-     6,
-     7,
-     8,
-     3
-    ]
+  "enhance_patchy": {
+   "function": "image_to_bricks.colours.palette_matching.enhance_colors",
+   "inputs": {
+    "colors": {"array": "enhance_patchy.in.colors", "dtype": "uint8", "shape": [6, 7, 8, 3]},
+    "mask": {"array": "enhance_noisy.in.mask", "dtype": "bool", "shape": [6, 7, 8]}
    },
-   "mask": {
-    "array": "enhance_noisy.in.mask",
-    "dtype": "bool",
-    "shape": [
-     6,
-     7,
-     8
-    ]
-   }
+   "inputs_after": {},
+   "output": {"array": "enhance_patchy.out", "dtype": "uint8", "shape": [6, 7, 8, 3]}
   },
-  "inputs_after": {},
-  "output": {
-   "array": "enhance_patchy.out",
-   "dtype": "uint8",
-   "shape": [
-    6,
-    7,
-    8,
-    3
-   ]
-  }
- },
- "kmeans_epsilon_zero": {
-  "function": "cv2.kmeans",
-  "inputs": {
-   "points": {
-    "array": "kmeans_package_call.in.points",
-    "dtype": "float32",
-    "shape": [
-     900,
-     3
-    ]
+  "kmeans_epsilon_zero": {
+   "function": "cv2.kmeans",
+   "inputs": {
+    "points": {"array": "kmeans_package_call.in.points", "dtype": "float32", "shape": [900, 3]},
+    "k": 8,
+    "iterations": 100,
+    "epsilon": 0.0,
+    "attempts": 2,
+    "seed": 12345
    },
-   "k": 8,
-   "iterations": 100,
-   "epsilon": 0.0,
-   "attempts": 2,
-   "seed": 12345
+   "inputs_after": {},
+   "output": [{"array": "kmeans_epsilon_zero.out.0", "dtype": "int32", "shape": [900]}, 2256620.5881729126]
   },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "kmeans_epsilon_zero.out.0",
-    "dtype": "int32",
-    "shape": [
-     900
-    ]
+  "kmeans_few_distinct_points": {
+   "function": "cv2.kmeans",
+   "inputs": {
+    "points": {"array": "kmeans_few_distinct_points.in.points", "dtype": "float32", "shape": [200, 3]},
+    "k": 20,
+    "iterations": 50,
+    "epsilon": 0.2,
+    "attempts": 3,
+    "seed": 0
    },
-   2256620.5881729126
-  ]
- },
- "kmeans_few_distinct_points": {
-  "function": "cv2.kmeans",
-  "inputs": {
-   "points": {
-    "array": "kmeans_few_distinct_points.in.points",
-    "dtype": "float32",
-    "shape": [
-     200,
-     3
-    ]
-   },
-   "k": 20,
-   "iterations": 50,
-   "epsilon": 0.2,
-   "attempts": 3,
-   "seed": 0
+   "inputs_after": {},
+   "output": [{"array": "kmeans_few_distinct_points.out.0", "dtype": "int32", "shape": [200]}, 0.0056376322736468865]
   },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "kmeans_few_distinct_points.out.0",
-    "dtype": "int32",
-    "shape": [
-     200
-    ]
+  "kmeans_float_blocks_of_the_centre_draw": {
+   "function": "cv2.kmeans",
+   "inputs": {
+    "points": {"array": "kmeans_float_blocks_of_the_centre_draw.in.points", "dtype": "float32", "shape": [40, 3]},
+    "k": 16,
+    "iterations": 50,
+    "epsilon": 0.2,
+    "attempts": 5,
+    "seed": 0
    },
-   0.0056376322736468865
-  ]
- },
- "kmeans_float_blocks_of_the_centre_draw": {
-  "function": "cv2.kmeans",
-  "inputs": {
-   "points": {
-    "array": "kmeans_float_blocks_of_the_centre_draw.in.points",
-    "dtype": "float32",
-    "shape": [
-     40,
-     3
-    ]
-   },
-   "k": 16,
-   "iterations": 50,
-   "epsilon": 0.2,
-   "attempts": 5,
-   "seed": 0
+   "inputs_after": {},
+   "output": [{"array": "kmeans_float_blocks_of_the_centre_draw.out.0", "dtype": "int32", "shape": [40]}, 25284.6427154541]
   },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "kmeans_float_blocks_of_the_centre_draw.out.0",
-    "dtype": "int32",
-    "shape": [
-     40
-    ]
+  "kmeans_k_equals_points": {
+   "function": "cv2.kmeans",
+   "inputs": {
+    "points": {"array": "kmeans_k_equals_points.in.points", "dtype": "float32", "shape": [24, 3]},
+    "k": 24,
+    "iterations": 50,
+    "epsilon": 0.2,
+    "attempts": 2,
+    "seed": 0
    },
-   25284.6427154541
-  ]
- },
- "kmeans_k_equals_points": {
-  "function": "cv2.kmeans",
-  "inputs": {
-   "points": {
-    "array": "kmeans_k_equals_points.in.points",
-    "dtype": "float32",
-    "shape": [
-     24,
-     3
-    ]
-   },
-   "k": 24,
-   "iterations": 50,
-   "epsilon": 0.2,
-   "attempts": 2,
-   "seed": 0
+   "inputs_after": {},
+   "output": [{"array": "kmeans_k_equals_points.out.0", "dtype": "int32", "shape": [24]}, 0.0]
   },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "kmeans_k_equals_points.out.0",
-    "dtype": "int32",
-    "shape": [
-     24
-    ]
+  "kmeans_many_points": {
+   "function": "cv2.kmeans",
+   "inputs": {
+    "points": {"array": "kmeans_many_points.in.points", "dtype": "float32", "shape": [3000, 3]},
+    "k": 16,
+    "iterations": 50,
+    "epsilon": 0.2,
+    "attempts": 5,
+    "seed": 0
    },
-   0.0
-  ]
- },
- "kmeans_many_points": {
-  "function": "cv2.kmeans",
-  "inputs": {
-   "points": {
-    "array": "kmeans_many_points.in.points",
-    "dtype": "float32",
-    "shape": [
-     3000,
-     3
-    ]
-   },
-   "k": 16,
-   "iterations": 50,
-   "epsilon": 0.2,
-   "attempts": 5,
-   "seed": 0
+   "inputs_after": {},
+   "output": [{"array": "kmeans_many_points.out.0", "dtype": "int32", "shape": [3000]}, 4800737.130532265]
   },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "kmeans_many_points.out.0",
-    "dtype": "int32",
-    "shape": [
-     3000
-    ]
+  "kmeans_negative_epsilon_iterations_clamped": {
+   "function": "cv2.kmeans",
+   "inputs": {
+    "points": {"array": "kmeans_package_call.in.points", "dtype": "float32", "shape": [900, 3]},
+    "k": 5,
+    "iterations": 500,
+    "epsilon": -1.0,
+    "attempts": 1,
+    "seed": 3
    },
-   4800737.130532265
-  ]
- },
- "kmeans_negative_epsilon_iterations_clamped": {
-  "function": "cv2.kmeans",
-  "inputs": {
-   "points": {
-    "array": "kmeans_package_call.in.points",
-    "dtype": "float32",
-    "shape": [
-     900,
-     3
-    ]
-   },
-   "k": 5,
-   "iterations": 500,
-   "epsilon": -1.0,
-   "attempts": 1,
-   "seed": 3
+   "inputs_after": {},
+   "output": [{"array": "kmeans_negative_epsilon_iterations_clamped.out.0", "dtype": "int32", "shape": [900]}, 3562171.227989197]
   },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "kmeans_negative_epsilon_iterations_clamped.out.0",
-    "dtype": "int32",
-    "shape": [
-     900
-    ]
+  "kmeans_one_cluster": {
+   "function": "cv2.kmeans",
+   "inputs": {
+    "points": {"array": "kmeans_package_call.in.points", "dtype": "float32", "shape": [900, 3]},
+    "k": 1,
+    "iterations": 50,
+    "epsilon": 0.2,
+    "attempts": 5,
+    "seed": 7
    },
-   3562171.227989197
-  ]
- },
- "kmeans_one_cluster": {
-  "function": "cv2.kmeans",
-  "inputs": {
-   "points": {
-    "array": "kmeans_package_call.in.points",
-    "dtype": "float32",
-    "shape": [
-     900,
-     3
-    ]
-   },
-   "k": 1,
-   "iterations": 50,
-   "epsilon": 0.2,
-   "attempts": 5,
-   "seed": 7
+   "inputs_after": {},
+   "output": [{"array": "kmeans_one_cluster.out.0", "dtype": "int32", "shape": [900]}, 8909559.861846924]
   },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "kmeans_one_cluster.out.0",
-    "dtype": "int32",
-    "shape": [
-     900
-    ]
+  "kmeans_one_iteration_clamped_to_two": {
+   "function": "cv2.kmeans",
+   "inputs": {
+    "points": {"array": "kmeans_package_call.in.points", "dtype": "float32", "shape": [900, 3]},
+    "k": 6,
+    "iterations": 1,
+    "epsilon": 0.2,
+    "attempts": 4,
+    "seed": 0
    },
-   8909559.861846924
-  ]
- },
- "kmeans_one_iteration_clamped_to_two": {
-  "function": "cv2.kmeans",
-  "inputs": {
-   "points": {
-    "array": "kmeans_package_call.in.points",
-    "dtype": "float32",
-    "shape": [
-     900,
-     3
-    ]
-   },
-   "k": 6,
-   "iterations": 1,
-   "epsilon": 0.2,
-   "attempts": 4,
-   "seed": 0
+   "inputs_after": {},
+   "output": [{"array": "kmeans_one_iteration_clamped_to_two.out.0", "dtype": "int32", "shape": [900]}, 3430581.6173706055]
   },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "kmeans_one_iteration_clamped_to_two.out.0",
-    "dtype": "int32",
-    "shape": [
-     900
-    ]
+  "kmeans_package_call": {
+   "function": "cv2.kmeans",
+   "inputs": {
+    "points": {"array": "kmeans_package_call.in.points", "dtype": "float32", "shape": [900, 3]},
+    "k": 16,
+    "iterations": 50,
+    "epsilon": 0.2,
+    "attempts": 5,
+    "seed": 0
    },
-   3430581.6173706055
-  ]
- },
- "kmeans_package_call": {
-  "function": "cv2.kmeans",
-  "inputs": {
-   "points": {
-    "array": "kmeans_package_call.in.points",
-    "dtype": "float32",
-    "shape": [
-     900,
-     3
-    ]
-   },
-   "k": 16,
-   "iterations": 50,
-   "epsilon": 0.2,
-   "attempts": 5,
-   "seed": 0
+   "inputs_after": {},
+   "output": [{"array": "kmeans_package_call.out.0", "dtype": "int32", "shape": [900]}, 1395120.3477096558]
   },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "kmeans_package_call.out.0",
-    "dtype": "int32",
-    "shape": [
-     900
-    ]
+  "kmeans_two_points": {
+   "function": "cv2.kmeans",
+   "inputs": {
+    "points": {"array": "kmeans_two_points.in.points", "dtype": "float32", "shape": [2, 3]},
+    "k": 2,
+    "iterations": 50,
+    "epsilon": 0.2,
+    "attempts": 5,
+    "seed": 0
    },
-   1395120.3477096558
-  ]
- },
- "kmeans_two_points": {
-  "function": "cv2.kmeans",
-  "inputs": {
-   "points": {
-    "array": "kmeans_two_points.in.points",
-    "dtype": "float32",
-    "shape": [
-     2,
-     3
-    ]
-   },
-   "k": 2,
-   "iterations": 50,
-   "epsilon": 0.2,
-   "attempts": 5,
-   "seed": 0
+   "inputs_after": {},
+   "output": [{"array": "kmeans_two_points.out.0", "dtype": "int32", "shape": [2]}, 0.0]
   },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "kmeans_two_points.out.0",
-    "dtype": "int32",
-    "shape": [
-     2
-    ]
-   },
-   0.0
-  ]
- },
- "nearest_medians_all": {
-  "function": "image_to_bricks.colours.palette_matching.nearest_lego_color",
-  "inputs": {
-   "rgb": {
-    "array": "nearest_medians_all.in.rgb",
-    "dtype": "float64",
-    "shape": [
-     400,
-     3
-    ]
-   },
-   "allowed": null
+  "nearest_medians_all": {
+   "function": "image_to_bricks.colours.palette_matching.nearest_lego_color",
+   "inputs": {"rgb": {"array": "nearest_medians_all.in.rgb", "dtype": "float64", "shape": [400, 3]}, "allowed": null},
+   "inputs_after": {},
+   "output": {"array": "nearest_medians_all.out", "dtype": "int32", "shape": [400]}
   },
-  "inputs_after": {},
-  "output": {
-   "array": "nearest_medians_all.out",
-   "dtype": "int32",
-   "shape": [
-    400
-   ]
-  }
- },
- "nearest_medians_subset": {
-  "function": "image_to_bricks.colours.palette_matching.nearest_lego_color",
-  "inputs": {
-   "rgb": {
-    "array": "nearest_medians_all.in.rgb",
-    "dtype": "float64",
-    "shape": [
-     400,
-     3
-    ]
-   },
-   "allowed": [
-    1,
-    3,
-    6,
-    9,
-    20,
-    27
-   ]
+  "nearest_medians_subset": {
+   "function": "image_to_bricks.colours.palette_matching.nearest_lego_color",
+   "inputs": {"rgb": {"array": "nearest_medians_all.in.rgb", "dtype": "float64", "shape": [400, 3]}, "allowed": [1, 3, 6, 9, 20, 27]},
+   "inputs_after": {},
+   "output": {"array": "nearest_medians_subset.out", "dtype": "int32", "shape": [400]}
   },
-  "inputs_after": {},
-  "output": {
-   "array": "nearest_medians_subset.out",
-   "dtype": "int32",
-   "shape": [
-    400
-   ]
-  }
- },
- "nearest_palette_all": {
-  "function": "image_to_bricks.colours.palette_matching.nearest_lego_color",
-  "inputs": {
-   "rgb": {
-    "array": "nearest_palette_all.in.rgb",
-    "dtype": "uint8",
-    "shape": [
-     28,
-     3
-    ]
-   },
-   "allowed": null
+  "nearest_palette_all": {
+   "function": "image_to_bricks.colours.palette_matching.nearest_lego_color",
+   "inputs": {"rgb": {"array": "nearest_palette_all.in.rgb", "dtype": "uint8", "shape": [28, 3]}, "allowed": null},
+   "inputs_after": {},
+   "output": {"array": "nearest_palette_all.out", "dtype": "int32", "shape": [28]}
   },
-  "inputs_after": {},
-  "output": {
-   "array": "nearest_palette_all.out",
-   "dtype": "int32",
-   "shape": [
-    28
-   ]
-  }
- },
- "nearest_palette_subset": {
-  "function": "image_to_bricks.colours.palette_matching.nearest_lego_color",
-  "inputs": {
-   "rgb": {
-    "array": "nearest_palette_all.in.rgb",
-    "dtype": "uint8",
-    "shape": [
-     28,
-     3
-    ]
-   },
-   "allowed": [
-    1,
-    3,
-    6,
-    9,
-    20,
-    27
-   ]
+  "nearest_palette_subset": {
+   "function": "image_to_bricks.colours.palette_matching.nearest_lego_color",
+   "inputs": {"rgb": {"array": "nearest_palette_all.in.rgb", "dtype": "uint8", "shape": [28, 3]}, "allowed": [1, 3, 6, 9, 20, 27]},
+   "inputs_after": {},
+   "output": {"array": "nearest_palette_subset.out", "dtype": "int32", "shape": [28]}
   },
-  "inputs_after": {},
-  "output": {
-   "array": "nearest_palette_subset.out",
-   "dtype": "int32",
-   "shape": [
-    28
-   ]
-  }
- },
- "nearest_seeded_all": {
-  "function": "image_to_bricks.colours.palette_matching.nearest_lego_color",
-  "inputs": {
-   "rgb": {
-    "array": "nearest_seeded_all.in.rgb",
-    "dtype": "uint8",
-    "shape": [
-     4000,
-     3
-    ]
-   },
-   "allowed": null
+  "nearest_seeded_all": {
+   "function": "image_to_bricks.colours.palette_matching.nearest_lego_color",
+   "inputs": {"rgb": {"array": "nearest_seeded_all.in.rgb", "dtype": "uint8", "shape": [4000, 3]}, "allowed": null},
+   "inputs_after": {},
+   "output": {"array": "nearest_seeded_all.out", "dtype": "int32", "shape": [4000]}
   },
-  "inputs_after": {},
-  "output": {
-   "array": "nearest_seeded_all.out",
-   "dtype": "int32",
-   "shape": [
-    4000
-   ]
-  }
- },
- "nearest_seeded_subset": {
-  "function": "image_to_bricks.colours.palette_matching.nearest_lego_color",
-  "inputs": {
-   "rgb": {
-    "array": "nearest_seeded_all.in.rgb",
-    "dtype": "uint8",
-    "shape": [
-     4000,
-     3
-    ]
-   },
-   "allowed": [
-    1,
-    3,
-    6,
-    9,
-    20,
-    27
-   ]
+  "nearest_seeded_subset": {
+   "function": "image_to_bricks.colours.palette_matching.nearest_lego_color",
+   "inputs": {"rgb": {"array": "nearest_seeded_all.in.rgb", "dtype": "uint8", "shape": [4000, 3]}, "allowed": [1, 3, 6, 9, 20, 27]},
+   "inputs_after": {},
+   "output": {"array": "nearest_seeded_subset.out", "dtype": "int32", "shape": [4000]}
   },
-  "inputs_after": {},
-  "output": {
-   "array": "nearest_seeded_subset.out",
-   "dtype": "int32",
-   "shape": [
-    4000
-   ]
-  }
- },
- "regions_default": {
-  "function": "image_to_bricks.colours.palette_matching.map_regions_to_lego",
-  "inputs": {
-   "rgb_colors": {
-    "array": "enhance_patchy.in.colors",
-    "dtype": "uint8",
-    "shape": [
-     6,
-     7,
-     8,
-     3
-    ]
+  "regions_default": {
+   "function": "image_to_bricks.colours.palette_matching.map_regions_to_lego",
+   "inputs": {
+    "rgb_colors": {"array": "enhance_patchy.in.colors", "dtype": "uint8", "shape": [6, 7, 8, 3]},
+    "grid": {"array": "enhance_noisy.in.mask", "dtype": "bool", "shape": [6, 7, 8]},
+    "color_threshold": 35,
+    "min_region_size": 6,
+    "allowed": null
    },
-   "grid": {
-    "array": "enhance_noisy.in.mask",
-    "dtype": "bool",
-    "shape": [
-     6,
-     7,
-     8
-    ]
-   },
-   "color_threshold": 35,
-   "min_region_size": 6,
-   "allowed": null
+   "inputs_after": {},
+   "output": {"array": "regions_default.out", "dtype": "uint8", "shape": [6, 7, 8]}
   },
-  "inputs_after": {},
-  "output": {
-   "array": "regions_default.out",
-   "dtype": "uint8",
-   "shape": [
-    6,
-    7,
-    8
-   ]
-  }
- },
- "regions_tight": {
-  "function": "image_to_bricks.colours.palette_matching.map_regions_to_lego",
-  "inputs": {
-   "rgb_colors": {
-    "array": "enhance_patchy.in.colors",
-    "dtype": "uint8",
-    "shape": [
-     6,
-     7,
-     8,
-     3
-    ]
+  "regions_tight": {
+   "function": "image_to_bricks.colours.palette_matching.map_regions_to_lego",
+   "inputs": {
+    "rgb_colors": {"array": "enhance_patchy.in.colors", "dtype": "uint8", "shape": [6, 7, 8, 3]},
+    "grid": {"array": "enhance_noisy.in.mask", "dtype": "bool", "shape": [6, 7, 8]},
+    "color_threshold": 12,
+    "min_region_size": 3,
+    "allowed": [1, 2, 4, 6]
    },
-   "grid": {
-    "array": "enhance_noisy.in.mask",
-    "dtype": "bool",
-    "shape": [
-     6,
-     7,
-     8
-    ]
-   },
-   "color_threshold": 12,
-   "min_region_size": 3,
-   "allowed": [
-    1,
-    2,
-    4,
-    6
-   ]
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "regions_tight.out",
-   "dtype": "uint8",
-   "shape": [
-    6,
-    7,
-    8
-   ]
+   "inputs_after": {},
+   "output": {"array": "regions_tight.out", "dtype": "uint8", "shape": [6, 7, 8]}
   }
  }
-}
 }

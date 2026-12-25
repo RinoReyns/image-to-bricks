@@ -20,13 +20,13 @@ from typing import Any
 
 import numpy as np
 from numpy.typing import NDArray
+from parity.compact_json import compact_json_text
 
 MAX_FIXTURE_FILE_BYTES = 1024 * 1024  # the limit of the pre-commit hook check-added-large-files
 PACK_FILE_NAME = "cases.json"
 BLOB_FILE_NAME_TEMPLATE = "arrays.{}.bin"
 PACK_FORMAT = "itb-fixture-pack-1"
 ARRAY_ALIGNMENT_BYTES = 8
-JSON_INDENT_SPACES = 1  # the indentation of the cases
 
 
 @dataclass(frozen=True)
@@ -103,13 +103,13 @@ class FixturePackWriter:
 
 
 def _pack_text(locations: Mapping[str, ArrayLocation], record_by_case: Mapping[str, object]) -> bytes:
-    """The text of cases.json: one line per array, the cases indented (LF line ends, a final newline)."""
+    """The text of cases.json: one line per array, the cases compact (compact_json.py; LF ends, a final newline)."""
     array_lines = ",\n".join(
         f"  {json.dumps(name)}: "
         + json.dumps({"file": place.file, "offset": place.offset, "size": place.size}, separators=(", ", ": "))
         for name, place in locations.items()
     )
-    cases = json.dumps(dict(sorted(record_by_case.items())), indent=JSON_INDENT_SPACES, allow_nan=False)
+    cases = compact_json_text(dict(sorted(record_by_case.items())), depth=1)
     arrays = f"{{\n{array_lines}\n }}" if array_lines else "{}"
     text = f'{{\n "format": {json.dumps(PACK_FORMAT)},\n "arrays": {arrays},\n "cases": {cases}\n}}\n'
     return text.encode("utf-8")

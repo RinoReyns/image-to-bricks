@@ -146,2159 +146,679 @@
   "voxelize_without_supersampling.out.2": {"file": "arrays.0.bin", "offset": 47584, "size": 24}
  },
  "cases": {
- "downsample_box_asymmetric": {
-  "function": "image_to_bricks.mesh.voxelize.downsample_voxels",
-  "inputs": {
-   "fine": {
-    "array": "downsample_box_asymmetric.in.fine",
-    "dtype": "bool",
-    "shape": [
-     12,
-     10,
-     12
-    ]
-   },
-   "fine_origin": {
-    "array": "downsample_box_asymmetric.in.fine_origin",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   },
-   "fine_pitch": 4.0,
-   "pitch": 8.0,
-   "voxel": {
-    "supersample": 2,
-    "threshold": 0.5,
-    "thin_threshold": 0.25,
-    "box": [
-     {
-      "slice": [
-       0,
-       1,
-       null
-      ]
-     },
-     {
-      "slice": [
-       0,
-       5,
-       null
-      ]
-     },
-     {
-      "slice": [
-       5,
-       6,
-       null
-      ]
-     }
-    ],
-    "box_threshold": 0.125
-   }
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "downsample_box_asymmetric.out.0",
-    "dtype": "bool",
-    "shape": [
-     6,
-     5,
-     6
-    ]
-   },
-   {
-    "array": "downsample_box_asymmetric.out.1",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   }
-  ]
- },
- "downsample_box_inside": {
-  "function": "image_to_bricks.mesh.voxelize.downsample_voxels",
-  "inputs": {
-   "fine": {
-    "array": "downsample_box_inside.in.fine",
-    "dtype": "bool",
-    "shape": [
-     12,
-     10,
-     12
-    ]
-   },
-   "fine_origin": {
-    "array": "downsample_box_inside.in.fine_origin",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   },
-   "fine_pitch": 4.0,
-   "pitch": 8.0,
-   "voxel": {
-    "supersample": 2,
-    "threshold": 0.5,
-    "thin_threshold": 0.25,
-    "box": [
-     {
-      "slice": [
-       4,
-       6,
-       null
-      ]
-     },
-     {
-      "slice": [
-       3,
-       5,
-       null
-      ]
-     },
-     {
-      "slice": [
-       0,
-       6,
-       null
-      ]
-     }
-    ],
-    "box_threshold": 0.125
-   }
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "downsample_box_inside.out.0",
-    "dtype": "bool",
-    "shape": [
-     6,
-     5,
-     6
-    ]
-   },
-   {
-    "array": "downsample_box_inside.out.1",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   }
-  ]
- },
- "downsample_box_negative_bounds": {
-  "function": "image_to_bricks.mesh.voxelize.downsample_voxels",
-  "inputs": {
-   "fine": {
-    "array": "downsample_box_negative_bounds.in.fine",
-    "dtype": "bool",
-    "shape": [
-     12,
-     10,
-     12
-    ]
-   },
-   "fine_origin": {
-    "array": "downsample_box_negative_bounds.in.fine_origin",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   },
-   "fine_pitch": 4.0,
-   "pitch": 8.0,
-   "voxel": {
-    "supersample": 2,
-    "threshold": 0.5,
-    "thin_threshold": 0.25,
-    "box": [
-     {
-      "slice": [
-       -6,
-       -4,
-       null
-      ]
-     },
-     {
-      "slice": [
-       -3,
-       5,
-       null
-      ]
-     },
-     {
-      "slice": [
-       -1,
-       6,
-       null
-      ]
-     }
-    ],
-    "box_threshold": 0.125
-   }
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "downsample_box_negative_bounds.out.0",
-    "dtype": "bool",
-    "shape": [
-     6,
-     5,
-     6
-    ]
-   },
-   {
-    "array": "downsample_box_negative_bounds.out.1",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   }
-  ]
- },
- "downsample_box_past_the_end": {
-  "function": "image_to_bricks.mesh.voxelize.downsample_voxels",
-  "inputs": {
-   "fine": {
-    "array": "downsample_box_past_the_end.in.fine",
-    "dtype": "bool",
-    "shape": [
-     12,
-     10,
-     12
-    ]
-   },
-   "fine_origin": {
-    "array": "downsample_box_past_the_end.in.fine_origin",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   },
-   "fine_pitch": 4.0,
-   "pitch": 8.0,
-   "voxel": {
-    "supersample": 2,
-    "threshold": 0.5,
-    "thin_threshold": 0.25,
-    "box": [
-     {
-      "slice": [
-       -100,
-       100,
-       null
-      ]
-     },
-     {
-      "slice": [
-       4,
-       50,
-       null
-      ]
-     },
-     {
-      "slice": [
-       5,
-       9,
-       null
-      ]
-     }
-    ],
-    "box_threshold": 0.125
-   }
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "downsample_box_past_the_end.out.0",
-    "dtype": "bool",
-    "shape": [
-     6,
-     5,
-     6
-    ]
-   },
-   {
-    "array": "downsample_box_past_the_end.out.1",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   }
-  ]
- },
- "downsample_box_start_after_stop": {
-  "function": "image_to_bricks.mesh.voxelize.downsample_voxels",
-  "inputs": {
-   "fine": {
-    "array": "downsample_box_start_after_stop.in.fine",
-    "dtype": "bool",
-    "shape": [
-     12,
-     10,
-     12
-    ]
-   },
-   "fine_origin": {
-    "array": "downsample_box_start_after_stop.in.fine_origin",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   },
-   "fine_pitch": 4.0,
-   "pitch": 8.0,
-   "voxel": {
-    "supersample": 2,
-    "threshold": 0.5,
-    "thin_threshold": 0.25,
-    "box": [
-     {
-      "slice": [
-       5,
-       2,
-       null
-      ]
-     },
-     {
-      "slice": [
-       0,
-       5,
-       null
-      ]
-     },
-     {
-      "slice": [
-       0,
-       6,
-       null
-      ]
-     }
-    ],
-    "box_threshold": 0.125
-   }
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "downsample_box_start_after_stop.out.0",
-    "dtype": "bool",
-    "shape": [
-     6,
-     5,
-     6
-    ]
-   },
-   {
-    "array": "downsample_box_start_after_stop.out.1",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   }
-  ]
- },
- "downsample_box_threshold_above_thin": {
-  "function": "image_to_bricks.mesh.voxelize.downsample_voxels",
-  "inputs": {
-   "fine": {
-    "array": "downsample_box_threshold_above_thin.in.fine",
-    "dtype": "bool",
-    "shape": [
-     12,
-     10,
-     12
-    ]
-   },
-   "fine_origin": {
-    "array": "downsample_box_threshold_above_thin.in.fine_origin",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   },
-   "fine_pitch": 4.0,
-   "pitch": 8.0,
-   "voxel": {
-    "supersample": 2,
-    "threshold": 0.5,
-    "thin_threshold": 0.25,
-    "box": [
-     {
-      "slice": [
-       0,
-       6,
-       null
-      ]
-     },
-     {
-      "slice": [
-       0,
-       5,
-       null
-      ]
-     },
-     {
-      "slice": [
-       0,
-       6,
-       null
-      ]
-     }
-    ],
-    "box_threshold": 0.5
-   }
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "downsample_box_threshold_above_thin.out.0",
-    "dtype": "bool",
-    "shape": [
-     6,
-     5,
-     6
-    ]
-   },
-   {
-    "array": "downsample_box_threshold_above_thin.out.1",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   }
-  ]
- },
- "downsample_box_without_its_threshold": {
-  "function": "image_to_bricks.mesh.voxelize.downsample_voxels",
-  "inputs": {
-   "fine": {
-    "array": "downsample_box_without_its_threshold.in.fine",
-    "dtype": "bool",
-    "shape": [
-     12,
-     10,
-     12
-    ]
-   },
-   "fine_origin": {
-    "array": "downsample_box_without_its_threshold.in.fine_origin",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   },
-   "fine_pitch": 4.0,
-   "pitch": 8.0,
-   "voxel": {
-    "supersample": 2,
-    "threshold": 0.5,
-    "thin_threshold": 0.25,
-    "box": [
-     {
-      "slice": [
-       0,
-       6,
-       null
-      ]
-     },
-     {
-      "slice": [
-       0,
-       5,
-       null
-      ]
-     },
-     {
-      "slice": [
-       0,
-       6,
-       null
-      ]
-     }
-    ],
-    "box_threshold": null
-   }
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "downsample_box_without_its_threshold.out.0",
-    "dtype": "bool",
-    "shape": [
-     6,
-     5,
-     6
-    ]
-   },
-   {
-    "array": "downsample_box_without_its_threshold.out.1",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   }
-  ]
- },
- "downsample_empty": {
-  "function": "image_to_bricks.mesh.voxelize.downsample_voxels",
-  "inputs": {
-   "fine": {
-    "array": "downsample_empty.in.fine",
-    "dtype": "bool",
-    "shape": [
-     3,
-     3,
-     3
-    ]
-   },
-   "fine_origin": {
-    "array": "downsample_empty.in.fine_origin",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   },
-   "fine_pitch": 2.6666666666666665,
-   "pitch": 8.0,
-   "voxel": {
-    "supersample": 3,
-    "threshold": 0.4,
-    "thin_threshold": 0.2,
-    "box": null,
-    "box_threshold": null
-   }
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "downsample_empty.out.0",
-    "dtype": "bool",
-    "shape": [
-     1,
-     1,
-     1
-    ]
-   },
-   {
-    "array": "downsample_empty.in.fine_origin",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   }
-  ]
- },
- "downsample_half_cell_ties": {
-  "function": "image_to_bricks.mesh.voxelize.downsample_voxels",
-  "inputs": {
-   "fine": {
-    "array": "downsample_half_cell_ties.in.fine",
-    "dtype": "bool",
-    "shape": [
-     9,
-     8,
-     10
-    ]
-   },
-   "fine_origin": {
-    "array": "downsample_half_cell_ties.in.fine_origin",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   },
-   "fine_pitch": 4.0,
-   "pitch": 8.0,
-   "voxel": {
-    "supersample": 2,
-    "threshold": 0.5,
-    "thin_threshold": 0.25,
-    "box": null,
-    "box_threshold": null
-   }
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "downsample_half_cell_ties.out.0",
-    "dtype": "bool",
-    "shape": [
-     5,
-     5,
-     5
-    ]
-   },
-   {
-    "array": "downsample_half_cell_ties.in.fine_origin",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   }
-  ]
- },
- "downsample_negative_origin_decimal_pitch": {
-  "function": "image_to_bricks.mesh.voxelize.downsample_voxels",
-  "inputs": {
-   "fine": {
-    "array": "downsample_negative_origin_decimal_pitch.in.fine",
-    "dtype": "bool",
-    "shape": [
-     12,
-     9,
-     15
-    ]
-   },
-   "fine_origin": {
-    "array": "downsample_negative_origin_decimal_pitch.in.fine_origin",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   },
-   "fine_pitch": 0.43333333333333335,
-   "pitch": 1.3,
-   "voxel": {
-    "supersample": 3,
-    "threshold": 0.4,
-    "thin_threshold": 0.2,
-    "box": null,
-    "box_threshold": null
-   }
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "downsample_negative_origin_decimal_pitch.out.0",
-    "dtype": "bool",
-    "shape": [
-     5,
-     4,
-     5
-    ]
-   },
-   {
-    "array": "downsample_negative_origin_decimal_pitch.out.1",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   }
-  ]
- },
- "downsample_no_thin_rule": {
-  "function": "image_to_bricks.mesh.voxelize.downsample_voxels",
-  "inputs": {
-   "fine": {
-    "array": "downsample_no_thin_rule.in.fine",
-    "dtype": "bool",
-    "shape": [
-     12,
-     10,
-     12
-    ]
-   },
-   "fine_origin": {
-    "array": "downsample_no_thin_rule.in.fine_origin",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   },
-   "fine_pitch": 4.0,
-   "pitch": 8.0,
-   "voxel": {
-    "supersample": 2,
-    "threshold": 0.5,
-    "thin_threshold": null,
-    "box": null,
-    "box_threshold": null
-   }
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "downsample_no_thin_rule.out.0",
-    "dtype": "bool",
-    "shape": [
-     6,
-     5,
-     6
-    ]
-   },
-   {
-    "array": "downsample_no_thin_rule.out.1",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   }
-  ]
- },
- "downsample_on_the_limits": {
-  "function": "image_to_bricks.mesh.voxelize.downsample_voxels",
-  "inputs": {
-   "fine": {
-    "array": "downsample_on_the_limits.in.fine",
-    "dtype": "bool",
-    "shape": [
-     12,
-     10,
-     12
-    ]
-   },
-   "fine_origin": {
-    "array": "downsample_on_the_limits.in.fine_origin",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   },
-   "fine_pitch": 4.0,
-   "pitch": 8.0,
-   "voxel": {
-    "supersample": 2,
-    "threshold": 0.5,
-    "thin_threshold": 0.25,
-    "box": null,
-    "box_threshold": null
-   }
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "downsample_on_the_limits.out.0",
-    "dtype": "bool",
-    "shape": [
-     6,
-     5,
-     6
-    ]
-   },
-   {
-    "array": "downsample_on_the_limits.out.1",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   }
-  ]
- },
- "downsample_one_third_of_27": {
-  "function": "image_to_bricks.mesh.voxelize.downsample_voxels",
-  "inputs": {
-   "fine": {
-    "array": "downsample_one_third_of_27.in.fine",
-    "dtype": "bool",
-    "shape": [
-     9,
-     9,
-     9
-    ]
-   },
-   "fine_origin": {
-    "array": "downsample_one_third_of_27.in.fine_origin",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   },
-   "fine_pitch": 2.6666666666666665,
-   "pitch": 8.0,
-   "voxel": {
-    "supersample": 3,
-    "threshold": 0.3333333333333333,
-    "thin_threshold": null,
-    "box": null,
-    "box_threshold": null
-   }
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "downsample_one_third_of_27.out.0",
-    "dtype": "bool",
-    "shape": [
-     3,
-     3,
-     3
-    ]
-   },
-   {
-    "array": "downsample_one_third_of_27.out.1",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   }
-  ]
- },
- "downsample_seeded_blade_thresholds": {
-  "function": "image_to_bricks.mesh.voxelize.downsample_voxels",
-  "inputs": {
-   "fine": {
-    "array": "downsample_seeded_blade_thresholds.in.fine",
-    "dtype": "bool",
-    "shape": [
-     15,
-     12,
-     18
-    ]
-   },
-   "fine_origin": {
-    "array": "downsample_seeded_blade_thresholds.in.fine_origin",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   },
-   "fine_pitch": 2.6666666666666665,
-   "pitch": 8.0,
-   "voxel": {
-    "supersample": 3,
-    "threshold": 0.4,
-    "thin_threshold": 0.05,
-    "box": null,
-    "box_threshold": null
-   }
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "downsample_seeded_blade_thresholds.out.0",
-    "dtype": "bool",
-    "shape": [
-     6,
-     5,
-     7
-    ]
-   },
-   {
-    "array": "downsample_seeded_blade_thresholds.in.fine_origin",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   }
-  ]
- },
- "downsample_seeded_golden_thresholds": {
-  "function": "image_to_bricks.mesh.voxelize.downsample_voxels",
-  "inputs": {
-   "fine": {
-    "array": "downsample_seeded_golden_thresholds.in.fine",
-    "dtype": "bool",
-    "shape": [
-     15,
-     12,
-     18
-    ]
-   },
-   "fine_origin": {
-    "array": "downsample_seeded_golden_thresholds.in.fine_origin",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   },
-   "fine_pitch": 2.6666666666666665,
-   "pitch": 8.0,
-   "voxel": {
-    "supersample": 3,
-    "threshold": 0.4,
-    "thin_threshold": 0.2,
-    "box": null,
-    "box_threshold": null
-   }
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "downsample_seeded_golden_thresholds.out.0",
-    "dtype": "bool",
-    "shape": [
-     6,
-     5,
-     7
-    ]
-   },
-   {
-    "array": "downsample_seeded_golden_thresholds.in.fine_origin",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   }
-  ]
- },
- "downsample_thin_above_threshold": {
-  "function": "image_to_bricks.mesh.voxelize.downsample_voxels",
-  "inputs": {
-   "fine": {
-    "array": "downsample_thin_above_threshold.in.fine",
-    "dtype": "bool",
-    "shape": [
-     12,
-     10,
-     12
-    ]
-   },
-   "fine_origin": {
-    "array": "downsample_thin_above_threshold.in.fine_origin",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   },
-   "fine_pitch": 4.0,
-   "pitch": 8.0,
-   "voxel": {
-    "supersample": 2,
-    "threshold": 0.25,
-    "thin_threshold": 0.5,
-    "box": null,
-    "box_threshold": null
-   }
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "downsample_thin_above_threshold.out.0",
-    "dtype": "bool",
-    "shape": [
-     6,
-     5,
-     6
-    ]
-   },
-   {
-    "array": "downsample_thin_above_threshold.out.1",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   }
-  ]
- },
- "downsample_thin_above_threshold_with_box": {
-  "function": "image_to_bricks.mesh.voxelize.downsample_voxels",
-  "inputs": {
-   "fine": {
-    "array": "downsample_thin_above_threshold_with_box.in.fine",
-    "dtype": "bool",
-    "shape": [
-     12,
-     10,
-     12
-    ]
-   },
-   "fine_origin": {
-    "array": "downsample_thin_above_threshold_with_box.in.fine_origin",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   },
-   "fine_pitch": 4.0,
-   "pitch": 8.0,
-   "voxel": {
-    "supersample": 2,
-    "threshold": 0.25,
-    "thin_threshold": 0.5,
-    "box": [
-     {
-      "slice": [
-       0,
-       6,
-       null
-      ]
-     },
-     {
-      "slice": [
-       0,
-       5,
-       null
-      ]
-     },
-     {
-      "slice": [
-       0,
-       6,
-       null
-      ]
-     }
-    ],
-    "box_threshold": 0.125
-   }
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "downsample_thin_above_threshold_with_box.out.0",
-    "dtype": "bool",
-    "shape": [
-     6,
-     5,
-     6
-    ]
-   },
-   {
-    "array": "downsample_thin_above_threshold_with_box.out.1",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   }
-  ]
- },
- "downsample_thin_equal_to_threshold": {
-  "function": "image_to_bricks.mesh.voxelize.downsample_voxels",
-  "inputs": {
-   "fine": {
-    "array": "downsample_thin_equal_to_threshold.in.fine",
-    "dtype": "bool",
-    "shape": [
-     12,
-     10,
-     12
-    ]
-   },
-   "fine_origin": {
-    "array": "downsample_thin_equal_to_threshold.in.fine_origin",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   },
-   "fine_pitch": 4.0,
-   "pitch": 8.0,
-   "voxel": {
-    "supersample": 2,
-    "threshold": 0.5,
-    "thin_threshold": 0.5,
-    "box": null,
-    "box_threshold": null
-   }
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "downsample_thin_equal_to_threshold.out.0",
-    "dtype": "bool",
-    "shape": [
-     6,
-     5,
-     6
-    ]
-   },
-   {
-    "array": "downsample_thin_equal_to_threshold.out.1",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   }
-  ]
- },
- "hollow_shell_0_one_cell": {
-  "function": "image_to_bricks.mesh.voxelize.voxels_to_lego_units",
-  "inputs": {
-   "grid": {
-    "array": "hollow_shell_0_one_cell.in.grid",
-    "dtype": "bool",
-    "shape": [
-     1,
-     1,
-     1
-    ]
-   },
-   "hollow": true,
-   "shell_thickness_studs": 0
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "hollow_shell_0_one_cell.in.grid",
-   "dtype": "bool",
-   "shape": [
-    1,
-    1,
-    1
-   ]
-  }
- },
- "hollow_shell_0_one_layer": {
-  "function": "image_to_bricks.mesh.voxelize.voxels_to_lego_units",
-  "inputs": {
-   "grid": {
-    "array": "hollow_shell_0_one_layer.in.grid",
-    "dtype": "bool",
-    "shape": [
-     1,
-     6,
-     7
-    ]
-   },
-   "hollow": true,
-   "shell_thickness_studs": 0
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "hollow_shell_0_one_layer.in.grid",
-   "dtype": "bool",
-   "shape": [
-    1,
-    6,
-    7
-   ]
-  }
- },
- "hollow_shell_0_seeded_blob": {
-  "function": "image_to_bricks.mesh.voxelize.voxels_to_lego_units",
-  "inputs": {
-   "grid": {
-    "array": "hollow_shell_0_seeded_blob.in.grid",
-    "dtype": "bool",
-    "shape": [
-     6,
-     7,
-     8
-    ]
-   },
-   "hollow": true,
-   "shell_thickness_studs": 0
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "hollow_shell_0_seeded_blob.out",
-   "dtype": "bool",
-   "shape": [
-    6,
-    7,
-    8
-   ]
-  }
- },
- "hollow_shell_0_solid_block": {
-  "function": "image_to_bricks.mesh.voxelize.voxels_to_lego_units",
-  "inputs": {
-   "grid": {
-    "array": "hollow_shell_0_solid_block.in.grid",
-    "dtype": "bool",
-    "shape": [
-     5,
-     6,
-     7
-    ]
-   },
-   "hollow": true,
-   "shell_thickness_studs": 0
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "hollow_shell_0_solid_block.out",
-   "dtype": "bool",
-   "shape": [
-    5,
-    6,
-    7
-   ]
-  }
- },
- "hollow_shell_1_one_cell": {
-  "function": "image_to_bricks.mesh.voxelize.voxels_to_lego_units",
-  "inputs": {
-   "grid": {
-    "array": "hollow_shell_1_one_cell.in.grid",
-    "dtype": "bool",
-    "shape": [
-     1,
-     1,
-     1
-    ]
-   },
-   "hollow": true,
-   "shell_thickness_studs": 1
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "hollow_shell_1_one_cell.in.grid",
-   "dtype": "bool",
-   "shape": [
-    1,
-    1,
-    1
-   ]
-  }
- },
- "hollow_shell_1_one_layer": {
-  "function": "image_to_bricks.mesh.voxelize.voxels_to_lego_units",
-  "inputs": {
-   "grid": {
-    "array": "hollow_shell_1_one_layer.in.grid",
-    "dtype": "bool",
-    "shape": [
-     1,
-     6,
-     7
-    ]
-   },
-   "hollow": true,
-   "shell_thickness_studs": 1
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "hollow_shell_1_one_layer.in.grid",
-   "dtype": "bool",
-   "shape": [
-    1,
-    6,
-    7
-   ]
-  }
- },
- "hollow_shell_1_seeded_blob": {
-  "function": "image_to_bricks.mesh.voxelize.voxels_to_lego_units",
-  "inputs": {
-   "grid": {
-    "array": "hollow_shell_1_seeded_blob.in.grid",
-    "dtype": "bool",
-    "shape": [
-     6,
-     7,
-     8
-    ]
-   },
-   "hollow": true,
-   "shell_thickness_studs": 1
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "hollow_shell_1_seeded_blob.out",
-   "dtype": "bool",
-   "shape": [
-    6,
-    7,
-    8
-   ]
-  }
- },
- "hollow_shell_1_solid_block": {
-  "function": "image_to_bricks.mesh.voxelize.voxels_to_lego_units",
-  "inputs": {
-   "grid": {
-    "array": "hollow_shell_1_solid_block.in.grid",
-    "dtype": "bool",
-    "shape": [
-     5,
-     6,
-     7
-    ]
-   },
-   "hollow": true,
-   "shell_thickness_studs": 1
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "hollow_shell_1_solid_block.out",
-   "dtype": "bool",
-   "shape": [
-    5,
-    6,
-    7
-   ]
-  }
- },
- "hollow_shell_2_one_cell": {
-  "function": "image_to_bricks.mesh.voxelize.voxels_to_lego_units",
-  "inputs": {
-   "grid": {
-    "array": "hollow_shell_2_one_cell.in.grid",
-    "dtype": "bool",
-    "shape": [
-     1,
-     1,
-     1
-    ]
-   },
-   "hollow": true,
-   "shell_thickness_studs": 2
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "hollow_shell_2_one_cell.in.grid",
-   "dtype": "bool",
-   "shape": [
-    1,
-    1,
-    1
-   ]
-  }
- },
- "hollow_shell_2_one_layer": {
-  "function": "image_to_bricks.mesh.voxelize.voxels_to_lego_units",
-  "inputs": {
-   "grid": {
-    "array": "hollow_shell_2_one_layer.in.grid",
-    "dtype": "bool",
-    "shape": [
-     1,
-     6,
-     7
-    ]
-   },
-   "hollow": true,
-   "shell_thickness_studs": 2
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "hollow_shell_2_one_layer.in.grid",
-   "dtype": "bool",
-   "shape": [
-    1,
-    6,
-    7
-   ]
-  }
- },
- "hollow_shell_2_seeded_blob": {
-  "function": "image_to_bricks.mesh.voxelize.voxels_to_lego_units",
-  "inputs": {
-   "grid": {
-    "array": "hollow_shell_2_seeded_blob.in.grid",
-    "dtype": "bool",
-    "shape": [
-     6,
-     7,
-     8
-    ]
-   },
-   "hollow": true,
-   "shell_thickness_studs": 2
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "hollow_shell_2_seeded_blob.in.grid",
-   "dtype": "bool",
-   "shape": [
-    6,
-    7,
-    8
-   ]
-  }
- },
- "hollow_shell_2_solid_block": {
-  "function": "image_to_bricks.mesh.voxelize.voxels_to_lego_units",
-  "inputs": {
-   "grid": {
-    "array": "hollow_shell_2_solid_block.in.grid",
-    "dtype": "bool",
-    "shape": [
-     5,
-     6,
-     7
-    ]
-   },
-   "hollow": true,
-   "shell_thickness_studs": 2
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "hollow_shell_2_solid_block.out",
-   "dtype": "bool",
-   "shape": [
-    5,
-    6,
-    7
-   ]
-  }
- },
- "hollow_shell_3_one_cell": {
-  "function": "image_to_bricks.mesh.voxelize.voxels_to_lego_units",
-  "inputs": {
-   "grid": {
-    "array": "hollow_shell_3_one_cell.in.grid",
-    "dtype": "bool",
-    "shape": [
-     1,
-     1,
-     1
-    ]
-   },
-   "hollow": true,
-   "shell_thickness_studs": 3
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "hollow_shell_3_one_cell.in.grid",
-   "dtype": "bool",
-   "shape": [
-    1,
-    1,
-    1
-   ]
-  }
- },
- "hollow_shell_3_one_layer": {
-  "function": "image_to_bricks.mesh.voxelize.voxels_to_lego_units",
-  "inputs": {
-   "grid": {
-    "array": "hollow_shell_3_one_layer.in.grid",
-    "dtype": "bool",
-    "shape": [
-     1,
-     6,
-     7
-    ]
-   },
-   "hollow": true,
-   "shell_thickness_studs": 3
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "hollow_shell_3_one_layer.in.grid",
-   "dtype": "bool",
-   "shape": [
-    1,
-    6,
-    7
-   ]
-  }
- },
- "hollow_shell_3_seeded_blob": {
-  "function": "image_to_bricks.mesh.voxelize.voxels_to_lego_units",
-  "inputs": {
-   "grid": {
-    "array": "hollow_shell_3_seeded_blob.in.grid",
-    "dtype": "bool",
-    "shape": [
-     6,
-     7,
-     8
-    ]
-   },
-   "hollow": true,
-   "shell_thickness_studs": 3
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "hollow_shell_3_seeded_blob.in.grid",
-   "dtype": "bool",
-   "shape": [
-    6,
-    7,
-    8
-   ]
-  }
- },
- "hollow_shell_3_solid_block": {
-  "function": "image_to_bricks.mesh.voxelize.voxels_to_lego_units",
-  "inputs": {
-   "grid": {
-    "array": "hollow_shell_3_solid_block.in.grid",
-    "dtype": "bool",
-    "shape": [
-     5,
-     6,
-     7
-    ]
-   },
-   "hollow": true,
-   "shell_thickness_studs": 3
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "hollow_shell_3_solid_block.in.grid",
-   "dtype": "bool",
-   "shape": [
-    5,
-    6,
-    7
-   ]
-  }
- },
- "hollow_shell_minus_1_one_cell": {
-  "function": "image_to_bricks.mesh.voxelize.voxels_to_lego_units",
-  "inputs": {
-   "grid": {
-    "array": "hollow_shell_minus_1_one_cell.in.grid",
-    "dtype": "bool",
-    "shape": [
-     1,
-     1,
-     1
-    ]
-   },
-   "hollow": true,
-   "shell_thickness_studs": -1
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "hollow_shell_minus_1_one_cell.in.grid",
-   "dtype": "bool",
-   "shape": [
-    1,
-    1,
-    1
-   ]
-  }
- },
- "hollow_shell_minus_1_one_layer": {
-  "function": "image_to_bricks.mesh.voxelize.voxels_to_lego_units",
-  "inputs": {
-   "grid": {
-    "array": "hollow_shell_minus_1_one_layer.in.grid",
-    "dtype": "bool",
-    "shape": [
-     1,
-     6,
-     7
-    ]
-   },
-   "hollow": true,
-   "shell_thickness_studs": -1
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "hollow_shell_minus_1_one_layer.in.grid",
-   "dtype": "bool",
-   "shape": [
-    1,
-    6,
-    7
-   ]
-  }
- },
- "hollow_shell_minus_1_seeded_blob": {
-  "function": "image_to_bricks.mesh.voxelize.voxels_to_lego_units",
-  "inputs": {
-   "grid": {
-    "array": "hollow_shell_minus_1_seeded_blob.in.grid",
-    "dtype": "bool",
-    "shape": [
-     6,
-     7,
-     8
-    ]
-   },
-   "hollow": true,
-   "shell_thickness_studs": -1
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "hollow_shell_minus_1_seeded_blob.out",
-   "dtype": "bool",
-   "shape": [
-    6,
-    7,
-    8
-   ]
-  }
- },
- "hollow_shell_minus_1_solid_block": {
-  "function": "image_to_bricks.mesh.voxelize.voxels_to_lego_units",
-  "inputs": {
-   "grid": {
-    "array": "hollow_shell_minus_1_solid_block.in.grid",
-    "dtype": "bool",
-    "shape": [
-     5,
-     6,
-     7
-    ]
-   },
-   "hollow": true,
-   "shell_thickness_studs": -1
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "hollow_shell_minus_1_solid_block.out",
-   "dtype": "bool",
-   "shape": [
-    5,
-    6,
-    7
-   ]
-  }
- },
- "reconnect_seed_0": {
-  "function": "image_to_bricks.mesh.voxelize._reconnect",
-  "inputs": {
-   "final": {
-    "array": "reconnect_seed_0.in.final",
-    "dtype": "bool",
-    "shape": [
-     7,
-     6,
-     8
-    ]
-   },
-   "allowed": {
-    "array": "reconnect_seed_0.in.allowed",
-    "dtype": "bool",
-    "shape": [
-     7,
-     6,
-     8
-    ]
-   }
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "reconnect_seed_0.out",
-   "dtype": "bool",
-   "shape": [
-    7,
-    6,
-    8
-   ]
-  }
- },
- "reconnect_seed_1": {
-  "function": "image_to_bricks.mesh.voxelize._reconnect",
-  "inputs": {
-   "final": {
-    "array": "reconnect_seed_1.in.final",
-    "dtype": "bool",
-    "shape": [
-     7,
-     6,
-     8
-    ]
-   },
-   "allowed": {
-    "array": "reconnect_seed_1.in.allowed",
-    "dtype": "bool",
-    "shape": [
-     7,
-     6,
-     8
-    ]
-   }
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "reconnect_seed_1.out",
-   "dtype": "bool",
-   "shape": [
-    7,
-    6,
-    8
-   ]
-  }
- },
- "reconnect_seed_29": {
-  "function": "image_to_bricks.mesh.voxelize._reconnect",
-  "inputs": {
-   "final": {
-    "array": "reconnect_seed_29.in.final",
-    "dtype": "bool",
-    "shape": [
-     7,
-     6,
-     8
-    ]
-   },
-   "allowed": {
-    "array": "reconnect_seed_29.in.allowed",
-    "dtype": "bool",
-    "shape": [
-     7,
-     6,
-     8
-    ]
-   }
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "reconnect_seed_29.out",
-   "dtype": "bool",
-   "shape": [
-    7,
-    6,
-    8
-   ]
-  }
- },
- "reconnect_seed_55": {
-  "function": "image_to_bricks.mesh.voxelize._reconnect",
-  "inputs": {
-   "final": {
-    "array": "reconnect_seed_55.in.final",
-    "dtype": "bool",
-    "shape": [
-     7,
-     6,
-     8
-    ]
-   },
-   "allowed": {
-    "array": "reconnect_seed_55.in.allowed",
-    "dtype": "bool",
-    "shape": [
-     7,
-     6,
-     8
-    ]
-   }
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "reconnect_seed_55.out",
-   "dtype": "bool",
-   "shape": [
-    7,
-    6,
-    8
-   ]
-  }
- },
- "reconnect_seed_65": {
-  "function": "image_to_bricks.mesh.voxelize._reconnect",
-  "inputs": {
-   "final": {
-    "array": "reconnect_seed_65.in.final",
-    "dtype": "bool",
-    "shape": [
-     7,
-     6,
-     8
-    ]
-   },
-   "allowed": {
-    "array": "reconnect_seed_65.in.allowed",
-    "dtype": "bool",
-    "shape": [
-     7,
-     6,
-     8
-    ]
-   }
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "reconnect_seed_65.out",
-   "dtype": "bool",
-   "shape": [
-    7,
-    6,
-    8
-   ]
-  }
- },
- "reconnect_seed_8": {
-  "function": "image_to_bricks.mesh.voxelize._reconnect",
-  "inputs": {
-   "final": {
-    "array": "reconnect_seed_8.in.final",
-    "dtype": "bool",
-    "shape": [
-     7,
-     6,
-     8
-    ]
-   },
-   "allowed": {
-    "array": "reconnect_seed_8.in.allowed",
-    "dtype": "bool",
-    "shape": [
-     7,
-     6,
-     8
-    ]
-   }
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "reconnect_seed_8.out",
-   "dtype": "bool",
-   "shape": [
-    7,
-    6,
-    8
-   ]
-  }
- },
- "surface_one_cell": {
-  "function": "image_to_bricks.mesh.voxelize.surface_mask",
-  "inputs": {
-   "grid": {
-    "array": "surface_one_cell.in.grid",
-    "dtype": "bool",
-    "shape": [
-     1,
-     1,
-     1
-    ]
-   }
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "surface_one_cell.in.grid",
-   "dtype": "bool",
-   "shape": [
-    1,
-    1,
-    1
-   ]
-  }
- },
- "surface_one_layer": {
-  "function": "image_to_bricks.mesh.voxelize.surface_mask",
-  "inputs": {
-   "grid": {
-    "array": "surface_one_layer.in.grid",
-    "dtype": "bool",
-    "shape": [
-     1,
-     6,
-     7
-    ]
-   }
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "surface_one_layer.in.grid",
-   "dtype": "bool",
-   "shape": [
-    1,
-    6,
-    7
-   ]
-  }
- },
- "surface_seeded_blob": {
-  "function": "image_to_bricks.mesh.voxelize.surface_mask",
-  "inputs": {
-   "grid": {
-    "array": "surface_seeded_blob.in.grid",
-    "dtype": "bool",
-    "shape": [
-     6,
-     7,
-     8
-    ]
-   }
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "surface_seeded_blob.out",
-   "dtype": "bool",
-   "shape": [
-    6,
-    7,
-    8
-   ]
-  }
- },
- "surface_solid_block": {
-  "function": "image_to_bricks.mesh.voxelize.surface_mask",
-  "inputs": {
-   "grid": {
-    "array": "surface_solid_block.in.grid",
-    "dtype": "bool",
-    "shape": [
-     5,
-     6,
-     7
-    ]
-   }
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "surface_solid_block.out",
-   "dtype": "bool",
-   "shape": [
-    5,
-    6,
-    7
-   ]
-  }
- },
- "voxelize_supersample_3": {
-  "function": "image_to_bricks.mesh.voxelize.voxelize_mesh",
-  "inputs": {
-   "mesh": {
-    "vertices": {
-     "array": "voxelize_supersample_3.in.mesh.vertices",
-     "dtype": "float64",
-     "shape": [
-      16,
-      3
-     ]
-    },
-    "faces": {
-     "array": "voxelize_supersample_3.in.mesh.faces",
-     "dtype": "int64",
-     "shape": [
-      24,
-      3
-     ]
-    },
-    "vertex_colours": {
-     "array": "voxelize_supersample_3.in.mesh.vertex_colours",
-     "dtype": "uint8",
-     "shape": [
-      16,
-      4
-     ]
+  "downsample_box_asymmetric": {
+   "function": "image_to_bricks.mesh.voxelize.downsample_voxels",
+   "inputs": {
+    "fine": {"array": "downsample_box_asymmetric.in.fine", "dtype": "bool", "shape": [12, 10, 12]},
+    "fine_origin": {"array": "downsample_box_asymmetric.in.fine_origin", "dtype": "float64", "shape": [3]},
+    "fine_pitch": 4.0,
+    "pitch": 8.0,
+    "voxel": {
+     "supersample": 2,
+     "threshold": 0.5,
+     "thin_threshold": 0.25,
+     "box": [{"slice": [0, 1, null]}, {"slice": [0, 5, null]}, {"slice": [5, 6, null]}],
+     "box_threshold": 0.125
     }
    },
-   "pitch": 8.0,
-   "voxel": {
-    "supersample": 3,
-    "threshold": 0.4,
-    "thin_threshold": 0.2,
-    "box": null,
-    "box_threshold": null
-   }
+   "inputs_after": {},
+   "output": [
+    {"array": "downsample_box_asymmetric.out.0", "dtype": "bool", "shape": [6, 5, 6]},
+    {"array": "downsample_box_asymmetric.out.1", "dtype": "float64", "shape": [3]}
+   ]
   },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "voxelize_supersample_3.out.0",
-    "dtype": "bool",
-    "shape": [
-     7,
-     4,
-     6
-    ]
-   },
-   {
-    "array": "voxelize_supersample_3.out.1",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   },
-   {
-    "array": "voxelize_supersample_3.out.2",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   }
-  ]
- },
- "voxelize_supersample_3_no_thin_cells": {
-  "function": "image_to_bricks.mesh.voxelize.voxelize_mesh",
-  "inputs": {
-   "mesh": {
-    "vertices": {
-     "array": "voxelize_supersample_3_no_thin_cells.in.mesh.vertices",
-     "dtype": "float64",
-     "shape": [
-      16,
-      3
-     ]
-    },
-    "faces": {
-     "array": "voxelize_supersample_3_no_thin_cells.in.mesh.faces",
-     "dtype": "int64",
-     "shape": [
-      24,
-      3
-     ]
-    },
-    "vertex_colours": {
-     "array": "voxelize_supersample_3_no_thin_cells.in.mesh.vertex_colours",
-     "dtype": "uint8",
-     "shape": [
-      16,
-      4
-     ]
+  "downsample_box_inside": {
+   "function": "image_to_bricks.mesh.voxelize.downsample_voxels",
+   "inputs": {
+    "fine": {"array": "downsample_box_inside.in.fine", "dtype": "bool", "shape": [12, 10, 12]},
+    "fine_origin": {"array": "downsample_box_inside.in.fine_origin", "dtype": "float64", "shape": [3]},
+    "fine_pitch": 4.0,
+    "pitch": 8.0,
+    "voxel": {
+     "supersample": 2,
+     "threshold": 0.5,
+     "thin_threshold": 0.25,
+     "box": [{"slice": [4, 6, null]}, {"slice": [3, 5, null]}, {"slice": [0, 6, null]}],
+     "box_threshold": 0.125
     }
    },
-   "pitch": 8.0,
-   "voxel": {
-    "supersample": 3,
-    "threshold": 0.4,
-    "thin_threshold": 0.4,
-    "box": null,
-    "box_threshold": null
-   }
+   "inputs_after": {},
+   "output": [
+    {"array": "downsample_box_inside.out.0", "dtype": "bool", "shape": [6, 5, 6]},
+    {"array": "downsample_box_inside.out.1", "dtype": "float64", "shape": [3]}
+   ]
   },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "voxelize_supersample_3_no_thin_cells.out.0",
-    "dtype": "bool",
-    "shape": [
-     7,
-     4,
-     6
-    ]
-   },
-   {
-    "array": "voxelize_supersample_3_no_thin_cells.out.1",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   },
-   {
-    "array": "voxelize_supersample_3_no_thin_cells.out.2",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   }
-  ]
- },
- "voxelize_supersample_3_with_box": {
-  "function": "image_to_bricks.mesh.voxelize.voxelize_mesh",
-  "inputs": {
-   "mesh": {
-    "vertices": {
-     "array": "voxelize_supersample_3_with_box.in.mesh.vertices",
-     "dtype": "float64",
-     "shape": [
-      16,
-      3
-     ]
-    },
-    "faces": {
-     "array": "voxelize_supersample_3_with_box.in.mesh.faces",
-     "dtype": "int64",
-     "shape": [
-      24,
-      3
-     ]
-    },
-    "vertex_colours": {
-     "array": "voxelize_supersample_3_with_box.in.mesh.vertex_colours",
-     "dtype": "uint8",
-     "shape": [
-      16,
-      4
-     ]
+  "downsample_box_negative_bounds": {
+   "function": "image_to_bricks.mesh.voxelize.downsample_voxels",
+   "inputs": {
+    "fine": {"array": "downsample_box_negative_bounds.in.fine", "dtype": "bool", "shape": [12, 10, 12]},
+    "fine_origin": {"array": "downsample_box_negative_bounds.in.fine_origin", "dtype": "float64", "shape": [3]},
+    "fine_pitch": 4.0,
+    "pitch": 8.0,
+    "voxel": {
+     "supersample": 2,
+     "threshold": 0.5,
+     "thin_threshold": 0.25,
+     "box": [{"slice": [-6, -4, null]}, {"slice": [-3, 5, null]}, {"slice": [-1, 6, null]}],
+     "box_threshold": 0.125
     }
    },
-   "pitch": 8.0,
-   "voxel": {
-    "supersample": 3,
-    "threshold": 0.4,
-    "thin_threshold": 0.4,
-    "box": [
-     {
-      "slice": [
-       0,
-       4,
-       null
-      ]
-     },
-     {
-      "slice": [
-       0,
-       6,
-       null
-      ]
-     },
-     {
-      "slice": [
-       -2,
-       9,
-       null
-      ]
-     }
-    ],
-    "box_threshold": 0.02
-   }
+   "inputs_after": {},
+   "output": [
+    {"array": "downsample_box_negative_bounds.out.0", "dtype": "bool", "shape": [6, 5, 6]},
+    {"array": "downsample_box_negative_bounds.out.1", "dtype": "float64", "shape": [3]}
+   ]
   },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "voxelize_supersample_3_with_box.out.0",
-    "dtype": "bool",
-    "shape": [
-     7,
-     4,
-     6
-    ]
-   },
-   {
-    "array": "voxelize_supersample_3_with_box.out.1",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   },
-   {
-    "array": "voxelize_supersample_3_with_box.out.2",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   }
-  ]
- },
- "voxelize_without_supersampling": {
-  "function": "image_to_bricks.mesh.voxelize.voxelize_mesh",
-  "inputs": {
-   "mesh": {
-    "vertices": {
-     "array": "voxelize_without_supersampling.in.mesh.vertices",
-     "dtype": "float64",
-     "shape": [
-      16,
-      3
-     ]
-    },
-    "faces": {
-     "array": "voxelize_without_supersampling.in.mesh.faces",
-     "dtype": "int64",
-     "shape": [
-      24,
-      3
-     ]
-    },
-    "vertex_colours": {
-     "array": "voxelize_without_supersampling.in.mesh.vertex_colours",
-     "dtype": "uint8",
-     "shape": [
-      16,
-      4
-     ]
+  "downsample_box_past_the_end": {
+   "function": "image_to_bricks.mesh.voxelize.downsample_voxels",
+   "inputs": {
+    "fine": {"array": "downsample_box_past_the_end.in.fine", "dtype": "bool", "shape": [12, 10, 12]},
+    "fine_origin": {"array": "downsample_box_past_the_end.in.fine_origin", "dtype": "float64", "shape": [3]},
+    "fine_pitch": 4.0,
+    "pitch": 8.0,
+    "voxel": {
+     "supersample": 2,
+     "threshold": 0.5,
+     "thin_threshold": 0.25,
+     "box": [{"slice": [-100, 100, null]}, {"slice": [4, 50, null]}, {"slice": [5, 9, null]}],
+     "box_threshold": 0.125
     }
    },
-   "pitch": 8.0,
-   "voxel": {
-    "supersample": 1,
-    "threshold": 0.4,
-    "thin_threshold": 0.2,
-    "box": null,
-    "box_threshold": null
-   }
+   "inputs_after": {},
+   "output": [
+    {"array": "downsample_box_past_the_end.out.0", "dtype": "bool", "shape": [6, 5, 6]},
+    {"array": "downsample_box_past_the_end.out.1", "dtype": "float64", "shape": [3]}
+   ]
   },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "voxelize_without_supersampling.out.0",
-    "dtype": "bool",
-    "shape": [
-     5,
-     4,
-     7
-    ]
+  "downsample_box_start_after_stop": {
+   "function": "image_to_bricks.mesh.voxelize.downsample_voxels",
+   "inputs": {
+    "fine": {"array": "downsample_box_start_after_stop.in.fine", "dtype": "bool", "shape": [12, 10, 12]},
+    "fine_origin": {"array": "downsample_box_start_after_stop.in.fine_origin", "dtype": "float64", "shape": [3]},
+    "fine_pitch": 4.0,
+    "pitch": 8.0,
+    "voxel": {
+     "supersample": 2,
+     "threshold": 0.5,
+     "thin_threshold": 0.25,
+     "box": [{"slice": [5, 2, null]}, {"slice": [0, 5, null]}, {"slice": [0, 6, null]}],
+     "box_threshold": 0.125
+    }
    },
-   {
-    "array": "voxelize_without_supersampling.out.1",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
+   "inputs_after": {},
+   "output": [
+    {"array": "downsample_box_start_after_stop.out.0", "dtype": "bool", "shape": [6, 5, 6]},
+    {"array": "downsample_box_start_after_stop.out.1", "dtype": "float64", "shape": [3]}
+   ]
+  },
+  "downsample_box_threshold_above_thin": {
+   "function": "image_to_bricks.mesh.voxelize.downsample_voxels",
+   "inputs": {
+    "fine": {"array": "downsample_box_threshold_above_thin.in.fine", "dtype": "bool", "shape": [12, 10, 12]},
+    "fine_origin": {"array": "downsample_box_threshold_above_thin.in.fine_origin", "dtype": "float64", "shape": [3]},
+    "fine_pitch": 4.0,
+    "pitch": 8.0,
+    "voxel": {
+     "supersample": 2,
+     "threshold": 0.5,
+     "thin_threshold": 0.25,
+     "box": [{"slice": [0, 6, null]}, {"slice": [0, 5, null]}, {"slice": [0, 6, null]}],
+     "box_threshold": 0.5
+    }
    },
-   {
-    "array": "voxelize_without_supersampling.out.2",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   }
-  ]
+   "inputs_after": {},
+   "output": [
+    {"array": "downsample_box_threshold_above_thin.out.0", "dtype": "bool", "shape": [6, 5, 6]},
+    {"array": "downsample_box_threshold_above_thin.out.1", "dtype": "float64", "shape": [3]}
+   ]
+  },
+  "downsample_box_without_its_threshold": {
+   "function": "image_to_bricks.mesh.voxelize.downsample_voxels",
+   "inputs": {
+    "fine": {"array": "downsample_box_without_its_threshold.in.fine", "dtype": "bool", "shape": [12, 10, 12]},
+    "fine_origin": {"array": "downsample_box_without_its_threshold.in.fine_origin", "dtype": "float64", "shape": [3]},
+    "fine_pitch": 4.0,
+    "pitch": 8.0,
+    "voxel": {
+     "supersample": 2,
+     "threshold": 0.5,
+     "thin_threshold": 0.25,
+     "box": [{"slice": [0, 6, null]}, {"slice": [0, 5, null]}, {"slice": [0, 6, null]}],
+     "box_threshold": null
+    }
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "downsample_box_without_its_threshold.out.0", "dtype": "bool", "shape": [6, 5, 6]},
+    {"array": "downsample_box_without_its_threshold.out.1", "dtype": "float64", "shape": [3]}
+   ]
+  },
+  "downsample_empty": {
+   "function": "image_to_bricks.mesh.voxelize.downsample_voxels",
+   "inputs": {
+    "fine": {"array": "downsample_empty.in.fine", "dtype": "bool", "shape": [3, 3, 3]},
+    "fine_origin": {"array": "downsample_empty.in.fine_origin", "dtype": "float64", "shape": [3]},
+    "fine_pitch": 2.6666666666666665,
+    "pitch": 8.0,
+    "voxel": {"supersample": 3, "threshold": 0.4, "thin_threshold": 0.2, "box": null, "box_threshold": null}
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "downsample_empty.out.0", "dtype": "bool", "shape": [1, 1, 1]},
+    {"array": "downsample_empty.in.fine_origin", "dtype": "float64", "shape": [3]}
+   ]
+  },
+  "downsample_half_cell_ties": {
+   "function": "image_to_bricks.mesh.voxelize.downsample_voxels",
+   "inputs": {
+    "fine": {"array": "downsample_half_cell_ties.in.fine", "dtype": "bool", "shape": [9, 8, 10]},
+    "fine_origin": {"array": "downsample_half_cell_ties.in.fine_origin", "dtype": "float64", "shape": [3]},
+    "fine_pitch": 4.0,
+    "pitch": 8.0,
+    "voxel": {"supersample": 2, "threshold": 0.5, "thin_threshold": 0.25, "box": null, "box_threshold": null}
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "downsample_half_cell_ties.out.0", "dtype": "bool", "shape": [5, 5, 5]},
+    {"array": "downsample_half_cell_ties.in.fine_origin", "dtype": "float64", "shape": [3]}
+   ]
+  },
+  "downsample_negative_origin_decimal_pitch": {
+   "function": "image_to_bricks.mesh.voxelize.downsample_voxels",
+   "inputs": {
+    "fine": {"array": "downsample_negative_origin_decimal_pitch.in.fine", "dtype": "bool", "shape": [12, 9, 15]},
+    "fine_origin": {"array": "downsample_negative_origin_decimal_pitch.in.fine_origin", "dtype": "float64", "shape": [3]},
+    "fine_pitch": 0.43333333333333335,
+    "pitch": 1.3,
+    "voxel": {"supersample": 3, "threshold": 0.4, "thin_threshold": 0.2, "box": null, "box_threshold": null}
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "downsample_negative_origin_decimal_pitch.out.0", "dtype": "bool", "shape": [5, 4, 5]},
+    {"array": "downsample_negative_origin_decimal_pitch.out.1", "dtype": "float64", "shape": [3]}
+   ]
+  },
+  "downsample_no_thin_rule": {
+   "function": "image_to_bricks.mesh.voxelize.downsample_voxels",
+   "inputs": {
+    "fine": {"array": "downsample_no_thin_rule.in.fine", "dtype": "bool", "shape": [12, 10, 12]},
+    "fine_origin": {"array": "downsample_no_thin_rule.in.fine_origin", "dtype": "float64", "shape": [3]},
+    "fine_pitch": 4.0,
+    "pitch": 8.0,
+    "voxel": {"supersample": 2, "threshold": 0.5, "thin_threshold": null, "box": null, "box_threshold": null}
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "downsample_no_thin_rule.out.0", "dtype": "bool", "shape": [6, 5, 6]},
+    {"array": "downsample_no_thin_rule.out.1", "dtype": "float64", "shape": [3]}
+   ]
+  },
+  "downsample_on_the_limits": {
+   "function": "image_to_bricks.mesh.voxelize.downsample_voxels",
+   "inputs": {
+    "fine": {"array": "downsample_on_the_limits.in.fine", "dtype": "bool", "shape": [12, 10, 12]},
+    "fine_origin": {"array": "downsample_on_the_limits.in.fine_origin", "dtype": "float64", "shape": [3]},
+    "fine_pitch": 4.0,
+    "pitch": 8.0,
+    "voxel": {"supersample": 2, "threshold": 0.5, "thin_threshold": 0.25, "box": null, "box_threshold": null}
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "downsample_on_the_limits.out.0", "dtype": "bool", "shape": [6, 5, 6]},
+    {"array": "downsample_on_the_limits.out.1", "dtype": "float64", "shape": [3]}
+   ]
+  },
+  "downsample_one_third_of_27": {
+   "function": "image_to_bricks.mesh.voxelize.downsample_voxels",
+   "inputs": {
+    "fine": {"array": "downsample_one_third_of_27.in.fine", "dtype": "bool", "shape": [9, 9, 9]},
+    "fine_origin": {"array": "downsample_one_third_of_27.in.fine_origin", "dtype": "float64", "shape": [3]},
+    "fine_pitch": 2.6666666666666665,
+    "pitch": 8.0,
+    "voxel": {"supersample": 3, "threshold": 0.3333333333333333, "thin_threshold": null, "box": null, "box_threshold": null}
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "downsample_one_third_of_27.out.0", "dtype": "bool", "shape": [3, 3, 3]},
+    {"array": "downsample_one_third_of_27.out.1", "dtype": "float64", "shape": [3]}
+   ]
+  },
+  "downsample_seeded_blade_thresholds": {
+   "function": "image_to_bricks.mesh.voxelize.downsample_voxels",
+   "inputs": {
+    "fine": {"array": "downsample_seeded_blade_thresholds.in.fine", "dtype": "bool", "shape": [15, 12, 18]},
+    "fine_origin": {"array": "downsample_seeded_blade_thresholds.in.fine_origin", "dtype": "float64", "shape": [3]},
+    "fine_pitch": 2.6666666666666665,
+    "pitch": 8.0,
+    "voxel": {"supersample": 3, "threshold": 0.4, "thin_threshold": 0.05, "box": null, "box_threshold": null}
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "downsample_seeded_blade_thresholds.out.0", "dtype": "bool", "shape": [6, 5, 7]},
+    {"array": "downsample_seeded_blade_thresholds.in.fine_origin", "dtype": "float64", "shape": [3]}
+   ]
+  },
+  "downsample_seeded_golden_thresholds": {
+   "function": "image_to_bricks.mesh.voxelize.downsample_voxels",
+   "inputs": {
+    "fine": {"array": "downsample_seeded_golden_thresholds.in.fine", "dtype": "bool", "shape": [15, 12, 18]},
+    "fine_origin": {"array": "downsample_seeded_golden_thresholds.in.fine_origin", "dtype": "float64", "shape": [3]},
+    "fine_pitch": 2.6666666666666665,
+    "pitch": 8.0,
+    "voxel": {"supersample": 3, "threshold": 0.4, "thin_threshold": 0.2, "box": null, "box_threshold": null}
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "downsample_seeded_golden_thresholds.out.0", "dtype": "bool", "shape": [6, 5, 7]},
+    {"array": "downsample_seeded_golden_thresholds.in.fine_origin", "dtype": "float64", "shape": [3]}
+   ]
+  },
+  "downsample_thin_above_threshold": {
+   "function": "image_to_bricks.mesh.voxelize.downsample_voxels",
+   "inputs": {
+    "fine": {"array": "downsample_thin_above_threshold.in.fine", "dtype": "bool", "shape": [12, 10, 12]},
+    "fine_origin": {"array": "downsample_thin_above_threshold.in.fine_origin", "dtype": "float64", "shape": [3]},
+    "fine_pitch": 4.0,
+    "pitch": 8.0,
+    "voxel": {"supersample": 2, "threshold": 0.25, "thin_threshold": 0.5, "box": null, "box_threshold": null}
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "downsample_thin_above_threshold.out.0", "dtype": "bool", "shape": [6, 5, 6]},
+    {"array": "downsample_thin_above_threshold.out.1", "dtype": "float64", "shape": [3]}
+   ]
+  },
+  "downsample_thin_above_threshold_with_box": {
+   "function": "image_to_bricks.mesh.voxelize.downsample_voxels",
+   "inputs": {
+    "fine": {"array": "downsample_thin_above_threshold_with_box.in.fine", "dtype": "bool", "shape": [12, 10, 12]},
+    "fine_origin": {"array": "downsample_thin_above_threshold_with_box.in.fine_origin", "dtype": "float64", "shape": [3]},
+    "fine_pitch": 4.0,
+    "pitch": 8.0,
+    "voxel": {
+     "supersample": 2,
+     "threshold": 0.25,
+     "thin_threshold": 0.5,
+     "box": [{"slice": [0, 6, null]}, {"slice": [0, 5, null]}, {"slice": [0, 6, null]}],
+     "box_threshold": 0.125
+    }
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "downsample_thin_above_threshold_with_box.out.0", "dtype": "bool", "shape": [6, 5, 6]},
+    {"array": "downsample_thin_above_threshold_with_box.out.1", "dtype": "float64", "shape": [3]}
+   ]
+  },
+  "downsample_thin_equal_to_threshold": {
+   "function": "image_to_bricks.mesh.voxelize.downsample_voxels",
+   "inputs": {
+    "fine": {"array": "downsample_thin_equal_to_threshold.in.fine", "dtype": "bool", "shape": [12, 10, 12]},
+    "fine_origin": {"array": "downsample_thin_equal_to_threshold.in.fine_origin", "dtype": "float64", "shape": [3]},
+    "fine_pitch": 4.0,
+    "pitch": 8.0,
+    "voxel": {"supersample": 2, "threshold": 0.5, "thin_threshold": 0.5, "box": null, "box_threshold": null}
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "downsample_thin_equal_to_threshold.out.0", "dtype": "bool", "shape": [6, 5, 6]},
+    {"array": "downsample_thin_equal_to_threshold.out.1", "dtype": "float64", "shape": [3]}
+   ]
+  },
+  "hollow_shell_0_one_cell": {
+   "function": "image_to_bricks.mesh.voxelize.voxels_to_lego_units",
+   "inputs": {
+    "grid": {"array": "hollow_shell_0_one_cell.in.grid", "dtype": "bool", "shape": [1, 1, 1]},
+    "hollow": true,
+    "shell_thickness_studs": 0
+   },
+   "inputs_after": {},
+   "output": {"array": "hollow_shell_0_one_cell.in.grid", "dtype": "bool", "shape": [1, 1, 1]}
+  },
+  "hollow_shell_0_one_layer": {
+   "function": "image_to_bricks.mesh.voxelize.voxels_to_lego_units",
+   "inputs": {
+    "grid": {"array": "hollow_shell_0_one_layer.in.grid", "dtype": "bool", "shape": [1, 6, 7]},
+    "hollow": true,
+    "shell_thickness_studs": 0
+   },
+   "inputs_after": {},
+   "output": {"array": "hollow_shell_0_one_layer.in.grid", "dtype": "bool", "shape": [1, 6, 7]}
+  },
+  "hollow_shell_0_seeded_blob": {
+   "function": "image_to_bricks.mesh.voxelize.voxels_to_lego_units",
+   "inputs": {
+    "grid": {"array": "hollow_shell_0_seeded_blob.in.grid", "dtype": "bool", "shape": [6, 7, 8]},
+    "hollow": true,
+    "shell_thickness_studs": 0
+   },
+   "inputs_after": {},
+   "output": {"array": "hollow_shell_0_seeded_blob.out", "dtype": "bool", "shape": [6, 7, 8]}
+  },
+  "hollow_shell_0_solid_block": {
+   "function": "image_to_bricks.mesh.voxelize.voxels_to_lego_units",
+   "inputs": {
+    "grid": {"array": "hollow_shell_0_solid_block.in.grid", "dtype": "bool", "shape": [5, 6, 7]},
+    "hollow": true,
+    "shell_thickness_studs": 0
+   },
+   "inputs_after": {},
+   "output": {"array": "hollow_shell_0_solid_block.out", "dtype": "bool", "shape": [5, 6, 7]}
+  },
+  "hollow_shell_1_one_cell": {
+   "function": "image_to_bricks.mesh.voxelize.voxels_to_lego_units",
+   "inputs": {
+    "grid": {"array": "hollow_shell_1_one_cell.in.grid", "dtype": "bool", "shape": [1, 1, 1]},
+    "hollow": true,
+    "shell_thickness_studs": 1
+   },
+   "inputs_after": {},
+   "output": {"array": "hollow_shell_1_one_cell.in.grid", "dtype": "bool", "shape": [1, 1, 1]}
+  },
+  "hollow_shell_1_one_layer": {
+   "function": "image_to_bricks.mesh.voxelize.voxels_to_lego_units",
+   "inputs": {
+    "grid": {"array": "hollow_shell_1_one_layer.in.grid", "dtype": "bool", "shape": [1, 6, 7]},
+    "hollow": true,
+    "shell_thickness_studs": 1
+   },
+   "inputs_after": {},
+   "output": {"array": "hollow_shell_1_one_layer.in.grid", "dtype": "bool", "shape": [1, 6, 7]}
+  },
+  "hollow_shell_1_seeded_blob": {
+   "function": "image_to_bricks.mesh.voxelize.voxels_to_lego_units",
+   "inputs": {
+    "grid": {"array": "hollow_shell_1_seeded_blob.in.grid", "dtype": "bool", "shape": [6, 7, 8]},
+    "hollow": true,
+    "shell_thickness_studs": 1
+   },
+   "inputs_after": {},
+   "output": {"array": "hollow_shell_1_seeded_blob.out", "dtype": "bool", "shape": [6, 7, 8]}
+  },
+  "hollow_shell_1_solid_block": {
+   "function": "image_to_bricks.mesh.voxelize.voxels_to_lego_units",
+   "inputs": {
+    "grid": {"array": "hollow_shell_1_solid_block.in.grid", "dtype": "bool", "shape": [5, 6, 7]},
+    "hollow": true,
+    "shell_thickness_studs": 1
+   },
+   "inputs_after": {},
+   "output": {"array": "hollow_shell_1_solid_block.out", "dtype": "bool", "shape": [5, 6, 7]}
+  },
+  "hollow_shell_2_one_cell": {
+   "function": "image_to_bricks.mesh.voxelize.voxels_to_lego_units",
+   "inputs": {
+    "grid": {"array": "hollow_shell_2_one_cell.in.grid", "dtype": "bool", "shape": [1, 1, 1]},
+    "hollow": true,
+    "shell_thickness_studs": 2
+   },
+   "inputs_after": {},
+   "output": {"array": "hollow_shell_2_one_cell.in.grid", "dtype": "bool", "shape": [1, 1, 1]}
+  },
+  "hollow_shell_2_one_layer": {
+   "function": "image_to_bricks.mesh.voxelize.voxels_to_lego_units",
+   "inputs": {
+    "grid": {"array": "hollow_shell_2_one_layer.in.grid", "dtype": "bool", "shape": [1, 6, 7]},
+    "hollow": true,
+    "shell_thickness_studs": 2
+   },
+   "inputs_after": {},
+   "output": {"array": "hollow_shell_2_one_layer.in.grid", "dtype": "bool", "shape": [1, 6, 7]}
+  },
+  "hollow_shell_2_seeded_blob": {
+   "function": "image_to_bricks.mesh.voxelize.voxels_to_lego_units",
+   "inputs": {
+    "grid": {"array": "hollow_shell_2_seeded_blob.in.grid", "dtype": "bool", "shape": [6, 7, 8]},
+    "hollow": true,
+    "shell_thickness_studs": 2
+   },
+   "inputs_after": {},
+   "output": {"array": "hollow_shell_2_seeded_blob.in.grid", "dtype": "bool", "shape": [6, 7, 8]}
+  },
+  "hollow_shell_2_solid_block": {
+   "function": "image_to_bricks.mesh.voxelize.voxels_to_lego_units",
+   "inputs": {
+    "grid": {"array": "hollow_shell_2_solid_block.in.grid", "dtype": "bool", "shape": [5, 6, 7]},
+    "hollow": true,
+    "shell_thickness_studs": 2
+   },
+   "inputs_after": {},
+   "output": {"array": "hollow_shell_2_solid_block.out", "dtype": "bool", "shape": [5, 6, 7]}
+  },
+  "hollow_shell_3_one_cell": {
+   "function": "image_to_bricks.mesh.voxelize.voxels_to_lego_units",
+   "inputs": {
+    "grid": {"array": "hollow_shell_3_one_cell.in.grid", "dtype": "bool", "shape": [1, 1, 1]},
+    "hollow": true,
+    "shell_thickness_studs": 3
+   },
+   "inputs_after": {},
+   "output": {"array": "hollow_shell_3_one_cell.in.grid", "dtype": "bool", "shape": [1, 1, 1]}
+  },
+  "hollow_shell_3_one_layer": {
+   "function": "image_to_bricks.mesh.voxelize.voxels_to_lego_units",
+   "inputs": {
+    "grid": {"array": "hollow_shell_3_one_layer.in.grid", "dtype": "bool", "shape": [1, 6, 7]},
+    "hollow": true,
+    "shell_thickness_studs": 3
+   },
+   "inputs_after": {},
+   "output": {"array": "hollow_shell_3_one_layer.in.grid", "dtype": "bool", "shape": [1, 6, 7]}
+  },
+  "hollow_shell_3_seeded_blob": {
+   "function": "image_to_bricks.mesh.voxelize.voxels_to_lego_units",
+   "inputs": {
+    "grid": {"array": "hollow_shell_3_seeded_blob.in.grid", "dtype": "bool", "shape": [6, 7, 8]},
+    "hollow": true,
+    "shell_thickness_studs": 3
+   },
+   "inputs_after": {},
+   "output": {"array": "hollow_shell_3_seeded_blob.in.grid", "dtype": "bool", "shape": [6, 7, 8]}
+  },
+  "hollow_shell_3_solid_block": {
+   "function": "image_to_bricks.mesh.voxelize.voxels_to_lego_units",
+   "inputs": {
+    "grid": {"array": "hollow_shell_3_solid_block.in.grid", "dtype": "bool", "shape": [5, 6, 7]},
+    "hollow": true,
+    "shell_thickness_studs": 3
+   },
+   "inputs_after": {},
+   "output": {"array": "hollow_shell_3_solid_block.in.grid", "dtype": "bool", "shape": [5, 6, 7]}
+  },
+  "hollow_shell_minus_1_one_cell": {
+   "function": "image_to_bricks.mesh.voxelize.voxels_to_lego_units",
+   "inputs": {
+    "grid": {"array": "hollow_shell_minus_1_one_cell.in.grid", "dtype": "bool", "shape": [1, 1, 1]},
+    "hollow": true,
+    "shell_thickness_studs": -1
+   },
+   "inputs_after": {},
+   "output": {"array": "hollow_shell_minus_1_one_cell.in.grid", "dtype": "bool", "shape": [1, 1, 1]}
+  },
+  "hollow_shell_minus_1_one_layer": {
+   "function": "image_to_bricks.mesh.voxelize.voxels_to_lego_units",
+   "inputs": {
+    "grid": {"array": "hollow_shell_minus_1_one_layer.in.grid", "dtype": "bool", "shape": [1, 6, 7]},
+    "hollow": true,
+    "shell_thickness_studs": -1
+   },
+   "inputs_after": {},
+   "output": {"array": "hollow_shell_minus_1_one_layer.in.grid", "dtype": "bool", "shape": [1, 6, 7]}
+  },
+  "hollow_shell_minus_1_seeded_blob": {
+   "function": "image_to_bricks.mesh.voxelize.voxels_to_lego_units",
+   "inputs": {
+    "grid": {"array": "hollow_shell_minus_1_seeded_blob.in.grid", "dtype": "bool", "shape": [6, 7, 8]},
+    "hollow": true,
+    "shell_thickness_studs": -1
+   },
+   "inputs_after": {},
+   "output": {"array": "hollow_shell_minus_1_seeded_blob.out", "dtype": "bool", "shape": [6, 7, 8]}
+  },
+  "hollow_shell_minus_1_solid_block": {
+   "function": "image_to_bricks.mesh.voxelize.voxels_to_lego_units",
+   "inputs": {
+    "grid": {"array": "hollow_shell_minus_1_solid_block.in.grid", "dtype": "bool", "shape": [5, 6, 7]},
+    "hollow": true,
+    "shell_thickness_studs": -1
+   },
+   "inputs_after": {},
+   "output": {"array": "hollow_shell_minus_1_solid_block.out", "dtype": "bool", "shape": [5, 6, 7]}
+  },
+  "reconnect_seed_0": {
+   "function": "image_to_bricks.mesh.voxelize._reconnect",
+   "inputs": {
+    "final": {"array": "reconnect_seed_0.in.final", "dtype": "bool", "shape": [7, 6, 8]},
+    "allowed": {"array": "reconnect_seed_0.in.allowed", "dtype": "bool", "shape": [7, 6, 8]}
+   },
+   "inputs_after": {},
+   "output": {"array": "reconnect_seed_0.out", "dtype": "bool", "shape": [7, 6, 8]}
+  },
+  "reconnect_seed_1": {
+   "function": "image_to_bricks.mesh.voxelize._reconnect",
+   "inputs": {
+    "final": {"array": "reconnect_seed_1.in.final", "dtype": "bool", "shape": [7, 6, 8]},
+    "allowed": {"array": "reconnect_seed_1.in.allowed", "dtype": "bool", "shape": [7, 6, 8]}
+   },
+   "inputs_after": {},
+   "output": {"array": "reconnect_seed_1.out", "dtype": "bool", "shape": [7, 6, 8]}
+  },
+  "reconnect_seed_29": {
+   "function": "image_to_bricks.mesh.voxelize._reconnect",
+   "inputs": {
+    "final": {"array": "reconnect_seed_29.in.final", "dtype": "bool", "shape": [7, 6, 8]},
+    "allowed": {"array": "reconnect_seed_29.in.allowed", "dtype": "bool", "shape": [7, 6, 8]}
+   },
+   "inputs_after": {},
+   "output": {"array": "reconnect_seed_29.out", "dtype": "bool", "shape": [7, 6, 8]}
+  },
+  "reconnect_seed_55": {
+   "function": "image_to_bricks.mesh.voxelize._reconnect",
+   "inputs": {
+    "final": {"array": "reconnect_seed_55.in.final", "dtype": "bool", "shape": [7, 6, 8]},
+    "allowed": {"array": "reconnect_seed_55.in.allowed", "dtype": "bool", "shape": [7, 6, 8]}
+   },
+   "inputs_after": {},
+   "output": {"array": "reconnect_seed_55.out", "dtype": "bool", "shape": [7, 6, 8]}
+  },
+  "reconnect_seed_65": {
+   "function": "image_to_bricks.mesh.voxelize._reconnect",
+   "inputs": {
+    "final": {"array": "reconnect_seed_65.in.final", "dtype": "bool", "shape": [7, 6, 8]},
+    "allowed": {"array": "reconnect_seed_65.in.allowed", "dtype": "bool", "shape": [7, 6, 8]}
+   },
+   "inputs_after": {},
+   "output": {"array": "reconnect_seed_65.out", "dtype": "bool", "shape": [7, 6, 8]}
+  },
+  "reconnect_seed_8": {
+   "function": "image_to_bricks.mesh.voxelize._reconnect",
+   "inputs": {
+    "final": {"array": "reconnect_seed_8.in.final", "dtype": "bool", "shape": [7, 6, 8]},
+    "allowed": {"array": "reconnect_seed_8.in.allowed", "dtype": "bool", "shape": [7, 6, 8]}
+   },
+   "inputs_after": {},
+   "output": {"array": "reconnect_seed_8.out", "dtype": "bool", "shape": [7, 6, 8]}
+  },
+  "surface_one_cell": {
+   "function": "image_to_bricks.mesh.voxelize.surface_mask",
+   "inputs": {"grid": {"array": "surface_one_cell.in.grid", "dtype": "bool", "shape": [1, 1, 1]}},
+   "inputs_after": {},
+   "output": {"array": "surface_one_cell.in.grid", "dtype": "bool", "shape": [1, 1, 1]}
+  },
+  "surface_one_layer": {
+   "function": "image_to_bricks.mesh.voxelize.surface_mask",
+   "inputs": {"grid": {"array": "surface_one_layer.in.grid", "dtype": "bool", "shape": [1, 6, 7]}},
+   "inputs_after": {},
+   "output": {"array": "surface_one_layer.in.grid", "dtype": "bool", "shape": [1, 6, 7]}
+  },
+  "surface_seeded_blob": {
+   "function": "image_to_bricks.mesh.voxelize.surface_mask",
+   "inputs": {"grid": {"array": "surface_seeded_blob.in.grid", "dtype": "bool", "shape": [6, 7, 8]}},
+   "inputs_after": {},
+   "output": {"array": "surface_seeded_blob.out", "dtype": "bool", "shape": [6, 7, 8]}
+  },
+  "surface_solid_block": {
+   "function": "image_to_bricks.mesh.voxelize.surface_mask",
+   "inputs": {"grid": {"array": "surface_solid_block.in.grid", "dtype": "bool", "shape": [5, 6, 7]}},
+   "inputs_after": {},
+   "output": {"array": "surface_solid_block.out", "dtype": "bool", "shape": [5, 6, 7]}
+  },
+  "voxelize_supersample_3": {
+   "function": "image_to_bricks.mesh.voxelize.voxelize_mesh",
+   "inputs": {
+    "mesh": {
+     "vertices": {"array": "voxelize_supersample_3.in.mesh.vertices", "dtype": "float64", "shape": [16, 3]},
+     "faces": {"array": "voxelize_supersample_3.in.mesh.faces", "dtype": "int64", "shape": [24, 3]},
+     "vertex_colours": {"array": "voxelize_supersample_3.in.mesh.vertex_colours", "dtype": "uint8", "shape": [16, 4]}
+    },
+    "pitch": 8.0,
+    "voxel": {"supersample": 3, "threshold": 0.4, "thin_threshold": 0.2, "box": null, "box_threshold": null}
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "voxelize_supersample_3.out.0", "dtype": "bool", "shape": [7, 4, 6]},
+    {"array": "voxelize_supersample_3.out.1", "dtype": "float64", "shape": [3]},
+    {"array": "voxelize_supersample_3.out.2", "dtype": "float64", "shape": [3]}
+   ]
+  },
+  "voxelize_supersample_3_no_thin_cells": {
+   "function": "image_to_bricks.mesh.voxelize.voxelize_mesh",
+   "inputs": {
+    "mesh": {
+     "vertices": {"array": "voxelize_supersample_3_no_thin_cells.in.mesh.vertices", "dtype": "float64", "shape": [16, 3]},
+     "faces": {"array": "voxelize_supersample_3_no_thin_cells.in.mesh.faces", "dtype": "int64", "shape": [24, 3]},
+     "vertex_colours": {"array": "voxelize_supersample_3_no_thin_cells.in.mesh.vertex_colours", "dtype": "uint8", "shape": [16, 4]}
+    },
+    "pitch": 8.0,
+    "voxel": {"supersample": 3, "threshold": 0.4, "thin_threshold": 0.4, "box": null, "box_threshold": null}
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "voxelize_supersample_3_no_thin_cells.out.0", "dtype": "bool", "shape": [7, 4, 6]},
+    {"array": "voxelize_supersample_3_no_thin_cells.out.1", "dtype": "float64", "shape": [3]},
+    {"array": "voxelize_supersample_3_no_thin_cells.out.2", "dtype": "float64", "shape": [3]}
+   ]
+  },
+  "voxelize_supersample_3_with_box": {
+   "function": "image_to_bricks.mesh.voxelize.voxelize_mesh",
+   "inputs": {
+    "mesh": {
+     "vertices": {"array": "voxelize_supersample_3_with_box.in.mesh.vertices", "dtype": "float64", "shape": [16, 3]},
+     "faces": {"array": "voxelize_supersample_3_with_box.in.mesh.faces", "dtype": "int64", "shape": [24, 3]},
+     "vertex_colours": {"array": "voxelize_supersample_3_with_box.in.mesh.vertex_colours", "dtype": "uint8", "shape": [16, 4]}
+    },
+    "pitch": 8.0,
+    "voxel": {
+     "supersample": 3,
+     "threshold": 0.4,
+     "thin_threshold": 0.4,
+     "box": [{"slice": [0, 4, null]}, {"slice": [0, 6, null]}, {"slice": [-2, 9, null]}],
+     "box_threshold": 0.02
+    }
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "voxelize_supersample_3_with_box.out.0", "dtype": "bool", "shape": [7, 4, 6]},
+    {"array": "voxelize_supersample_3_with_box.out.1", "dtype": "float64", "shape": [3]},
+    {"array": "voxelize_supersample_3_with_box.out.2", "dtype": "float64", "shape": [3]}
+   ]
+  },
+  "voxelize_without_supersampling": {
+   "function": "image_to_bricks.mesh.voxelize.voxelize_mesh",
+   "inputs": {
+    "mesh": {
+     "vertices": {"array": "voxelize_without_supersampling.in.mesh.vertices", "dtype": "float64", "shape": [16, 3]},
+     "faces": {"array": "voxelize_without_supersampling.in.mesh.faces", "dtype": "int64", "shape": [24, 3]},
+     "vertex_colours": {"array": "voxelize_without_supersampling.in.mesh.vertex_colours", "dtype": "uint8", "shape": [16, 4]}
+    },
+    "pitch": 8.0,
+    "voxel": {"supersample": 1, "threshold": 0.4, "thin_threshold": 0.2, "box": null, "box_threshold": null}
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "voxelize_without_supersampling.out.0", "dtype": "bool", "shape": [5, 4, 7]},
+    {"array": "voxelize_without_supersampling.out.1", "dtype": "float64", "shape": [3]},
+    {"array": "voxelize_without_supersampling.out.2", "dtype": "float64", "shape": [3]}
+   ]
+  }
  }
-}
 }

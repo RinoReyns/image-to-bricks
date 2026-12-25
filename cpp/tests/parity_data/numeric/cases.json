@@ -236,2640 +236,514 @@
   "pairwise_sum.output.sums": {"file": "arrays.0.bin", "offset": 471960, "size": 184}
  },
  "cases": {
- "distance_transform_edt": {
-  "function": "scipy.ndimage.distance_transform_edt",
-  "inputs": {
-   "masks": [
-    {
-     "array": "distance_transform_edt.inputs.masks.0",
-     "dtype": "bool",
-     "shape": [
-      5,
-      2,
-      2
-     ]
-    },
-    {
-     "array": "distance_transform_edt.inputs.masks.1",
-     "dtype": "bool",
-     "shape": [
-      5,
-      5,
-      2
-     ]
-    },
-    {
-     "array": "distance_transform_edt.inputs.masks.2",
-     "dtype": "bool",
-     "shape": [
-      1,
-      5,
-      2
-     ]
-    },
-    {
-     "array": "distance_transform_edt.inputs.masks.3",
-     "dtype": "bool",
-     "shape": [
-      3,
-      1,
-      4
-     ]
-    },
-    {
-     "array": "distance_transform_edt.inputs.masks.4",
-     "dtype": "bool",
-     "shape": [
-      5,
-      5,
-      5
-     ]
-    },
-    {
-     "array": "distance_transform_edt.inputs.masks.5",
-     "dtype": "bool",
-     "shape": [
-      2,
-      5,
-      4
-     ]
-    },
-    {
-     "array": "distance_transform_edt.inputs.masks.6",
-     "dtype": "bool",
-     "shape": [
-      5,
-      3,
-      3
-     ]
-    },
-    {
-     "array": "distance_transform_edt.inputs.masks.7",
-     "dtype": "bool",
-     "shape": [
-      2,
-      4,
-      1
-     ]
-    },
-    {
-     "array": "distance_transform_edt.inputs.masks.8",
-     "dtype": "bool",
-     "shape": [
-      2,
-      1,
-      2
-     ]
-    },
-    {
-     "array": "distance_transform_edt.inputs.masks.9",
-     "dtype": "bool",
-     "shape": [
-      5,
-      4,
-      4
-     ]
-    },
-    {
-     "array": "distance_transform_edt.inputs.masks.10",
-     "dtype": "bool",
-     "shape": [
-      2,
-      1,
-      4
-     ]
-    },
-    {
-     "array": "distance_transform_edt.inputs.masks.11",
-     "dtype": "bool",
-     "shape": [
-      1,
-      1,
-      2
-     ]
-    },
-    {
-     "array": "distance_transform_edt.inputs.masks.12",
-     "dtype": "bool",
-     "shape": [
-      5,
-      1,
-      8
-     ]
-    },
-    {
-     "array": "distance_transform_edt.inputs.masks.13",
-     "dtype": "bool",
-     "shape": [
-      2,
-      9,
-      8
-     ]
-    },
-    {
-     "array": "distance_transform_edt.inputs.masks.14",
-     "dtype": "bool",
-     "shape": [
-      5,
-      12,
-      12
-     ]
-    },
-    {
-     "array": "distance_transform_edt.inputs.masks.15",
-     "dtype": "bool",
-     "shape": [
-      9,
-      11,
-      12
-     ]
-    },
-    {
-     "array": "distance_transform_edt.inputs.masks.16",
-     "dtype": "bool",
-     "shape": [
-      12,
-      5,
-      1
-     ]
-    },
-    {
-     "array": "distance_transform_edt.inputs.masks.17",
-     "dtype": "bool",
-     "shape": [
-      1,
-      12,
-      5
-     ]
-    },
-    {
-     "array": "distance_transform_edt.inputs.masks.18",
-     "dtype": "bool",
-     "shape": [
-      2,
-      7,
-      10
-     ]
-    },
-    {
-     "array": "distance_transform_edt.inputs.masks.19",
-     "dtype": "bool",
-     "shape": [
-      9,
-      1,
-      4
-     ]
-    },
-    {
-     "array": "distance_transform_edt.inputs.masks.20",
-     "dtype": "bool",
-     "shape": [
-      1,
-      7,
-      12
-     ]
-    },
-    {
-     "array": "distance_transform_edt.inputs.masks.21",
-     "dtype": "bool",
-     "shape": [
-      2,
-      3,
-      9
-     ]
-    },
-    {
-     "array": "distance_transform_edt.inputs.masks.22",
-     "dtype": "bool",
-     "shape": [
-      8,
-      10,
-      10
-     ]
-    },
-    {
-     "array": "distance_transform_edt.inputs.masks.23",
-     "dtype": "bool",
-     "shape": [
-      12,
-      5,
-      2
-     ]
-    },
-    {
-     "array": "distance_transform_edt.inputs.masks.24",
-     "dtype": "bool",
-     "shape": [
-      5,
-      2,
-      12
-     ]
-    },
-    {
-     "array": "distance_transform_edt.inputs.masks.25",
-     "dtype": "bool",
-     "shape": [
-      1,
-      11,
-      7
-     ]
-    },
-    {
-     "array": "distance_transform_edt.inputs.masks.26",
-     "dtype": "bool",
-     "shape": [
-      4,
-      7,
-      10
-     ]
-    },
-    {
-     "array": "distance_transform_edt.inputs.masks.27",
-     "dtype": "bool",
-     "shape": [
-      4,
-      7,
-      5
-     ]
-    },
-    {
-     "array": "distance_transform_edt.inputs.masks.28",
-     "dtype": "bool",
-     "shape": [
-      6,
-      2,
-      6
-     ]
-    },
-    {
-     "array": "distance_transform_edt.inputs.masks.29",
-     "dtype": "bool",
-     "shape": [
-      2,
-      1,
-      3
-     ]
-    },
-    {
-     "array": "distance_transform_edt.inputs.masks.30",
-     "dtype": "bool",
-     "shape": [
-      4,
-      10,
-      7
-     ]
-    },
-    {
-     "array": "distance_transform_edt.inputs.masks.31",
-     "dtype": "bool",
-     "shape": [
-      4,
-      10,
-      6
-     ]
-    },
-    {
-     "array": "distance_transform_edt.inputs.masks.32",
-     "dtype": "bool",
-     "shape": [
-      2,
-      11,
-      12
-     ]
-    },
-    {
-     "array": "distance_transform_edt.inputs.masks.33",
-     "dtype": "bool",
-     "shape": [
-      4,
-      11,
-      2
-     ]
-    },
-    {
-     "array": "distance_transform_edt.inputs.masks.34",
-     "dtype": "bool",
-     "shape": [
-      5,
-      10,
-      5
-     ]
-    },
-    {
-     "array": "distance_transform_edt.inputs.masks.35",
-     "dtype": "bool",
-     "shape": [
-      5,
-      7,
-      2
-     ]
-    }
-   ]
-  },
-  "inputs_after": {},
-  "output": {
-   "indices": [
-    {
-     "array": "distance_transform_edt.output.indices.0",
-     "dtype": "int32",
-     "shape": [
-      3,
-      5,
-      2,
-      2
-     ]
-    },
-    {
-     "array": "distance_transform_edt.output.indices.1",
-     "dtype": "int32",
-     "shape": [
-      3,
-      5,
-      5,
-      2
-     ]
-    },
-    {
-     "array": "distance_transform_edt.output.indices.2",
-     "dtype": "int32",
-     "shape": [
-      3,
-      1,
-      5,
-      2
-     ]
-    },
-    {
-     "array": "distance_transform_edt.output.indices.3",
-     "dtype": "int32",
-     "shape": [
-      3,
-      3,
-      1,
-      4
-     ]
-    },
-    {
-     "array": "distance_transform_edt.output.indices.4",
-     "dtype": "int32",
-     "shape": [
-      3,
-      5,
-      5,
-      5
-     ]
-    },
-    {
-     "array": "distance_transform_edt.output.indices.5",
-     "dtype": "int32",
-     "shape": [
-      3,
-      2,
-      5,
-      4
-     ]
-    },
-    {
-     "array": "distance_transform_edt.output.indices.6",
-     "dtype": "int32",
-     "shape": [
-      3,
-      5,
-      3,
-      3
-     ]
-    },
-    {
-     "array": "distance_transform_edt.output.indices.7",
-     "dtype": "int32",
-     "shape": [
-      3,
-      2,
-      4,
-      1
-     ]
-    },
-    {
-     "array": "distance_transform_edt.output.indices.8",
-     "dtype": "int32",
-     "shape": [
-      3,
-      2,
-      1,
-      2
-     ]
-    },
-    {
-     "array": "distance_transform_edt.output.indices.9",
-     "dtype": "int32",
-     "shape": [
-      3,
-      5,
-      4,
-      4
-     ]
-    },
-    {
-     "array": "distance_transform_edt.output.indices.10",
-     "dtype": "int32",
-     "shape": [
-      3,
-      2,
-      1,
-      4
-     ]
-    },
-    {
-     "array": "distance_transform_edt.output.indices.11",
-     "dtype": "int32",
-     "shape": [
-      3,
-      1,
-      1,
-      2
-     ]
-    },
-    {
-     "array": "distance_transform_edt.output.indices.12",
-     "dtype": "int32",
-     "shape": [
-      3,
-      5,
-      1,
-      8
-     ]
-    },
-    {
-     "array": "distance_transform_edt.output.indices.13",
-     "dtype": "int32",
-     "shape": [
-      3,
-      2,
-      9,
-      8
-     ]
-    },
-    {
-     "array": "distance_transform_edt.output.indices.14",
-     "dtype": "int32",
-     "shape": [
-      3,
-      5,
-      12,
-      12
-     ]
-    },
-    {
-     "array": "distance_transform_edt.output.indices.15",
-     "dtype": "int32",
-     "shape": [
-      3,
-      9,
-      11,
-      12
-     ]
-    },
-    {
-     "array": "distance_transform_edt.output.indices.16",
-     "dtype": "int32",
-     "shape": [
-      3,
-      12,
-      5,
-      1
-     ]
-    },
-    {
-     "array": "distance_transform_edt.output.indices.17",
-     "dtype": "int32",
-     "shape": [
-      3,
-      1,
-      12,
-      5
-     ]
-    },
-    {
-     "array": "distance_transform_edt.output.indices.18",
-     "dtype": "int32",
-     "shape": [
-      3,
-      2,
-      7,
-      10
-     ]
-    },
-    {
-     "array": "distance_transform_edt.output.indices.19",
-     "dtype": "int32",
-     "shape": [
-      3,
-      9,
-      1,
-      4
-     ]
-    },
-    {
-     "array": "distance_transform_edt.output.indices.20",
-     "dtype": "int32",
-     "shape": [
-      3,
-      1,
-      7,
-      12
-     ]
-    },
-    {
-     "array": "distance_transform_edt.output.indices.21",
-     "dtype": "int32",
-     "shape": [
-      3,
-      2,
-      3,
-      9
-     ]
-    },
-    {
-     "array": "distance_transform_edt.output.indices.22",
-     "dtype": "int32",
-     "shape": [
-      3,
-      8,
-      10,
-      10
-     ]
-    },
-    {
-     "array": "distance_transform_edt.output.indices.23",
-     "dtype": "int32",
-     "shape": [
-      3,
-      12,
-      5,
-      2
-     ]
-    },
-    {
-     "array": "distance_transform_edt.output.indices.24",
-     "dtype": "int32",
-     "shape": [
-      3,
-      5,
-      2,
-      12
-     ]
-    },
-    {
-     "array": "distance_transform_edt.output.indices.25",
-     "dtype": "int32",
-     "shape": [
-      3,
-      1,
-      11,
-      7
-     ]
-    },
-    {
-     "array": "distance_transform_edt.output.indices.26",
-     "dtype": "int32",
-     "shape": [
-      3,
-      4,
-      7,
-      10
-     ]
-    },
-    {
-     "array": "distance_transform_edt.output.indices.27",
-     "dtype": "int32",
-     "shape": [
-      3,
-      4,
-      7,
-      5
-     ]
-    },
-    {
-     "array": "distance_transform_edt.output.indices.28",
-     "dtype": "int32",
-     "shape": [
-      3,
-      6,
-      2,
-      6
-     ]
-    },
-    {
-     "array": "distance_transform_edt.output.indices.29",
-     "dtype": "int32",
-     "shape": [
-      3,
-      2,
-      1,
-      3
-     ]
-    },
-    {
-     "array": "distance_transform_edt.output.indices.30",
-     "dtype": "int32",
-     "shape": [
-      3,
-      4,
-      10,
-      7
-     ]
-    },
-    {
-     "array": "distance_transform_edt.output.indices.31",
-     "dtype": "int32",
-     "shape": [
-      3,
-      4,
-      10,
-      6
-     ]
-    },
-    {
-     "array": "distance_transform_edt.output.indices.32",
-     "dtype": "int32",
-     "shape": [
-      3,
-      2,
-      11,
-      12
-     ]
-    },
-    {
-     "array": "distance_transform_edt.output.indices.33",
-     "dtype": "int32",
-     "shape": [
-      3,
-      4,
-      11,
-      2
-     ]
-    },
-    {
-     "array": "distance_transform_edt.output.indices.34",
-     "dtype": "int32",
-     "shape": [
-      3,
-      5,
-      10,
-      5
-     ]
-    },
-    {
-     "array": "distance_transform_edt.output.indices.35",
-     "dtype": "int32",
-     "shape": [
-      3,
-      5,
-      7,
-      2
-     ]
-    }
-   ]
-  }
- },
- "gaussian_filter": {
-  "function": "scipy.ndimage.gaussian_filter",
-  "inputs": {
-   "calls": [
-    {
-     "values": {
-      "array": "gaussian_filter.inputs.calls.0.values",
-      "dtype": "float64",
-      "shape": [
-       8,
-       6
-      ]
-     },
-     "sigmas": [
-      1.0,
-      0.25
-     ],
-     "mode": "reflect",
-     "cval": -1.25,
-     "truncate": 4.0,
-     "radius": 0
-    },
-    {
-     "values": {
-      "array": "gaussian_filter.inputs.calls.1.values",
-      "dtype": "float64",
-      "shape": [
-       7,
-       10
-      ]
-     },
-     "sigmas": [
-      17.625,
-      0.75
-     ],
-     "mode": "reflect",
-     "cval": -8.0,
-     "truncate": 1.5,
-     "radius": null
-    },
-    {
-     "values": {
-      "array": "gaussian_filter.inputs.calls.2.values",
-      "dtype": "float64",
-      "shape": [
-       23,
-       3
-      ]
-     },
-     "sigmas": [
-      0.625,
-      0.125
-     ],
-     "mode": "reflect",
-     "cval": 6.75,
-     "truncate": 2.75,
-     "radius": null
-    },
-    {
-     "values": {
-      "array": "gaussian_filter.inputs.calls.3.values",
-      "dtype": "float64",
-      "shape": [
-       6,
-       8,
-       2
-      ]
-     },
-     "sigmas": [
-      1.1509437561035156,
-      0.0,
-      0.75
-     ],
-     "mode": "reflect",
-     "cval": 12.0,
-     "truncate": 4.0,
-     "radius": 3
-    },
-    {
-     "values": {
-      "array": "gaussian_filter.inputs.calls.4.values",
-      "dtype": "float64",
-      "shape": [
-       2,
-       4,
-       7
-      ]
-     },
-     "sigmas": [
-      0.5314483642578125,
-      0.375,
-      0.375
-     ],
-     "mode": "reflect",
-     "cval": -14.75,
-     "truncate": 1.5,
-     "radius": 7
-    },
-    {
-     "values": {
-      "array": "gaussian_filter.inputs.calls.5.values",
-      "dtype": "float64",
-      "shape": [
-       8,
-       3,
-       4
-      ]
-     },
-     "sigmas": [
-      0.0,
-      0.5,
-      0.0
-     ],
-     "mode": "reflect",
-     "cval": 1.25,
-     "truncate": 2.75,
-     "radius": 4
-    },
-    {
-     "values": {
-      "array": "gaussian_filter.inputs.calls.6.values",
-      "dtype": "float64",
-      "shape": [
-       11,
-       17
-      ]
-     },
-     "sigmas": [
-      5.75,
-      0.0
-     ],
-     "mode": "constant",
-     "cval": -3.0,
-     "truncate": 2.75,
-     "radius": null
-    },
-    {
-     "values": {
-      "array": "gaussian_filter.inputs.calls.7.values",
-      "dtype": "float64",
-      "shape": [
-       24,
-       18
-      ]
-     },
-     "sigmas": [
-      3.339710235595703,
-      0.0
-     ],
-     "mode": "constant",
-     "cval": -15.75,
-     "truncate": 4.0,
-     "radius": null
-    },
-    {
-     "values": {
-      "array": "gaussian_filter.inputs.calls.8.values",
-      "dtype": "float64",
-      "shape": [
-       7,
-       9
-      ]
-     },
-     "sigmas": [
-      0.0,
-      3.2471160888671875
-     ],
-     "mode": "constant",
-     "cval": 7.75,
-     "truncate": 2.75,
-     "radius": null
-    },
-    {
-     "values": {
-      "array": "gaussian_filter.inputs.calls.9.values",
-      "dtype": "float64",
-      "shape": [
-       5,
-       7,
-       5
-      ]
-     },
-     "sigmas": [
-      0.0,
-      0.13110733032226562,
-      0.0
-     ],
-     "mode": "constant",
-     "cval": -5.0,
-     "truncate": 4.0,
-     "radius": 5
-    },
-    {
-     "values": {
-      "array": "gaussian_filter.inputs.calls.10.values",
-      "dtype": "float64",
-      "shape": [
-       7,
-       1,
-       4
-      ]
-     },
-     "sigmas": [
-      1.0492324829101562,
-      3.7115631103515625,
-      0.875
-     ],
-     "mode": "constant",
-     "cval": 9.0,
-     "truncate": 2.75,
-     "radius": null
-    },
-    {
-     "values": {
-      "array": "gaussian_filter.inputs.calls.11.values",
-      "dtype": "float64",
-      "shape": [
-       5,
-       5,
-       1
-      ]
-     },
-     "sigmas": [
-      8.875,
-      0.9281120300292969,
-      14.0
-     ],
-     "mode": "constant",
-     "cval": -13.25,
-     "truncate": 1.5,
-     "radius": null
-    },
-    {
-     "values": {
-      "array": "gaussian_filter.inputs.calls.12.values",
-      "dtype": "float64",
-      "shape": [
-       7,
-       3
-      ]
-     },
-     "sigmas": [
-      2.0,
-      3.3920669555664062
-     ],
-     "mode": "nearest",
-     "cval": 10.75,
-     "truncate": 1.5,
-     "radius": null
-    },
-    {
-     "values": {
-      "array": "gaussian_filter.inputs.calls.13.values",
-      "dtype": "float64",
-      "shape": [
-       18,
-       20
-      ]
-     },
-     "sigmas": [
-      0.8137321472167969,
-      0.0
-     ],
-     "mode": "nearest",
-     "cval": -8.25,
-     "truncate": 1.5,
-     "radius": 5
-    },
-    {
-     "values": {
-      "array": "gaussian_filter.inputs.calls.14.values",
-      "dtype": "float64",
-      "shape": [
-       4,
-       17
-      ]
-     },
-     "sigmas": [
-      10.75,
-      0.0
-     ],
-     "mode": "nearest",
-     "cval": -9.25,
-     "truncate": 2.75,
-     "radius": null
-    },
-    {
-     "values": {
-      "array": "gaussian_filter.inputs.calls.15.values",
-      "dtype": "float64",
-      "shape": [
-       6,
-       8,
-       8
-      ]
-     },
-     "sigmas": [
-      1.0,
-      0.0,
-      0.75
-     ],
-     "mode": "nearest",
-     "cval": -1.75,
-     "truncate": 1.5,
-     "radius": null
-    },
-    {
-     "values": {
-      "array": "gaussian_filter.inputs.calls.16.values",
-      "dtype": "float64",
-      "shape": [
-       2,
-       5,
-       8
-      ]
-     },
-     "sigmas": [
-      0.5,
-      0.0,
-      0.0
-     ],
-     "mode": "nearest",
-     "cval": -2.75,
-     "truncate": 2.75,
-     "radius": null
-    },
-    {
-     "values": {
-      "array": "gaussian_filter.inputs.calls.17.values",
-      "dtype": "float64",
-      "shape": [
-       7,
-       1,
-       1
-      ]
-     },
-     "sigmas": [
-      0.0,
-      16.875,
-      0.5
-     ],
-     "mode": "nearest",
-     "cval": 3.75,
-     "truncate": 4.0,
-     "radius": null
-    },
-    {
-     "values": {
-      "array": "gaussian_filter.inputs.calls.18.values",
-      "dtype": "float64",
-      "shape": [
-       14,
-       2
-      ]
-     },
-     "sigmas": [
-      1.5,
-      0.375
-     ],
-     "mode": "mirror",
-     "cval": 12.5,
-     "truncate": 1.5,
-     "radius": 7
-    },
-    {
-     "values": {
-      "array": "gaussian_filter.inputs.calls.19.values",
-      "dtype": "float64",
-      "shape": [
-       15,
-       12
-      ]
-     },
-     "sigmas": [
-      0.0,
-      4.0
-     ],
-     "mode": "mirror",
-     "cval": -6.25,
-     "truncate": 4.0,
-     "radius": null
-    },
-    {
-     "values": {
-      "array": "gaussian_filter.inputs.calls.20.values",
-      "dtype": "float64",
-      "shape": [
-       17,
-       19
-      ]
-     },
-     "sigmas": [
-      17.75,
-      0.0
-     ],
-     "mode": "mirror",
-     "cval": -7.5,
-     "truncate": 4.0,
-     "radius": 6
-    },
-    {
-     "values": {
-      "array": "gaussian_filter.inputs.calls.21.values",
-      "dtype": "float64",
-      "shape": [
-       6,
-       7,
-       4
-      ]
-     },
-     "sigmas": [
-      0.625,
-      0.0,
-      1.0
-     ],
-     "mode": "mirror",
-     "cval": 4.0,
-     "truncate": 4.0,
-     "radius": null
-    },
-    {
-     "values": {
-      "array": "gaussian_filter.inputs.calls.22.values",
-      "dtype": "float64",
-      "shape": [
-       5,
-       6,
-       7
-      ]
-     },
-     "sigmas": [
-      6.125,
-      0.25,
-      11.25
-     ],
-     "mode": "mirror",
-     "cval": -8.75,
-     "truncate": 4.0,
-     "radius": 4
-    },
-    {
-     "values": {
-      "array": "gaussian_filter.inputs.calls.23.values",
-      "dtype": "float64",
-      "shape": [
-       1,
-       8,
-       8
-      ]
-     },
-     "sigmas": [
-      0.3451347351074219,
-      7.125,
-      19.125
-     ],
-     "mode": "mirror",
-     "cval": 15.75,
-     "truncate": 4.0,
-     "radius": null
-    },
-    {
-     "values": {
-      "array": "gaussian_filter.inputs.calls.24.values",
-      "dtype": "float64",
-      "shape": [
-       20,
-       1
-      ]
-     },
-     "sigmas": [
-      0.5,
-      10.625
-     ],
-     "mode": "wrap",
-     "cval": -7.0,
-     "truncate": 1.5,
-     "radius": null
-    },
-    {
-     "values": {
-      "array": "gaussian_filter.inputs.calls.25.values",
-      "dtype": "float64",
-      "shape": [
-       22,
-       15
-      ]
-     },
-     "sigmas": [
-      0.875,
-      0.0
-     ],
-     "mode": "wrap",
-     "cval": -2.5,
-     "truncate": 1.5,
-     "radius": null
-    },
-    {
-     "values": {
-      "array": "gaussian_filter.inputs.calls.26.values",
-      "dtype": "float64",
-      "shape": [
-       18,
-       23
-      ]
-     },
-     "sigmas": [
-      12.125,
-      6.75
-     ],
-     "mode": "wrap",
-     "cval": -8.75,
-     "truncate": 4.0,
-     "radius": 9
-    },
-    {
-     "values": {
-      "array": "gaussian_filter.inputs.calls.27.values",
-      "dtype": "float64",
-      "shape": [
-       5,
-       1,
-       5
-      ]
-     },
-     "sigmas": [
-      13.875,
-      0.0,
-      2.80731201171875
-     ],
-     "mode": "wrap",
-     "cval": -5.5,
-     "truncate": 1.5,
-     "radius": null
-    },
-    {
-     "values": {
-      "array": "gaussian_filter.inputs.calls.28.values",
-      "dtype": "float64",
-      "shape": [
-       8,
-       1,
-       3
-      ]
-     },
-     "sigmas": [
-      0.0,
-      0.0,
-      1.7349128723144531
-     ],
-     "mode": "wrap",
-     "cval": 13.5,
-     "truncate": 4.0,
-     "radius": null
-    },
-    {
-     "values": {
-      "array": "gaussian_filter.inputs.calls.29.values",
-      "dtype": "float64",
-      "shape": [
-       7,
-       6,
-       1
-      ]
-     },
-     "sigmas": [
-      0.0,
-      0.0,
-      18.75
-     ],
-     "mode": "wrap",
-     "cval": -4.75,
-     "truncate": 4.0,
-     "radius": 5
-    },
-    {
-     "values": {
-      "array": "gaussian_filter.inputs.calls.30.values",
-      "dtype": "float64",
-      "shape": [
-       1,
-       5,
-       4
-      ]
-     },
-     "sigmas": [
-      1e-15,
-      2e-15,
-      3.0
-     ],
-     "mode": "mirror",
-     "cval": 0.0,
-     "truncate": 4.0,
-     "radius": null
-    },
-    {
-     "values": {
-      "array": "gaussian_filter.inputs.calls.31.values",
-      "dtype": "float64",
-      "shape": [
-       1,
-       3,
-       1
-      ]
-     },
-     "sigmas": [
-      2.0,
-      2.0,
-      2.0
-     ],
-     "mode": "mirror",
-     "cval": 0.0,
-     "truncate": 4.0,
-     "radius": null
-    },
-    {
-     "values": {
-      "array": "gaussian_filter.inputs.calls.32.values",
-      "dtype": "float64",
-      "shape": [
-       2,
-       3
-      ]
-     },
-     "sigmas": [
-      20.0,
-      20.0
-     ],
-     "mode": "wrap",
-     "cval": 0.0,
-     "truncate": 4.0,
-     "radius": 30
-    }
-   ]
-  },
-  "inputs_after": {},
-  "output": {
-   "filtered": [
-    {
-     "array": "gaussian_filter.inputs.calls.0.values",
-     "dtype": "float64",
-     "shape": [
-      8,
-      6
-     ]
-    },
-    {
-     "array": "gaussian_filter.output.filtered.1",
-     "dtype": "float64",
-     "shape": [
-      7,
-      10
-     ]
-    },
-    {
-     "array": "gaussian_filter.output.filtered.2",
-     "dtype": "float64",
-     "shape": [
-      23,
-      3
-     ]
-    },
-    {
-     "array": "gaussian_filter.output.filtered.3",
-     "dtype": "float64",
-     "shape": [
-      6,
-      8,
-      2
-     ]
-    },
-    {
-     "array": "gaussian_filter.output.filtered.4",
-     "dtype": "float64",
-     "shape": [
-      2,
-      4,
-      7
-     ]
-    },
-    {
-     "array": "gaussian_filter.output.filtered.5",
-     "dtype": "float64",
-     "shape": [
-      8,
-      3,
-      4
-     ]
-    },
-    {
-     "array": "gaussian_filter.output.filtered.6",
-     "dtype": "float64",
-     "shape": [
-      11,
-      17
-     ]
-    },
-    {
-     "array": "gaussian_filter.output.filtered.7",
-     "dtype": "float64",
-     "shape": [
-      24,
-      18
-     ]
-    },
-    {
-     "array": "gaussian_filter.output.filtered.8",
-     "dtype": "float64",
-     "shape": [
-      7,
-      9
-     ]
-    },
-    {
-     "array": "gaussian_filter.output.filtered.9",
-     "dtype": "float64",
-     "shape": [
-      5,
-      7,
-      5
-     ]
-    },
-    {
-     "array": "gaussian_filter.output.filtered.10",
-     "dtype": "float64",
-     "shape": [
-      7,
-      1,
-      4
-     ]
-    },
-    {
-     "array": "gaussian_filter.output.filtered.11",
-     "dtype": "float64",
-     "shape": [
-      5,
-      5,
-      1
-     ]
-    },
-    {
-     "array": "gaussian_filter.output.filtered.12",
-     "dtype": "float64",
-     "shape": [
-      7,
-      3
-     ]
-    },
-    {
-     "array": "gaussian_filter.output.filtered.13",
-     "dtype": "float64",
-     "shape": [
-      18,
-      20
-     ]
-    },
-    {
-     "array": "gaussian_filter.output.filtered.14",
-     "dtype": "float64",
-     "shape": [
-      4,
-      17
-     ]
-    },
-    {
-     "array": "gaussian_filter.output.filtered.15",
-     "dtype": "float64",
-     "shape": [
-      6,
-      8,
-      8
-     ]
-    },
-    {
-     "array": "gaussian_filter.output.filtered.16",
-     "dtype": "float64",
-     "shape": [
-      2,
-      5,
-      8
-     ]
-    },
-    {
-     "array": "gaussian_filter.output.filtered.17",
-     "dtype": "float64",
-     "shape": [
-      7,
-      1,
-      1
-     ]
-    },
-    {
-     "array": "gaussian_filter.output.filtered.18",
-     "dtype": "float64",
-     "shape": [
-      14,
-      2
-     ]
-    },
-    {
-     "array": "gaussian_filter.output.filtered.19",
-     "dtype": "float64",
-     "shape": [
-      15,
-      12
-     ]
-    },
-    {
-     "array": "gaussian_filter.output.filtered.20",
-     "dtype": "float64",
-     "shape": [
-      17,
-      19
-     ]
-    },
-    {
-     "array": "gaussian_filter.output.filtered.21",
-     "dtype": "float64",
-     "shape": [
-      6,
-      7,
-      4
-     ]
-    },
-    {
-     "array": "gaussian_filter.output.filtered.22",
-     "dtype": "float64",
-     "shape": [
-      5,
-      6,
-      7
-     ]
-    },
-    {
-     "array": "gaussian_filter.output.filtered.23",
-     "dtype": "float64",
-     "shape": [
-      1,
-      8,
-      8
-     ]
-    },
-    {
-     "array": "gaussian_filter.output.filtered.24",
-     "dtype": "float64",
-     "shape": [
-      20,
-      1
-     ]
-    },
-    {
-     "array": "gaussian_filter.output.filtered.25",
-     "dtype": "float64",
-     "shape": [
-      22,
-      15
-     ]
-    },
-    {
-     "array": "gaussian_filter.output.filtered.26",
-     "dtype": "float64",
-     "shape": [
-      18,
-      23
-     ]
-    },
-    {
-     "array": "gaussian_filter.output.filtered.27",
-     "dtype": "float64",
-     "shape": [
-      5,
-      1,
-      5
-     ]
-    },
-    {
-     "array": "gaussian_filter.output.filtered.28",
-     "dtype": "float64",
-     "shape": [
-      8,
-      1,
-      3
-     ]
-    },
-    {
-     "array": "gaussian_filter.output.filtered.29",
-     "dtype": "float64",
-     "shape": [
-      7,
-      6,
-      1
-     ]
-    },
-    {
-     "array": "gaussian_filter.output.filtered.30",
-     "dtype": "float64",
-     "shape": [
-      1,
-      5,
-      4
-     ]
-    },
-    {
-     "array": "gaussian_filter.output.filtered.31",
-     "dtype": "float64",
-     "shape": [
-      1,
-      3,
-      1
-     ]
-    },
-    {
-     "array": "gaussian_filter.output.filtered.32",
-     "dtype": "float64",
-     "shape": [
-      2,
-      3
-     ]
-    }
-   ]
-  }
- },
- "label": {
-  "function": "scipy.ndimage.label",
-  "inputs": {
-   "calls": [
-    {
-     "structure": "default",
-     "mask": {
-      "array": "label.inputs.calls.0.mask",
-      "dtype": "bool",
-      "shape": [
-       8,
-       29
-      ]
-     }
-    },
-    {
-     "structure": "default",
-     "mask": {
-      "array": "label.inputs.calls.1.mask",
-      "dtype": "bool",
-      "shape": [
-       5,
-       29
-      ]
-     }
-    },
-    {
-     "structure": "default",
-     "mask": {
-      "array": "label.inputs.calls.2.mask",
-      "dtype": "bool",
-      "shape": [
-       19,
-       32
-      ]
-     }
-    },
-    {
-     "structure": "default",
-     "mask": {
-      "array": "label.inputs.calls.3.mask",
-      "dtype": "bool",
-      "shape": [
-       19,
-       18
-      ]
-     }
-    },
-    {
-     "structure": "default",
-     "mask": {
-      "array": "label.inputs.calls.4.mask",
-      "dtype": "bool",
-      "shape": [
-       6,
-       13
-      ]
-     }
-    },
-    {
-     "structure": "default",
-     "mask": {
-      "array": "label.inputs.calls.5.mask",
-      "dtype": "bool",
-      "shape": [
-       7,
-       16
-      ]
-     }
-    },
-    {
-     "structure": "cross",
-     "mask": {
-      "array": "label.inputs.calls.6.mask",
-      "dtype": "bool",
-      "shape": [
-       6,
-       22
-      ]
-     }
-    },
-    {
-     "structure": "cross",
-     "mask": {
-      "array": "label.inputs.calls.7.mask",
-      "dtype": "bool",
-      "shape": [
-       12,
-       15
-      ]
-     }
-    },
-    {
-     "structure": "cross",
-     "mask": {
-      "array": "label.inputs.calls.8.mask",
-      "dtype": "bool",
-      "shape": [
-       24,
-       30
-      ]
-     }
-    },
-    {
-     "structure": "cross",
-     "mask": {
-      "array": "label.inputs.calls.9.mask",
-      "dtype": "bool",
-      "shape": [
-       18,
-       30
-      ]
-     }
-    },
-    {
-     "structure": "cross",
-     "mask": {
-      "array": "label.inputs.calls.10.mask",
-      "dtype": "bool",
-      "shape": [
-       4,
-       27
-      ]
-     }
-    },
-    {
-     "structure": "cross",
-     "mask": {
-      "array": "label.inputs.calls.11.mask",
-      "dtype": "bool",
-      "shape": [
-       20,
-       22
-      ]
-     }
-    },
-    {
-     "structure": "ones",
-     "mask": {
-      "array": "label.inputs.calls.12.mask",
-      "dtype": "bool",
-      "shape": [
-       8,
-       8
-      ]
-     }
-    },
-    {
-     "structure": "ones",
-     "mask": {
-      "array": "label.inputs.calls.13.mask",
-      "dtype": "bool",
-      "shape": [
-       6,
-       1
-      ]
-     }
-    },
-    {
-     "structure": "ones",
-     "mask": {
-      "array": "label.inputs.calls.14.mask",
-      "dtype": "bool",
-      "shape": [
-       29,
-       30
-      ]
-     }
-    },
-    {
-     "structure": "ones",
-     "mask": {
-      "array": "label.inputs.calls.15.mask",
-      "dtype": "bool",
-      "shape": [
-       30,
-       2
-      ]
-     }
-    },
-    {
-     "structure": "ones",
-     "mask": {
-      "array": "label.inputs.calls.16.mask",
-      "dtype": "bool",
-      "shape": [
-       11,
-       28
-      ]
-     }
-    },
-    {
-     "structure": "ones",
-     "mask": {
-      "array": "label.inputs.calls.17.mask",
-      "dtype": "bool",
-      "shape": [
-       5,
-       28
-      ]
-     }
-    },
-    {
-     "structure": "default",
-     "mask": {
-      "array": "label.inputs.calls.18.mask",
-      "dtype": "bool",
-      "shape": [
-       11,
-       11,
-       4
-      ]
-     }
-    },
-    {
-     "structure": "default",
-     "mask": {
-      "array": "label.inputs.calls.19.mask",
-      "dtype": "bool",
-      "shape": [
-       1,
-       7,
-       5
-      ]
-     }
-    },
-    {
-     "structure": "default",
-     "mask": {
-      "array": "label.inputs.calls.20.mask",
-      "dtype": "bool",
-      "shape": [
-       6,
-       4,
-       9
-      ]
-     }
-    },
-    {
-     "structure": "default",
-     "mask": {
-      "array": "label.inputs.calls.21.mask",
-      "dtype": "bool",
-      "shape": [
-       8,
-       5,
-       9
-      ]
-     }
-    },
-    {
-     "structure": "default",
-     "mask": {
-      "array": "label.inputs.calls.22.mask",
-      "dtype": "bool",
-      "shape": [
-       9,
-       3,
-       9
-      ]
-     }
-    },
-    {
-     "structure": "default",
-     "mask": {
-      "array": "label.inputs.calls.23.mask",
-      "dtype": "bool",
-      "shape": [
-       2,
-       3,
-       9
-      ]
-     }
-    },
-    {
-     "structure": "face",
-     "mask": {
-      "array": "label.inputs.calls.24.mask",
-      "dtype": "bool",
-      "shape": [
-       4,
-       5,
-       10
-      ]
-     }
-    },
-    {
-     "structure": "face",
-     "mask": {
-      "array": "label.inputs.calls.25.mask",
-      "dtype": "bool",
-      "shape": [
-       2,
-       6,
-       4
-      ]
-     }
-    },
-    {
-     "structure": "face",
-     "mask": {
-      "array": "label.inputs.calls.26.mask",
-      "dtype": "bool",
-      "shape": [
-       6,
-       11,
-       4
-      ]
-     }
-    },
-    {
-     "structure": "face",
-     "mask": {
-      "array": "label.inputs.calls.27.mask",
-      "dtype": "bool",
-      "shape": [
-       5,
-       2,
-       2
-      ]
-     }
-    },
-    {
-     "structure": "face",
-     "mask": {
-      "array": "label.inputs.calls.28.mask",
-      "dtype": "bool",
-      "shape": [
-       5,
-       3,
-       2
-      ]
-     }
-    },
-    {
-     "structure": "face",
-     "mask": {
-      "array": "label.inputs.calls.29.mask",
-      "dtype": "bool",
-      "shape": [
-       1,
-       6,
-       4
-      ]
-     }
-    },
-    {
-     "structure": "ones",
-     "mask": {
-      "array": "label.inputs.calls.30.mask",
-      "dtype": "bool",
-      "shape": [
-       1,
-       4,
-       10
-      ]
-     }
-    },
-    {
-     "structure": "ones",
-     "mask": {
-      "array": "label.inputs.calls.31.mask",
-      "dtype": "bool",
-      "shape": [
-       4,
-       5,
-       1
-      ]
-     }
-    },
-    {
-     "structure": "ones",
-     "mask": {
-      "array": "label.inputs.calls.32.mask",
-      "dtype": "bool",
-      "shape": [
-       6,
-       8,
-       1
-      ]
-     }
-    },
-    {
-     "structure": "ones",
-     "mask": {
-      "array": "label.inputs.calls.33.mask",
-      "dtype": "bool",
-      "shape": [
-       7,
-       5,
-       11
-      ]
-     }
-    },
-    {
-     "structure": "ones",
-     "mask": {
-      "array": "label.inputs.calls.34.mask",
-      "dtype": "bool",
-      "shape": [
-       5,
-       10,
-       5
-      ]
-     }
-    },
-    {
-     "structure": "ones",
-     "mask": {
-      "array": "label.inputs.calls.35.mask",
-      "dtype": "bool",
-      "shape": [
-       9,
-       12,
-       10
-      ]
-     }
-    }
-   ]
-  },
-  "inputs_after": {},
-  "output": {
-   "regions": [
-    {
-     "labels": {
-      "array": "label.output.regions.0.labels",
-      "dtype": "int32",
-      "shape": [
-       8,
-       29
-      ]
-     },
-     "region_count": 32
-    },
-    {
-     "labels": {
-      "array": "label.output.regions.1.labels",
-      "dtype": "int32",
-      "shape": [
-       5,
-       29
-      ]
-     },
-     "region_count": 1
-    },
-    {
-     "labels": {
-      "array": "label.output.regions.2.labels",
-      "dtype": "int32",
-      "shape": [
-       19,
-       32
-      ]
-     },
-     "region_count": 18
-    },
-    {
-     "labels": {
-      "array": "label.output.regions.3.labels",
-      "dtype": "int32",
-      "shape": [
-       19,
-       18
-      ]
-     },
-     "region_count": 15
-    },
-    {
-     "labels": {
-      "array": "label.output.regions.4.labels",
-      "dtype": "int32",
-      "shape": [
-       6,
-       13
-      ]
-     },
-     "region_count": 2
-    },
-    {
-     "labels": {
-      "array": "label.output.regions.5.labels",
-      "dtype": "int32",
-      "shape": [
-       7,
-       16
-      ]
-     },
-     "region_count": 22
-    },
-    {
-     "labels": {
-      "array": "label.output.regions.6.labels",
-      "dtype": "int32",
-      "shape": [
-       6,
-       22
-      ]
-     },
-     "region_count": 17
-    },
-    {
-     "labels": {
-      "array": "label.output.regions.7.labels",
-      "dtype": "int32",
-      "shape": [
-       12,
-       15
-      ]
-     },
-     "region_count": 8
-    },
-    {
-     "labels": {
-      "array": "label.output.regions.8.labels",
-      "dtype": "int32",
-      "shape": [
-       24,
-       30
-      ]
-     },
-     "region_count": 21
-    },
-    {
-     "labels": {
-      "array": "label.output.regions.9.labels",
-      "dtype": "int32",
-      "shape": [
-       18,
-       30
-      ]
-     },
-     "region_count": 67
-    },
-    {
-     "labels": {
-      "array": "label.output.regions.10.labels",
-      "dtype": "int32",
-      "shape": [
-       4,
-       27
-      ]
-     },
-     "region_count": 2
-    },
-    {
-     "labels": {
-      "array": "label.output.regions.11.labels",
-      "dtype": "int32",
-      "shape": [
-       20,
-       22
-      ]
-     },
-     "region_count": 16
-    },
-    {
-     "labels": {
-      "array": "label.output.regions.12.labels",
-      "dtype": "int32",
-      "shape": [
-       8,
-       8
-      ]
-     },
-     "region_count": 6
-    },
-    {
-     "labels": {
-      "array": "label.output.regions.13.labels",
-      "dtype": "int32",
-      "shape": [
-       6,
-       1
-      ]
-     },
-     "region_count": 2
-    },
-    {
-     "labels": {
-      "array": "label.output.regions.14.labels",
-      "dtype": "int32",
-      "shape": [
-       29,
-       30
-      ]
-     },
-     "region_count": 2
-    },
-    {
-     "labels": {
-      "array": "label.output.regions.15.labels",
-      "dtype": "int32",
-      "shape": [
-       30,
-       2
-      ]
-     },
-     "region_count": 8
-    },
-    {
-     "labels": {
-      "array": "label.output.regions.16.labels",
-      "dtype": "int32",
-      "shape": [
-       11,
-       28
-      ]
-     },
-     "region_count": 2
-    },
-    {
-     "labels": {
-      "array": "label.output.regions.17.labels",
-      "dtype": "int32",
-      "shape": [
-       5,
-       28
-      ]
-     },
-     "region_count": 10
-    },
-    {
-     "labels": {
-      "array": "label.output.regions.18.labels",
-      "dtype": "int32",
-      "shape": [
-       11,
-       11,
-       4
-      ]
-     },
-     "region_count": 26
-    },
-    {
-     "labels": {
-      "array": "label.output.regions.19.labels",
-      "dtype": "int32",
-      "shape": [
-       1,
-       7,
-       5
-      ]
-     },
-     "region_count": 7
-    },
-    {
-     "labels": {
-      "array": "label.output.regions.20.labels",
-      "dtype": "int32",
-      "shape": [
-       6,
-       4,
-       9
-      ]
-     },
-     "region_count": 17
-    },
-    {
-     "labels": {
-      "array": "label.output.regions.21.labels",
-      "dtype": "int32",
-      "shape": [
-       8,
-       5,
-       9
-      ]
-     },
-     "region_count": 3
-    },
-    {
-     "labels": {
-      "array": "label.output.regions.22.labels",
-      "dtype": "int32",
-      "shape": [
-       9,
-       3,
-       9
-      ]
-     },
-     "region_count": 1
-    },
-    {
-     "labels": {
-      "array": "label.output.regions.23.labels",
-      "dtype": "int32",
-      "shape": [
-       2,
-       3,
-       9
-      ]
-     },
-     "region_count": 3
-    },
-    {
-     "labels": {
-      "array": "label.output.regions.24.labels",
-      "dtype": "int32",
-      "shape": [
-       4,
-       5,
-       10
-      ]
-     },
-     "region_count": 5
-    },
-    {
-     "labels": {
-      "array": "label.output.regions.25.labels",
-      "dtype": "int32",
-      "shape": [
-       2,
-       6,
-       4
-      ]
-     },
-     "region_count": 1
-    },
-    {
-     "labels": {
-      "array": "label.output.regions.26.labels",
-      "dtype": "int32",
-      "shape": [
-       6,
-       11,
-       4
-      ]
-     },
-     "region_count": 5
-    },
-    {
-     "labels": {
-      "array": "label.output.regions.27.labels",
-      "dtype": "int32",
-      "shape": [
-       5,
-       2,
-       2
-      ]
-     },
-     "region_count": 1
-    },
-    {
-     "labels": {
-      "array": "label.output.regions.28.labels",
-      "dtype": "int32",
-      "shape": [
-       5,
-       3,
-       2
-      ]
-     },
-     "region_count": 1
-    },
-    {
-     "labels": {
-      "array": "label.output.regions.29.labels",
-      "dtype": "int32",
-      "shape": [
-       1,
-       6,
-       4
-      ]
-     },
-     "region_count": 3
-    },
-    {
-     "labels": {
-      "array": "label.output.regions.30.labels",
-      "dtype": "int32",
-      "shape": [
-       1,
-       4,
-       10
-      ]
-     },
-     "region_count": 2
-    },
-    {
-     "labels": {
-      "array": "label.output.regions.31.labels",
-      "dtype": "int32",
-      "shape": [
-       4,
-       5,
-       1
-      ]
-     },
-     "region_count": 3
-    },
-    {
-     "labels": {
-      "array": "label.output.regions.32.labels",
-      "dtype": "int32",
-      "shape": [
-       6,
-       8,
-       1
-      ]
-     },
-     "region_count": 2
-    },
-    {
-     "labels": {
-      "array": "label.output.regions.33.labels",
-      "dtype": "int32",
-      "shape": [
-       7,
-       5,
-       11
-      ]
-     },
-     "region_count": 7
-    },
-    {
-     "labels": {
-      "array": "label.output.regions.34.labels",
-      "dtype": "int32",
-      "shape": [
-       5,
-       10,
-       5
-      ]
-     },
-     "region_count": 3
-    },
-    {
-     "labels": {
-      "array": "label.output.regions.35.labels",
-      "dtype": "int32",
-      "shape": [
-       9,
-       12,
-       10
-      ]
-     },
-     "region_count": 1
-    }
-   ]
-  }
- },
- "pairwise_sum": {
-  "function": "numpy.sum",
-  "inputs": {
-   "arrays": [
-    {
-     "array": "pairwise_sum.inputs.arrays.0",
-     "dtype": "float64",
-     "shape": [
-      0
-     ]
-    },
-    {
-     "array": "pairwise_sum.inputs.arrays.1",
-     "dtype": "float64",
-     "shape": [
-      1
-     ]
-    },
-    {
-     "array": "pairwise_sum.inputs.arrays.2",
-     "dtype": "float64",
-     "shape": [
-      2
-     ]
-    },
-    {
-     "array": "pairwise_sum.inputs.arrays.3",
-     "dtype": "float64",
-     "shape": [
-      7
-     ]
-    },
-    {
-     "array": "pairwise_sum.inputs.arrays.4",
-     "dtype": "float64",
-     "shape": [
-      8
-     ]
-    },
-    {
-     "array": "pairwise_sum.inputs.arrays.5",
-     "dtype": "float64",
-     "shape": [
-      9
-     ]
-    },
-    {
-     "array": "pairwise_sum.inputs.arrays.6",
-     "dtype": "float64",
-     "shape": [
-      15
-     ]
-    },
-    {
-     "array": "pairwise_sum.inputs.arrays.7",
-     "dtype": "float64",
-     "shape": [
-      16
-     ]
-    },
-    {
-     "array": "pairwise_sum.inputs.arrays.8",
-     "dtype": "float64",
-     "shape": [
-      17
-     ]
-    },
-    {
-     "array": "pairwise_sum.inputs.arrays.9",
-     "dtype": "float64",
-     "shape": [
-      127
-     ]
-    },
-    {
-     "array": "pairwise_sum.inputs.arrays.10",
-     "dtype": "float64",
-     "shape": [
-      128
-     ]
-    },
-    {
-     "array": "pairwise_sum.inputs.arrays.11",
-     "dtype": "float64",
-     "shape": [
-      129
-     ]
-    },
-    {
-     "array": "pairwise_sum.inputs.arrays.12",
-     "dtype": "float64",
-     "shape": [
-      136
-     ]
-    },
-    {
-     "array": "pairwise_sum.inputs.arrays.13",
-     "dtype": "float64",
-     "shape": [
-      255
-     ]
-    },
-    {
-     "array": "pairwise_sum.inputs.arrays.14",
-     "dtype": "float64",
-     "shape": [
-      256
-     ]
-    },
-    {
-     "array": "pairwise_sum.inputs.arrays.15",
-     "dtype": "float64",
-     "shape": [
-      257
-     ]
-    },
-    {
-     "array": "pairwise_sum.inputs.arrays.16",
-     "dtype": "float64",
-     "shape": [
-      1000
-     ]
-    },
-    {
-     "array": "pairwise_sum.inputs.arrays.17",
-     "dtype": "float64",
-     "shape": [
-      1031
-     ]
-    },
-    {
-     "array": "pairwise_sum.inputs.arrays.18",
-     "dtype": "float64",
-     "shape": [
-      4096
-     ]
-    },
-    {
-     "array": "pairwise_sum.inputs.arrays.19",
-     "dtype": "float64",
-     "shape": [
-      8193
-     ]
-    },
-    {
-     "array": "pairwise_sum.inputs.arrays.20",
-     "dtype": "float64",
-     "shape": [
-      20011
-     ]
-    },
-    {
-     "array": "pairwise_sum.inputs.arrays.21",
-     "dtype": "float64",
-     "shape": [
-      5
-     ]
-    },
-    {
-     "array": "pairwise_sum.inputs.arrays.22",
-     "dtype": "float64",
-     "shape": [
-      200
-     ]
-    }
-   ]
-  },
-  "inputs_after": {},
-  "output": {
-   "sums": {
-    "array": "pairwise_sum.output.sums",
-    "dtype": "float64",
-    "shape": [
-     23
+  "distance_transform_edt": {
+   "function": "scipy.ndimage.distance_transform_edt",
+   "inputs": {
+    "masks": [
+     {"array": "distance_transform_edt.inputs.masks.0", "dtype": "bool", "shape": [5, 2, 2]},
+     {"array": "distance_transform_edt.inputs.masks.1", "dtype": "bool", "shape": [5, 5, 2]},
+     {"array": "distance_transform_edt.inputs.masks.2", "dtype": "bool", "shape": [1, 5, 2]},
+     {"array": "distance_transform_edt.inputs.masks.3", "dtype": "bool", "shape": [3, 1, 4]},
+     {"array": "distance_transform_edt.inputs.masks.4", "dtype": "bool", "shape": [5, 5, 5]},
+     {"array": "distance_transform_edt.inputs.masks.5", "dtype": "bool", "shape": [2, 5, 4]},
+     {"array": "distance_transform_edt.inputs.masks.6", "dtype": "bool", "shape": [5, 3, 3]},
+     {"array": "distance_transform_edt.inputs.masks.7", "dtype": "bool", "shape": [2, 4, 1]},
+     {"array": "distance_transform_edt.inputs.masks.8", "dtype": "bool", "shape": [2, 1, 2]},
+     {"array": "distance_transform_edt.inputs.masks.9", "dtype": "bool", "shape": [5, 4, 4]},
+     {"array": "distance_transform_edt.inputs.masks.10", "dtype": "bool", "shape": [2, 1, 4]},
+     {"array": "distance_transform_edt.inputs.masks.11", "dtype": "bool", "shape": [1, 1, 2]},
+     {"array": "distance_transform_edt.inputs.masks.12", "dtype": "bool", "shape": [5, 1, 8]},
+     {"array": "distance_transform_edt.inputs.masks.13", "dtype": "bool", "shape": [2, 9, 8]},
+     {"array": "distance_transform_edt.inputs.masks.14", "dtype": "bool", "shape": [5, 12, 12]},
+     {"array": "distance_transform_edt.inputs.masks.15", "dtype": "bool", "shape": [9, 11, 12]},
+     {"array": "distance_transform_edt.inputs.masks.16", "dtype": "bool", "shape": [12, 5, 1]},
+     {"array": "distance_transform_edt.inputs.masks.17", "dtype": "bool", "shape": [1, 12, 5]},
+     {"array": "distance_transform_edt.inputs.masks.18", "dtype": "bool", "shape": [2, 7, 10]},
+     {"array": "distance_transform_edt.inputs.masks.19", "dtype": "bool", "shape": [9, 1, 4]},
+     {"array": "distance_transform_edt.inputs.masks.20", "dtype": "bool", "shape": [1, 7, 12]},
+     {"array": "distance_transform_edt.inputs.masks.21", "dtype": "bool", "shape": [2, 3, 9]},
+     {"array": "distance_transform_edt.inputs.masks.22", "dtype": "bool", "shape": [8, 10, 10]},
+     {"array": "distance_transform_edt.inputs.masks.23", "dtype": "bool", "shape": [12, 5, 2]},
+     {"array": "distance_transform_edt.inputs.masks.24", "dtype": "bool", "shape": [5, 2, 12]},
+     {"array": "distance_transform_edt.inputs.masks.25", "dtype": "bool", "shape": [1, 11, 7]},
+     {"array": "distance_transform_edt.inputs.masks.26", "dtype": "bool", "shape": [4, 7, 10]},
+     {"array": "distance_transform_edt.inputs.masks.27", "dtype": "bool", "shape": [4, 7, 5]},
+     {"array": "distance_transform_edt.inputs.masks.28", "dtype": "bool", "shape": [6, 2, 6]},
+     {"array": "distance_transform_edt.inputs.masks.29", "dtype": "bool", "shape": [2, 1, 3]},
+     {"array": "distance_transform_edt.inputs.masks.30", "dtype": "bool", "shape": [4, 10, 7]},
+     {"array": "distance_transform_edt.inputs.masks.31", "dtype": "bool", "shape": [4, 10, 6]},
+     {"array": "distance_transform_edt.inputs.masks.32", "dtype": "bool", "shape": [2, 11, 12]},
+     {"array": "distance_transform_edt.inputs.masks.33", "dtype": "bool", "shape": [4, 11, 2]},
+     {"array": "distance_transform_edt.inputs.masks.34", "dtype": "bool", "shape": [5, 10, 5]},
+     {"array": "distance_transform_edt.inputs.masks.35", "dtype": "bool", "shape": [5, 7, 2]}
+    ]
+   },
+   "inputs_after": {},
+   "output": {
+    "indices": [
+     {"array": "distance_transform_edt.output.indices.0", "dtype": "int32", "shape": [3, 5, 2, 2]},
+     {"array": "distance_transform_edt.output.indices.1", "dtype": "int32", "shape": [3, 5, 5, 2]},
+     {"array": "distance_transform_edt.output.indices.2", "dtype": "int32", "shape": [3, 1, 5, 2]},
+     {"array": "distance_transform_edt.output.indices.3", "dtype": "int32", "shape": [3, 3, 1, 4]},
+     {"array": "distance_transform_edt.output.indices.4", "dtype": "int32", "shape": [3, 5, 5, 5]},
+     {"array": "distance_transform_edt.output.indices.5", "dtype": "int32", "shape": [3, 2, 5, 4]},
+     {"array": "distance_transform_edt.output.indices.6", "dtype": "int32", "shape": [3, 5, 3, 3]},
+     {"array": "distance_transform_edt.output.indices.7", "dtype": "int32", "shape": [3, 2, 4, 1]},
+     {"array": "distance_transform_edt.output.indices.8", "dtype": "int32", "shape": [3, 2, 1, 2]},
+     {"array": "distance_transform_edt.output.indices.9", "dtype": "int32", "shape": [3, 5, 4, 4]},
+     {"array": "distance_transform_edt.output.indices.10", "dtype": "int32", "shape": [3, 2, 1, 4]},
+     {"array": "distance_transform_edt.output.indices.11", "dtype": "int32", "shape": [3, 1, 1, 2]},
+     {"array": "distance_transform_edt.output.indices.12", "dtype": "int32", "shape": [3, 5, 1, 8]},
+     {"array": "distance_transform_edt.output.indices.13", "dtype": "int32", "shape": [3, 2, 9, 8]},
+     {"array": "distance_transform_edt.output.indices.14", "dtype": "int32", "shape": [3, 5, 12, 12]},
+     {"array": "distance_transform_edt.output.indices.15", "dtype": "int32", "shape": [3, 9, 11, 12]},
+     {"array": "distance_transform_edt.output.indices.16", "dtype": "int32", "shape": [3, 12, 5, 1]},
+     {"array": "distance_transform_edt.output.indices.17", "dtype": "int32", "shape": [3, 1, 12, 5]},
+     {"array": "distance_transform_edt.output.indices.18", "dtype": "int32", "shape": [3, 2, 7, 10]},
+     {"array": "distance_transform_edt.output.indices.19", "dtype": "int32", "shape": [3, 9, 1, 4]},
+     {"array": "distance_transform_edt.output.indices.20", "dtype": "int32", "shape": [3, 1, 7, 12]},
+     {"array": "distance_transform_edt.output.indices.21", "dtype": "int32", "shape": [3, 2, 3, 9]},
+     {"array": "distance_transform_edt.output.indices.22", "dtype": "int32", "shape": [3, 8, 10, 10]},
+     {"array": "distance_transform_edt.output.indices.23", "dtype": "int32", "shape": [3, 12, 5, 2]},
+     {"array": "distance_transform_edt.output.indices.24", "dtype": "int32", "shape": [3, 5, 2, 12]},
+     {"array": "distance_transform_edt.output.indices.25", "dtype": "int32", "shape": [3, 1, 11, 7]},
+     {"array": "distance_transform_edt.output.indices.26", "dtype": "int32", "shape": [3, 4, 7, 10]},
+     {"array": "distance_transform_edt.output.indices.27", "dtype": "int32", "shape": [3, 4, 7, 5]},
+     {"array": "distance_transform_edt.output.indices.28", "dtype": "int32", "shape": [3, 6, 2, 6]},
+     {"array": "distance_transform_edt.output.indices.29", "dtype": "int32", "shape": [3, 2, 1, 3]},
+     {"array": "distance_transform_edt.output.indices.30", "dtype": "int32", "shape": [3, 4, 10, 7]},
+     {"array": "distance_transform_edt.output.indices.31", "dtype": "int32", "shape": [3, 4, 10, 6]},
+     {"array": "distance_transform_edt.output.indices.32", "dtype": "int32", "shape": [3, 2, 11, 12]},
+     {"array": "distance_transform_edt.output.indices.33", "dtype": "int32", "shape": [3, 4, 11, 2]},
+     {"array": "distance_transform_edt.output.indices.34", "dtype": "int32", "shape": [3, 5, 10, 5]},
+     {"array": "distance_transform_edt.output.indices.35", "dtype": "int32", "shape": [3, 5, 7, 2]}
     ]
    }
+  },
+  "gaussian_filter": {
+   "function": "scipy.ndimage.gaussian_filter",
+   "inputs": {
+    "calls": [
+     {
+      "values": {"array": "gaussian_filter.inputs.calls.0.values", "dtype": "float64", "shape": [8, 6]},
+      "sigmas": [1.0, 0.25],
+      "mode": "reflect",
+      "cval": -1.25,
+      "truncate": 4.0,
+      "radius": 0
+     },
+     {
+      "values": {"array": "gaussian_filter.inputs.calls.1.values", "dtype": "float64", "shape": [7, 10]},
+      "sigmas": [17.625, 0.75],
+      "mode": "reflect",
+      "cval": -8.0,
+      "truncate": 1.5,
+      "radius": null
+     },
+     {
+      "values": {"array": "gaussian_filter.inputs.calls.2.values", "dtype": "float64", "shape": [23, 3]},
+      "sigmas": [0.625, 0.125],
+      "mode": "reflect",
+      "cval": 6.75,
+      "truncate": 2.75,
+      "radius": null
+     },
+     {
+      "values": {"array": "gaussian_filter.inputs.calls.3.values", "dtype": "float64", "shape": [6, 8, 2]},
+      "sigmas": [1.1509437561035156, 0.0, 0.75],
+      "mode": "reflect",
+      "cval": 12.0,
+      "truncate": 4.0,
+      "radius": 3
+     },
+     {
+      "values": {"array": "gaussian_filter.inputs.calls.4.values", "dtype": "float64", "shape": [2, 4, 7]},
+      "sigmas": [0.5314483642578125, 0.375, 0.375],
+      "mode": "reflect",
+      "cval": -14.75,
+      "truncate": 1.5,
+      "radius": 7
+     },
+     {
+      "values": {"array": "gaussian_filter.inputs.calls.5.values", "dtype": "float64", "shape": [8, 3, 4]},
+      "sigmas": [0.0, 0.5, 0.0],
+      "mode": "reflect",
+      "cval": 1.25,
+      "truncate": 2.75,
+      "radius": 4
+     },
+     {
+      "values": {"array": "gaussian_filter.inputs.calls.6.values", "dtype": "float64", "shape": [11, 17]},
+      "sigmas": [5.75, 0.0],
+      "mode": "constant",
+      "cval": -3.0,
+      "truncate": 2.75,
+      "radius": null
+     },
+     {
+      "values": {"array": "gaussian_filter.inputs.calls.7.values", "dtype": "float64", "shape": [24, 18]},
+      "sigmas": [3.339710235595703, 0.0],
+      "mode": "constant",
+      "cval": -15.75,
+      "truncate": 4.0,
+      "radius": null
+     },
+     {
+      "values": {"array": "gaussian_filter.inputs.calls.8.values", "dtype": "float64", "shape": [7, 9]},
+      "sigmas": [0.0, 3.2471160888671875],
+      "mode": "constant",
+      "cval": 7.75,
+      "truncate": 2.75,
+      "radius": null
+     },
+     {
+      "values": {"array": "gaussian_filter.inputs.calls.9.values", "dtype": "float64", "shape": [5, 7, 5]},
+      "sigmas": [0.0, 0.13110733032226562, 0.0],
+      "mode": "constant",
+      "cval": -5.0,
+      "truncate": 4.0,
+      "radius": 5
+     },
+     {
+      "values": {"array": "gaussian_filter.inputs.calls.10.values", "dtype": "float64", "shape": [7, 1, 4]},
+      "sigmas": [1.0492324829101562, 3.7115631103515625, 0.875],
+      "mode": "constant",
+      "cval": 9.0,
+      "truncate": 2.75,
+      "radius": null
+     },
+     {
+      "values": {"array": "gaussian_filter.inputs.calls.11.values", "dtype": "float64", "shape": [5, 5, 1]},
+      "sigmas": [8.875, 0.9281120300292969, 14.0],
+      "mode": "constant",
+      "cval": -13.25,
+      "truncate": 1.5,
+      "radius": null
+     },
+     {
+      "values": {"array": "gaussian_filter.inputs.calls.12.values", "dtype": "float64", "shape": [7, 3]},
+      "sigmas": [2.0, 3.3920669555664062],
+      "mode": "nearest",
+      "cval": 10.75,
+      "truncate": 1.5,
+      "radius": null
+     },
+     {
+      "values": {"array": "gaussian_filter.inputs.calls.13.values", "dtype": "float64", "shape": [18, 20]},
+      "sigmas": [0.8137321472167969, 0.0],
+      "mode": "nearest",
+      "cval": -8.25,
+      "truncate": 1.5,
+      "radius": 5
+     },
+     {
+      "values": {"array": "gaussian_filter.inputs.calls.14.values", "dtype": "float64", "shape": [4, 17]},
+      "sigmas": [10.75, 0.0],
+      "mode": "nearest",
+      "cval": -9.25,
+      "truncate": 2.75,
+      "radius": null
+     },
+     {
+      "values": {"array": "gaussian_filter.inputs.calls.15.values", "dtype": "float64", "shape": [6, 8, 8]},
+      "sigmas": [1.0, 0.0, 0.75],
+      "mode": "nearest",
+      "cval": -1.75,
+      "truncate": 1.5,
+      "radius": null
+     },
+     {
+      "values": {"array": "gaussian_filter.inputs.calls.16.values", "dtype": "float64", "shape": [2, 5, 8]},
+      "sigmas": [0.5, 0.0, 0.0],
+      "mode": "nearest",
+      "cval": -2.75,
+      "truncate": 2.75,
+      "radius": null
+     },
+     {
+      "values": {"array": "gaussian_filter.inputs.calls.17.values", "dtype": "float64", "shape": [7, 1, 1]},
+      "sigmas": [0.0, 16.875, 0.5],
+      "mode": "nearest",
+      "cval": 3.75,
+      "truncate": 4.0,
+      "radius": null
+     },
+     {
+      "values": {"array": "gaussian_filter.inputs.calls.18.values", "dtype": "float64", "shape": [14, 2]},
+      "sigmas": [1.5, 0.375],
+      "mode": "mirror",
+      "cval": 12.5,
+      "truncate": 1.5,
+      "radius": 7
+     },
+     {
+      "values": {"array": "gaussian_filter.inputs.calls.19.values", "dtype": "float64", "shape": [15, 12]},
+      "sigmas": [0.0, 4.0],
+      "mode": "mirror",
+      "cval": -6.25,
+      "truncate": 4.0,
+      "radius": null
+     },
+     {
+      "values": {"array": "gaussian_filter.inputs.calls.20.values", "dtype": "float64", "shape": [17, 19]},
+      "sigmas": [17.75, 0.0],
+      "mode": "mirror",
+      "cval": -7.5,
+      "truncate": 4.0,
+      "radius": 6
+     },
+     {
+      "values": {"array": "gaussian_filter.inputs.calls.21.values", "dtype": "float64", "shape": [6, 7, 4]},
+      "sigmas": [0.625, 0.0, 1.0],
+      "mode": "mirror",
+      "cval": 4.0,
+      "truncate": 4.0,
+      "radius": null
+     },
+     {
+      "values": {"array": "gaussian_filter.inputs.calls.22.values", "dtype": "float64", "shape": [5, 6, 7]},
+      "sigmas": [6.125, 0.25, 11.25],
+      "mode": "mirror",
+      "cval": -8.75,
+      "truncate": 4.0,
+      "radius": 4
+     },
+     {
+      "values": {"array": "gaussian_filter.inputs.calls.23.values", "dtype": "float64", "shape": [1, 8, 8]},
+      "sigmas": [0.3451347351074219, 7.125, 19.125],
+      "mode": "mirror",
+      "cval": 15.75,
+      "truncate": 4.0,
+      "radius": null
+     },
+     {
+      "values": {"array": "gaussian_filter.inputs.calls.24.values", "dtype": "float64", "shape": [20, 1]},
+      "sigmas": [0.5, 10.625],
+      "mode": "wrap",
+      "cval": -7.0,
+      "truncate": 1.5,
+      "radius": null
+     },
+     {
+      "values": {"array": "gaussian_filter.inputs.calls.25.values", "dtype": "float64", "shape": [22, 15]},
+      "sigmas": [0.875, 0.0],
+      "mode": "wrap",
+      "cval": -2.5,
+      "truncate": 1.5,
+      "radius": null
+     },
+     {
+      "values": {"array": "gaussian_filter.inputs.calls.26.values", "dtype": "float64", "shape": [18, 23]},
+      "sigmas": [12.125, 6.75],
+      "mode": "wrap",
+      "cval": -8.75,
+      "truncate": 4.0,
+      "radius": 9
+     },
+     {
+      "values": {"array": "gaussian_filter.inputs.calls.27.values", "dtype": "float64", "shape": [5, 1, 5]},
+      "sigmas": [13.875, 0.0, 2.80731201171875],
+      "mode": "wrap",
+      "cval": -5.5,
+      "truncate": 1.5,
+      "radius": null
+     },
+     {
+      "values": {"array": "gaussian_filter.inputs.calls.28.values", "dtype": "float64", "shape": [8, 1, 3]},
+      "sigmas": [0.0, 0.0, 1.7349128723144531],
+      "mode": "wrap",
+      "cval": 13.5,
+      "truncate": 4.0,
+      "radius": null
+     },
+     {
+      "values": {"array": "gaussian_filter.inputs.calls.29.values", "dtype": "float64", "shape": [7, 6, 1]},
+      "sigmas": [0.0, 0.0, 18.75],
+      "mode": "wrap",
+      "cval": -4.75,
+      "truncate": 4.0,
+      "radius": 5
+     },
+     {
+      "values": {"array": "gaussian_filter.inputs.calls.30.values", "dtype": "float64", "shape": [1, 5, 4]},
+      "sigmas": [1e-15, 2e-15, 3.0],
+      "mode": "mirror",
+      "cval": 0.0,
+      "truncate": 4.0,
+      "radius": null
+     },
+     {
+      "values": {"array": "gaussian_filter.inputs.calls.31.values", "dtype": "float64", "shape": [1, 3, 1]},
+      "sigmas": [2.0, 2.0, 2.0],
+      "mode": "mirror",
+      "cval": 0.0,
+      "truncate": 4.0,
+      "radius": null
+     },
+     {
+      "values": {"array": "gaussian_filter.inputs.calls.32.values", "dtype": "float64", "shape": [2, 3]},
+      "sigmas": [20.0, 20.0],
+      "mode": "wrap",
+      "cval": 0.0,
+      "truncate": 4.0,
+      "radius": 30
+     }
+    ]
+   },
+   "inputs_after": {},
+   "output": {
+    "filtered": [
+     {"array": "gaussian_filter.inputs.calls.0.values", "dtype": "float64", "shape": [8, 6]},
+     {"array": "gaussian_filter.output.filtered.1", "dtype": "float64", "shape": [7, 10]},
+     {"array": "gaussian_filter.output.filtered.2", "dtype": "float64", "shape": [23, 3]},
+     {"array": "gaussian_filter.output.filtered.3", "dtype": "float64", "shape": [6, 8, 2]},
+     {"array": "gaussian_filter.output.filtered.4", "dtype": "float64", "shape": [2, 4, 7]},
+     {"array": "gaussian_filter.output.filtered.5", "dtype": "float64", "shape": [8, 3, 4]},
+     {"array": "gaussian_filter.output.filtered.6", "dtype": "float64", "shape": [11, 17]},
+     {"array": "gaussian_filter.output.filtered.7", "dtype": "float64", "shape": [24, 18]},
+     {"array": "gaussian_filter.output.filtered.8", "dtype": "float64", "shape": [7, 9]},
+     {"array": "gaussian_filter.output.filtered.9", "dtype": "float64", "shape": [5, 7, 5]},
+     {"array": "gaussian_filter.output.filtered.10", "dtype": "float64", "shape": [7, 1, 4]},
+     {"array": "gaussian_filter.output.filtered.11", "dtype": "float64", "shape": [5, 5, 1]},
+     {"array": "gaussian_filter.output.filtered.12", "dtype": "float64", "shape": [7, 3]},
+     {"array": "gaussian_filter.output.filtered.13", "dtype": "float64", "shape": [18, 20]},
+     {"array": "gaussian_filter.output.filtered.14", "dtype": "float64", "shape": [4, 17]},
+     {"array": "gaussian_filter.output.filtered.15", "dtype": "float64", "shape": [6, 8, 8]},
+     {"array": "gaussian_filter.output.filtered.16", "dtype": "float64", "shape": [2, 5, 8]},
+     {"array": "gaussian_filter.output.filtered.17", "dtype": "float64", "shape": [7, 1, 1]},
+     {"array": "gaussian_filter.output.filtered.18", "dtype": "float64", "shape": [14, 2]},
+     {"array": "gaussian_filter.output.filtered.19", "dtype": "float64", "shape": [15, 12]},
+     {"array": "gaussian_filter.output.filtered.20", "dtype": "float64", "shape": [17, 19]},
+     {"array": "gaussian_filter.output.filtered.21", "dtype": "float64", "shape": [6, 7, 4]},
+     {"array": "gaussian_filter.output.filtered.22", "dtype": "float64", "shape": [5, 6, 7]},
+     {"array": "gaussian_filter.output.filtered.23", "dtype": "float64", "shape": [1, 8, 8]},
+     {"array": "gaussian_filter.output.filtered.24", "dtype": "float64", "shape": [20, 1]},
+     {"array": "gaussian_filter.output.filtered.25", "dtype": "float64", "shape": [22, 15]},
+     {"array": "gaussian_filter.output.filtered.26", "dtype": "float64", "shape": [18, 23]},
+     {"array": "gaussian_filter.output.filtered.27", "dtype": "float64", "shape": [5, 1, 5]},
+     {"array": "gaussian_filter.output.filtered.28", "dtype": "float64", "shape": [8, 1, 3]},
+     {"array": "gaussian_filter.output.filtered.29", "dtype": "float64", "shape": [7, 6, 1]},
+     {"array": "gaussian_filter.output.filtered.30", "dtype": "float64", "shape": [1, 5, 4]},
+     {"array": "gaussian_filter.output.filtered.31", "dtype": "float64", "shape": [1, 3, 1]},
+     {"array": "gaussian_filter.output.filtered.32", "dtype": "float64", "shape": [2, 3]}
+    ]
+   }
+  },
+  "label": {
+   "function": "scipy.ndimage.label",
+   "inputs": {
+    "calls": [
+     {"structure": "default", "mask": {"array": "label.inputs.calls.0.mask", "dtype": "bool", "shape": [8, 29]}},
+     {"structure": "default", "mask": {"array": "label.inputs.calls.1.mask", "dtype": "bool", "shape": [5, 29]}},
+     {"structure": "default", "mask": {"array": "label.inputs.calls.2.mask", "dtype": "bool", "shape": [19, 32]}},
+     {"structure": "default", "mask": {"array": "label.inputs.calls.3.mask", "dtype": "bool", "shape": [19, 18]}},
+     {"structure": "default", "mask": {"array": "label.inputs.calls.4.mask", "dtype": "bool", "shape": [6, 13]}},
+     {"structure": "default", "mask": {"array": "label.inputs.calls.5.mask", "dtype": "bool", "shape": [7, 16]}},
+     {"structure": "cross", "mask": {"array": "label.inputs.calls.6.mask", "dtype": "bool", "shape": [6, 22]}},
+     {"structure": "cross", "mask": {"array": "label.inputs.calls.7.mask", "dtype": "bool", "shape": [12, 15]}},
+     {"structure": "cross", "mask": {"array": "label.inputs.calls.8.mask", "dtype": "bool", "shape": [24, 30]}},
+     {"structure": "cross", "mask": {"array": "label.inputs.calls.9.mask", "dtype": "bool", "shape": [18, 30]}},
+     {"structure": "cross", "mask": {"array": "label.inputs.calls.10.mask", "dtype": "bool", "shape": [4, 27]}},
+     {"structure": "cross", "mask": {"array": "label.inputs.calls.11.mask", "dtype": "bool", "shape": [20, 22]}},
+     {"structure": "ones", "mask": {"array": "label.inputs.calls.12.mask", "dtype": "bool", "shape": [8, 8]}},
+     {"structure": "ones", "mask": {"array": "label.inputs.calls.13.mask", "dtype": "bool", "shape": [6, 1]}},
+     {"structure": "ones", "mask": {"array": "label.inputs.calls.14.mask", "dtype": "bool", "shape": [29, 30]}},
+     {"structure": "ones", "mask": {"array": "label.inputs.calls.15.mask", "dtype": "bool", "shape": [30, 2]}},
+     {"structure": "ones", "mask": {"array": "label.inputs.calls.16.mask", "dtype": "bool", "shape": [11, 28]}},
+     {"structure": "ones", "mask": {"array": "label.inputs.calls.17.mask", "dtype": "bool", "shape": [5, 28]}},
+     {"structure": "default", "mask": {"array": "label.inputs.calls.18.mask", "dtype": "bool", "shape": [11, 11, 4]}},
+     {"structure": "default", "mask": {"array": "label.inputs.calls.19.mask", "dtype": "bool", "shape": [1, 7, 5]}},
+     {"structure": "default", "mask": {"array": "label.inputs.calls.20.mask", "dtype": "bool", "shape": [6, 4, 9]}},
+     {"structure": "default", "mask": {"array": "label.inputs.calls.21.mask", "dtype": "bool", "shape": [8, 5, 9]}},
+     {"structure": "default", "mask": {"array": "label.inputs.calls.22.mask", "dtype": "bool", "shape": [9, 3, 9]}},
+     {"structure": "default", "mask": {"array": "label.inputs.calls.23.mask", "dtype": "bool", "shape": [2, 3, 9]}},
+     {"structure": "face", "mask": {"array": "label.inputs.calls.24.mask", "dtype": "bool", "shape": [4, 5, 10]}},
+     {"structure": "face", "mask": {"array": "label.inputs.calls.25.mask", "dtype": "bool", "shape": [2, 6, 4]}},
+     {"structure": "face", "mask": {"array": "label.inputs.calls.26.mask", "dtype": "bool", "shape": [6, 11, 4]}},
+     {"structure": "face", "mask": {"array": "label.inputs.calls.27.mask", "dtype": "bool", "shape": [5, 2, 2]}},
+     {"structure": "face", "mask": {"array": "label.inputs.calls.28.mask", "dtype": "bool", "shape": [5, 3, 2]}},
+     {"structure": "face", "mask": {"array": "label.inputs.calls.29.mask", "dtype": "bool", "shape": [1, 6, 4]}},
+     {"structure": "ones", "mask": {"array": "label.inputs.calls.30.mask", "dtype": "bool", "shape": [1, 4, 10]}},
+     {"structure": "ones", "mask": {"array": "label.inputs.calls.31.mask", "dtype": "bool", "shape": [4, 5, 1]}},
+     {"structure": "ones", "mask": {"array": "label.inputs.calls.32.mask", "dtype": "bool", "shape": [6, 8, 1]}},
+     {"structure": "ones", "mask": {"array": "label.inputs.calls.33.mask", "dtype": "bool", "shape": [7, 5, 11]}},
+     {"structure": "ones", "mask": {"array": "label.inputs.calls.34.mask", "dtype": "bool", "shape": [5, 10, 5]}},
+     {"structure": "ones", "mask": {"array": "label.inputs.calls.35.mask", "dtype": "bool", "shape": [9, 12, 10]}}
+    ]
+   },
+   "inputs_after": {},
+   "output": {
+    "regions": [
+     {"labels": {"array": "label.output.regions.0.labels", "dtype": "int32", "shape": [8, 29]}, "region_count": 32},
+     {"labels": {"array": "label.output.regions.1.labels", "dtype": "int32", "shape": [5, 29]}, "region_count": 1},
+     {"labels": {"array": "label.output.regions.2.labels", "dtype": "int32", "shape": [19, 32]}, "region_count": 18},
+     {"labels": {"array": "label.output.regions.3.labels", "dtype": "int32", "shape": [19, 18]}, "region_count": 15},
+     {"labels": {"array": "label.output.regions.4.labels", "dtype": "int32", "shape": [6, 13]}, "region_count": 2},
+     {"labels": {"array": "label.output.regions.5.labels", "dtype": "int32", "shape": [7, 16]}, "region_count": 22},
+     {"labels": {"array": "label.output.regions.6.labels", "dtype": "int32", "shape": [6, 22]}, "region_count": 17},
+     {"labels": {"array": "label.output.regions.7.labels", "dtype": "int32", "shape": [12, 15]}, "region_count": 8},
+     {"labels": {"array": "label.output.regions.8.labels", "dtype": "int32", "shape": [24, 30]}, "region_count": 21},
+     {"labels": {"array": "label.output.regions.9.labels", "dtype": "int32", "shape": [18, 30]}, "region_count": 67},
+     {"labels": {"array": "label.output.regions.10.labels", "dtype": "int32", "shape": [4, 27]}, "region_count": 2},
+     {"labels": {"array": "label.output.regions.11.labels", "dtype": "int32", "shape": [20, 22]}, "region_count": 16},
+     {"labels": {"array": "label.output.regions.12.labels", "dtype": "int32", "shape": [8, 8]}, "region_count": 6},
+     {"labels": {"array": "label.output.regions.13.labels", "dtype": "int32", "shape": [6, 1]}, "region_count": 2},
+     {"labels": {"array": "label.output.regions.14.labels", "dtype": "int32", "shape": [29, 30]}, "region_count": 2},
+     {"labels": {"array": "label.output.regions.15.labels", "dtype": "int32", "shape": [30, 2]}, "region_count": 8},
+     {"labels": {"array": "label.output.regions.16.labels", "dtype": "int32", "shape": [11, 28]}, "region_count": 2},
+     {"labels": {"array": "label.output.regions.17.labels", "dtype": "int32", "shape": [5, 28]}, "region_count": 10},
+     {"labels": {"array": "label.output.regions.18.labels", "dtype": "int32", "shape": [11, 11, 4]}, "region_count": 26},
+     {"labels": {"array": "label.output.regions.19.labels", "dtype": "int32", "shape": [1, 7, 5]}, "region_count": 7},
+     {"labels": {"array": "label.output.regions.20.labels", "dtype": "int32", "shape": [6, 4, 9]}, "region_count": 17},
+     {"labels": {"array": "label.output.regions.21.labels", "dtype": "int32", "shape": [8, 5, 9]}, "region_count": 3},
+     {"labels": {"array": "label.output.regions.22.labels", "dtype": "int32", "shape": [9, 3, 9]}, "region_count": 1},
+     {"labels": {"array": "label.output.regions.23.labels", "dtype": "int32", "shape": [2, 3, 9]}, "region_count": 3},
+     {"labels": {"array": "label.output.regions.24.labels", "dtype": "int32", "shape": [4, 5, 10]}, "region_count": 5},
+     {"labels": {"array": "label.output.regions.25.labels", "dtype": "int32", "shape": [2, 6, 4]}, "region_count": 1},
+     {"labels": {"array": "label.output.regions.26.labels", "dtype": "int32", "shape": [6, 11, 4]}, "region_count": 5},
+     {"labels": {"array": "label.output.regions.27.labels", "dtype": "int32", "shape": [5, 2, 2]}, "region_count": 1},
+     {"labels": {"array": "label.output.regions.28.labels", "dtype": "int32", "shape": [5, 3, 2]}, "region_count": 1},
+     {"labels": {"array": "label.output.regions.29.labels", "dtype": "int32", "shape": [1, 6, 4]}, "region_count": 3},
+     {"labels": {"array": "label.output.regions.30.labels", "dtype": "int32", "shape": [1, 4, 10]}, "region_count": 2},
+     {"labels": {"array": "label.output.regions.31.labels", "dtype": "int32", "shape": [4, 5, 1]}, "region_count": 3},
+     {"labels": {"array": "label.output.regions.32.labels", "dtype": "int32", "shape": [6, 8, 1]}, "region_count": 2},
+     {"labels": {"array": "label.output.regions.33.labels", "dtype": "int32", "shape": [7, 5, 11]}, "region_count": 7},
+     {"labels": {"array": "label.output.regions.34.labels", "dtype": "int32", "shape": [5, 10, 5]}, "region_count": 3},
+     {"labels": {"array": "label.output.regions.35.labels", "dtype": "int32", "shape": [9, 12, 10]}, "region_count": 1}
+    ]
+   }
+  },
+  "pairwise_sum": {
+   "function": "numpy.sum",
+   "inputs": {
+    "arrays": [
+     {"array": "pairwise_sum.inputs.arrays.0", "dtype": "float64", "shape": [0]},
+     {"array": "pairwise_sum.inputs.arrays.1", "dtype": "float64", "shape": [1]},
+     {"array": "pairwise_sum.inputs.arrays.2", "dtype": "float64", "shape": [2]},
+     {"array": "pairwise_sum.inputs.arrays.3", "dtype": "float64", "shape": [7]},
+     {"array": "pairwise_sum.inputs.arrays.4", "dtype": "float64", "shape": [8]},
+     {"array": "pairwise_sum.inputs.arrays.5", "dtype": "float64", "shape": [9]},
+     {"array": "pairwise_sum.inputs.arrays.6", "dtype": "float64", "shape": [15]},
+     {"array": "pairwise_sum.inputs.arrays.7", "dtype": "float64", "shape": [16]},
+     {"array": "pairwise_sum.inputs.arrays.8", "dtype": "float64", "shape": [17]},
+     {"array": "pairwise_sum.inputs.arrays.9", "dtype": "float64", "shape": [127]},
+     {"array": "pairwise_sum.inputs.arrays.10", "dtype": "float64", "shape": [128]},
+     {"array": "pairwise_sum.inputs.arrays.11", "dtype": "float64", "shape": [129]},
+     {"array": "pairwise_sum.inputs.arrays.12", "dtype": "float64", "shape": [136]},
+     {"array": "pairwise_sum.inputs.arrays.13", "dtype": "float64", "shape": [255]},
+     {"array": "pairwise_sum.inputs.arrays.14", "dtype": "float64", "shape": [256]},
+     {"array": "pairwise_sum.inputs.arrays.15", "dtype": "float64", "shape": [257]},
+     {"array": "pairwise_sum.inputs.arrays.16", "dtype": "float64", "shape": [1000]},
+     {"array": "pairwise_sum.inputs.arrays.17", "dtype": "float64", "shape": [1031]},
+     {"array": "pairwise_sum.inputs.arrays.18", "dtype": "float64", "shape": [4096]},
+     {"array": "pairwise_sum.inputs.arrays.19", "dtype": "float64", "shape": [8193]},
+     {"array": "pairwise_sum.inputs.arrays.20", "dtype": "float64", "shape": [20011]},
+     {"array": "pairwise_sum.inputs.arrays.21", "dtype": "float64", "shape": [5]},
+     {"array": "pairwise_sum.inputs.arrays.22", "dtype": "float64", "shape": [200]}
+    ]
+   },
+   "inputs_after": {},
+   "output": {"sums": {"array": "pairwise_sum.output.sums", "dtype": "float64", "shape": [23]}}
   }
  }
-}
 }
