@@ -90,1036 +90,304 @@
   "zero_area_triangle.output.surface": {"file": "arrays.0.bin", "offset": 693136, "size": 90}
  },
  "cases": {
- "closed_box": {
-  "function": "trimesh Trimesh.voxelized(pitch), then VoxelGrid.fill()",
-  "inputs": {
-   "vertices": {
-    "array": "closed_box.inputs.vertices",
-    "dtype": "float64",
-    "shape": [
-     26,
-     3
-    ]
+  "closed_box": {
+   "function": "trimesh Trimesh.voxelized(pitch), then VoxelGrid.fill()",
+   "inputs": {
+    "vertices": {"array": "closed_box.inputs.vertices", "dtype": "float64", "shape": [26, 3]},
+    "faces": {"array": "closed_box.inputs.faces", "dtype": "int64", "shape": [48, 3]},
+    "pitch": 2.6666666666666665
    },
-   "faces": {
-    "array": "closed_box.inputs.faces",
-    "dtype": "int64",
-    "shape": [
-     48,
-     3
-    ]
-   },
-   "pitch": 2.6666666666666665
-  },
-  "inputs_after": {},
-  "output": {
-   "subdivided_vertex_count": 1458,
-   "subdivided_triangle_count": 2912,
-   "subdivided_triangles": {
-    "array": "closed_box.output.subdivided_triangles",
-    "dtype": "float64",
-    "shape": [
-     2912,
-     3,
-     3
-    ]
-   },
-   "surface": {
-    "array": "closed_box.output.surface",
-    "dtype": "bool",
-    "shape": [
-     6,
-     6,
-     6
-    ]
-   },
-   "origin": {
-    "array": "closed_box.output.origin",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   },
-   "filled": {
-    "array": "closed_box.output.filled",
-    "dtype": "bool",
-    "shape": [
-     6,
-     6,
-     6
-    ]
+   "inputs_after": {},
+   "output": {
+    "subdivided_vertex_count": 1458,
+    "subdivided_triangle_count": 2912,
+    "subdivided_triangles": {"array": "closed_box.output.subdivided_triangles", "dtype": "float64", "shape": [2912, 3, 3]},
+    "surface": {"array": "closed_box.output.surface", "dtype": "bool", "shape": [6, 6, 6]},
+    "origin": {"array": "closed_box.output.origin", "dtype": "float64", "shape": [3]},
+    "filled": {"array": "closed_box.output.filled", "dtype": "bool", "shape": [6, 6, 6]}
    }
-  }
- },
- "closed_box_fine": {
-  "function": "trimesh Trimesh.voxelized(pitch), then VoxelGrid.fill()",
-  "inputs": {
-   "vertices": {
-    "array": "closed_box_fine.inputs.vertices",
-    "dtype": "float64",
-    "shape": [
-     218,
-     3
-    ]
-   },
-   "faces": {
-    "array": "closed_box_fine.inputs.faces",
-    "dtype": "int64",
-    "shape": [
-     432,
-     3
-    ]
-   },
-   "pitch": 2.6666666666666665
   },
-  "inputs_after": {},
-  "output": {
-   "subdivided_vertex_count": 9282,
-   "subdivided_triangle_count": 18560,
-   "subdivided_triangles": null,
-   "surface": {
-    "array": "closed_box_fine.output.surface",
-    "dtype": "bool",
-    "shape": [
-     13,
-     13,
-     13
-    ]
+  "closed_box_fine": {
+   "function": "trimesh Trimesh.voxelized(pitch), then VoxelGrid.fill()",
+   "inputs": {
+    "vertices": {"array": "closed_box_fine.inputs.vertices", "dtype": "float64", "shape": [218, 3]},
+    "faces": {"array": "closed_box_fine.inputs.faces", "dtype": "int64", "shape": [432, 3]},
+    "pitch": 2.6666666666666665
    },
-   "origin": {
-    "array": "closed_box_fine.output.origin",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   },
-   "filled": {
-    "array": "closed_box_fine.output.filled",
-    "dtype": "bool",
-    "shape": [
-     13,
-     13,
-     13
-    ]
+   "inputs_after": {},
+   "output": {
+    "subdivided_vertex_count": 9282,
+    "subdivided_triangle_count": 18560,
+    "subdivided_triangles": null,
+    "surface": {"array": "closed_box_fine.output.surface", "dtype": "bool", "shape": [13, 13, 13]},
+    "origin": {"array": "closed_box_fine.output.origin", "dtype": "float64", "shape": [3]},
+    "filled": {"array": "closed_box_fine.output.filled", "dtype": "bool", "shape": [13, 13, 13]}
    }
-  }
- },
- "closed_box_stud_pitch": {
-  "function": "trimesh Trimesh.voxelized(pitch), then VoxelGrid.fill()",
-  "inputs": {
-   "vertices": {
-    "array": "closed_box_stud_pitch.inputs.vertices",
-    "dtype": "float64",
-    "shape": [
-     98,
-     3
-    ]
-   },
-   "faces": {
-    "array": "closed_box_stud_pitch.inputs.faces",
-    "dtype": "int64",
-    "shape": [
-     192,
-     3
-    ]
-   },
-   "pitch": 8.0
   },
-  "inputs_after": {},
-  "output": {
-   "subdivided_vertex_count": 1538,
-   "subdivided_triangle_count": 3072,
-   "subdivided_triangles": {
-    "array": "closed_box_stud_pitch.output.subdivided_triangles",
-    "dtype": "float64",
-    "shape": [
-     3072,
-     3,
-     3
-    ]
+  "closed_box_stud_pitch": {
+   "function": "trimesh Trimesh.voxelized(pitch), then VoxelGrid.fill()",
+   "inputs": {
+    "vertices": {"array": "closed_box_stud_pitch.inputs.vertices", "dtype": "float64", "shape": [98, 3]},
+    "faces": {"array": "closed_box_stud_pitch.inputs.faces", "dtype": "int64", "shape": [192, 3]},
+    "pitch": 8.0
    },
-   "surface": {
-    "array": "closed_box_stud_pitch.output.surface",
-    "dtype": "bool",
-    "shape": [
-     6,
-     6,
-     6
-    ]
-   },
-   "origin": {
-    "array": "closed_box_stud_pitch.output.origin",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   },
-   "filled": {
-    "array": "closed_box_stud_pitch.output.filled",
-    "dtype": "bool",
-    "shape": [
-     6,
-     6,
-     6
-    ]
+   "inputs_after": {},
+   "output": {
+    "subdivided_vertex_count": 1538,
+    "subdivided_triangle_count": 3072,
+    "subdivided_triangles": {"array": "closed_box_stud_pitch.output.subdivided_triangles", "dtype": "float64", "shape": [3072, 3, 3]},
+    "surface": {"array": "closed_box_stud_pitch.output.surface", "dtype": "bool", "shape": [6, 6, 6]},
+    "origin": {"array": "closed_box_stud_pitch.output.origin", "dtype": "float64", "shape": [3]},
+    "filled": {"array": "closed_box_stud_pitch.output.filled", "dtype": "bool", "shape": [6, 6, 6]}
    }
-  }
- },
- "edge_exactly_half_pitch": {
-  "function": "trimesh Trimesh.voxelized(pitch), then VoxelGrid.fill()",
-  "inputs": {
-   "vertices": {
-    "array": "edge_exactly_half_pitch.inputs.vertices",
-    "dtype": "float64",
-    "shape": [
-     3,
-     3
-    ]
-   },
-   "faces": {
-    "array": "edge_exactly_half_pitch.inputs.faces",
-    "dtype": "int64",
-    "shape": [
-     1,
-     3
-    ]
-   },
-   "pitch": 8.0
   },
-  "inputs_after": {},
-  "output": {
-   "subdivided_vertex_count": 3,
-   "subdivided_triangle_count": 1,
-   "subdivided_triangles": {
-    "array": "edge_exactly_half_pitch.output.subdivided_triangles",
-    "dtype": "float64",
-    "shape": [
-     1,
-     3,
-     3
-    ]
+  "edge_exactly_half_pitch": {
+   "function": "trimesh Trimesh.voxelized(pitch), then VoxelGrid.fill()",
+   "inputs": {
+    "vertices": {"array": "edge_exactly_half_pitch.inputs.vertices", "dtype": "float64", "shape": [3, 3]},
+    "faces": {"array": "edge_exactly_half_pitch.inputs.faces", "dtype": "int64", "shape": [1, 3]},
+    "pitch": 8.0
    },
-   "surface": {
-    "array": "edge_exactly_half_pitch.output.surface",
-    "dtype": "bool",
-    "shape": [
-     1,
-     1,
-     1
-    ]
-   },
-   "origin": {
-    "array": "edge_exactly_half_pitch.output.origin",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   },
-   "filled": {
-    "array": "edge_exactly_half_pitch.output.surface",
-    "dtype": "bool",
-    "shape": [
-     1,
-     1,
-     1
-    ]
+   "inputs_after": {},
+   "output": {
+    "subdivided_vertex_count": 3,
+    "subdivided_triangle_count": 1,
+    "subdivided_triangles": {"array": "edge_exactly_half_pitch.output.subdivided_triangles", "dtype": "float64", "shape": [1, 3, 3]},
+    "surface": {"array": "edge_exactly_half_pitch.output.surface", "dtype": "bool", "shape": [1, 1, 1]},
+    "origin": {"array": "edge_exactly_half_pitch.output.origin", "dtype": "float64", "shape": [3]},
+    "filled": {"array": "edge_exactly_half_pitch.output.surface", "dtype": "bool", "shape": [1, 1, 1]}
    }
-  }
- },
- "eleven_rounds": {
-  "function": "trimesh Trimesh.voxelized(pitch), then VoxelGrid.fill()",
-  "inputs": {
-   "vertices": {
-    "array": "eleven_rounds.inputs.vertices",
-    "dtype": "float64",
-    "shape": [
-     3,
-     3
-    ]
-   },
-   "faces": {
-    "array": "eleven_rounds.inputs.faces",
-    "dtype": "int64",
-    "shape": [
-     1,
-     3
-    ]
-   },
-   "pitch": 2.6666666666666665
   },
-  "inputs_after": {},
-  "output": {
-   "error": "max_iter exceeded!"
-  }
- },
- "half_cells_round_to_even": {
-  "function": "trimesh Trimesh.voxelized(pitch), then VoxelGrid.fill()",
-  "inputs": {
-   "vertices": {
-    "array": "half_cells_round_to_even.inputs.vertices",
-    "dtype": "float64",
-    "shape": [
-     6,
-     3
-    ]
+  "eleven_rounds": {
+   "function": "trimesh Trimesh.voxelized(pitch), then VoxelGrid.fill()",
+   "inputs": {
+    "vertices": {"array": "eleven_rounds.inputs.vertices", "dtype": "float64", "shape": [3, 3]},
+    "faces": {"array": "eleven_rounds.inputs.faces", "dtype": "int64", "shape": [1, 3]},
+    "pitch": 2.6666666666666665
    },
-   "faces": {
-    "array": "half_cells_round_to_even.inputs.faces",
-    "dtype": "int64",
-    "shape": [
-     1,
-     3
-    ]
-   },
-   "pitch": 8.0
+   "inputs_after": {},
+   "output": {"error": "max_iter exceeded!"}
   },
-  "inputs_after": {},
-  "output": {
-   "subdivided_vertex_count": 6,
-   "subdivided_triangle_count": 1,
-   "subdivided_triangles": {
-    "array": "half_cells_round_to_even.output.subdivided_triangles",
-    "dtype": "float64",
-    "shape": [
-     1,
-     3,
-     3
-    ]
+  "half_cells_round_to_even": {
+   "function": "trimesh Trimesh.voxelized(pitch), then VoxelGrid.fill()",
+   "inputs": {
+    "vertices": {"array": "half_cells_round_to_even.inputs.vertices", "dtype": "float64", "shape": [6, 3]},
+    "faces": {"array": "half_cells_round_to_even.inputs.faces", "dtype": "int64", "shape": [1, 3]},
+    "pitch": 8.0
    },
-   "surface": {
-    "array": "half_cells_round_to_even.output.surface",
-    "dtype": "bool",
-    "shape": [
-     7,
-     5,
-     7
-    ]
-   },
-   "origin": {
-    "array": "half_cells_round_to_even.output.origin",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   },
-   "filled": {
-    "array": "half_cells_round_to_even.output.surface",
-    "dtype": "bool",
-    "shape": [
-     7,
-     5,
-     7
-    ]
+   "inputs_after": {},
+   "output": {
+    "subdivided_vertex_count": 6,
+    "subdivided_triangle_count": 1,
+    "subdivided_triangles": {"array": "half_cells_round_to_even.output.subdivided_triangles", "dtype": "float64", "shape": [1, 3, 3]},
+    "surface": {"array": "half_cells_round_to_even.output.surface", "dtype": "bool", "shape": [7, 5, 7]},
+    "origin": {"array": "half_cells_round_to_even.output.origin", "dtype": "float64", "shape": [3]},
+    "filled": {"array": "half_cells_round_to_even.output.surface", "dtype": "bool", "shape": [7, 5, 7]}
    }
-  }
- },
- "negative_box_decimal_pitch": {
-  "function": "trimesh Trimesh.voxelized(pitch), then VoxelGrid.fill()",
-  "inputs": {
-   "vertices": {
-    "array": "negative_box_decimal_pitch.inputs.vertices",
-    "dtype": "float64",
-    "shape": [
-     56,
-     3
-    ]
-   },
-   "faces": {
-    "array": "negative_box_decimal_pitch.inputs.faces",
-    "dtype": "int64",
-    "shape": [
-     108,
-     3
-    ]
-   },
-   "pitch": 1.3
   },
-  "inputs_after": {},
-  "output": {
-   "subdivided_vertex_count": 12418,
-   "subdivided_triangle_count": 24832,
-   "subdivided_triangles": null,
-   "surface": {
-    "array": "negative_box_decimal_pitch.output.surface",
-    "dtype": "bool",
-    "shape": [
-     15,
-     15,
-     15
-    ]
+  "negative_box_decimal_pitch": {
+   "function": "trimesh Trimesh.voxelized(pitch), then VoxelGrid.fill()",
+   "inputs": {
+    "vertices": {"array": "negative_box_decimal_pitch.inputs.vertices", "dtype": "float64", "shape": [56, 3]},
+    "faces": {"array": "negative_box_decimal_pitch.inputs.faces", "dtype": "int64", "shape": [108, 3]},
+    "pitch": 1.3
    },
-   "origin": {
-    "array": "negative_box_decimal_pitch.output.origin",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   },
-   "filled": {
-    "array": "negative_box_decimal_pitch.output.filled",
-    "dtype": "bool",
-    "shape": [
-     15,
-     15,
-     15
-    ]
+   "inputs_after": {},
+   "output": {
+    "subdivided_vertex_count": 12418,
+    "subdivided_triangle_count": 24832,
+    "subdivided_triangles": null,
+    "surface": {"array": "negative_box_decimal_pitch.output.surface", "dtype": "bool", "shape": [15, 15, 15]},
+    "origin": {"array": "negative_box_decimal_pitch.output.origin", "dtype": "float64", "shape": [3]},
+    "filled": {"array": "negative_box_decimal_pitch.output.filled", "dtype": "bool", "shape": [15, 15, 15]}
    }
-  }
- },
- "one_long_side": {
-  "function": "trimesh Trimesh.voxelized(pitch), then VoxelGrid.fill()",
-  "inputs": {
-   "vertices": {
-    "array": "one_long_side.inputs.vertices",
-    "dtype": "float64",
-    "shape": [
-     3,
-     3
-    ]
-   },
-   "faces": {
-    "array": "one_long_side.inputs.faces",
-    "dtype": "int64",
-    "shape": [
-     1,
-     3
-    ]
-   },
-   "pitch": 2.6666666666666665
   },
-  "inputs_after": {},
-  "output": {
-   "subdivided_vertex_count": 10,
-   "subdivided_triangle_count": 9,
-   "subdivided_triangles": {
-    "array": "one_long_side.output.subdivided_triangles",
-    "dtype": "float64",
-    "shape": [
-     9,
-     3,
-     3
-    ]
+  "one_long_side": {
+   "function": "trimesh Trimesh.voxelized(pitch), then VoxelGrid.fill()",
+   "inputs": {
+    "vertices": {"array": "one_long_side.inputs.vertices", "dtype": "float64", "shape": [3, 3]},
+    "faces": {"array": "one_long_side.inputs.faces", "dtype": "int64", "shape": [1, 3]},
+    "pitch": 2.6666666666666665
    },
-   "surface": {
-    "array": "one_long_side.output.surface",
-    "dtype": "bool",
-    "shape": [
-     1,
-     2,
-     1
-    ]
-   },
-   "origin": {
-    "array": "one_long_side.output.origin",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   },
-   "filled": {
-    "array": "one_long_side.output.surface",
-    "dtype": "bool",
-    "shape": [
-     1,
-     2,
-     1
-    ]
+   "inputs_after": {},
+   "output": {
+    "subdivided_vertex_count": 10,
+    "subdivided_triangle_count": 9,
+    "subdivided_triangles": {"array": "one_long_side.output.subdivided_triangles", "dtype": "float64", "shape": [9, 3, 3]},
+    "surface": {"array": "one_long_side.output.surface", "dtype": "bool", "shape": [1, 2, 1]},
+    "origin": {"array": "one_long_side.output.origin", "dtype": "float64", "shape": [3]},
+    "filled": {"array": "one_long_side.output.surface", "dtype": "bool", "shape": [1, 2, 1]}
    }
-  }
- },
- "open_box": {
-  "function": "trimesh Trimesh.voxelized(pitch), then VoxelGrid.fill()",
-  "inputs": {
-   "vertices": {
-    "array": "open_box.inputs.vertices",
-    "dtype": "float64",
-    "shape": [
-     89,
-     3
-    ]
-   },
-   "faces": {
-    "array": "open_box.inputs.faces",
-    "dtype": "int64",
-    "shape": [
-     160,
-     3
-    ]
-   },
-   "pitch": 2.6666666666666665
   },
-  "inputs_after": {},
-  "output": {
-   "subdivided_vertex_count": 3555,
-   "subdivided_triangle_count": 7024,
-   "subdivided_triangles": null,
-   "surface": {
-    "array": "open_box.output.surface",
-    "dtype": "bool",
-    "shape": [
-     9,
-     9,
-     9
-    ]
+  "open_box": {
+   "function": "trimesh Trimesh.voxelized(pitch), then VoxelGrid.fill()",
+   "inputs": {
+    "vertices": {"array": "open_box.inputs.vertices", "dtype": "float64", "shape": [89, 3]},
+    "faces": {"array": "open_box.inputs.faces", "dtype": "int64", "shape": [160, 3]},
+    "pitch": 2.6666666666666665
    },
-   "origin": {
-    "array": "open_box.output.origin",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   },
-   "filled": {
-    "array": "open_box.output.surface",
-    "dtype": "bool",
-    "shape": [
-     9,
-     9,
-     9
-    ]
+   "inputs_after": {},
+   "output": {
+    "subdivided_vertex_count": 3555,
+    "subdivided_triangle_count": 7024,
+    "subdivided_triangles": null,
+    "surface": {"array": "open_box.output.surface", "dtype": "bool", "shape": [9, 9, 9]},
+    "origin": {"array": "open_box.output.origin", "dtype": "float64", "shape": [3]},
+    "filled": {"array": "open_box.output.surface", "dtype": "bool", "shape": [9, 9, 9]}
    }
-  }
- },
- "shared_long_edge": {
-  "function": "trimesh Trimesh.voxelized(pitch), then VoxelGrid.fill()",
-  "inputs": {
-   "vertices": {
-    "array": "shared_long_edge.inputs.vertices",
-    "dtype": "float64",
-    "shape": [
-     4,
-     3
-    ]
-   },
-   "faces": {
-    "array": "shared_long_edge.inputs.faces",
-    "dtype": "int64",
-    "shape": [
-     2,
-     3
-    ]
-   },
-   "pitch": 2.6666666666666665
   },
-  "inputs_after": {},
-  "output": {
-   "subdivided_vertex_count": 145,
-   "subdivided_triangle_count": 256,
-   "subdivided_triangles": {
-    "array": "shared_long_edge.output.subdivided_triangles",
-    "dtype": "float64",
-    "shape": [
-     256,
-     3,
-     3
-    ]
+  "shared_long_edge": {
+   "function": "trimesh Trimesh.voxelized(pitch), then VoxelGrid.fill()",
+   "inputs": {
+    "vertices": {"array": "shared_long_edge.inputs.vertices", "dtype": "float64", "shape": [4, 3]},
+    "faces": {"array": "shared_long_edge.inputs.faces", "dtype": "int64", "shape": [2, 3]},
+    "pitch": 2.6666666666666665
    },
-   "surface": {
-    "array": "shared_long_edge.output.surface",
-    "dtype": "bool",
-    "shape": [
-     1,
-     9,
-     2
-    ]
-   },
-   "origin": {
-    "array": "shared_long_edge.output.origin",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   },
-   "filled": {
-    "array": "shared_long_edge.output.surface",
-    "dtype": "bool",
-    "shape": [
-     1,
-     9,
-     2
-    ]
+   "inputs_after": {},
+   "output": {
+    "subdivided_vertex_count": 145,
+    "subdivided_triangle_count": 256,
+    "subdivided_triangles": {"array": "shared_long_edge.output.subdivided_triangles", "dtype": "float64", "shape": [256, 3, 3]},
+    "surface": {"array": "shared_long_edge.output.surface", "dtype": "bool", "shape": [1, 9, 2]},
+    "origin": {"array": "shared_long_edge.output.origin", "dtype": "float64", "shape": [3]},
+    "filled": {"array": "shared_long_edge.output.surface", "dtype": "bool", "shape": [1, 9, 2]}
    }
-  }
- },
- "short_edges": {
-  "function": "trimesh Trimesh.voxelized(pitch), then VoxelGrid.fill()",
-  "inputs": {
-   "vertices": {
-    "array": "short_edges.inputs.vertices",
-    "dtype": "float64",
-    "shape": [
-     3,
-     3
-    ]
-   },
-   "faces": {
-    "array": "short_edges.inputs.faces",
-    "dtype": "int64",
-    "shape": [
-     1,
-     3
-    ]
-   },
-   "pitch": 2.6666666666666665
   },
-  "inputs_after": {},
-  "output": {
-   "subdivided_vertex_count": 3,
-   "subdivided_triangle_count": 1,
-   "subdivided_triangles": {
-    "array": "short_edges.output.subdivided_triangles",
-    "dtype": "float64",
-    "shape": [
-     1,
-     3,
-     3
-    ]
+  "short_edges": {
+   "function": "trimesh Trimesh.voxelized(pitch), then VoxelGrid.fill()",
+   "inputs": {
+    "vertices": {"array": "short_edges.inputs.vertices", "dtype": "float64", "shape": [3, 3]},
+    "faces": {"array": "short_edges.inputs.faces", "dtype": "int64", "shape": [1, 3]},
+    "pitch": 2.6666666666666665
    },
-   "surface": {
-    "array": "short_edges.output.surface",
-    "dtype": "bool",
-    "shape": [
-     1,
-     1,
-     1
-    ]
-   },
-   "origin": {
-    "array": "short_edges.output.origin",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   },
-   "filled": {
-    "array": "short_edges.output.surface",
-    "dtype": "bool",
-    "shape": [
-     1,
-     1,
-     1
-    ]
+   "inputs_after": {},
+   "output": {
+    "subdivided_vertex_count": 3,
+    "subdivided_triangle_count": 1,
+    "subdivided_triangles": {"array": "short_edges.output.subdivided_triangles", "dtype": "float64", "shape": [1, 3, 3]},
+    "surface": {"array": "short_edges.output.surface", "dtype": "bool", "shape": [1, 1, 1]},
+    "origin": {"array": "short_edges.output.origin", "dtype": "float64", "shape": [3]},
+    "filled": {"array": "short_edges.output.surface", "dtype": "bool", "shape": [1, 1, 1]}
    }
-  }
- },
- "ten_rounds": {
-  "function": "trimesh Trimesh.voxelized(pitch), then VoxelGrid.fill()",
-  "inputs": {
-   "vertices": {
-    "array": "ten_rounds.inputs.vertices",
-    "dtype": "float64",
-    "shape": [
-     3,
-     3
-    ]
-   },
-   "faces": {
-    "array": "ten_rounds.inputs.faces",
-    "dtype": "int64",
-    "shape": [
-     1,
-     3
-    ]
-   },
-   "pitch": 2.6666666666666665
   },
-  "inputs_after": {},
-  "output": {
-   "subdivided_vertex_count": 30550,
-   "subdivided_triangle_count": 59049,
-   "subdivided_triangles": null,
-   "surface": {
-    "array": "ten_rounds.output.surface",
-    "dtype": "bool",
-    "shape": [
-     376,
-     1,
-     1
-    ]
+  "ten_rounds": {
+   "function": "trimesh Trimesh.voxelized(pitch), then VoxelGrid.fill()",
+   "inputs": {
+    "vertices": {"array": "ten_rounds.inputs.vertices", "dtype": "float64", "shape": [3, 3]},
+    "faces": {"array": "ten_rounds.inputs.faces", "dtype": "int64", "shape": [1, 3]},
+    "pitch": 2.6666666666666665
    },
-   "origin": {
-    "array": "ten_rounds.output.origin",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   },
-   "filled": {
-    "array": "ten_rounds.output.surface",
-    "dtype": "bool",
-    "shape": [
-     376,
-     1,
-     1
-    ]
+   "inputs_after": {},
+   "output": {
+    "subdivided_vertex_count": 30550,
+    "subdivided_triangle_count": 59049,
+    "subdivided_triangles": null,
+    "surface": {"array": "ten_rounds.output.surface", "dtype": "bool", "shape": [376, 1, 1]},
+    "origin": {"array": "ten_rounds.output.origin", "dtype": "float64", "shape": [3]},
+    "filled": {"array": "ten_rounds.output.surface", "dtype": "bool", "shape": [376, 1, 1]}
    }
-  }
- },
- "three_long_sides": {
-  "function": "trimesh Trimesh.voxelized(pitch), then VoxelGrid.fill()",
-  "inputs": {
-   "vertices": {
-    "array": "three_long_sides.inputs.vertices",
-    "dtype": "float64",
-    "shape": [
-     3,
-     3
-    ]
-   },
-   "faces": {
-    "array": "three_long_sides.inputs.faces",
-    "dtype": "int64",
-    "shape": [
-     1,
-     3
-    ]
-   },
-   "pitch": 2.6666666666666665
   },
-  "inputs_after": {},
-  "output": {
-   "subdivided_vertex_count": 1089,
-   "subdivided_triangle_count": 2048,
-   "subdivided_triangles": {
-    "array": "three_long_sides.output.subdivided_triangles",
-    "dtype": "float64",
-    "shape": [
-     2048,
-     3,
-     3
-    ]
+  "three_long_sides": {
+   "function": "trimesh Trimesh.voxelized(pitch), then VoxelGrid.fill()",
+   "inputs": {
+    "vertices": {"array": "three_long_sides.inputs.vertices", "dtype": "float64", "shape": [3, 3]},
+    "faces": {"array": "three_long_sides.inputs.faces", "dtype": "int64", "shape": [1, 3]},
+    "pitch": 2.6666666666666665
    },
-   "surface": {
-    "array": "three_long_sides.output.surface",
-    "dtype": "bool",
-    "shape": [
-     16,
-     12,
-     5
-    ]
-   },
-   "origin": {
-    "array": "three_long_sides.output.origin",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   },
-   "filled": {
-    "array": "three_long_sides.output.surface",
-    "dtype": "bool",
-    "shape": [
-     16,
-     12,
-     5
-    ]
+   "inputs_after": {},
+   "output": {
+    "subdivided_vertex_count": 1089,
+    "subdivided_triangle_count": 2048,
+    "subdivided_triangles": {"array": "three_long_sides.output.subdivided_triangles", "dtype": "float64", "shape": [2048, 3, 3]},
+    "surface": {"array": "three_long_sides.output.surface", "dtype": "bool", "shape": [16, 12, 5]},
+    "origin": {"array": "three_long_sides.output.origin", "dtype": "float64", "shape": [3]},
+    "filled": {"array": "three_long_sides.output.surface", "dtype": "bool", "shape": [16, 12, 5]}
    }
-  }
- },
- "two_long_sides_cut_a_q": {
-  "function": "trimesh Trimesh.voxelized(pitch), then VoxelGrid.fill()",
-  "inputs": {
-   "vertices": {
-    "array": "two_long_sides_cut_a_q.inputs.vertices",
-    "dtype": "float64",
-    "shape": [
-     3,
-     3
-    ]
-   },
-   "faces": {
-    "array": "two_long_sides_cut_a_q.inputs.faces",
-    "dtype": "int64",
-    "shape": [
-     1,
-     3
-    ]
-   },
-   "pitch": 2.6666666666666665
   },
-  "inputs_after": {},
-  "output": {
-   "subdivided_vertex_count": 10,
-   "subdivided_triangle_count": 9,
-   "subdivided_triangles": {
-    "array": "two_long_sides_cut_a_q.output.subdivided_triangles",
-    "dtype": "float64",
-    "shape": [
-     9,
-     3,
-     3
-    ]
+  "two_long_sides_cut_a_q": {
+   "function": "trimesh Trimesh.voxelized(pitch), then VoxelGrid.fill()",
+   "inputs": {
+    "vertices": {"array": "two_long_sides_cut_a_q.inputs.vertices", "dtype": "float64", "shape": [3, 3]},
+    "faces": {"array": "two_long_sides_cut_a_q.inputs.faces", "dtype": "int64", "shape": [1, 3]},
+    "pitch": 2.6666666666666665
    },
-   "surface": {
-    "array": "two_long_sides_cut_a_q.output.surface",
-    "dtype": "bool",
-    "shape": [
-     2,
-     1,
-     1
-    ]
-   },
-   "origin": {
-    "array": "two_long_sides_cut_a_q.output.origin",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   },
-   "filled": {
-    "array": "two_long_sides_cut_a_q.output.surface",
-    "dtype": "bool",
-    "shape": [
-     2,
-     1,
-     1
-    ]
+   "inputs_after": {},
+   "output": {
+    "subdivided_vertex_count": 10,
+    "subdivided_triangle_count": 9,
+    "subdivided_triangles": {"array": "two_long_sides_cut_a_q.output.subdivided_triangles", "dtype": "float64", "shape": [9, 3, 3]},
+    "surface": {"array": "two_long_sides_cut_a_q.output.surface", "dtype": "bool", "shape": [2, 1, 1]},
+    "origin": {"array": "two_long_sides_cut_a_q.output.origin", "dtype": "float64", "shape": [3]},
+    "filled": {"array": "two_long_sides_cut_a_q.output.surface", "dtype": "bool", "shape": [2, 1, 1]}
    }
-  }
- },
- "two_long_sides_cut_p_c": {
-  "function": "trimesh Trimesh.voxelized(pitch), then VoxelGrid.fill()",
-  "inputs": {
-   "vertices": {
-    "array": "two_long_sides_cut_p_c.inputs.vertices",
-    "dtype": "float64",
-    "shape": [
-     3,
-     3
-    ]
-   },
-   "faces": {
-    "array": "two_long_sides_cut_p_c.inputs.faces",
-    "dtype": "int64",
-    "shape": [
-     1,
-     3
-    ]
-   },
-   "pitch": 2.6666666666666665
   },
-  "inputs_after": {},
-  "output": {
-   "subdivided_vertex_count": 10,
-   "subdivided_triangle_count": 9,
-   "subdivided_triangles": {
-    "array": "two_long_sides_cut_p_c.output.subdivided_triangles",
-    "dtype": "float64",
-    "shape": [
-     9,
-     3,
-     3
-    ]
+  "two_long_sides_cut_p_c": {
+   "function": "trimesh Trimesh.voxelized(pitch), then VoxelGrid.fill()",
+   "inputs": {
+    "vertices": {"array": "two_long_sides_cut_p_c.inputs.vertices", "dtype": "float64", "shape": [3, 3]},
+    "faces": {"array": "two_long_sides_cut_p_c.inputs.faces", "dtype": "int64", "shape": [1, 3]},
+    "pitch": 2.6666666666666665
    },
-   "surface": {
-    "array": "two_long_sides_cut_p_c.output.surface",
-    "dtype": "bool",
-    "shape": [
-     2,
-     1,
-     1
-    ]
-   },
-   "origin": {
-    "array": "two_long_sides_cut_p_c.output.origin",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   },
-   "filled": {
-    "array": "two_long_sides_cut_p_c.output.surface",
-    "dtype": "bool",
-    "shape": [
-     2,
-     1,
-     1
-    ]
+   "inputs_after": {},
+   "output": {
+    "subdivided_vertex_count": 10,
+    "subdivided_triangle_count": 9,
+    "subdivided_triangles": {"array": "two_long_sides_cut_p_c.output.subdivided_triangles", "dtype": "float64", "shape": [9, 3, 3]},
+    "surface": {"array": "two_long_sides_cut_p_c.output.surface", "dtype": "bool", "shape": [2, 1, 1]},
+    "origin": {"array": "two_long_sides_cut_p_c.output.origin", "dtype": "float64", "shape": [3]},
+    "filled": {"array": "two_long_sides_cut_p_c.output.surface", "dtype": "bool", "shape": [2, 1, 1]}
    }
-  }
- },
- "two_long_sides_equal_diagonals": {
-  "function": "trimesh Trimesh.voxelized(pitch), then VoxelGrid.fill()",
-  "inputs": {
-   "vertices": {
-    "array": "two_long_sides_equal_diagonals.inputs.vertices",
-    "dtype": "float64",
-    "shape": [
-     3,
-     3
-    ]
-   },
-   "faces": {
-    "array": "two_long_sides_equal_diagonals.inputs.faces",
-    "dtype": "int64",
-    "shape": [
-     1,
-     3
-    ]
-   },
-   "pitch": 2.6666666666666665
   },
-  "inputs_after": {},
-  "output": {
-   "subdivided_vertex_count": 156,
-   "subdivided_triangle_count": 245,
-   "subdivided_triangles": {
-    "array": "two_long_sides_equal_diagonals.output.subdivided_triangles",
-    "dtype": "float64",
-    "shape": [
-     245,
-     3,
-     3
-    ]
+  "two_long_sides_equal_diagonals": {
+   "function": "trimesh Trimesh.voxelized(pitch), then VoxelGrid.fill()",
+   "inputs": {
+    "vertices": {"array": "two_long_sides_equal_diagonals.inputs.vertices", "dtype": "float64", "shape": [3, 3]},
+    "faces": {"array": "two_long_sides_equal_diagonals.inputs.faces", "dtype": "int64", "shape": [1, 3]},
+    "pitch": 2.6666666666666665
    },
-   "surface": {
-    "array": "two_long_sides_equal_diagonals.output.surface",
-    "dtype": "bool",
-    "shape": [
-     1,
-     16,
-     1
-    ]
-   },
-   "origin": {
-    "array": "two_long_sides_equal_diagonals.output.origin",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   },
-   "filled": {
-    "array": "two_long_sides_equal_diagonals.output.surface",
-    "dtype": "bool",
-    "shape": [
-     1,
-     16,
-     1
-    ]
+   "inputs_after": {},
+   "output": {
+    "subdivided_vertex_count": 156,
+    "subdivided_triangle_count": 245,
+    "subdivided_triangles": {"array": "two_long_sides_equal_diagonals.output.subdivided_triangles", "dtype": "float64", "shape": [245, 3, 3]},
+    "surface": {"array": "two_long_sides_equal_diagonals.output.surface", "dtype": "bool", "shape": [1, 16, 1]},
+    "origin": {"array": "two_long_sides_equal_diagonals.output.origin", "dtype": "float64", "shape": [3]},
+    "filled": {"array": "two_long_sides_equal_diagonals.output.surface", "dtype": "bool", "shape": [1, 16, 1]}
    }
-  }
- },
- "unused_far_vertex": {
-  "function": "trimesh Trimesh.voxelized(pitch), then VoxelGrid.fill()",
-  "inputs": {
-   "vertices": {
-    "array": "unused_far_vertex.inputs.vertices",
-    "dtype": "float64",
-    "shape": [
-     4,
-     3
-    ]
-   },
-   "faces": {
-    "array": "unused_far_vertex.inputs.faces",
-    "dtype": "int64",
-    "shape": [
-     1,
-     3
-    ]
-   },
-   "pitch": 2.6666666666666665
   },
-  "inputs_after": {},
-  "output": {
-   "subdivided_vertex_count": 5,
-   "subdivided_triangle_count": 2,
-   "subdivided_triangles": {
-    "array": "unused_far_vertex.output.subdivided_triangles",
-    "dtype": "float64",
-    "shape": [
-     2,
-     3,
-     3
-    ]
+  "unused_far_vertex": {
+   "function": "trimesh Trimesh.voxelized(pitch), then VoxelGrid.fill()",
+   "inputs": {
+    "vertices": {"array": "unused_far_vertex.inputs.vertices", "dtype": "float64", "shape": [4, 3]},
+    "faces": {"array": "unused_far_vertex.inputs.faces", "dtype": "int64", "shape": [1, 3]},
+    "pitch": 2.6666666666666665
    },
-   "surface": {
-    "array": "unused_far_vertex.output.surface",
-    "dtype": "bool",
-    "shape": [
-     12,
-     20,
-     4
-    ]
-   },
-   "origin": {
-    "array": "unused_far_vertex.output.origin",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   },
-   "filled": {
-    "array": "unused_far_vertex.output.surface",
-    "dtype": "bool",
-    "shape": [
-     12,
-     20,
-     4
-    ]
+   "inputs_after": {},
+   "output": {
+    "subdivided_vertex_count": 5,
+    "subdivided_triangle_count": 2,
+    "subdivided_triangles": {"array": "unused_far_vertex.output.subdivided_triangles", "dtype": "float64", "shape": [2, 3, 3]},
+    "surface": {"array": "unused_far_vertex.output.surface", "dtype": "bool", "shape": [12, 20, 4]},
+    "origin": {"array": "unused_far_vertex.output.origin", "dtype": "float64", "shape": [3]},
+    "filled": {"array": "unused_far_vertex.output.surface", "dtype": "bool", "shape": [12, 20, 4]}
    }
-  }
- },
- "zero_area_triangle": {
-  "function": "trimesh Trimesh.voxelized(pitch), then VoxelGrid.fill()",
-  "inputs": {
-   "vertices": {
-    "array": "zero_area_triangle.inputs.vertices",
-    "dtype": "float64",
-    "shape": [
-     4,
-     3
-    ]
-   },
-   "faces": {
-    "array": "zero_area_triangle.inputs.faces",
-    "dtype": "int64",
-    "shape": [
-     2,
-     3
-    ]
-   },
-   "pitch": 2.6666666666666665
   },
-  "inputs_after": {},
-  "output": {
-   "subdivided_vertex_count": 197,
-   "subdivided_triangle_count": 347,
-   "subdivided_triangles": {
-    "array": "zero_area_triangle.output.subdivided_triangles",
-    "dtype": "float64",
-    "shape": [
-     347,
-     3,
-     3
-    ]
+  "zero_area_triangle": {
+   "function": "trimesh Trimesh.voxelized(pitch), then VoxelGrid.fill()",
+   "inputs": {
+    "vertices": {"array": "zero_area_triangle.inputs.vertices", "dtype": "float64", "shape": [4, 3]},
+    "faces": {"array": "zero_area_triangle.inputs.faces", "dtype": "int64", "shape": [2, 3]},
+    "pitch": 2.6666666666666665
    },
-   "surface": {
-    "array": "zero_area_triangle.output.surface",
-    "dtype": "bool",
-    "shape": [
-     10,
-     3,
-     3
-    ]
-   },
-   "origin": {
-    "array": "zero_area_triangle.output.origin",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   },
-   "filled": {
-    "array": "zero_area_triangle.output.surface",
-    "dtype": "bool",
-    "shape": [
-     10,
-     3,
-     3
-    ]
+   "inputs_after": {},
+   "output": {
+    "subdivided_vertex_count": 197,
+    "subdivided_triangle_count": 347,
+    "subdivided_triangles": {"array": "zero_area_triangle.output.subdivided_triangles", "dtype": "float64", "shape": [347, 3, 3]},
+    "surface": {"array": "zero_area_triangle.output.surface", "dtype": "bool", "shape": [10, 3, 3]},
+    "origin": {"array": "zero_area_triangle.output.origin", "dtype": "float64", "shape": [3]},
+    "filled": {"array": "zero_area_triangle.output.surface", "dtype": "bool", "shape": [10, 3, 3]}
    }
   }
  }
-}
 }

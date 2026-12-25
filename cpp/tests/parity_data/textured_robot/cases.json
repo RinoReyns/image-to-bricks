@@ -28,49 +28,182 @@
   "voxels_to_lego_units.out": {"file": "arrays.4.bin", "offset": 612952, "size": 4784}
  },
  "cases": {
- "_finish_colours": {
-  "function": "image_to_bricks.colours.colour_sampling._finish_colours",
-  "inputs": {
-   "lego": {
-    "array": "apply_automatic_colour_cleanup.out",
-    "dtype": "uint8",
-    "shape": [
-     46,
-     8,
-     13
-    ]
+  "_finish_colours": {
+   "function": "image_to_bricks.colours.colour_sampling._finish_colours",
+   "inputs": {
+    "lego": {"array": "apply_automatic_colour_cleanup.out", "dtype": "uint8", "shape": [46, 8, 13]},
+    "grid": {"array": "voxelize_mesh.out.0", "dtype": "bool", "shape": [46, 8, 13]},
+    "surface": {"array": "_sample_surface_rgb.in.surface", "dtype": "bool", "shape": [46, 8, 13]},
+    "options": {
+     "voxel": {"supersample": 3, "threshold": 0.4, "thin_threshold": 0.2, "box": null, "box_threshold": null},
+     "colour": {
+      "allowed_colour_ids": null,
+      "colour_alias": {"pairs": []},
+      "max_colours": 8,
+      "colour_groups": 16,
+      "smooth_iterations": 2,
+      "absorb_min_region": 3,
+      "missing_rgb": null,
+      "trim_colour_ids": [],
+      "trim_min_fraction": 0.15,
+      "trim_snap_layers": 0,
+      "trim_snap_min_area_ratio": 0.65,
+      "despeckle_max_cells": 2,
+      "neutral_enclaves": false,
+      "dark_enclave_max_cells": 0,
+      "front_ovals": [],
+      "paints": [],
+      "accents": [],
+      "carve_gap": false,
+      "carve_colour_id": 6,
+      "carve_from_height": 0.22,
+      "carve_to_height": 0.48
+     },
+     "shape": {
+      "front": "-y",
+      "shell_thickness_studs": 2,
+      "thicken_thin": false,
+      "thicken_box": null,
+      "thicken_sheet_boxes": [],
+      "sheet_direction": 1,
+      "prop_box": null,
+      "prop_size_studs": 2,
+      "prop_colour_id": null,
+      "drop_boxes": [],
+      "fill_pinholes_max_cells": 0,
+      "open_gaps": false,
+      "join_corners_max_cells": 0,
+      "ground_overhangs_max_plates": 0,
+      "ground_min_column_plates": 3
+     },
+     "packing": {
+      "hidden_any_colour": true,
+      "prefer_bricks": false,
+      "harmonize_bricks": false,
+      "merge_plates": false,
+      "anchor_floating": 0
+     },
+     "repair": {
+      "tie_repair": true,
+      "tie_max_recoloured_cells": 4,
+      "tie_min_hanging_pieces": 5,
+      "tie_drop_max_pieces": 6,
+      "retile": true,
+      "retile_box": null,
+      "retile_reach_studs": 3,
+      "retile_drop_max_pieces": 1,
+      "cleanup_small": true,
+      "cleanup_extra_stacks": 0,
+      "cleanup_extra_seams": 0,
+      "use_l_pieces": false,
+      "l_skip_boxes": []
+     },
+     "base": {
+      "plates": 2,
+      "brick_bands": 0,
+      "margin_studs": 3,
+      "is_margin_auto": true,
+      "min_tip_angle_degrees": 15.0,
+      "shape": "rect",
+      "corner_radius_studs": 3,
+      "colour_id": 3,
+      "footprint_layers": 3,
+      "zones": [],
+      "zone_seed": 1,
+      "hidden_any_colour": true,
+      "layered": null,
+      "layout": [],
+      "layout_path": "",
+      "fill_colour_ids": []
+     },
+     "output": {"write_views": false, "debug": false, "make_pdf": false, "show_layer_below": true}
+    }
    },
-   "grid": {
-    "array": "voxelize_mesh.out.0",
-    "dtype": "bool",
-    "shape": [
-     46,
-     8,
-     13
-    ]
-   },
-   "surface": {
-    "array": "_sample_surface_rgb.in.surface",
-    "dtype": "bool",
-    "shape": [
-     46,
-     8,
-     13
-    ]
-   },
-   "options": {
-    "voxel": {
-     "supersample": 3,
-     "threshold": 0.4,
-     "thin_threshold": 0.2,
-     "box": null,
-     "box_threshold": null
+   "inputs_after": {},
+   "output": {"array": "_finish_colours.out", "dtype": "uint8", "shape": [46, 8, 13]}
+  },
+  "_sample_surface_rgb": {
+   "function": "image_to_bricks.colours.colour_sampling._sample_surface_rgb",
+   "inputs": {
+    "grid": {"array": "voxelize_mesh.out.0", "dtype": "bool", "shape": [46, 8, 13]},
+    "surface": {"array": "_sample_surface_rgb.in.surface", "dtype": "bool", "shape": [46, 8, 13]},
+    "sampler": {
+     "mesh": {
+      "vertices": {"array": "scale_mesh.out.vertices", "dtype": "float64", "shape": [25140, 3]},
+      "faces": {"array": "load_mesh.out.faces", "dtype": "int64", "shape": [8380, 3]},
+      "vertex_colours": null
+     },
+     "colours": {
+      "faces": {"array": "load_mesh.out.faces", "dtype": "int64", "shape": [8380, 3]},
+      "texture": {"array": "_sample_surface_rgb.in.sampler.colours.texture", "dtype": "float32", "shape": [257, 257, 3]},
+      "uv": {"array": "_sample_surface_rgb.in.sampler.colours.uv", "dtype": "float64", "shape": [25140, 2]},
+      "vertex_colours": null
+     },
+     "proxy_face_ids": {"array": "_sample_surface_rgb.in.sampler.proxy_face_ids", "dtype": "int64", "shape": [8380]},
+     "tree": {"kd_tree_points": 8380},
+     "candidate_count": 16
     },
+    "frame": {
+     "origin": {"array": "downsample_voxels.in.fine_origin", "dtype": "float64", "shape": [3]},
+     "pitch": {"array": "voxelize_mesh.out.2", "dtype": "float64", "shape": [3]}
+    }
+   },
+   "inputs_after": {},
+   "output": {"array": "_sample_surface_rgb.out", "dtype": "uint8", "shape": [46, 8, 13, 3]}
+  },
+  "absorb_small_color_regions_3d": {
+   "function": "image_to_bricks.colours.surface_cleanup.absorb_small_color_regions_3d",
+   "inputs": {
+    "lego": {"array": "smooth_lego_colors.out", "dtype": "uint8", "shape": [46, 8, 13]},
+    "grid": {"array": "_sample_surface_rgb.in.surface", "dtype": "bool", "shape": [46, 8, 13]},
+    "min_region_size": 3,
+    "connectivity": 1
+   },
+   "inputs_after": {},
+   "output": {"array": "absorb_small_color_regions_3d.out", "dtype": "uint8", "shape": [46, 8, 13]}
+  },
+  "add_base": {
+   "function": "image_to_bricks.base.stand.add_base",
+   "inputs": {
+    "grid": {"array": "voxels_to_lego_units.out", "dtype": "bool", "shape": [46, 8, 13]},
+    "voxel_colours": {"array": "_finish_colours.out", "dtype": "uint8", "shape": [46, 8, 13]},
+    "visible": {"array": "_sample_surface_rgb.in.surface", "dtype": "bool", "shape": [46, 8, 13]},
+    "base": {
+     "plates": 2,
+     "brick_bands": 0,
+     "margin_studs": 2,
+     "is_margin_auto": true,
+     "min_tip_angle_degrees": 15.0,
+     "shape": "rect",
+     "corner_radius_studs": 3,
+     "colour_id": 3,
+     "footprint_layers": 3,
+     "zones": [],
+     "zone_seed": 1,
+     "hidden_any_colour": true,
+     "layered": null,
+     "layout": [],
+     "layout_path": "",
+     "fill_colour_ids": []
+    }
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "add_base.out.0", "dtype": "bool", "shape": [48, 12, 17]},
+    {"array": "add_base.out.1", "dtype": "uint8", "shape": [48, 12, 17]},
+    {"array": "add_base.out.2", "dtype": "bool", "shape": [48, 12, 17]},
+    {"array": "add_base.out.3", "dtype": "bool", "shape": [12, 17]}
+   ]
+  },
+  "apply_automatic_colour_cleanup": {
+   "function": "image_to_bricks.colours.surface_cleanup.apply_automatic_colour_cleanup",
+   "inputs": {
+    "lego": {"array": "absorb_small_color_regions_3d.out", "dtype": "uint8", "shape": [46, 8, 13]},
+    "surface": {"array": "_sample_surface_rgb.in.surface", "dtype": "bool", "shape": [46, 8, 13]},
+    "trim_ids": [],
     "colour": {
      "allowed_colour_ids": null,
-     "colour_alias": {
-      "pairs": []
-     },
+     "colour_alias": {"pairs": []},
      "max_colours": 8,
      "colour_groups": 16,
      "smooth_iterations": 2,
@@ -90,46 +223,216 @@
      "carve_colour_id": 6,
      "carve_from_height": 0.22,
      "carve_to_height": 0.48
+    }
+   },
+   "inputs_after": {},
+   "output": {"array": "apply_automatic_colour_cleanup.out", "dtype": "uint8", "shape": [46, 8, 13]}
+  },
+  "assign_voxel_colors": {
+   "function": "image_to_bricks.colours.colour_sampling.assign_voxel_colors",
+   "inputs": {
+    "grid": {"array": "voxelize_mesh.out.0", "dtype": "bool", "shape": [46, 8, 13]},
+    "texture_mesh": {
+     "vertices": {"array": "scale_mesh.out.vertices", "dtype": "float64", "shape": [25140, 3]},
+     "faces": {"array": "load_mesh.out.faces", "dtype": "int64", "shape": [8380, 3]},
+     "vertex_colours": null
     },
-    "shape": {
-     "front": "-y",
-     "shell_thickness_studs": 2,
-     "thicken_thin": false,
-     "thicken_box": null,
-     "thicken_sheet_boxes": [],
-     "sheet_direction": 1,
-     "prop_box": null,
-     "prop_size_studs": 2,
-     "prop_colour_id": null,
-     "drop_boxes": [],
-     "fill_pinholes_max_cells": 0,
-     "open_gaps": false,
-     "join_corners_max_cells": 0,
-     "ground_overhangs_max_plates": 0,
-     "ground_min_column_plates": 3
+    "frame": {
+     "origin": {"array": "downsample_voxels.in.fine_origin", "dtype": "float64", "shape": [3]},
+     "pitch": {"array": "voxelize_mesh.out.2", "dtype": "float64", "shape": [3]}
     },
-    "packing": {
-     "hidden_any_colour": true,
-     "prefer_bricks": false,
-     "harmonize_bricks": false,
-     "merge_plates": false,
-     "anchor_floating": 0
+    "debug": {"directory": "{outdir}", "model_name": "textured_robot"},
+    "options": {
+     "voxel": {"supersample": 3, "threshold": 0.4, "thin_threshold": 0.2, "box": null, "box_threshold": null},
+     "colour": {
+      "allowed_colour_ids": null,
+      "colour_alias": {"pairs": []},
+      "max_colours": 8,
+      "colour_groups": 16,
+      "smooth_iterations": 2,
+      "absorb_min_region": 3,
+      "missing_rgb": null,
+      "trim_colour_ids": [],
+      "trim_min_fraction": 0.15,
+      "trim_snap_layers": 0,
+      "trim_snap_min_area_ratio": 0.65,
+      "despeckle_max_cells": 2,
+      "neutral_enclaves": false,
+      "dark_enclave_max_cells": 0,
+      "front_ovals": [],
+      "paints": [],
+      "accents": [],
+      "carve_gap": false,
+      "carve_colour_id": 6,
+      "carve_from_height": 0.22,
+      "carve_to_height": 0.48
+     },
+     "shape": {
+      "front": "-y",
+      "shell_thickness_studs": 2,
+      "thicken_thin": false,
+      "thicken_box": null,
+      "thicken_sheet_boxes": [],
+      "sheet_direction": 1,
+      "prop_box": null,
+      "prop_size_studs": 2,
+      "prop_colour_id": null,
+      "drop_boxes": [],
+      "fill_pinholes_max_cells": 0,
+      "open_gaps": false,
+      "join_corners_max_cells": 0,
+      "ground_overhangs_max_plates": 0,
+      "ground_min_column_plates": 3
+     },
+     "packing": {
+      "hidden_any_colour": true,
+      "prefer_bricks": false,
+      "harmonize_bricks": false,
+      "merge_plates": false,
+      "anchor_floating": 0
+     },
+     "repair": {
+      "tie_repair": true,
+      "tie_max_recoloured_cells": 4,
+      "tie_min_hanging_pieces": 5,
+      "tie_drop_max_pieces": 6,
+      "retile": true,
+      "retile_box": null,
+      "retile_reach_studs": 3,
+      "retile_drop_max_pieces": 1,
+      "cleanup_small": true,
+      "cleanup_extra_stacks": 0,
+      "cleanup_extra_seams": 0,
+      "use_l_pieces": false,
+      "l_skip_boxes": []
+     },
+     "base": {
+      "plates": 2,
+      "brick_bands": 0,
+      "margin_studs": 3,
+      "is_margin_auto": true,
+      "min_tip_angle_degrees": 15.0,
+      "shape": "rect",
+      "corner_radius_studs": 3,
+      "colour_id": 3,
+      "footprint_layers": 3,
+      "zones": [],
+      "zone_seed": 1,
+      "hidden_any_colour": true,
+      "layered": null,
+      "layout": [],
+      "layout_path": "",
+      "fill_colour_ids": []
+     },
+     "output": {"write_views": false, "debug": false, "make_pdf": false, "show_layer_below": true}
+    }
+   },
+   "inputs_after": {},
+   "output": {"array": "_finish_colours.out", "dtype": "uint8", "shape": [46, 8, 13]}
+  },
+  "build_model": {
+   "function": "image_to_bricks.pipeline.build_model",
+   "inputs": {
+    "build_input": {
+     "glb_path": "{fixtures}/textured_robot.glb",
+     "target_studs": 12,
+     "rotation_degrees": [90.0, 0.0, 0.0],
+     "is_hollow": true
     },
-    "repair": {
-     "tie_repair": true,
-     "tie_max_recoloured_cells": 4,
-     "tie_min_hanging_pieces": 5,
-     "tie_drop_max_pieces": 6,
-     "retile": true,
-     "retile_box": null,
-     "retile_reach_studs": 3,
-     "retile_drop_max_pieces": 1,
-     "cleanup_small": true,
-     "cleanup_extra_stacks": 0,
-     "cleanup_extra_seams": 0,
-     "use_l_pieces": false,
-     "l_skip_boxes": []
+    "outdir": "{outdir}",
+    "options": {
+     "voxel": {"supersample": 3, "threshold": 0.4, "thin_threshold": 0.2, "box": null, "box_threshold": null},
+     "colour": {
+      "allowed_colour_ids": null,
+      "colour_alias": {"pairs": []},
+      "max_colours": 8,
+      "colour_groups": 16,
+      "smooth_iterations": 2,
+      "absorb_min_region": 3,
+      "missing_rgb": null,
+      "trim_colour_ids": [],
+      "trim_min_fraction": 0.15,
+      "trim_snap_layers": 0,
+      "trim_snap_min_area_ratio": 0.65,
+      "despeckle_max_cells": 2,
+      "neutral_enclaves": false,
+      "dark_enclave_max_cells": 0,
+      "front_ovals": [],
+      "paints": [],
+      "accents": [],
+      "carve_gap": false,
+      "carve_colour_id": 6,
+      "carve_from_height": 0.22,
+      "carve_to_height": 0.48
+     },
+     "shape": {
+      "front": "-y",
+      "shell_thickness_studs": 2,
+      "thicken_thin": false,
+      "thicken_box": null,
+      "thicken_sheet_boxes": [],
+      "sheet_direction": 1,
+      "prop_box": null,
+      "prop_size_studs": 2,
+      "prop_colour_id": null,
+      "drop_boxes": [],
+      "fill_pinholes_max_cells": 0,
+      "open_gaps": false,
+      "join_corners_max_cells": 0,
+      "ground_overhangs_max_plates": 0,
+      "ground_min_column_plates": 3
+     },
+     "packing": {
+      "hidden_any_colour": true,
+      "prefer_bricks": false,
+      "harmonize_bricks": false,
+      "merge_plates": false,
+      "anchor_floating": 0
+     },
+     "repair": {
+      "tie_repair": true,
+      "tie_max_recoloured_cells": 4,
+      "tie_min_hanging_pieces": 5,
+      "tie_drop_max_pieces": 6,
+      "retile": true,
+      "retile_box": null,
+      "retile_reach_studs": 3,
+      "retile_drop_max_pieces": 1,
+      "cleanup_small": true,
+      "cleanup_extra_stacks": 0,
+      "cleanup_extra_seams": 0,
+      "use_l_pieces": false,
+      "l_skip_boxes": []
+     },
+     "base": {
+      "plates": 2,
+      "brick_bands": 0,
+      "margin_studs": 3,
+      "is_margin_auto": true,
+      "min_tip_angle_degrees": 15.0,
+      "shape": "rect",
+      "corner_radius_studs": 3,
+      "colour_id": 3,
+      "footprint_layers": 3,
+      "zones": [],
+      "zone_seed": 1,
+      "hidden_any_colour": true,
+      "layered": null,
+      "layout": [],
+      "layout_path": "",
+      "fill_colour_ids": []
+     },
+     "output": {"write_views": false, "debug": false, "make_pdf": false, "show_layer_below": true}
     },
+    "stock": null
+   },
+   "inputs_after": {},
+   "output": null
+  },
+  "choose_base_margin": {
+   "function": "image_to_bricks.base.stand.choose_base_margin",
+   "inputs": {
+    "grid": {"array": "voxels_to_lego_units.out", "dtype": "bool", "shape": [46, 8, 13]},
     "base": {
      "plates": 2,
      "brick_bands": 0,
@@ -147,1096 +450,192 @@
      "layout": [],
      "layout_path": "",
      "fill_colour_ids": []
-    },
-    "output": {
-     "write_views": false,
-     "debug": false,
-     "make_pdf": false,
-     "show_layer_below": true
     }
+   },
+   "inputs_after": {},
+   "output": 2
+  },
+  "cluster_to_lego": {
+   "function": "image_to_bricks.colours.palette_matching.cluster_to_lego",
+   "inputs": {
+    "colors": {"array": "enhance_colors.out", "dtype": "uint8", "shape": [46, 8, 13, 3]},
+    "mask": {"array": "_sample_surface_rgb.in.surface", "dtype": "bool", "shape": [46, 8, 13]},
+    "k": 16,
+    "allowed_ids": null,
+    "max_colours": 8
+   },
+   "inputs_after": {},
+   "output": {"array": "cluster_to_lego.out", "dtype": "uint8", "shape": [46, 8, 13]}
+  },
+  "downsample_voxels": {
+   "function": "image_to_bricks.mesh.voxelize.downsample_voxels",
+   "inputs": {
+    "fine": {"array": "downsample_voxels.in.fine", "dtype": "bool", "shape": [37, 21, 137]},
+    "fine_origin": {"array": "downsample_voxels.in.fine_origin", "dtype": "float64", "shape": [3]},
+    "fine_pitch": 2.6666666666666665,
+    "pitch": 8.0,
+    "voxel": {"supersample": 3, "threshold": 0.4, "thin_threshold": 0.2, "box": null, "box_threshold": null}
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "downsample_voxels.out.0", "dtype": "bool", "shape": [13, 8, 46]},
+    {"array": "downsample_voxels.in.fine_origin", "dtype": "float64", "shape": [3]}
+   ]
+  },
+  "enhance_colors": {
+   "function": "image_to_bricks.colours.palette_matching.enhance_colors",
+   "inputs": {
+    "colors": {"array": "_sample_surface_rgb.out", "dtype": "uint8", "shape": [46, 8, 13, 3]},
+    "mask": {"array": "_sample_surface_rgb.in.surface", "dtype": "bool", "shape": [46, 8, 13]}
+   },
+   "inputs_after": {},
+   "output": {"array": "enhance_colors.out", "dtype": "uint8", "shape": [46, 8, 13, 3]}
+  },
+  "fix_gaps_and_pinholes": {
+   "function": "image_to_bricks.mesh.shape_edits.fix_gaps_and_pinholes",
+   "inputs": {
+    "grid": {"array": "voxelize_mesh.out.0", "dtype": "bool", "shape": [46, 8, 13]},
+    "lego": {"array": "_finish_colours.out", "dtype": "uint8", "shape": [46, 8, 13]},
+    "shape": {
+     "front": "-y",
+     "shell_thickness_studs": 2,
+     "thicken_thin": false,
+     "thicken_box": null,
+     "thicken_sheet_boxes": [],
+     "sheet_direction": 1,
+     "prop_box": null,
+     "prop_size_studs": 2,
+     "prop_colour_id": null,
+     "drop_boxes": [],
+     "fill_pinholes_max_cells": 0,
+     "open_gaps": false,
+     "join_corners_max_cells": 0,
+     "ground_overhangs_max_plates": 0,
+     "ground_min_column_plates": 3
+    }
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "voxelize_mesh.out.0", "dtype": "bool", "shape": [46, 8, 13]},
+    {"array": "_finish_colours.out", "dtype": "uint8", "shape": [46, 8, 13]}
+   ]
+  },
+  "load_mesh": {
+   "function": "image_to_bricks.mesh.loading.load_mesh",
+   "inputs": {"glb_path": "{fixtures}/textured_robot.glb"},
+   "inputs_after": {},
+   "output": {
+    "vertices": {"array": "load_mesh.out.vertices", "dtype": "float64", "shape": [25140, 3]},
+    "faces": {"array": "load_mesh.out.faces", "dtype": "int64", "shape": [8380, 3]},
+    "vertex_colours": null
    }
   },
-  "inputs_after": {},
-  "output": {
-   "array": "_finish_colours.out",
-   "dtype": "uint8",
-   "shape": [
-    46,
-    8,
-    13
-   ]
-  }
- },
- "_sample_surface_rgb": {
-  "function": "image_to_bricks.colours.colour_sampling._sample_surface_rgb",
-  "inputs": {
-   "grid": {
-    "array": "voxelize_mesh.out.0",
-    "dtype": "bool",
-    "shape": [
-     46,
-     8,
-     13
-    ]
+  "load_stock": {
+   "function": "image_to_bricks.cli.load_stock",
+   "inputs": {
+    "stock_path": null,
+    "base": {
+     "plates": 2,
+     "brick_bands": 0,
+     "margin_studs": 3,
+     "is_margin_auto": true,
+     "min_tip_angle_degrees": 15.0,
+     "shape": "rect",
+     "corner_radius_studs": 3,
+     "colour_id": 3,
+     "footprint_layers": 3,
+     "zones": [],
+     "zone_seed": 1,
+     "hidden_any_colour": true,
+     "layered": null,
+     "layout": [],
+     "layout_path": "",
+     "fill_colour_ids": []
+    }
    },
-   "surface": {
-    "array": "_sample_surface_rgb.in.surface",
-    "dtype": "bool",
-    "shape": [
-     46,
-     8,
-     13
-    ]
-   },
-   "sampler": {
+   "inputs_after": {},
+   "output": null
+  },
+  "rotate_mesh": {
+   "function": "image_to_bricks.mesh.loading.rotate_mesh",
+   "inputs": {
     "mesh": {
-     "vertices": {
-      "array": "scale_mesh.out.vertices",
-      "dtype": "float64",
-      "shape": [
-       25140,
-       3
-      ]
-     },
-     "faces": {
-      "array": "load_mesh.out.faces",
-      "dtype": "int64",
-      "shape": [
-       8380,
-       3
-      ]
-     },
+     "vertices": {"array": "load_mesh.out.vertices", "dtype": "float64", "shape": [25140, 3]},
+     "faces": {"array": "load_mesh.out.faces", "dtype": "int64", "shape": [8380, 3]},
      "vertex_colours": null
     },
-    "colours": {
-     "faces": {
-      "array": "load_mesh.out.faces",
-      "dtype": "int64",
-      "shape": [
-       8380,
-       3
-      ]
-     },
-     "texture": {
-      "array": "_sample_surface_rgb.in.sampler.colours.texture",
-      "dtype": "float32",
-      "shape": [
-       257,
-       257,
-       3
-      ]
-     },
-     "uv": {
-      "array": "_sample_surface_rgb.in.sampler.colours.uv",
-      "dtype": "float64",
-      "shape": [
-       25140,
-       2
-      ]
-     },
+    "rotate_x": 90.0,
+    "rotate_y": 0.0,
+    "rotate_z": 0.0
+   },
+   "inputs_after": {},
+   "output": {
+    "vertices": {"array": "rotate_mesh.out.vertices", "dtype": "float64", "shape": [25140, 3]},
+    "faces": {"array": "load_mesh.out.faces", "dtype": "int64", "shape": [8380, 3]},
+    "vertex_colours": null
+   }
+  },
+  "scale_mesh": {
+   "function": "image_to_bricks.mesh.loading.scale_mesh",
+   "inputs": {
+    "mesh": {
+     "vertices": {"array": "rotate_mesh.out.vertices", "dtype": "float64", "shape": [25140, 3]},
+     "faces": {"array": "load_mesh.out.faces", "dtype": "int64", "shape": [8380, 3]},
      "vertex_colours": null
     },
-    "proxy_face_ids": {
-     "array": "_sample_surface_rgb.in.sampler.proxy_face_ids",
-     "dtype": "int64",
-     "shape": [
-      8380
-     ]
-    },
-    "tree": {
-     "kd_tree_points": 8380
-    },
-    "candidate_count": 16
+    "target_studs_xy": 12
    },
-   "frame": {
-    "origin": {
-     "array": "downsample_voxels.in.fine_origin",
-     "dtype": "float64",
-     "shape": [
-      3
-     ]
-    },
-    "pitch": {
-     "array": "voxelize_mesh.out.2",
-     "dtype": "float64",
-     "shape": [
-      3
-     ]
-    }
-   }
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "_sample_surface_rgb.out",
-   "dtype": "uint8",
-   "shape": [
-    46,
-    8,
-    13,
-    3
-   ]
-  }
- },
- "absorb_small_color_regions_3d": {
-  "function": "image_to_bricks.colours.surface_cleanup.absorb_small_color_regions_3d",
-  "inputs": {
-   "lego": {
-    "array": "smooth_lego_colors.out",
-    "dtype": "uint8",
-    "shape": [
-     46,
-     8,
-     13
-    ]
-   },
-   "grid": {
-    "array": "_sample_surface_rgb.in.surface",
-    "dtype": "bool",
-    "shape": [
-     46,
-     8,
-     13
-    ]
-   },
-   "min_region_size": 3,
-   "connectivity": 1
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "absorb_small_color_regions_3d.out",
-   "dtype": "uint8",
-   "shape": [
-    46,
-    8,
-    13
-   ]
-  }
- },
- "add_base": {
-  "function": "image_to_bricks.base.stand.add_base",
-  "inputs": {
-   "grid": {
-    "array": "voxels_to_lego_units.out",
-    "dtype": "bool",
-    "shape": [
-     46,
-     8,
-     13
-    ]
-   },
-   "voxel_colours": {
-    "array": "_finish_colours.out",
-    "dtype": "uint8",
-    "shape": [
-     46,
-     8,
-     13
-    ]
-   },
-   "visible": {
-    "array": "_sample_surface_rgb.in.surface",
-    "dtype": "bool",
-    "shape": [
-     46,
-     8,
-     13
-    ]
-   },
-   "base": {
-    "plates": 2,
-    "brick_bands": 0,
-    "margin_studs": 2,
-    "is_margin_auto": true,
-    "min_tip_angle_degrees": 15.0,
-    "shape": "rect",
-    "corner_radius_studs": 3,
-    "colour_id": 3,
-    "footprint_layers": 3,
-    "zones": [],
-    "zone_seed": 1,
-    "hidden_any_colour": true,
-    "layered": null,
-    "layout": [],
-    "layout_path": "",
-    "fill_colour_ids": []
-   }
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "add_base.out.0",
-    "dtype": "bool",
-    "shape": [
-     48,
-     12,
-     17
-    ]
-   },
-   {
-    "array": "add_base.out.1",
-    "dtype": "uint8",
-    "shape": [
-     48,
-     12,
-     17
-    ]
-   },
-   {
-    "array": "add_base.out.2",
-    "dtype": "bool",
-    "shape": [
-     48,
-     12,
-     17
-    ]
-   },
-   {
-    "array": "add_base.out.3",
-    "dtype": "bool",
-    "shape": [
-     12,
-     17
-    ]
-   }
-  ]
- },
- "apply_automatic_colour_cleanup": {
-  "function": "image_to_bricks.colours.surface_cleanup.apply_automatic_colour_cleanup",
-  "inputs": {
-   "lego": {
-    "array": "absorb_small_color_regions_3d.out",
-    "dtype": "uint8",
-    "shape": [
-     46,
-     8,
-     13
-    ]
-   },
-   "surface": {
-    "array": "_sample_surface_rgb.in.surface",
-    "dtype": "bool",
-    "shape": [
-     46,
-     8,
-     13
-    ]
-   },
-   "trim_ids": [],
-   "colour": {
-    "allowed_colour_ids": null,
-    "colour_alias": {
-     "pairs": []
-    },
-    "max_colours": 8,
-    "colour_groups": 16,
-    "smooth_iterations": 2,
-    "absorb_min_region": 3,
-    "missing_rgb": null,
-    "trim_colour_ids": [],
-    "trim_min_fraction": 0.15,
-    "trim_snap_layers": 0,
-    "trim_snap_min_area_ratio": 0.65,
-    "despeckle_max_cells": 2,
-    "neutral_enclaves": false,
-    "dark_enclave_max_cells": 0,
-    "front_ovals": [],
-    "paints": [],
-    "accents": [],
-    "carve_gap": false,
-    "carve_colour_id": 6,
-    "carve_from_height": 0.22,
-    "carve_to_height": 0.48
-   }
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "apply_automatic_colour_cleanup.out",
-   "dtype": "uint8",
-   "shape": [
-    46,
-    8,
-    13
-   ]
-  }
- },
- "assign_voxel_colors": {
-  "function": "image_to_bricks.colours.colour_sampling.assign_voxel_colors",
-  "inputs": {
-   "grid": {
-    "array": "voxelize_mesh.out.0",
-    "dtype": "bool",
-    "shape": [
-     46,
-     8,
-     13
-    ]
-   },
-   "texture_mesh": {
-    "vertices": {
-     "array": "scale_mesh.out.vertices",
-     "dtype": "float64",
-     "shape": [
-      25140,
-      3
-     ]
-    },
-    "faces": {
-     "array": "load_mesh.out.faces",
-     "dtype": "int64",
-     "shape": [
-      8380,
-      3
-     ]
-    },
+   "inputs_after": {},
+   "output": {
+    "vertices": {"array": "scale_mesh.out.vertices", "dtype": "float64", "shape": [25140, 3]},
+    "faces": {"array": "load_mesh.out.faces", "dtype": "int64", "shape": [8380, 3]},
     "vertex_colours": null
-   },
-   "frame": {
-    "origin": {
-     "array": "downsample_voxels.in.fine_origin",
-     "dtype": "float64",
-     "shape": [
-      3
-     ]
-    },
-    "pitch": {
-     "array": "voxelize_mesh.out.2",
-     "dtype": "float64",
-     "shape": [
-      3
-     ]
-    }
-   },
-   "debug": {
-    "directory": "{outdir}",
-    "model_name": "textured_robot"
-   },
-   "options": {
-    "voxel": {
-     "supersample": 3,
-     "threshold": 0.4,
-     "thin_threshold": 0.2,
-     "box": null,
-     "box_threshold": null
-    },
-    "colour": {
-     "allowed_colour_ids": null,
-     "colour_alias": {
-      "pairs": []
-     },
-     "max_colours": 8,
-     "colour_groups": 16,
-     "smooth_iterations": 2,
-     "absorb_min_region": 3,
-     "missing_rgb": null,
-     "trim_colour_ids": [],
-     "trim_min_fraction": 0.15,
-     "trim_snap_layers": 0,
-     "trim_snap_min_area_ratio": 0.65,
-     "despeckle_max_cells": 2,
-     "neutral_enclaves": false,
-     "dark_enclave_max_cells": 0,
-     "front_ovals": [],
-     "paints": [],
-     "accents": [],
-     "carve_gap": false,
-     "carve_colour_id": 6,
-     "carve_from_height": 0.22,
-     "carve_to_height": 0.48
-    },
-    "shape": {
-     "front": "-y",
-     "shell_thickness_studs": 2,
-     "thicken_thin": false,
-     "thicken_box": null,
-     "thicken_sheet_boxes": [],
-     "sheet_direction": 1,
-     "prop_box": null,
-     "prop_size_studs": 2,
-     "prop_colour_id": null,
-     "drop_boxes": [],
-     "fill_pinholes_max_cells": 0,
-     "open_gaps": false,
-     "join_corners_max_cells": 0,
-     "ground_overhangs_max_plates": 0,
-     "ground_min_column_plates": 3
-    },
-    "packing": {
-     "hidden_any_colour": true,
-     "prefer_bricks": false,
-     "harmonize_bricks": false,
-     "merge_plates": false,
-     "anchor_floating": 0
-    },
-    "repair": {
-     "tie_repair": true,
-     "tie_max_recoloured_cells": 4,
-     "tie_min_hanging_pieces": 5,
-     "tie_drop_max_pieces": 6,
-     "retile": true,
-     "retile_box": null,
-     "retile_reach_studs": 3,
-     "retile_drop_max_pieces": 1,
-     "cleanup_small": true,
-     "cleanup_extra_stacks": 0,
-     "cleanup_extra_seams": 0,
-     "use_l_pieces": false,
-     "l_skip_boxes": []
-    },
-    "base": {
-     "plates": 2,
-     "brick_bands": 0,
-     "margin_studs": 3,
-     "is_margin_auto": true,
-     "min_tip_angle_degrees": 15.0,
-     "shape": "rect",
-     "corner_radius_studs": 3,
-     "colour_id": 3,
-     "footprint_layers": 3,
-     "zones": [],
-     "zone_seed": 1,
-     "hidden_any_colour": true,
-     "layered": null,
-     "layout": [],
-     "layout_path": "",
-     "fill_colour_ids": []
-    },
-    "output": {
-     "write_views": false,
-     "debug": false,
-     "make_pdf": false,
-     "show_layer_below": true
-    }
    }
   },
-  "inputs_after": {},
-  "output": {
-   "array": "_finish_colours.out",
-   "dtype": "uint8",
-   "shape": [
-    46,
-    8,
-    13
+  "smooth_lego_colors": {
+   "function": "image_to_bricks.colours.surface_cleanup.smooth_lego_colors",
+   "inputs": {
+    "lego": {"array": "cluster_to_lego.out", "dtype": "uint8", "shape": [46, 8, 13]},
+    "grid": {"array": "_sample_surface_rgb.in.surface", "dtype": "bool", "shape": [46, 8, 13]},
+    "iters": 2,
+    "majority": 4
+   },
+   "inputs_after": {},
+   "output": {"array": "smooth_lego_colors.out", "dtype": "uint8", "shape": [46, 8, 13]}
+  },
+  "surface_mask": {
+   "function": "image_to_bricks.mesh.voxelize.surface_mask",
+   "inputs": {"grid": {"array": "voxelize_mesh.out.0", "dtype": "bool", "shape": [46, 8, 13]}},
+   "inputs_after": {},
+   "output": {"array": "_sample_surface_rgb.in.surface", "dtype": "bool", "shape": [46, 8, 13]}
+  },
+  "voxelize_mesh": {
+   "function": "image_to_bricks.mesh.voxelize.voxelize_mesh",
+   "inputs": {
+    "mesh": {
+     "vertices": {"array": "scale_mesh.out.vertices", "dtype": "float64", "shape": [25140, 3]},
+     "faces": {"array": "load_mesh.out.faces", "dtype": "int64", "shape": [8380, 3]},
+     "vertex_colours": null
+    },
+    "pitch": 8.0,
+    "voxel": {"supersample": 3, "threshold": 0.4, "thin_threshold": 0.2, "box": null, "box_threshold": null}
+   },
+   "inputs_after": {},
+   "output": [
+    {"array": "voxelize_mesh.out.0", "dtype": "bool", "shape": [46, 8, 13]},
+    {"array": "downsample_voxels.in.fine_origin", "dtype": "float64", "shape": [3]},
+    {"array": "voxelize_mesh.out.2", "dtype": "float64", "shape": [3]}
    ]
-  }
- },
- "build_model": {
-  "function": "image_to_bricks.pipeline.build_model",
-  "inputs": {
-   "build_input": {
-    "glb_path": "{fixtures}/textured_robot.glb",
-    "target_studs": 12,
-    "rotation_degrees": [
-     90.0,
-     0.0,
-     0.0
-    ],
-    "is_hollow": true
-   },
-   "outdir": "{outdir}",
-   "options": {
-    "voxel": {
-     "supersample": 3,
-     "threshold": 0.4,
-     "thin_threshold": 0.2,
-     "box": null,
-     "box_threshold": null
-    },
-    "colour": {
-     "allowed_colour_ids": null,
-     "colour_alias": {
-      "pairs": []
-     },
-     "max_colours": 8,
-     "colour_groups": 16,
-     "smooth_iterations": 2,
-     "absorb_min_region": 3,
-     "missing_rgb": null,
-     "trim_colour_ids": [],
-     "trim_min_fraction": 0.15,
-     "trim_snap_layers": 0,
-     "trim_snap_min_area_ratio": 0.65,
-     "despeckle_max_cells": 2,
-     "neutral_enclaves": false,
-     "dark_enclave_max_cells": 0,
-     "front_ovals": [],
-     "paints": [],
-     "accents": [],
-     "carve_gap": false,
-     "carve_colour_id": 6,
-     "carve_from_height": 0.22,
-     "carve_to_height": 0.48
-    },
-    "shape": {
-     "front": "-y",
-     "shell_thickness_studs": 2,
-     "thicken_thin": false,
-     "thicken_box": null,
-     "thicken_sheet_boxes": [],
-     "sheet_direction": 1,
-     "prop_box": null,
-     "prop_size_studs": 2,
-     "prop_colour_id": null,
-     "drop_boxes": [],
-     "fill_pinholes_max_cells": 0,
-     "open_gaps": false,
-     "join_corners_max_cells": 0,
-     "ground_overhangs_max_plates": 0,
-     "ground_min_column_plates": 3
-    },
-    "packing": {
-     "hidden_any_colour": true,
-     "prefer_bricks": false,
-     "harmonize_bricks": false,
-     "merge_plates": false,
-     "anchor_floating": 0
-    },
-    "repair": {
-     "tie_repair": true,
-     "tie_max_recoloured_cells": 4,
-     "tie_min_hanging_pieces": 5,
-     "tie_drop_max_pieces": 6,
-     "retile": true,
-     "retile_box": null,
-     "retile_reach_studs": 3,
-     "retile_drop_max_pieces": 1,
-     "cleanup_small": true,
-     "cleanup_extra_stacks": 0,
-     "cleanup_extra_seams": 0,
-     "use_l_pieces": false,
-     "l_skip_boxes": []
-    },
-    "base": {
-     "plates": 2,
-     "brick_bands": 0,
-     "margin_studs": 3,
-     "is_margin_auto": true,
-     "min_tip_angle_degrees": 15.0,
-     "shape": "rect",
-     "corner_radius_studs": 3,
-     "colour_id": 3,
-     "footprint_layers": 3,
-     "zones": [],
-     "zone_seed": 1,
-     "hidden_any_colour": true,
-     "layered": null,
-     "layout": [],
-     "layout_path": "",
-     "fill_colour_ids": []
-    },
-    "output": {
-     "write_views": false,
-     "debug": false,
-     "make_pdf": false,
-     "show_layer_below": true
-    }
-   },
-   "stock": null
   },
-  "inputs_after": {},
-  "output": null
- },
- "choose_base_margin": {
-  "function": "image_to_bricks.base.stand.choose_base_margin",
-  "inputs": {
-   "grid": {
-    "array": "voxels_to_lego_units.out",
-    "dtype": "bool",
-    "shape": [
-     46,
-     8,
-     13
-    ]
+  "voxels_to_lego_units": {
+   "function": "image_to_bricks.mesh.voxelize.voxels_to_lego_units",
+   "inputs": {
+    "grid": {"array": "voxelize_mesh.out.0", "dtype": "bool", "shape": [46, 8, 13]},
+    "hollow": true,
+    "shell_thickness_studs": 2
    },
-   "base": {
-    "plates": 2,
-    "brick_bands": 0,
-    "margin_studs": 3,
-    "is_margin_auto": true,
-    "min_tip_angle_degrees": 15.0,
-    "shape": "rect",
-    "corner_radius_studs": 3,
-    "colour_id": 3,
-    "footprint_layers": 3,
-    "zones": [],
-    "zone_seed": 1,
-    "hidden_any_colour": true,
-    "layered": null,
-    "layout": [],
-    "layout_path": "",
-    "fill_colour_ids": []
-   }
-  },
-  "inputs_after": {},
-  "output": 2
- },
- "cluster_to_lego": {
-  "function": "image_to_bricks.colours.palette_matching.cluster_to_lego",
-  "inputs": {
-   "colors": {
-    "array": "enhance_colors.out",
-    "dtype": "uint8",
-    "shape": [
-     46,
-     8,
-     13,
-     3
-    ]
-   },
-   "mask": {
-    "array": "_sample_surface_rgb.in.surface",
-    "dtype": "bool",
-    "shape": [
-     46,
-     8,
-     13
-    ]
-   },
-   "k": 16,
-   "allowed_ids": null,
-   "max_colours": 8
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "cluster_to_lego.out",
-   "dtype": "uint8",
-   "shape": [
-    46,
-    8,
-    13
-   ]
-  }
- },
- "downsample_voxels": {
-  "function": "image_to_bricks.mesh.voxelize.downsample_voxels",
-  "inputs": {
-   "fine": {
-    "array": "downsample_voxels.in.fine",
-    "dtype": "bool",
-    "shape": [
-     37,
-     21,
-     137
-    ]
-   },
-   "fine_origin": {
-    "array": "downsample_voxels.in.fine_origin",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   },
-   "fine_pitch": 2.6666666666666665,
-   "pitch": 8.0,
-   "voxel": {
-    "supersample": 3,
-    "threshold": 0.4,
-    "thin_threshold": 0.2,
-    "box": null,
-    "box_threshold": null
-   }
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "downsample_voxels.out.0",
-    "dtype": "bool",
-    "shape": [
-     13,
-     8,
-     46
-    ]
-   },
-   {
-    "array": "downsample_voxels.in.fine_origin",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   }
-  ]
- },
- "enhance_colors": {
-  "function": "image_to_bricks.colours.palette_matching.enhance_colors",
-  "inputs": {
-   "colors": {
-    "array": "_sample_surface_rgb.out",
-    "dtype": "uint8",
-    "shape": [
-     46,
-     8,
-     13,
-     3
-    ]
-   },
-   "mask": {
-    "array": "_sample_surface_rgb.in.surface",
-    "dtype": "bool",
-    "shape": [
-     46,
-     8,
-     13
-    ]
-   }
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "enhance_colors.out",
-   "dtype": "uint8",
-   "shape": [
-    46,
-    8,
-    13,
-    3
-   ]
-  }
- },
- "fix_gaps_and_pinholes": {
-  "function": "image_to_bricks.mesh.shape_edits.fix_gaps_and_pinholes",
-  "inputs": {
-   "grid": {
-    "array": "voxelize_mesh.out.0",
-    "dtype": "bool",
-    "shape": [
-     46,
-     8,
-     13
-    ]
-   },
-   "lego": {
-    "array": "_finish_colours.out",
-    "dtype": "uint8",
-    "shape": [
-     46,
-     8,
-     13
-    ]
-   },
-   "shape": {
-    "front": "-y",
-    "shell_thickness_studs": 2,
-    "thicken_thin": false,
-    "thicken_box": null,
-    "thicken_sheet_boxes": [],
-    "sheet_direction": 1,
-    "prop_box": null,
-    "prop_size_studs": 2,
-    "prop_colour_id": null,
-    "drop_boxes": [],
-    "fill_pinholes_max_cells": 0,
-    "open_gaps": false,
-    "join_corners_max_cells": 0,
-    "ground_overhangs_max_plates": 0,
-    "ground_min_column_plates": 3
-   }
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "voxelize_mesh.out.0",
-    "dtype": "bool",
-    "shape": [
-     46,
-     8,
-     13
-    ]
-   },
-   {
-    "array": "_finish_colours.out",
-    "dtype": "uint8",
-    "shape": [
-     46,
-     8,
-     13
-    ]
-   }
-  ]
- },
- "load_mesh": {
-  "function": "image_to_bricks.mesh.loading.load_mesh",
-  "inputs": {
-   "glb_path": "{fixtures}/textured_robot.glb"
-  },
-  "inputs_after": {},
-  "output": {
-   "vertices": {
-    "array": "load_mesh.out.vertices",
-    "dtype": "float64",
-    "shape": [
-     25140,
-     3
-    ]
-   },
-   "faces": {
-    "array": "load_mesh.out.faces",
-    "dtype": "int64",
-    "shape": [
-     8380,
-     3
-    ]
-   },
-   "vertex_colours": null
-  }
- },
- "load_stock": {
-  "function": "image_to_bricks.cli.load_stock",
-  "inputs": {
-   "stock_path": null,
-   "base": {
-    "plates": 2,
-    "brick_bands": 0,
-    "margin_studs": 3,
-    "is_margin_auto": true,
-    "min_tip_angle_degrees": 15.0,
-    "shape": "rect",
-    "corner_radius_studs": 3,
-    "colour_id": 3,
-    "footprint_layers": 3,
-    "zones": [],
-    "zone_seed": 1,
-    "hidden_any_colour": true,
-    "layered": null,
-    "layout": [],
-    "layout_path": "",
-    "fill_colour_ids": []
-   }
-  },
-  "inputs_after": {},
-  "output": null
- },
- "rotate_mesh": {
-  "function": "image_to_bricks.mesh.loading.rotate_mesh",
-  "inputs": {
-   "mesh": {
-    "vertices": {
-     "array": "load_mesh.out.vertices",
-     "dtype": "float64",
-     "shape": [
-      25140,
-      3
-     ]
-    },
-    "faces": {
-     "array": "load_mesh.out.faces",
-     "dtype": "int64",
-     "shape": [
-      8380,
-      3
-     ]
-    },
-    "vertex_colours": null
-   },
-   "rotate_x": 90.0,
-   "rotate_y": 0.0,
-   "rotate_z": 0.0
-  },
-  "inputs_after": {},
-  "output": {
-   "vertices": {
-    "array": "rotate_mesh.out.vertices",
-    "dtype": "float64",
-    "shape": [
-     25140,
-     3
-    ]
-   },
-   "faces": {
-    "array": "load_mesh.out.faces",
-    "dtype": "int64",
-    "shape": [
-     8380,
-     3
-    ]
-   },
-   "vertex_colours": null
-  }
- },
- "scale_mesh": {
-  "function": "image_to_bricks.mesh.loading.scale_mesh",
-  "inputs": {
-   "mesh": {
-    "vertices": {
-     "array": "rotate_mesh.out.vertices",
-     "dtype": "float64",
-     "shape": [
-      25140,
-      3
-     ]
-    },
-    "faces": {
-     "array": "load_mesh.out.faces",
-     "dtype": "int64",
-     "shape": [
-      8380,
-      3
-     ]
-    },
-    "vertex_colours": null
-   },
-   "target_studs_xy": 12
-  },
-  "inputs_after": {},
-  "output": {
-   "vertices": {
-    "array": "scale_mesh.out.vertices",
-    "dtype": "float64",
-    "shape": [
-     25140,
-     3
-    ]
-   },
-   "faces": {
-    "array": "load_mesh.out.faces",
-    "dtype": "int64",
-    "shape": [
-     8380,
-     3
-    ]
-   },
-   "vertex_colours": null
-  }
- },
- "smooth_lego_colors": {
-  "function": "image_to_bricks.colours.surface_cleanup.smooth_lego_colors",
-  "inputs": {
-   "lego": {
-    "array": "cluster_to_lego.out",
-    "dtype": "uint8",
-    "shape": [
-     46,
-     8,
-     13
-    ]
-   },
-   "grid": {
-    "array": "_sample_surface_rgb.in.surface",
-    "dtype": "bool",
-    "shape": [
-     46,
-     8,
-     13
-    ]
-   },
-   "iters": 2,
-   "majority": 4
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "smooth_lego_colors.out",
-   "dtype": "uint8",
-   "shape": [
-    46,
-    8,
-    13
-   ]
-  }
- },
- "surface_mask": {
-  "function": "image_to_bricks.mesh.voxelize.surface_mask",
-  "inputs": {
-   "grid": {
-    "array": "voxelize_mesh.out.0",
-    "dtype": "bool",
-    "shape": [
-     46,
-     8,
-     13
-    ]
-   }
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "_sample_surface_rgb.in.surface",
-   "dtype": "bool",
-   "shape": [
-    46,
-    8,
-    13
-   ]
-  }
- },
- "voxelize_mesh": {
-  "function": "image_to_bricks.mesh.voxelize.voxelize_mesh",
-  "inputs": {
-   "mesh": {
-    "vertices": {
-     "array": "scale_mesh.out.vertices",
-     "dtype": "float64",
-     "shape": [
-      25140,
-      3
-     ]
-    },
-    "faces": {
-     "array": "load_mesh.out.faces",
-     "dtype": "int64",
-     "shape": [
-      8380,
-      3
-     ]
-    },
-    "vertex_colours": null
-   },
-   "pitch": 8.0,
-   "voxel": {
-    "supersample": 3,
-    "threshold": 0.4,
-    "thin_threshold": 0.2,
-    "box": null,
-    "box_threshold": null
-   }
-  },
-  "inputs_after": {},
-  "output": [
-   {
-    "array": "voxelize_mesh.out.0",
-    "dtype": "bool",
-    "shape": [
-     46,
-     8,
-     13
-    ]
-   },
-   {
-    "array": "downsample_voxels.in.fine_origin",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   },
-   {
-    "array": "voxelize_mesh.out.2",
-    "dtype": "float64",
-    "shape": [
-     3
-    ]
-   }
-  ]
- },
- "voxels_to_lego_units": {
-  "function": "image_to_bricks.mesh.voxelize.voxels_to_lego_units",
-  "inputs": {
-   "grid": {
-    "array": "voxelize_mesh.out.0",
-    "dtype": "bool",
-    "shape": [
-     46,
-     8,
-     13
-    ]
-   },
-   "hollow": true,
-   "shell_thickness_studs": 2
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "voxels_to_lego_units.out",
-   "dtype": "bool",
-   "shape": [
-    46,
-    8,
-    13
-   ]
+   "inputs_after": {},
+   "output": {"array": "voxels_to_lego_units.out", "dtype": "bool", "shape": [46, 8, 13]}
   }
  }
-}
 }

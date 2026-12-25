@@ -1065,6 +1065,46 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - No deviation, no fixture change. New trap in CHECK_LESSONS.md: `std::span` has no `at()` before C++26.
 - Next step: P5 (Opus), packing, first module `layer_packer`.
 
+## FX2 compact fixture JSON (2026-12-25, Sonnet 5.5): done in the branch
+- Model rule PLAN 2.6: FX2 was not in the table; its heading says Sonnet and the user named Sonnet ("FX2 (Sonnet)"),
+  so it was added to the Sonnet row; this session is Sonnet 5.5. Gate P4 merged before the step: PR #71, `main`
+  `30d348e` (read with `git ls-remote`); its PLAN row and the State are set to merged.
+- Change: `cpp/tools/parity/compact_json.py` (`compact_json_text`) writes the cases of `cases.json`: a list of numbers
+  is one line, an object or list that fits in 120 characters (a brick, an array entry) is one line, anything longer has
+  one member per line. `fixture_pack._pack_text` uses it instead of `json.dumps(indent=1)`. Nothing else changed: the
+  C++ reader, `fixture_compare.py`, the tolerances and the recorders are untouched; the three `build_model.model.json`
+  stay as `model_json.py` writes them (git shows no change).
+- Lines of `cases.json` before -> after (bytes in brackets): bear 13 004 -> 1 981, frog 32 413 -> 4 024, robot 13 401 ->
+  2 034, colour_cleanup 12 572 -> 3 726, shape_edits 9 654 -> 2 020, hand_edits 6 216 -> 2 103, gap_fixes 4 741 ->
+  1 471, numeric 2 875 -> 749, voxel_grids 2 304 -> 824, surface_colours 1 567 -> 438, palette_matching 1 521 -> 537,
+  textured_robot 1 242 -> 641, voxels 1 125 -> 393, mesh 448 -> 193, colour_sampling 439 -> 151, random 392 -> 139,
+  mesh_edits 301 -> 125, colour 115 -> 46, mesh_rotation 66 -> 27. Total 104 396 -> 21 622 lines, 1 592 101 ->
+  1 135 312 bytes. What is left is mostly the one line per array of the index and one line per brick (frog 4 024:
+  about 570 bricks in each of several cases).
+- Same content (cloud): every rewritten pack parses to exactly the same JSON as before; the `arrays.<n>.bin` files are
+  byte for byte the same (`git status`: only the 19 `cases.json`); the largest fixture file is 866 784 bytes (limit
+  1 048 576). `itb_parity_tests` (linux-gcc Release, 103 tests) printed the same 1243 `PARITY|` lines before (old
+  files) and after (sorted, `diff` empty), and `report.py` gives the same table (1243 metrics, 0 outside tolerance).
+  A fresh recording (`--check --keep-fresh`) has the committed `cases.json` of all 19 folders byte for byte.
+- `--check` before any change, on the old tree, and after: default kernel "up to date" both times; with
+  `OPENBLAS_CORETYPE=Nehalem` the same two known files differ both times (`mesh/parent_child`,
+  `mesh_edits/no_rotation`). `--check` compares parsed packs, so it cannot see the text format: the new test
+  `tests/test_cpp_compact_json.py` (7 tests) does, including "every committed pack is exactly what the writer writes".
+- Planted defects (the committed `cases.json` edited, then `--check` and `itb_parity_tests`): a changed value (robot,
+  shape_edits), a dropped brick line (frog), a dropped case (bear, numeric): all five make `--check` exit 1 with the
+  case named, and C++ tests fail (robot 4, frog 6, bear 2, numeric 2, shape_edits 2). A first plant in shape_edits matched nothing and was found by its
+  own exit code (trap in CHECK_LESSONS.md).
+- Python: ruff check and format, mypy (as pre-commit: `mypy` without arguments) and vulture clean; `tests/run_all.py
+  --fast` 87 of 87 pass; every `tests/test_cpp_*.py` passes. No pipeline change, so the local model was not run. No C++
+  change: Doxygen and clang-tidy not needed. Not run: MSVC, macOS, Android, iOS (CI on the PR).
+- Generating fixtures at test time and deleting them afterwards (user's question, 2026-12-25) was considered and not
+  done: the Android, iOS and MSVC jobs run only C++ against committed files and have no Python with trimesh. The
+  bit-exact check of the committed files stays `make_stage_fixtures.py --check` (CI job and PC). Written into
+  ARCHITECTURE.md "Parity fixtures" and CHECK_LESSONS.md "Compact fixture JSON"; CLAUDE.md points to it.
+- Open: `palette_matching/arrays.0.bin` of a fresh cloud recording differs from the committed one (as at the
+  baseline, `--check` accepts it); the numeric, mesh_edits and mesh_rotation blobs differ as before (D1 / D2).
+- Next step: P5 (Opus), packing.
+
 ## State
 - P0.1-P0.7 merged; Gate P0 passed. Docs PR "Gate P0 follow-ups" = #28.
 - P1.1 (#30), P1.2 (#31), P1.3 (#34) merged, CI green. Gate P1 passed (2026-12-06). Gate P1 docs + P1.4 merged.
@@ -1113,7 +1153,9 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   `itb::colours`; no Python change.
 - P4.3c merged (#70, `main` `e95c1d4`, 2026-12-25): `fur_ovals`, `hand_edits`, `cape_carve`, `_finish_colours` in
   `itb::colours`; Python `band_index` in exact integers.
-- Gate P4 passed (2026-12-25); its PR (branch `cpp/gate-p4`: the chained golden colour test, docs) is the user's.
+- Gate P4 passed (2026-12-25); its PR (branch `cpp/gate-p4`: the chained golden colour test, docs) is merged (#71, `main` `30d348e`).
+- FX2 done in the branch `cpp/fx2-compact-fixture-json` (2026-12-25): the `cases.json` of 19 packs 104 396 -> 21 622 lines, same
+  values and metric lines (section "FX2 compact fixture JSON"). Merge and the PC recording are the user's.
 - Next: P5 (Opus), packing. Every step also updates the module diagram when it adds a module (PLAN 2.5 item 4).
 - Small later cleanup: the case-writing loop of `gap_fix_fixtures.py`, `colour_cleanup_fixtures.py` and
   `hand_edit_fixtures.py` is the same: a shared helper would be refactor-only.

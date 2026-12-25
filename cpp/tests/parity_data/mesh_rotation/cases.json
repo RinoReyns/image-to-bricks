@@ -9,58 +9,19 @@
   "rotation_matrices.sines": {"file": "arrays.0.bin", "offset": 8448, "size": 384}
  },
  "cases": {
- "rotation_matrices": {
-  "function": "trimesh.transformations.rotation_matrix",
-  "inputs": {
-   "angle_radians": {
-    "array": "rotation_matrices.angle_radians",
-    "dtype": "float64",
-    "shape": [
-     48
-    ]
+  "rotation_matrices": {
+   "function": "trimesh.transformations.rotation_matrix",
+   "inputs": {
+    "angle_radians": {"array": "rotation_matrices.angle_radians", "dtype": "float64", "shape": [48]},
+    "axis_index": {"array": "rotation_matrices.axis_index", "dtype": "int64", "shape": [48]},
+    "pivot": {"array": "rotation_matrices.pivot", "dtype": "float64", "shape": [48, 3]}
    },
-   "axis_index": {
-    "array": "rotation_matrices.axis_index",
-    "dtype": "int64",
-    "shape": [
-     48
-    ]
-   },
-   "pivot": {
-    "array": "rotation_matrices.pivot",
-    "dtype": "float64",
-    "shape": [
-     48,
-     3
-    ]
-   }
-  },
-  "inputs_after": {},
-  "output": {
-   "matrices": {
-    "array": "rotation_matrices.matrices",
-    "dtype": "float64",
-    "shape": [
-     48,
-     4,
-     4
-    ]
-   },
-   "sines": {
-    "array": "rotation_matrices.sines",
-    "dtype": "float64",
-    "shape": [
-     48
-    ]
-   },
-   "cosines": {
-    "array": "rotation_matrices.cosines",
-    "dtype": "float64",
-    "shape": [
-     48
-    ]
+   "inputs_after": {},
+   "output": {
+    "matrices": {"array": "rotation_matrices.matrices", "dtype": "float64", "shape": [48, 4, 4]},
+    "sines": {"array": "rotation_matrices.sines", "dtype": "float64", "shape": [48]},
+    "cosines": {"array": "rotation_matrices.cosines", "dtype": "float64", "shape": [48]}
    }
   }
  }
-}
 }

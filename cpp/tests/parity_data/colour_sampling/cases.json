@@ -35,405 +35,117 @@
   "closest_point_zero_limit.out": {"file": "arrays.0.bin", "offset": 431424, "size": 42336}
  },
  "cases": {
- "barycentric_determinant_limit": {
-  "function": "image_to_bricks.colours.colour_sampling.barycentric",
-  "inputs": {
-   "triangles": {
-    "array": "barycentric_determinant_limit.in.triangles",
-    "dtype": "float64",
-    "shape": [
-     9,
-     3,
-     3
-    ]
+  "barycentric_determinant_limit": {
+   "function": "image_to_bricks.colours.colour_sampling.barycentric",
+   "inputs": {
+    "triangles": {"array": "barycentric_determinant_limit.in.triangles", "dtype": "float64", "shape": [9, 3, 3]},
+    "points": {"array": "barycentric_determinant_limit.in.points", "dtype": "float64", "shape": [9, 3]}
    },
-   "points": {
-    "array": "barycentric_determinant_limit.in.points",
-    "dtype": "float64",
-    "shape": [
-     9,
-     3
-    ]
-   }
+   "inputs_after": {},
+   "output": {"array": "barycentric_determinant_limit.out", "dtype": "float64", "shape": [9, 3]}
   },
-  "inputs_after": {},
-  "output": {
-   "array": "barycentric_determinant_limit.out",
-   "dtype": "float64",
-   "shape": [
-    9,
-    3
-   ]
-  }
- },
- "barycentric_lattice": {
-  "function": "image_to_bricks.colours.colour_sampling.barycentric",
-  "inputs": {
-   "triangles": {
-    "array": "closest_point_lattice.in.triangles",
-    "dtype": "float64",
-    "shape": [
-     250,
-     3,
-     3
-    ]
+  "barycentric_lattice": {
+   "function": "image_to_bricks.colours.colour_sampling.barycentric",
+   "inputs": {
+    "triangles": {"array": "closest_point_lattice.in.triangles", "dtype": "float64", "shape": [250, 3, 3]},
+    "points": {"array": "closest_point_lattice.out", "dtype": "float64", "shape": [250, 3]}
    },
-   "points": {
-    "array": "closest_point_lattice.out",
-    "dtype": "float64",
-    "shape": [
-     250,
-     3
-    ]
-   }
+   "inputs_after": {},
+   "output": {"array": "barycentric_lattice.out", "dtype": "float64", "shape": [250, 3]}
   },
-  "inputs_after": {},
-  "output": {
-   "array": "barycentric_lattice.out",
-   "dtype": "float64",
-   "shape": [
-    250,
-    3
-   ]
-  }
- },
- "barycentric_unstructured": {
-  "function": "image_to_bricks.colours.colour_sampling.barycentric",
-  "inputs": {
-   "triangles": {
-    "array": "closest_point_unstructured.in.triangles",
-    "dtype": "float64",
-    "shape": [
-     250,
-     3,
-     3
-    ]
+  "barycentric_unstructured": {
+   "function": "image_to_bricks.colours.colour_sampling.barycentric",
+   "inputs": {
+    "triangles": {"array": "closest_point_unstructured.in.triangles", "dtype": "float64", "shape": [250, 3, 3]},
+    "points": {"array": "closest_point_unstructured.out", "dtype": "float64", "shape": [250, 3]}
    },
-   "points": {
-    "array": "closest_point_unstructured.out",
-    "dtype": "float64",
-    "shape": [
-     250,
-     3
-    ]
-   }
+   "inputs_after": {},
+   "output": {"array": "barycentric_unstructured.out", "dtype": "float64", "shape": [250, 3]}
   },
-  "inputs_after": {},
-  "output": {
-   "array": "barycentric_unstructured.out",
-   "dtype": "float64",
-   "shape": [
-    250,
-    3
-   ]
-  }
- },
- "barycentric_zero_limit": {
-  "function": "image_to_bricks.colours.colour_sampling.barycentric",
-  "inputs": {
-   "triangles": {
-    "array": "closest_point_zero_limit.in.triangles",
-    "dtype": "float64",
-    "shape": [
-     1764,
-     3,
-     3
-    ]
+  "barycentric_zero_limit": {
+   "function": "image_to_bricks.colours.colour_sampling.barycentric",
+   "inputs": {
+    "triangles": {"array": "closest_point_zero_limit.in.triangles", "dtype": "float64", "shape": [1764, 3, 3]},
+    "points": {"array": "closest_point_zero_limit.out", "dtype": "float64", "shape": [1764, 3]}
    },
-   "points": {
-    "array": "closest_point_zero_limit.out",
-    "dtype": "float64",
-    "shape": [
-     1764,
-     3
-    ]
-   }
+   "inputs_after": {},
+   "output": {"array": "barycentric_zero_limit.out", "dtype": "float64", "shape": [1764, 3]}
   },
-  "inputs_after": {},
-  "output": {
-   "array": "barycentric_zero_limit.out",
-   "dtype": "float64",
-   "shape": [
-    1764,
-    3
-   ]
-  }
- },
- "candidates_fewer_triangles_than_candidates": {
-  "function": "image_to_bricks.colours.colour_sampling._surface_sampler",
-  "inputs": {
-   "vertices": {
-    "array": "candidates_lattice.in.vertices",
-    "dtype": "float64",
-    "shape": [
-     144,
-     3
-    ]
+  "candidates_fewer_triangles_than_candidates": {
+   "function": "image_to_bricks.colours.colour_sampling._surface_sampler",
+   "inputs": {
+    "vertices": {"array": "candidates_lattice.in.vertices", "dtype": "float64", "shape": [144, 3]},
+    "faces": {"array": "candidates_fewer_triangles_than_candidates.in.faces", "dtype": "int64", "shape": [5, 3]},
+    "points": {"array": "candidates_fewer_triangles_than_candidates.in.points", "dtype": "float64", "shape": [50, 3]}
    },
-   "faces": {
-    "array": "candidates_fewer_triangles_than_candidates.in.faces",
-    "dtype": "int64",
-    "shape": [
-     5,
-     3
-    ]
-   },
-   "points": {
-    "array": "candidates_fewer_triangles_than_candidates.in.points",
-    "dtype": "float64",
-    "shape": [
-     50,
-     3
-    ]
-   }
+   "inputs_after": {},
+   "output": {"array": "candidates_fewer_triangles_than_candidates.out", "dtype": "int64", "shape": [50, 5]}
   },
-  "inputs_after": {},
-  "output": {
-   "array": "candidates_fewer_triangles_than_candidates.out",
-   "dtype": "int64",
-   "shape": [
-    50,
-    5
-   ]
-  }
- },
- "candidates_lattice": {
-  "function": "image_to_bricks.colours.colour_sampling._surface_sampler",
-  "inputs": {
-   "vertices": {
-    "array": "candidates_lattice.in.vertices",
-    "dtype": "float64",
-    "shape": [
-     144,
-     3
-    ]
+  "candidates_lattice": {
+   "function": "image_to_bricks.colours.colour_sampling._surface_sampler",
+   "inputs": {
+    "vertices": {"array": "candidates_lattice.in.vertices", "dtype": "float64", "shape": [144, 3]},
+    "faces": {"array": "candidates_lattice.in.faces", "dtype": "int64", "shape": [242, 3]},
+    "points": {"array": "candidates_lattice.in.points", "dtype": "float64", "shape": [300, 3]}
    },
-   "faces": {
-    "array": "candidates_lattice.in.faces",
-    "dtype": "int64",
-    "shape": [
-     242,
-     3
-    ]
-   },
-   "points": {
-    "array": "candidates_lattice.in.points",
-    "dtype": "float64",
-    "shape": [
-     300,
-     3
-    ]
-   }
+   "inputs_after": {},
+   "output": {"array": "candidates_lattice.out", "dtype": "int64", "shape": [300, 16]}
   },
-  "inputs_after": {},
-  "output": {
-   "array": "candidates_lattice.out",
-   "dtype": "int64",
-   "shape": [
-    300,
-    16
-   ]
-  }
- },
- "candidates_repeated_triangles": {
-  "function": "image_to_bricks.colours.colour_sampling._surface_sampler",
-  "inputs": {
-   "vertices": {
-    "array": "candidates_lattice.in.vertices",
-    "dtype": "float64",
-    "shape": [
-     144,
-     3
-    ]
+  "candidates_repeated_triangles": {
+   "function": "image_to_bricks.colours.colour_sampling._surface_sampler",
+   "inputs": {
+    "vertices": {"array": "candidates_lattice.in.vertices", "dtype": "float64", "shape": [144, 3]},
+    "faces": {"array": "candidates_repeated_triangles.in.faces", "dtype": "int64", "shape": [60, 3]},
+    "points": {"array": "candidates_repeated_triangles.in.points", "dtype": "float64", "shape": [20, 3]}
    },
-   "faces": {
-    "array": "candidates_repeated_triangles.in.faces",
-    "dtype": "int64",
-    "shape": [
-     60,
-     3
-    ]
-   },
-   "points": {
-    "array": "candidates_repeated_triangles.in.points",
-    "dtype": "float64",
-    "shape": [
-     20,
-     3
-    ]
-   }
+   "inputs_after": {},
+   "output": {"array": "candidates_repeated_triangles.out", "dtype": "int64", "shape": [20, 16]}
   },
-  "inputs_after": {},
-  "output": {
-   "array": "candidates_repeated_triangles.out",
-   "dtype": "int64",
-   "shape": [
-    20,
-    16
-   ]
-  }
- },
- "candidates_seeded_cloud": {
-  "function": "image_to_bricks.colours.colour_sampling._surface_sampler",
-  "inputs": {
-   "vertices": {
-    "array": "candidates_seeded_cloud.in.vertices",
-    "dtype": "float64",
-    "shape": [
-     150,
-     3
-    ]
+  "candidates_seeded_cloud": {
+   "function": "image_to_bricks.colours.colour_sampling._surface_sampler",
+   "inputs": {
+    "vertices": {"array": "candidates_seeded_cloud.in.vertices", "dtype": "float64", "shape": [150, 3]},
+    "faces": {"array": "candidates_seeded_cloud.in.faces", "dtype": "int64", "shape": [200, 3]},
+    "points": {"array": "candidates_seeded_cloud.in.points", "dtype": "float64", "shape": [300, 3]}
    },
-   "faces": {
-    "array": "candidates_seeded_cloud.in.faces",
-    "dtype": "int64",
-    "shape": [
-     200,
-     3
-    ]
-   },
-   "points": {
-    "array": "candidates_seeded_cloud.in.points",
-    "dtype": "float64",
-    "shape": [
-     300,
-     3
-    ]
-   }
+   "inputs_after": {},
+   "output": {"array": "candidates_seeded_cloud.out", "dtype": "int64", "shape": [300, 16]}
   },
-  "inputs_after": {},
-  "output": {
-   "array": "candidates_seeded_cloud.out",
-   "dtype": "int64",
-   "shape": [
-    300,
-    16
-   ]
-  }
- },
- "closest_point_collapsed": {
-  "function": "trimesh.triangles.closest_point",
-  "inputs": {
-   "triangles": {
-    "array": "closest_point_collapsed.in.triangles",
-    "dtype": "float64",
-    "shape": [
-     250,
-     3,
-     3
-    ]
+  "closest_point_collapsed": {
+   "function": "trimesh.triangles.closest_point",
+   "inputs": {
+    "triangles": {"array": "closest_point_collapsed.in.triangles", "dtype": "float64", "shape": [250, 3, 3]},
+    "points": {"array": "closest_point_collapsed.in.points", "dtype": "float64", "shape": [250, 3]}
    },
-   "points": {
-    "array": "closest_point_collapsed.in.points",
-    "dtype": "float64",
-    "shape": [
-     250,
-     3
-    ]
-   }
+   "inputs_after": {},
+   "output": {"array": "closest_point_collapsed.out", "dtype": "float64", "shape": [250, 3]}
   },
-  "inputs_after": {},
-  "output": {
-   "array": "closest_point_collapsed.out",
-   "dtype": "float64",
-   "shape": [
-    250,
-    3
-   ]
-  }
- },
- "closest_point_lattice": {
-  "function": "trimesh.triangles.closest_point",
-  "inputs": {
-   "triangles": {
-    "array": "closest_point_lattice.in.triangles",
-    "dtype": "float64",
-    "shape": [
-     250,
-     3,
-     3
-    ]
+  "closest_point_lattice": {
+   "function": "trimesh.triangles.closest_point",
+   "inputs": {
+    "triangles": {"array": "closest_point_lattice.in.triangles", "dtype": "float64", "shape": [250, 3, 3]},
+    "points": {"array": "closest_point_lattice.in.points", "dtype": "float64", "shape": [250, 3]}
    },
-   "points": {
-    "array": "closest_point_lattice.in.points",
-    "dtype": "float64",
-    "shape": [
-     250,
-     3
-    ]
-   }
+   "inputs_after": {},
+   "output": {"array": "closest_point_lattice.out", "dtype": "float64", "shape": [250, 3]}
   },
-  "inputs_after": {},
-  "output": {
-   "array": "closest_point_lattice.out",
-   "dtype": "float64",
-   "shape": [
-    250,
-    3
-   ]
-  }
- },
- "closest_point_unstructured": {
-  "function": "trimesh.triangles.closest_point",
-  "inputs": {
-   "triangles": {
-    "array": "closest_point_unstructured.in.triangles",
-    "dtype": "float64",
-    "shape": [
-     250,
-     3,
-     3
-    ]
+  "closest_point_unstructured": {
+   "function": "trimesh.triangles.closest_point",
+   "inputs": {
+    "triangles": {"array": "closest_point_unstructured.in.triangles", "dtype": "float64", "shape": [250, 3, 3]},
+    "points": {"array": "closest_point_unstructured.in.points", "dtype": "float64", "shape": [250, 3]}
    },
-   "points": {
-    "array": "closest_point_unstructured.in.points",
-    "dtype": "float64",
-    "shape": [
-     250,
-     3
-    ]
-   }
+   "inputs_after": {},
+   "output": {"array": "closest_point_unstructured.out", "dtype": "float64", "shape": [250, 3]}
   },
-  "inputs_after": {},
-  "output": {
-   "array": "closest_point_unstructured.out",
-   "dtype": "float64",
-   "shape": [
-    250,
-    3
-   ]
-  }
- },
- "closest_point_zero_limit": {
-  "function": "trimesh.triangles.closest_point",
-  "inputs": {
-   "triangles": {
-    "array": "closest_point_zero_limit.in.triangles",
-    "dtype": "float64",
-    "shape": [
-     1764,
-     3,
-     3
-    ]
+  "closest_point_zero_limit": {
+   "function": "trimesh.triangles.closest_point",
+   "inputs": {
+    "triangles": {"array": "closest_point_zero_limit.in.triangles", "dtype": "float64", "shape": [1764, 3, 3]},
+    "points": {"array": "closest_point_zero_limit.in.points", "dtype": "float64", "shape": [1764, 3]}
    },
-   "points": {
-    "array": "closest_point_zero_limit.in.points",
-    "dtype": "float64",
-    "shape": [
-     1764,
-     3
-    ]
-   }
-  },
-  "inputs_after": {},
-  "output": {
-   "array": "closest_point_zero_limit.out",
-   "dtype": "float64",
-   "shape": [
-    1764,
-    3
-   ]
+   "inputs_after": {},
+   "output": {"array": "closest_point_zero_limit.out", "dtype": "float64", "shape": [1764, 3]}
   }
  }
-}
 }

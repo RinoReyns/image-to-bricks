@@ -29,364 +29,111 @@
   "python_random.output.randoms.6": {"file": "arrays.0.bin", "offset": 455696, "size": 800}
  },
  "cases": {
- "legacy_random_state": {
-  "function": "numpy.random.RandomState.uniform",
-  "inputs": {
-   "streams": [
-    {
-     "seed": 1,
-     "calls": [
-      {
-       "low": 0.0,
-       "high": 6.283185307179586,
-       "draw_count": 4
-      },
-      {
-       "low": 0.0,
-       "high": 6.283185307179586,
-       "draw_count": 4
-      },
-      {
-       "low": 0.0,
-       "high": 6.283185307179586,
-       "draw_count": 4
-      },
-      {
-       "low": 0.0,
-       "high": 6.283185307179586,
-       "draw_count": 9988
-      }
-     ]
-    },
-    {
-     "seed": 4294967295,
-     "calls": [
-      {
-       "low": 0.0,
-       "high": 6.283185307179586,
-       "draw_count": 10000
-      }
-     ]
-    },
-    {
-     "seed": 0,
-     "calls": [
-      {
-       "low": 0.0,
-       "high": 6.283185307179586,
-       "draw_count": 100
-      }
-     ]
-    },
-    {
-     "seed": 7,
-     "calls": [
-      {
-       "low": 0.0,
-       "high": 6.283185307179586,
-       "draw_count": 100
-      }
-     ]
-    },
-    {
-     "seed": 2147483648,
-     "calls": [
-      {
-       "low": 0.0,
-       "high": 6.283185307179586,
-       "draw_count": 100
-      }
-     ]
-    },
-    {
-     "seed": 12345,
-     "calls": [
-      {
-       "low": -3.5,
-       "high": 1000.25,
-       "draw_count": 100
-      },
-      {
-       "low": 10.0,
-       "high": -2.0,
-       "draw_count": 100
-      }
-     ]
-    }
-   ]
-  },
-  "inputs_after": {},
-  "output": {
-   "draws": [
-    {
-     "array": "legacy_random_state.output.draws.0",
-     "dtype": "float64",
-     "shape": [
-      10000
-     ]
-    },
-    {
-     "array": "legacy_random_state.output.draws.1",
-     "dtype": "float64",
-     "shape": [
-      10000
-     ]
-    },
-    {
-     "array": "legacy_random_state.output.draws.2",
-     "dtype": "float64",
-     "shape": [
-      100
-     ]
-    },
-    {
-     "array": "legacy_random_state.output.draws.3",
-     "dtype": "float64",
-     "shape": [
-      100
-     ]
-    },
-    {
-     "array": "legacy_random_state.output.draws.4",
-     "dtype": "float64",
-     "shape": [
-      100
-     ]
-    },
-    {
-     "array": "legacy_random_state.output.draws.5",
-     "dtype": "float64",
-     "shape": [
-      200
-     ]
-    }
-   ]
-  }
- },
- "power_three_halves": {
-  "function": "int.__pow__",
-  "inputs": {
-   "values": {
-    "array": "power_three_halves.inputs.values",
-    "dtype": "int64",
-    "shape": [
-     30
+  "legacy_random_state": {
+   "function": "numpy.random.RandomState.uniform",
+   "inputs": {
+    "streams": [
+     {
+      "seed": 1,
+      "calls": [
+       {"low": 0.0, "high": 6.283185307179586, "draw_count": 4},
+       {"low": 0.0, "high": 6.283185307179586, "draw_count": 4},
+       {"low": 0.0, "high": 6.283185307179586, "draw_count": 4},
+       {"low": 0.0, "high": 6.283185307179586, "draw_count": 9988}
+      ]
+     },
+     {"seed": 4294967295, "calls": [{"low": 0.0, "high": 6.283185307179586, "draw_count": 10000}]},
+     {"seed": 0, "calls": [{"low": 0.0, "high": 6.283185307179586, "draw_count": 100}]},
+     {"seed": 7, "calls": [{"low": 0.0, "high": 6.283185307179586, "draw_count": 100}]},
+     {"seed": 2147483648, "calls": [{"low": 0.0, "high": 6.283185307179586, "draw_count": 100}]},
+     {
+      "seed": 12345,
+      "calls": [{"low": -3.5, "high": 1000.25, "draw_count": 100}, {"low": 10.0, "high": -2.0, "draw_count": 100}]
+     }
+    ]
+   },
+   "inputs_after": {},
+   "output": {
+    "draws": [
+     {"array": "legacy_random_state.output.draws.0", "dtype": "float64", "shape": [10000]},
+     {"array": "legacy_random_state.output.draws.1", "dtype": "float64", "shape": [10000]},
+     {"array": "legacy_random_state.output.draws.2", "dtype": "float64", "shape": [100]},
+     {"array": "legacy_random_state.output.draws.3", "dtype": "float64", "shape": [100]},
+     {"array": "legacy_random_state.output.draws.4", "dtype": "float64", "shape": [100]},
+     {"array": "legacy_random_state.output.draws.5", "dtype": "float64", "shape": [200]}
     ]
    }
   },
-  "inputs_after": {},
-  "output": {
-   "powers": {
-    "array": "power_three_halves.output.powers",
-    "dtype": "float64",
-    "shape": [
-     30
+  "power_three_halves": {
+   "function": "int.__pow__",
+   "inputs": {"values": {"array": "power_three_halves.inputs.values", "dtype": "int64", "shape": [30]}},
+   "inputs_after": {},
+   "output": {"powers": {"array": "power_three_halves.output.powers", "dtype": "float64", "shape": [30]}}
+  },
+  "python_random": {
+   "function": "random.Random",
+   "inputs": {
+    "all_weights": {"array": "python_random.inputs.all_weights", "dtype": "float64", "shape": [638]},
+    "weight_list_sizes": {"array": "python_random.inputs.weight_list_sizes", "dtype": "int64", "shape": [64]},
+    "streams": [
+     {
+      "seed": 7,
+      "random_count": 10000,
+      "weight_list_indices": {"array": "python_random.inputs.streams.0.weight_list_indices", "dtype": "int32", "shape": [10000]}
+     },
+     {
+      "seed": 1099511627779,
+      "random_count": 10000,
+      "weight_list_indices": {"array": "python_random.inputs.streams.0.weight_list_indices", "dtype": "int32", "shape": [10000]}
+     },
+     {
+      "seed": 0,
+      "random_count": 100,
+      "weight_list_indices": {"array": "python_random.inputs.streams.2.weight_list_indices", "dtype": "int32", "shape": [100]}
+     },
+     {
+      "seed": -7,
+      "random_count": 100,
+      "weight_list_indices": {"array": "python_random.inputs.streams.2.weight_list_indices", "dtype": "int32", "shape": [100]}
+     },
+     {
+      "seed": 4294967295,
+      "random_count": 100,
+      "weight_list_indices": {"array": "python_random.inputs.streams.2.weight_list_indices", "dtype": "int32", "shape": [100]}
+     },
+     {
+      "seed": 4294967296,
+      "random_count": 100,
+      "weight_list_indices": {"array": "python_random.inputs.streams.2.weight_list_indices", "dtype": "int32", "shape": [100]}
+     },
+     {
+      "seed": 18446744073709551615,
+      "random_count": 100,
+      "weight_list_indices": {"array": "python_random.inputs.streams.2.weight_list_indices", "dtype": "int32", "shape": [100]}
+     }
+    ]
+   },
+   "inputs_after": {},
+   "output": {
+    "randoms": [
+     {"array": "python_random.output.randoms.0", "dtype": "float64", "shape": [10000]},
+     {"array": "python_random.output.randoms.1", "dtype": "float64", "shape": [10000]},
+     {"array": "python_random.output.randoms.2", "dtype": "float64", "shape": [100]},
+     {"array": "python_random.output.randoms.3", "dtype": "float64", "shape": [100]},
+     {"array": "python_random.output.randoms.4", "dtype": "float64", "shape": [100]},
+     {"array": "python_random.output.randoms.5", "dtype": "float64", "shape": [100]},
+     {"array": "python_random.output.randoms.6", "dtype": "float64", "shape": [100]}
+    ],
+    "chosen": [
+     {"array": "python_random.output.chosen.0", "dtype": "int32", "shape": [10000]},
+     {"array": "python_random.output.chosen.1", "dtype": "int32", "shape": [10000]},
+     {"array": "python_random.output.chosen.2", "dtype": "int32", "shape": [100]},
+     {"array": "python_random.output.chosen.3", "dtype": "int32", "shape": [100]},
+     {"array": "python_random.output.chosen.4", "dtype": "int32", "shape": [100]},
+     {"array": "python_random.output.chosen.5", "dtype": "int32", "shape": [100]},
+     {"array": "python_random.output.chosen.6", "dtype": "int32", "shape": [100]}
     ]
    }
-  }
- },
- "python_random": {
-  "function": "random.Random",
-  "inputs": {
-   "all_weights": {
-    "array": "python_random.inputs.all_weights",
-    "dtype": "float64",
-    "shape": [
-     638
-    ]
-   },
-   "weight_list_sizes": {
-    "array": "python_random.inputs.weight_list_sizes",
-    "dtype": "int64",
-    "shape": [
-     64
-    ]
-   },
-   "streams": [
-    {
-     "seed": 7,
-     "random_count": 10000,
-     "weight_list_indices": {
-      "array": "python_random.inputs.streams.0.weight_list_indices",
-      "dtype": "int32",
-      "shape": [
-       10000
-      ]
-     }
-    },
-    {
-     "seed": 1099511627779,
-     "random_count": 10000,
-     "weight_list_indices": {
-      "array": "python_random.inputs.streams.0.weight_list_indices",
-      "dtype": "int32",
-      "shape": [
-       10000
-      ]
-     }
-    },
-    {
-     "seed": 0,
-     "random_count": 100,
-     "weight_list_indices": {
-      "array": "python_random.inputs.streams.2.weight_list_indices",
-      "dtype": "int32",
-      "shape": [
-       100
-      ]
-     }
-    },
-    {
-     "seed": -7,
-     "random_count": 100,
-     "weight_list_indices": {
-      "array": "python_random.inputs.streams.2.weight_list_indices",
-      "dtype": "int32",
-      "shape": [
-       100
-      ]
-     }
-    },
-    {
-     "seed": 4294967295,
-     "random_count": 100,
-     "weight_list_indices": {
-      "array": "python_random.inputs.streams.2.weight_list_indices",
-      "dtype": "int32",
-      "shape": [
-       100
-      ]
-     }
-    },
-    {
-     "seed": 4294967296,
-     "random_count": 100,
-     "weight_list_indices": {
-      "array": "python_random.inputs.streams.2.weight_list_indices",
-      "dtype": "int32",
-      "shape": [
-       100
-      ]
-     }
-    },
-    {
-     "seed": 18446744073709551615,
-     "random_count": 100,
-     "weight_list_indices": {
-      "array": "python_random.inputs.streams.2.weight_list_indices",
-      "dtype": "int32",
-      "shape": [
-       100
-      ]
-     }
-    }
-   ]
-  },
-  "inputs_after": {},
-  "output": {
-   "randoms": [
-    {
-     "array": "python_random.output.randoms.0",
-     "dtype": "float64",
-     "shape": [
-      10000
-     ]
-    },
-    {
-     "array": "python_random.output.randoms.1",
-     "dtype": "float64",
-     "shape": [
-      10000
-     ]
-    },
-    {
-     "array": "python_random.output.randoms.2",
-     "dtype": "float64",
-     "shape": [
-      100
-     ]
-    },
-    {
-     "array": "python_random.output.randoms.3",
-     "dtype": "float64",
-     "shape": [
-      100
-     ]
-    },
-    {
-     "array": "python_random.output.randoms.4",
-     "dtype": "float64",
-     "shape": [
-      100
-     ]
-    },
-    {
-     "array": "python_random.output.randoms.5",
-     "dtype": "float64",
-     "shape": [
-      100
-     ]
-    },
-    {
-     "array": "python_random.output.randoms.6",
-     "dtype": "float64",
-     "shape": [
-      100
-     ]
-    }
-   ],
-   "chosen": [
-    {
-     "array": "python_random.output.chosen.0",
-     "dtype": "int32",
-     "shape": [
-      10000
-     ]
-    },
-    {
-     "array": "python_random.output.chosen.1",
-     "dtype": "int32",
-     "shape": [
-      10000
-     ]
-    },
-    {
-     "array": "python_random.output.chosen.2",
-     "dtype": "int32",
-     "shape": [
-      100
-     ]
-    },
-    {
-     "array": "python_random.output.chosen.3",
-     "dtype": "int32",
-     "shape": [
-      100
-     ]
-    },
-    {
-     "array": "python_random.output.chosen.4",
-     "dtype": "int32",
-     "shape": [
-      100
-     ]
-    },
-    {
-     "array": "python_random.output.chosen.5",
-     "dtype": "int32",
-     "shape": [
-      100
-     ]
-    },
-    {
-     "array": "python_random.output.chosen.6",
-     "dtype": "int32",
-     "shape": [
-      100
-     ]
-    }
-   ]
   }
  }
-}
 }

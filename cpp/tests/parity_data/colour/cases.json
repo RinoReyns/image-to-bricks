@@ -7,109 +7,40 @@
   "rgb_to_lab.output.sample_lab": {"file": "arrays.0.bin", "offset": 57792, "size": 49152}
  },
  "cases": {
- "lab_to_rgb": {
-  "function": "cv2.cvtColor COLOR_LAB2RGB in image_to_bricks.colours.palette_matching.enhance_colors",
-  "inputs": {
-   "tables": [
-    {
-     "channel_value_count": 256,
-     "channel_value_step": 1.0
-    }
-   ],
-   "colour_axis_factor": 1.3,
-   "lab_samples": {
-    "seed": 20261214,
-    "sample_count": 1000000,
-    "lightness_range": [
-     -20.0,
-     120.0
-    ],
-    "colour_axis_range": [
-     -200.0,
-     200.0
-    ]
+  "lab_to_rgb": {
+   "function": "cv2.cvtColor COLOR_LAB2RGB in image_to_bricks.colours.palette_matching.enhance_colors",
+   "inputs": {
+    "tables": [{"channel_value_count": 256, "channel_value_step": 1.0}],
+    "colour_axis_factor": 1.3,
+    "lab_samples": {"seed": 20261214, "sample_count": 1000000, "lightness_range": [-20.0, 120.0], "colour_axis_range": [-200.0, 200.0]},
+    "edge_lab": {"array": "lab_to_rgb.inputs.edge_lab", "dtype": "float32", "shape": [360, 3]}
    },
-   "edge_lab": {
-    "array": "lab_to_rgb.inputs.edge_lab",
-    "dtype": "float32",
-    "shape": [
-     360,
-     3
-    ]
+   "inputs_after": {},
+   "output": {
+    "table_sha256": ["377aab19eea3eaf5c24ccc3d2d26cfeb1690454d617a6d0d1c09a1bb8182028a"],
+    "lab_samples_sha256": "e972f94f5cafaeb0affe4e1e165710b9a3be1d81b048ddba32c376e1bcbc095a",
+    "edge_rgb": {"array": "lab_to_rgb.output.edge_rgb", "dtype": "float32", "shape": [360, 3]}
    }
   },
-  "inputs_after": {},
-  "output": {
-   "table_sha256": [
-    "377aab19eea3eaf5c24ccc3d2d26cfeb1690454d617a6d0d1c09a1bb8182028a"
-   ],
-   "lab_samples_sha256": "e972f94f5cafaeb0affe4e1e165710b9a3be1d81b048ddba32c376e1bcbc095a",
-   "edge_rgb": {
-    "array": "lab_to_rgb.output.edge_rgb",
-    "dtype": "float32",
-    "shape": [
-     360,
-     3
-    ]
-   }
-  }
- },
- "rgb_to_lab": {
-  "function": "image_to_bricks.colours.palette_matching.rgb_to_lab",
-  "inputs": {
-   "tables": [
-    {
-     "channel_value_count": 256,
-     "channel_value_step": 1.0
-    }
-   ],
-   "half_step_samples": {
-    "seed": 20261213,
-    "sample_count": 1000000,
-    "channel_value_count": 511,
-    "channel_value_step": 0.5
+  "rgb_to_lab": {
+   "function": "image_to_bricks.colours.palette_matching.rgb_to_lab",
+   "inputs": {
+    "tables": [{"channel_value_count": 256, "channel_value_step": 1.0}],
+    "half_step_samples": {"seed": 20261213, "sample_count": 1000000, "channel_value_count": 511, "channel_value_step": 0.5},
+    "sample_rgb": {"array": "rgb_to_lab.inputs.sample_rgb", "dtype": "float32", "shape": [4096, 3]}
    },
-   "sample_rgb": {
-    "array": "rgb_to_lab.inputs.sample_rgb",
-    "dtype": "float32",
-    "shape": [
-     4096,
-     3
-    ]
+   "inputs_after": {},
+   "output": {
+    "table_sha256": ["816e0c9b73e351350b449bab2d5d1d745b1f4089c283487be4528ed53ff306f2"],
+    "half_step_sha256": "377ee523079f742b959cbd23cbb9bff60ab12a357e9fa4f0378a67b518e5285a",
+    "sample_lab": {"array": "rgb_to_lab.output.sample_lab", "dtype": "float32", "shape": [4096, 3]}
    }
   },
-  "inputs_after": {},
-  "output": {
-   "table_sha256": [
-    "816e0c9b73e351350b449bab2d5d1d745b1f4089c283487be4528ed53ff306f2"
-   ],
-   "half_step_sha256": "377ee523079f742b959cbd23cbb9bff60ab12a357e9fa4f0378a67b518e5285a",
-   "sample_lab": {
-    "array": "rgb_to_lab.output.sample_lab",
-    "dtype": "float32",
-    "shape": [
-     4096,
-     3
-    ]
-   }
-  }
- },
- "rgb_to_lab_bytes": {
-  "function": "cv2.cvtColor COLOR_RGB2LAB in image_to_bricks.colours.surface_cleanup.denoise_voxel_colors",
-  "inputs": {
-   "tables": [
-    {
-     "channel_value_count": 256,
-     "channel_value_step": 1.0
-    }
-   ]
-  },
-  "inputs_after": {},
-  "output": {
-   "table_sha256": [
-    "b3067516fa862bb008af4ffb4da5555722524a70776bf7ffd523a90f4331480c"
-   ]
+  "rgb_to_lab_bytes": {
+   "function": "cv2.cvtColor COLOR_RGB2LAB in image_to_bricks.colours.surface_cleanup.denoise_voxel_colors",
+   "inputs": {"tables": [{"channel_value_count": 256, "channel_value_step": 1.0}]},
+   "inputs_after": {},
+   "output": {"table_sha256": ["b3067516fa862bb008af4ffb4da5555722524a70776bf7ffd523a90f4331480c"]}
   }
  }
-}
 }

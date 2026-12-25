@@ -207,6 +207,17 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
 - **A mechanical edit of many test files needs the linters afterwards.** The scripted edit left an empty `for` loop in
   four Python tests; `ruff` and the run of every `tests/test_cpp_*.py` found it, so run both after such an edit.
 
+## Compact fixture JSON (FX2)
+
+- **Never write a `cases.json` with `json.dumps(indent=...)`**: it puts every number of a shape on its own line (a
+  golden pack had 32 000 lines). Go through `FixturePackWriter` (`compact_json_text`); the test
+  `test_every_committed_pack_is_written_compactly_and_fits_one_file` fails for a pack written another way.
+- **`--check` compares parsed packs, not text**, so it cannot see a format change: the text rule is that test, and
+  the check that a format change changed nothing is: parsed JSON equal to before, the blobs byte for byte, the same
+  `PARITY|` lines of `itb_parity_tests` (sorted, `diff` empty), `report.py` totals equal.
+- **A planted defect in a pack must edit a value the case really uses**; check that the plant script found its target
+  (a regex that matched nothing "passed" `--check` once).
+
 ## Shape edits (P3.3)
 
 - **A box is not always a Python slice.** `thicken_thin` and `widen_joints` compare `box[0].start <= z < box[0].stop`, so
