@@ -1,11 +1,16 @@
 itb_add_module(
     packing
     SOURCES
+        anchor_floating.cpp
         assembly.cpp
         cell_box.cpp
+        cleanup.cpp
+        cleanup_tiling.cpp
         joint_retile.cpp
         layer_packer.cpp
+        merge_plates.cpp
         placement.cpp
+        repair_passes.cpp
         retile_setting.cpp
         standard_sizes.cpp
         structural_score.cpp

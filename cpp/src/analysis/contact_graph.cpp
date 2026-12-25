@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <cstdint>
 #include <format>
 #include <limits>
 #include <map>
@@ -9,6 +10,9 @@
 #include <vector>
 
 #include "itb/core/error.hpp"
+#include "itb/core/grid.hpp"
+#include "itb/core/model.hpp"
+#include "itb/core/piece_cells.hpp"
 
 namespace itb::analysis {
 namespace {
@@ -140,6 +144,29 @@ private:
     std::size_t time_{0};
 };
 
+/// The pieces right above a piece and how many of its studs each covers.
+/// @param owner the owner of every cell, -1 for none.
+/// @param brick the piece.
+/// @return the studs covered by owner index, in ascending owner order; empty when the piece reaches the top.
+std::map<std::int32_t, int> owners_above(const Grid3D<std::int32_t>& owner, const PlacedBrick& brick) {
+    std::map<std::int32_t, int> studs_by_owner;
+    const std::size_t layer_above = static_cast<std::size_t>(brick.z) + static_cast<std::size_t>(brick.h_plates);
+    if (layer_above >= owner.shape().layers) {
+        return studs_by_owner;
+    }
+    for (const Stud& stud : piece_cells(brick)) {
+        const std::int32_t other = owner.at({
+            .z = layer_above,
+            .y = static_cast<std::size_t>(stud.y),
+            .x = static_cast<std::size_t>(stud.x),
+        });
+        if (other >= 0) {
+            ++studs_by_owner[other];
+        }
+    }
+    return studs_by_owner;
+}
+
 }  // namespace
 
 void ContactList::set(std::size_t piece, int studs) {
@@ -174,6 +201,19 @@ void ContactList::clear() noexcept {
 
 GraphAnalysis analyse_graph(const Contacts& contacts) {
     return BridgeFinder(contacts).run();
+}
+
+Contacts build_contacts(const std::vector<PlacedBrick>& bricks, const GridShape& shape) {
+    const Grid3D<std::int32_t> owner = owner_grid(bricks, shape);
+    Contacts contacts(bricks.size());
+    for (std::size_t index = 0; index < bricks.size(); ++index) {
+        for (const auto& [other, studs] : owners_above(owner, bricks.at(index))) {
+            const auto other_index = static_cast<std::size_t>(other);
+            contacts.at(index).set(other_index, contacts.at(index).studs_with(other_index).value_or(0) + studs);
+            contacts.at(other_index).set(index, contacts.at(other_index).studs_with(index).value_or(0) + studs);
+        }
+    }
+    return contacts;
 }
 
 }  // namespace itb::analysis

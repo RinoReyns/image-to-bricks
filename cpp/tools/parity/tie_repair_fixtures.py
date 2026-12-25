@@ -1,8 +1,8 @@
 """Parity fixtures of the C++ tie repair (`itb::packing::repair`, `sample_tilings` and `itb::numeric::PythonSet`,
-P5.3): what image_to_bricks/packing/tie_repair.py `repair` (with joint_retile.py's re-tiling, without the 1x1 clean-up
-of P5.4) makes of the pieces of the golden models, the random tilings of `sample_tilings`, and the order in which
-CPython lists the items of a set (tie_repair.py walks sets of pieces and studs, and their order decides which repair
-is tried first).
+P5.3, with the 1x1 clean-up of P5.4): what image_to_bricks/packing/tie_repair.py `repair` (with joint_retile.py's
+re-tiling and cleanup.py's clean-up) makes of the pieces of the golden models, the random tilings of
+`sample_tilings`, and the order in which CPython lists the items of a set (tie_repair.py walks sets of pieces and
+studs, and their order decides which repair is tried first).
 
 The golden cases repair the pieces optimize_brick_placement hands to `repair` in the robot, frog and bear builds: the
 figure pieces (which the C++ test packs itself from the golden pack, as placement_fixtures.py checks) and the stand's
@@ -10,7 +10,7 @@ pieces (P6, stored here), with the build's own repair options and switches: hang
 re-tilings of joint_retile), the stock switched, no ties (only the removal of floating groups), a retile box, and the
 figure pieces alone with nothing visible and no fill cells. A golden case names the golden pack and stage
 (`golden_case`, `stage`) and the public stock; it stores the stand's pieces and the stock ledger the repair starts
-from. `cleanup_small` is always off (P5.4).
+from. The repair options are the build's (robot, frog and bear run `--cleanup-small`).
 
 Each case of `cpp/tests/parity_data/tie_repair/cases.json` is in the stage-file form of stage_encoding.py. Pieces are
 int32 rows (x, y, z, width, depth, height, colour); a ledger is rows (height, long side, short side, colour, count).
@@ -42,7 +42,7 @@ from image_to_bricks.packing.placement import PackingCells
 from image_to_bricks.stock import Stock
 
 TIE_REPAIR_FOLDER_NAME = "tie_repair"
-REPAIR_FUNCTION = "image_to_bricks.packing.tie_repair.repair, without cleanup_small"
+REPAIR_FUNCTION = "image_to_bricks.packing.tie_repair.repair"
 TILINGS_FUNCTION = "image_to_bricks.packing.joint_retile.sample_tilings"
 SET_ORDER_FUNCTION = "iteration order of a CPython set (set.add, then set(frozenset(...)))"
 SET_SEED = 53  # seed of the drawn sets
@@ -64,6 +64,18 @@ SCENES = {
     "scene_5_stock": (5, 1, True),  # the 6th spanning piece of a neighbour pair
     "scene_5_hang_min_2": (5, 2, True),  # the layer above a weak joint re-tiled before the layer below
     "scene_20_stock": (20, 1, True),  # the order a re-tiling removes pieces in (it orders the contacts on rollback)
+}
+BLOCK_LAYERS = 4  # layers of a block scene
+BLOCK_SIDE = 10  # rows and columns of a block scene
+BLOCK_COLOURS = (1, 5)  # colour ids of a block scene
+BLOCKS_PER_LAYER = 3  # rectangles drawn per layer
+BLOCK_SIDES = (2, 7)  # a drawn rectangle's sides (range)
+CLEANUP_STACKS, CLEANUP_SEAMS = 2, 6  # the clean-up allowance of a clean-up scene (the robot build's)
+# Block scenes where an ordering detail of the 1x1 clean-up decides the result: name -> seed. Each repairs with the
+# public stock, no ties, hang_min 1 and the allowance above, so only the clean-up and the re-merge run.
+CLEANUP_SCENES = {
+    "cleanup_blocks_1": 1,  # the order a re-tiling removes the group's pieces in (the stock ledger's order)
+    "cleanup_blocks_21": 21,  # a group of exactly MAX_GROUP_CELLS cells
 }
 
 
@@ -175,12 +187,11 @@ def repaired_grid(
 
 
 def _repair_record(inputs: dict[str, object], repair_input: _RepairInput) -> FixtureRecord:
-    """Repair the input with Python (cleanup_small off) and record the result."""
-    options = dataclasses.replace(repair_input.options, cleanup_small=False)
+    """Repair the input with Python and record the result."""
     stock = repair_input.stock.fork() if repair_input.stock is not None else None
     if stock is not None:
         inputs = {**inputs, "stock_file": PUBLIC_STOCK_NAME, "used": ledger_rows(stock.used)}
-    bricks, grid, report = _run_repair(repair_input, options, stock)
+    bricks, grid, report = _run_repair(repair_input, repair_input.options, stock)
     stats = report.stats
     if not np.array_equal(grid, repaired_grid(repair_input.target.grid, bricks, report.dropped)):
         raise AssertionError("the grid after repair is not the input grid minus the dropped pieces plus the pieces")
@@ -273,6 +284,54 @@ def _drawn_scene(seed: int) -> PackingCells:
     return PackingCells(grid, colours, visible, fill, base_layers)
 
 
+def block_scene(seed: int, side: int = BLOCK_SIDE, colours: Sequence[int] = BLOCK_COLOURS) -> PackingCells:
+    """A model of overlapping rectangles drawn from a seed: BLOCKS_PER_LAYER per layer, each of one colour; every
+    filled cell is visible (visible None), no fill cells, no stand."""
+    random_state = np.random.RandomState(seed)
+    shape = (BLOCK_LAYERS, side, side)
+    grid = np.zeros(shape, np.bool_)
+    colour_grid = np.full(shape, colours[0], np.uint8)
+    for z in range(BLOCK_LAYERS):
+        for _ in range(BLOCKS_PER_LAYER):
+            depth, width = (int(value) for value in random_state.randint(*BLOCK_SIDES, size=2))
+            y = int(random_state.randint(0, side - depth + 1))
+            x = int(random_state.randint(0, side - width + 1))
+            grid[z, y : y + depth, x : x + width] = True
+            colour_grid[z, y : y + depth, x : x + width] = colours[int(random_state.randint(0, len(colours)))]
+    return PackingCells(grid, colour_grid)
+
+
+def _cleanup_scene_cases(public_stock: Stock) -> dict[str, FixtureRecord]:
+    """The clean-up scenes' figure pieces (default packing) repaired with the public stock, no ties and the clean-up
+    allowance. A case stores its grid and pieces."""
+    cases: dict[str, FixtureRecord] = {}
+    options = RepairOptions(
+        tie_repair=False,
+        tie_min_hanging_pieces=1,
+        cleanup_small=True,
+        cleanup_extra_stacks=CLEANUP_STACKS,
+        cleanup_extra_seams=CLEANUP_SEAMS,
+    )
+    for name, seed in CLEANUP_SCENES.items():
+        cells = block_scene(seed)
+        packer, _ = pack_figure(cells, BuildOptions(), None)
+        bricks = list(packer.bricks)
+        target = tie_repair.RepairTarget(cells.grid, None, None, 0)
+        inputs: dict[str, object] = {
+            "grid": cells.grid,
+            "pieces": piece_rows(bricks),
+            "tie_min_hanging_pieces": 1,
+            "tie_repair": False,
+            "cleanup_small": True,
+            "cleanup_extra_stacks": CLEANUP_STACKS,
+            "cleanup_extra_seams": CLEANUP_SEAMS,
+        }
+        stock = public_stock.recount(bricks)
+        repair_input = _RepairInput(target, bricks, options, stock, len(bricks))
+        cases[name] = _repair_record(inputs, repair_input)
+    return cases
+
+
 def _scene_cases(public_stock: Stock) -> dict[str, FixtureRecord]:
     """The drawn scenes' figure pieces (default options, no stock) repaired with a hang_min, with or without the
     public stock counting the pieces. A case stores its cells and pieces."""
@@ -358,6 +417,7 @@ def cases(golden_dir: Path, public_stock: Stock) -> dict[str, FixtureRecord]:
     return (
         _golden_cases(golden_dir, public_stock)
         | _scene_cases(public_stock)
+        | _cleanup_scene_cases(public_stock)
         | _tiling_cases(public_stock)
         | _set_cases()
     )

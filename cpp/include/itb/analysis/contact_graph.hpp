@@ -3,12 +3,15 @@
 
 /// @file
 /// The stud-contact graph of the pieces and its analysis, as `analyse_graph` in
-/// `image_to_bricks/analysis/stability.py`: connected parts and bridges (iterative Tarjan). The rest of stability.py
-/// (the report, centre of mass, support hull) comes with P6.
+/// `image_to_bricks/analysis/stability.py`: the graph of a piece list (`build_contacts`), its connected parts and
+/// bridges (iterative Tarjan). The rest of stability.py (the report, centre of mass, support hull) comes with P6.
 
 #include <cstddef>
 #include <optional>
 #include <vector>
+
+#include "itb/core/grid.hpp"
+#include "itb/core/model.hpp"
 
 namespace itb::analysis {
 
@@ -57,6 +60,15 @@ private:
 
 /// The contact graph: contacts[i] lists the pieces stacked directly on or under piece i (Python's `Contacts`).
 using Contacts = std::vector<ContactList>;
+
+/// Python's `build_contacts`: contacts[i] = the studs piece i shares with each piece stacked directly on or under it.
+/// For each piece in index order, the pieces in the layer right above it (an L piece: above its three cells), in
+/// index order, are listed on both sides.
+/// @param bricks the pieces.
+/// @param shape the size of the model's grid; every piece lies inside it.
+/// @return the graph.
+/// @throws itb::Error when a piece lies outside the grid.
+[[nodiscard]] Contacts build_contacts(const std::vector<PlacedBrick>& bricks, const GridShape& shape);
 
 /// A bridge of the contact graph: the edge from a piece to a child in the walk whose removal cuts the child's side
 /// off (Python's `Bridge`).

@@ -7,8 +7,6 @@
 /// any mix of sizes (so a 2-wide plate can span the two sides); random tilings are sampled, coloured by their cells'
 /// majority colour within the recolour budget, and the one with the best global score is kept.
 
-#include <array>
-#include <compare>
 #include <cstddef>
 #include <cstdint>
 #include <map>
@@ -17,27 +15,17 @@
 
 #include "itb/core/grid.hpp"
 #include "itb/core/options.hpp"
+#include "itb/core/piece_cells.hpp"
 #include "itb/core/stock_ledger.hpp"
 #include "itb/packing/assembly.hpp"
 #include "itb/packing/layer_packer.hpp"
-#include "itb/packing/structural_score.hpp"
 
 namespace itb::packing {
 
 /// The seed of the random tilings (the default `seed` of Python's `sample_tilings`).
 inline constexpr std::uint64_t TILING_SEED = 7;
 
-/// A stud of one layer (Python's `Stud`: x, y).
-struct Stud {
-    int x;  ///< Column.
-    int y;  ///< Row.
-
-    /// Orders studs by x, then y.
-    /// @param left first stud.
-    /// @param right second stud.
-    /// @return the order.
-    friend auto operator<=>(const Stud& left, const Stud& right) = default;
-};
+using itb::Stud;  ///< A stud of one layer (Python's `Stud`: x, y), from piece_cells.hpp.
 
 /// A tiling of some studs: rectangles (Python's `list[Rect]`).
 using Tiling = std::vector<Rect>;

@@ -43,7 +43,7 @@ flowchart TB
 | `itb::numeric` | `cpp/src/numeric`, `cpp/include/itb/numeric` | numpy / scipy as the package calls them | identical results: `floor_div` / `floor_mod`, `pairwise_sum`, `count_values` / `bincount`, `convolve`, `label`, `binary_dilation` / `binary_erosion` / `binary_fill_holes`, `distance_transform_edt_indices`, `gaussian_filter` (within 1e-12, DEVIATIONS.md D1; see "Numeric replicas"); in `random/`: `LegacyRandomState` (numpy `RandomState`), `PythonRandom` (CPython `random.Random`), `random_double_53bit`; `power_three_halves` (Python's `area ** 1.5`); `PythonSet`, `python_hash`, `python_tuple_hash` (`python_set.hpp`: CPython's set order); in `colour/`: `OpenCvLabConverter` (OpenCV's `cvtColor` RGB->Lab and Lab->RGB of float pixels), `OpenCvByteLabConverter` (RGB->Lab of uint8 pixels), `opencv_cube_root` / `opencv_power` (OpenCV's own soft maths), `build_cubic_spline` / `interpolate_cubic_spline` (OpenCV's gamma spline), `opencv_srgb_to_linear` / `opencv_linear_to_srgb` and the table builders (OpenCV's Lab tables), the D65 constants (`opencv_colour_constants.hpp`); `opencv_kmeans`, `opencv_squared_distance`, `opencv_sum` (`opencv_kmeans.hpp`: OpenCV's `kmeans` with k-means++), `OpenCvRng` (`random/opencv_rng.hpp`: cv::RNG) |
 | `itb::colours` | `cpp/src/colours`, `cpp/include/itb/colours` | `colours/colour_sampling.py` (part: P4.1a, P4.1b), `colours/palette_matching.py` (P4.2), `colours/gap_spurs.py`, `colours/pinholes.py`, `colours/corner_joins.py` and `fix_gaps_and_pinholes` of `mesh/shape_edits.py` (P4.3a), `colours/color_cleanup.py`, `colours/trim_snap.py`, `colours/surface_cleanup.py` (P4.3b, without `denoise_voxel_colors` and `unify_layer_regions`); trimesh's `triangles.closest_point`; scipy's `cKDTree` as `_surface_sampler` uses it | `closest_point_on_triangle`, `barycentric_weights`, `NearestTriangleFinder` (nanoflann; equal distances in proxy order, D3); `MeshColours`, `SampledRgb` (`mesh_colours.hpp`); `face_sample_points`, `sample_surface_rgb`, `VoxelFrame` (`surface_sampling.hpp`); `fill_from_nearest` (template), `fill_missing_data` (`fill_from_nearest.hpp`); `ciede2000`, `PaletteMatcher` (`palette_lab.hpp`); `enhance_colours`, `cluster_to_lego`, `map_regions_to_lego` (`palette_matching.hpp`; within 1e-5 for distances, D4); `open_gaps` (`gap_spurs.hpp`), `fill_pinholes` (`pinholes.hpp`), `join_corners` (`corner_joins.hpp`), `fix_gaps_and_pinholes` (`gap_fixes.hpp`: `FixedShape`); `despeckle`, `neutral_enclaves`, `dark_enclaves` (`colour_cleanup.hpp`), `snap_all`, `clear_strays`, `part_outline` (`trim_snap.hpp`), `smooth_lego_colours`, `absorb_small_colour_regions`, `recolour_from_neighbours`, `apply_colour_aliases`, `hand_painted_mask`, `apply_automatic_colour_cleanup` (`surface_cleanup.hpp`), `trim_ring_mask`, `snap_trim_to_rings` (`trim_rings.hpp`); private: `cell_grid.hpp` (`CellGrid`, the filled cells the fixes edit one by one), `cell_masks.hpp` (`EditableGrid`, masks as lists of cells, the two tie rules of most common colours) |
 | `itb::analysis` | `cpp/src/analysis`, `cpp/include/itb/analysis` | `analysis/stability.py` (`analyse_graph` only, P5.2) | `Contact`, `ContactList` (Python dict order), `Contacts`, `Bridge`, `ComponentSize`, `GraphAnalysis`, `analyse_graph` (`contact_graph.hpp`) |
-| `itb::packing` | `cpp/src/packing`, `cpp/include/itb/packing` | `packing/layer_packer.py` (P5.1); `packing/assembly.py`, `packing/retile_setting.py`, `packing/placement.py` (figure packing only) (P5.2); `packing/joint_retile.py`, `packing/tie_repair.py` (without `cleanup_small`) (P5.3) | `pack_layer_staggered` (without and with a stock), `brick_band`, `harmonize_bands`, `Rect`, `PackedRect`, `ColouredCells`, `LayerBelow`, `PackStyle`, `BondPhase`, `StockUse`, `BuyRule`, `FallbackColour` (`layer_packer.hpp`); `Assembly`, `AssemblyCells`, `GrowRect`, `AssemblyAnalysis`, `LooseGroup` (`assembly.hpp`), `score`, `score_drop`, `find_issues`, `to_plates` (`structural_score.hpp`), `RetileSetting`, `is_not_worse` (`retile_setting.hpp`), `FigurePacker`, `pack_figure`, `packing_colours` (`placement.hpp`), `standard_sizes`; `sample_tilings`, `colour_tiling`, `RetileJob` (`joint_retile.hpp`), `repair`, `RepairTarget`, `RepairResult` (`tie_repair.hpp`); private: `tie_candidates.hpp` (the tie and growth candidates of one issue) |
+| `itb::packing` | `cpp/src/packing`, `cpp/include/itb/packing` | `packing/layer_packer.py` (P5.1); `packing/assembly.py`, `packing/retile_setting.py`, `packing/placement.py` (figure packing only) (P5.2); `packing/joint_retile.py`, `packing/tie_repair.py` (P5.3, `cleanup_small` P5.4); `packing/anchor_floating.py`, `packing/merge_plates.py`, `packing/cleanup.py`, the two passes of `packing/placement.py` (P5.4) | `pack_layer_staggered` (without and with a stock), `brick_band`, `harmonize_bands`, `Rect`, `PackedRect`, `ColouredCells`, `LayerBelow`, `PackStyle`, `BondPhase`, `StockUse`, `BuyRule`, `FallbackColour` (`layer_packer.hpp`); `Assembly`, `AssemblyCells`, `GrowRect`, `AssemblyAnalysis`, `LooseGroup` (`assembly.hpp`), `score`, `score_drop`, `find_issues`, `to_plates` (`structural_score.hpp`), `RetileSetting`, `is_not_worse` (`retile_setting.hpp`), `FigurePacker`, `pack_figure`, `packing_colours` (`placement.hpp`), `standard_sizes`; `sample_tilings`, `colour_tiling`, `RetileJob` (`joint_retile.hpp`), `repair`, `RepairTarget`, `RepairResult` (`tie_repair.hpp`); `anchor_floating_pieces`, `enumerate_tilings`, `anchor_sizes` (`anchor_floating.hpp`), `merge_plates` (`merge_plates.hpp`), `cleanup` (`cleanup.hpp`), `anchor_floating`, `merge_neighbour_plates`, `stability_score` (`repair_passes.hpp`); private: `tie_candidates.hpp` (the tie and growth candidates of one issue), `cleanup_tiling.hpp` (the clean-up's tilings) |
 | `itb::cli` | `cpp/apps/itb`, `cpp/include/itb/cli` | `cli.py` (part) | the code of the program `itb` |
 
 `core` is a folder, not a namespace: its content mirrors modules at the top of the Python package, so it lives in
@@ -448,8 +448,7 @@ every step, then the contact graph in list order, the analysis, the issues, the 
 
 ## Joint re-tiling and tie repair (P5.3)
 
-`packing/joint_retile.py` and `packing/tie_repair.py` (without the 1x1 clean-up `cleanup_small`, P5.4: `repair` throws
-when it is on) in `itb::packing`; CPython's set order in `itb::numeric`. All integer: E0, no deviation.
+`packing/joint_retile.py` and `packing/tie_repair.py` (the 1x1 clean-up `cleanup_small` came with P5.4) in `itb::packing`; CPython's set order in `itb::numeric`. All integer: E0, no deviation.
 
 - **Set order (`python_set.hpp`):** `PythonSet<Key>` (an int or a tuple of ints) stores its items with CPython's hash
   (`python_hash`: modulo 2^61 - 1; `python_tuple_hash`: the xxHash of `tuplehash`) in a table that probes, fills and
@@ -471,7 +470,35 @@ when it is on) in `itb::packing`; CPython's set order in `itb::numeric`. All int
 Parity cases: `parity_data/tie_repair/` (`tie_repair_fixtures.py`) repairs the pieces optimize_brick_placement hands to
 `repair` in robot, frog and bear (the figure, packed by the test from the golden pack, plus the stand's stored pieces)
 with the build's options and five switches, four seeded scenes that store their cells and pieces, the tilings of three
-drawn regions with the standard and the stock's sizes, and the order of drawn CPython sets. 30 cases, 568 lines.
+drawn regions with the standard and the stock's sizes, and the order of drawn CPython sets; since P5.4 also two block
+scenes for the clean-up (`CLEANUP_SCENES`). 32 cases, 624 lines.
+
+## Anchoring, plate merging and the 1x1 clean-up (P5.4)
+
+`packing/anchor_floating.py`, `packing/merge_plates.py`, `packing/cleanup.py` and the passes `_anchor_floating` and
+`_merge_plates` of `packing/placement.py` in `itb::packing`. All integer: E0, no deviation.
+
+- **Cells (`itb/core/piece_cells.hpp`):** `Stud`, `piece_cells` (the studs of a piece, an L piece without its notch)
+  and `owner_grid` (the piece index of every cell); `itb::analysis::build_contacts` builds the contact lists of a
+  piece list as `l_pieces.build_contacts` does.
+- **`anchor_floating_pieces` (`anchor_floating.cpp`):** each floating 1-plate piece, lowest first, is re-tiled
+  together with a supported side neighbour (at most `max_neighbour_plates` tall) over a region of at most 16 studs;
+  `enumerate_tilings` lists up to 400 exact tilings (an iterative search from the first free stud), the one with the
+  fewest pieces and then the fewest 1x1 that rests on the layer below wins, if the stability score gets no worse.
+  `anchor_sizes` is Python's `sorted(set(sizes) | set(ANCHOR_EXTRA_SIZES), key=-area)` (`PythonSet::update`).
+- **`merge_plates` (`merge_plates.cpp`):** in sweeps until none merges, each plate (smallest, then lowest first) tries
+  its groups of three and then two same-layer plate neighbours; a group becomes one plate when it is a rectangle of an
+  allowed size, its visible cells keep one colour, the stock buys nothing more and the score gets no worse.
+- **`cleanup` (`cleanup.cpp`, `cleanup_tiling.cpp`):** each 1x1 piece with its same-colour neighbours (two rings, at
+  most 30 cells) is re-tiled by the best of the eight mirrored searches that has fewer 1x1 or fewer pieces; it is kept
+  when the aligned seams and exact stacks in a window around the group grow by no more than the allowance, the stock
+  keeps its owned pieces and buys nothing more, and no field of the structural score grows (log and rollback).
+- **Passes (`repair_passes.cpp`):** `stability_score` (loose pieces, weak bridges, single-stud footings) and the
+  setting each pass gets from the build's grid, visible cells, base layers, hang_min and stock.
+
+Parity cases: `parity_data/anchor_merge/` (`anchor_merge_fixtures.py`) runs both passes on Python's pieces after each
+golden repair case of the tie_repair pack (named, not copied) and on six seeded block scenes, and stores the order of
+the sizes the anchoring tries. 29 cases, 423 lines.
 
 ## Test data
 

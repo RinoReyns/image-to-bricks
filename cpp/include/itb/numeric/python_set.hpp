@@ -6,7 +6,8 @@
 /// platform: Objects/setobject.c, Objects/tupleobject.c, Python/pyhash.c). A set lists its items in the order of the
 /// slots of its hash table, which depends on the hashes, the table size and the order of the additions; tie_repair.py
 /// and joint_retile.py loop over such sets, so the C++ port walks them in the same order. Only what the package does is
-/// replicated: additions (`set.add`, a set display, `set(list)`, `frozenset(list)`) and `set(other_set)`; no removal.
+/// replicated: additions (`set.add`, a set display, `set(list)`, `frozenset(list)`), `set(other_set)` and
+/// `set_a | set_b`; no removal.
 
 #include <array>
 #include <cstddef>
@@ -161,16 +162,34 @@ public:
     /// @return the new set.
     [[nodiscard]] static PythonSet copy_of(const PythonSet& other) {
         PythonSet copy;
-        copy.items_ = other.items_;
-        if (other.items_.size() * FILL_DIVISOR >= MINIMUM_MASK * FILL_MULTIPLIER) {
-            copy.table_ = PythonSetTable::sized_for(other.items_.size() * MERGE_GROWTH);
-        }
-        if (copy.table_.slot_count() == other.table_.slot_count()) {
-            copy.table_ = other.table_;
-            return copy;
-        }
-        other.table_.insert_all_into(copy.table_);
+        copy.update(other);
         return copy;
+    }
+
+    /// `set.update(other)` / the second half of `set | other` with another set (`set_merge`): one resize when the
+    /// table would be 3/5 full with all the other's items; into an empty set the other's items go in its slot order
+    /// (or its very slots when both tables have the same size), else each is added in that order (`set_add_entry`).
+    /// @param other the set whose items are added; not this set.
+    void update(const PythonSet& other) {
+        if (other.items_.empty()) {
+            return;
+        }
+        const std::size_t mask = table_.slot_count() - 1;
+        if ((items_.size() + other.items_.size()) * FILL_DIVISOR >= mask * FILL_MULTIPLIER) {
+            resize_for((items_.size() + other.items_.size()) * MERGE_GROWTH);
+        }
+        if (!items_.empty()) {
+            for (const std::size_t item : other.table_.items_in_slot_order()) {
+                add(other.items_.at(item));
+            }
+            return;
+        }
+        items_ = other.items_;
+        if (table_.slot_count() == other.table_.slot_count()) {
+            table_ = other.table_;
+            return;
+        }
+        other.table_.insert_all_into(table_);
     }
 
     /// `set.add`: adds an item unless an equal one is in the set; the table grows (`used * 4`) once it is 3/5 full.
@@ -231,11 +250,16 @@ private:
     /// The mask of an empty set's table (8 slots).
     static constexpr std::size_t MINIMUM_MASK = 7;
 
-    /// `set_table_resize`: a bigger table, the items re-inserted in the old table's slot order.
+    /// `set_table_resize` after an addition: a bigger table for used * 4 items (used * 2 above LARGE_SET_ITEMS).
     void grow() {
         const std::size_t used = items_.size();
-        PythonSetTable bigger =
-            PythonSetTable::sized_for(used > LARGE_SET_ITEMS ? used * MERGE_GROWTH : used * SMALL_GROWTH);
+        resize_for(used > LARGE_SET_ITEMS ? used * MERGE_GROWTH : used * SMALL_GROWTH);
+    }
+
+    /// `set_table_resize`: a table sized for `min_used` items, the items re-inserted in the old table's slot order.
+    /// @param min_used the items the new table must hold.
+    void resize_for(std::size_t min_used) {
+        PythonSetTable bigger = PythonSetTable::sized_for(min_used);
         table_.insert_all_into(bigger);
         table_ = std::move(bigger);
     }

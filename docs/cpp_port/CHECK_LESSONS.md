@@ -437,3 +437,17 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
   and a file near 600 lines needs another split.
 - **Derive what the fixture can derive**: the grid after repair is the input grid without the dropped pieces and with
   the pieces after repair; the writer asserts the rule and the test builds the grid (153 KB less).
+
+## Anchoring, plate merging and the 1x1 clean-up (P5.4)
+
+- **`bugprone-unchecked-optional-access` (tidy 23) sees no check through a container call**: `v.at(i).has_value()`
+  followed by `*v.at(i)` is flagged, and so is `v.at(i).value()`. Bind the slot first:
+  `if (const std::optional<T>& slot = v.at(i); slot.has_value()) { use(*slot); }`.
+- **A Python mutant must run in the module's own namespace.** Exec the mutated source into `module.__dict__`, not into
+  a fresh dict copied over it: the functions keep the fresh dict as their globals, so a fixture writer's
+  `mock.patch.object(module, ...)` no longer reaches them and every mutant "crashes" (a false catch).
+- **Drawn scenes may be too small for some details**: seeded block scenes (a few random rectangles per layer, each of
+  one colour, every cell visible) gave the anchoring, merge and clean-up details the golden models and the P5.3 scenes
+  never meet (a region of exactly 16 studs, a group of exactly 30 cells, a merge the score refuses).
+- **Check a set-order mutant against every input it can get**: `set(a) | set(b)` and `set(b) | set(a)` give the same
+  order for the two size lists the anchoring can get (no hash collisions), so that mutant cannot change a result.

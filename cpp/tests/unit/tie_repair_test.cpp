@@ -9,7 +9,6 @@
 #include <utility>
 #include <vector>
 
-#include "itb/core/error.hpp"
 #include "itb/core/grid.hpp"
 #include "itb/core/model.hpp"
 #include "itb/core/options.hpp"
@@ -58,12 +57,14 @@ TEST(TieRepair, AFloatingPieceWithoutNeighboursIsDroppedAndItsCellsEmptied) {
     EXPECT_EQ(result.grid, grid_of({1, 0, 0, 0, 1, 0, 0, 0}));
 }
 
-TEST(TieRepair, TheOneByOneCleanUpIsNotPortedYet) {
+TEST(TieRepair, TheOneByOneCleanUpRetilesTwoSingleStudsAndTheirNeighbour) {
     itb::RepairOptions options;
+    options.tie_repair = false;
     options.cleanup_small = true;
-    EXPECT_THROW(static_cast<void>(itb::packing::repair({.grid = grid_of({1, 0, 0, 0, 0, 0, 0, 0})}, {plate(0, 0, 1)},
-                                                        options, nullptr)),
-                 itb::Error);
+    const itb::packing::RepairResult result =
+        itb::packing::repair({.grid = grid_of({1, 1, 1, 1, 0, 0, 0, 0})},
+                             {plate(0, 0, 1), plate(1, 0, 1), plate(2, 0, 2)}, options, nullptr);
+    EXPECT_EQ(result.bricks, (std::vector<PlacedBrick>{plate(0, 0, 4)}));
 }
 
 }  // namespace
