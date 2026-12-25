@@ -24,12 +24,11 @@
 #include <vector>
 
 #include "itb/core/grid.hpp"
-#include "itb/core/ordered_counter.hpp"
 #include "itb/core/stock.hpp"
 #include "itb/packing/layer_packer.hpp"
 #include "parity/fixture.hpp"
 #include "parity/grid_checks.hpp"
-#include "parity/metric.hpp"
+#include "parity/packing_checks.hpp"
 
 namespace {
 
@@ -38,17 +37,19 @@ using itb::GridShape;
 using itb::packing::ColouredCells;
 using itb::packing::PackedRect;
 using itb::parity::check_cells;
+using itb::parity::count_differing_entries;
+using itb::parity::count_out_of_order;
+using itb::parity::count_symmetric_difference;
+using itb::parity::expect_zero_metric;
 using itb::parity::Fixture;
+using itb::parity::read_ledger;
 using itb::parity::VoxelCheck;
 using Json = nlohmann::json;
-using LedgerRow = std::array<std::int64_t, 5>;      // height, long side, short side, colour, count
 using PieceRow = std::array<std::int32_t, 5>;       // x, y, width, depth, colour (-1 = none)
 using LayerPieceRow = std::array<std::int32_t, 6>;  // z, then a PieceRow
 
 constexpr std::string_view PARITY_DATA_DIR = ITB_PARITY_DATA_DIR;
-constexpr std::string_view TEST_DATA_DIR = ITB_TEST_DATA_DIR;
 constexpr std::string_view LAYER_PACKER_FOLDER = "layer_packer";
-constexpr std::string_view PHASE = "P5 packing";
 constexpr std::size_t MINIMUM_LAYER_PACKER_CASES = 150;
 constexpr std::int32_t NO_COLOUR = -1;
 constexpr std::size_t LAYER_DIMENSIONS = 2;
@@ -94,50 +95,6 @@ std::vector<PieceRow> to_rows(const std::vector<PackedRect>& packed) {
     return rows;
 }
 
-/// The pieces that only one of the two lists has (as multisets).
-/// @param expected the reference pieces.
-/// @param actual the pieces of the C++ code.
-/// @return the count.
-std::size_t count_symmetric_difference(std::vector<PieceRow> expected, std::vector<PieceRow> actual) {
-    std::ranges::sort(expected);
-    std::ranges::sort(actual);
-    std::vector<PieceRow> difference;
-    std::ranges::set_symmetric_difference(expected, actual, std::back_inserter(difference));
-    return difference.size();
-}
-
-/// The places at which two lists of equal pieces hold another piece; every place when the pieces differ.
-/// @param expected the reference pieces.
-/// @param actual the pieces of the C++ code.
-/// @return the count.
-std::size_t count_out_of_order(const std::vector<PieceRow>& expected, const std::vector<PieceRow>& actual) {
-    if (expected.size() != actual.size()) {
-        return std::max(expected.size(), actual.size());
-    }
-    std::size_t differing = 0;
-    for (std::size_t index = 0; index < expected.size(); ++index) {
-        differing += expected.at(index) == actual.at(index) ? 0U : 1U;
-    }
-    return differing;
-}
-
-/// Prints a metric line with tolerance 0 and expects the value 0.
-/// @param check the phase and case.
-/// @param what what is compared.
-/// @param metric what is counted.
-/// @param value the count.
-void print_and_expect_zero(const VoxelCheck& check, std::string_view what, std::string_view metric, std::size_t value) {
-    itb::parity::print_metric_line({
-        .phase = check.phase,
-        .case_name = check.case_name,
-        .what = what,
-        .metric = metric,
-        .value = static_cast<double>(value),
-        .tolerance = 0.0,
-    });
-    EXPECT_EQ(value, 0U) << check.case_name << ": " << what << ", " << metric;
-}
-
 /// The pieces differing from the reference: as a set and by place in the list.
 struct PieceDifferences {
     std::size_t differing{0};     ///< pieces only one list has (symmetric difference)
@@ -160,10 +117,10 @@ PieceDifferences compare_pieces(const std::vector<PieceRow>& expected, const std
 /// @param check the phase and case.
 /// @param differences the differences.
 void expect_same_pieces(const VoxelCheck& check, const PieceDifferences& differences) {
-    print_and_expect_zero(check, "pieces of pack_layer_staggered", "pieces differing (symmetric difference)",
-                          differences.differing);
-    print_and_expect_zero(check, "pieces of pack_layer_staggered", "pieces at another place in the list",
-                          differences.out_of_order);
+    expect_zero_metric(check, "pieces of pack_layer_staggered", "pieces differing (symmetric difference)",
+                       differences.differing);
+    expect_zero_metric(check, "pieces of pack_layer_staggered", "pieces at another place in the list",
+                       differences.out_of_order);
 }
 
 /// Compares packed pieces with the case's output, as a set and in order.
@@ -172,41 +129,6 @@ void expect_same_pieces(const VoxelCheck& check, const PieceDifferences& differe
 /// @param packed the pieces of the C++ code.
 void check_pieces(const VoxelCheck& check, const Fixture& fixture, const std::vector<PackedRect>& packed) {
     expect_same_pieces(check, compare_pieces(fixture.read_rows<std::int32_t, 5>(fixture.output()), packed));
-}
-
-/// A ledger written as rows (height, long side, short side, colour, count) in key order.
-/// @param fixture the case that names the array.
-/// @param entry the array's entry.
-/// @return the counts, keys in row order.
-itb::OrderedCounter<itb::PieceKey> read_ledger(const Fixture& fixture, const Json& entry) {
-    itb::OrderedCounter<itb::PieceKey> ledger;
-    for (const LedgerRow& row : fixture.read_rows<std::int64_t, KEY_FIELDS + 1>(entry)) {
-        ledger.add(
-            {
-                .height_plates = static_cast<int>(row.at(0)),
-                .long_side_studs = static_cast<int>(row.at(1)),
-                .short_side_studs = static_cast<int>(row.at(2)),
-                .colour_id = static_cast<int>(row.at(3)),
-            },
-            row.at(KEY_FIELDS));
-    }
-    return ledger;
-}
-
-/// The entries (key and count) at the same place that differ, plus the entries only one ledger has.
-/// @param expected the reference ledger.
-/// @param actual the ledger of the C++ code.
-/// @return the count.
-std::size_t count_differing_entries(const itb::OrderedCounter<itb::PieceKey>& expected,
-                                    const itb::OrderedCounter<itb::PieceKey>& actual) {
-    const auto& expected_entries = expected.entries();
-    const auto& actual_entries = actual.entries();
-    const std::size_t shared = std::min(expected_entries.size(), actual_entries.size());
-    std::size_t differing = std::max(expected_entries.size(), actual_entries.size()) - shared;
-    for (std::size_t index = 0; index < shared; ++index) {
-        differing += expected_entries.at(index) == actual_entries.at(index) ? 0U : 1U;
-    }
-    return differing;
 }
 
 /// The fallback colour of a case: none (left out), a colour or a [y, x] array.
@@ -298,7 +220,7 @@ void check_pack(const VoxelCheck& check, const Fixture& fixture) {
     }
     itb::packing::StockUse stock_use = read_stock_use(fixture);
     check_pieces(check, fixture, itb::packing::pack_layer_staggered(layer, below, style, stock_use));
-    print_and_expect_zero(
+    expect_zero_metric(
         check, "used pieces of the stock after the call", "entries differing",
         count_differing_entries(read_ledger(fixture, fixture.inputs_after().at("used")), stock_use.stock.used));
 }
@@ -359,10 +281,8 @@ std::optional<itb::packing::StockUse> read_chain_stock(const Json& inputs) {
     if (!inputs.contains("stock_file")) {
         return std::nullopt;
     }
-    const std::filesystem::path file =
-        std::filesystem::path(TEST_DATA_DIR) / inputs.at("stock_file").get<std::string>();
     return itb::packing::StockUse{
-        .stock = itb::load_stock_file(file).stock,
+        .stock = itb::parity::load_public_stock(inputs.at("stock_file").get<std::string>()),
         .height_plates = 1,
         .fallback = std::monostate{},
         .buy = read_buy_rule(inputs.at("buy")),
@@ -445,7 +365,7 @@ void check_chain(const VoxelCheck& check, const Fixture& fixture) {
     }
     expect_same_pieces(check, total);
     if (stock_use.has_value()) {
-        print_and_expect_zero(
+        expect_zero_metric(
             check, "used pieces of the stock after the last layer", "entries differing",
             count_differing_entries(read_ledger(fixture, fixture.inputs_after().at("used")), stock_use->stock.used));
     }
@@ -545,7 +465,7 @@ TEST(LayerPackerFixture, EveryCaseGivesPythonsResult) {
             ADD_FAILURE() << case_name << ": no check for " << fixture.function();
             continue;
         }
-        function->second({.phase = PHASE, .case_name = case_name}, fixture);
+        function->second({.phase = itb::parity::PACKING_PHASE, .case_name = case_name}, fixture);
         ++case_count_by_function[function->first];
     }
     EXPECT_EQ(case_count_by_function.size(), checks.size()) << "every ported function has cases";

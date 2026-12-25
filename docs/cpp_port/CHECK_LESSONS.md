@@ -405,3 +405,18 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
   first (30 of 31 mutants change the fixtures now; the last cannot change a result).
 - **Nested dicts in a fixture record are written as `{"pairs": ...}`** by the encoder; keep the inputs of a case flat
   (`below_piece_ids`, `is_flipped`, ...) instead of NamedTuples, which vulture flags when only the encoder reads them.
+
+## Assembly and placement (P5.2)
+
+- **numpy slices clip, C++ indexing throws.** `grid[z:z + h, y:y + d, x:x + w]` in Python silently drops cells past the
+  grid; a piece partly outside the grid is valid there. Clip the box the same way (`places_of` in `cell_box.hpp`), and
+  build hand-made scenes inside the grid, or the case tests the clipping instead of the scene.
+- **Dict order is part of the result.** Tarjan's walk over Python dicts gives bridges and component ids in insertion
+  order; an `std::map` or a sorted list passes the small cases and fails after an edit script that removes and adds
+  contacts again. Keep the lists ordered as Python's dicts (`ContactList`) and check the graph in list order.
+- **clang-tidy 23 on new code:** a reference member (`cppcoreguidelines-avoid-const-or-ref-data-members`) becomes a
+  pointer; two neighbouring `std::size_t` or `int` parameters (`bugprone-easily-swappable-parameters`) become a small
+  struct (`DropLimits`, `PieceLayer`); `*optional` after a check in another function is
+  `bugprone-unchecked-optional-access`: test `has_value()` in the same scope.
+- **A switched setting may change only a printed line.** Hidden any colour off on frog changes no piece (the frog's
+  hidden cells are all in the base) but drops one line; the Python test compares pieces, counts and lines.

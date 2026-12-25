@@ -35,7 +35,7 @@ struct Rect {
 
 /// One packed piece (Python's `PackedRect`).
 struct PackedRect {
-    Rect rect;                     ///< Where it lies.
+    Rect rect{};                   ///< Where it lies.
     std::optional<int> colour_id;  ///< Its colour; nothing for a piece over hidden cells only that has no colour.
 
     /// Compares two pieces field by field.

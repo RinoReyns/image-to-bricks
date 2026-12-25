@@ -2,6 +2,7 @@
 itb_add_test(
     itb_parity_tests
     SOURCES
+        assembly_fixture_test.cpp
         colour_chain_fixture_test.cpp
         colour_cleanup_fixture_test.cpp
         colour_fixture_test.cpp
@@ -23,7 +24,9 @@ itb_add_test(
         numeric_fixture_test.cpp
         options_fixture_test.cpp
         options_json.cpp
+        packing_checks.cpp
         palette_fixture_test.cpp
+        placement_fixture_test.cpp
         random_fixture_test.cpp
         shape_edit_fixture_test.cpp
         stock_fixture_test.cpp
@@ -32,6 +35,6 @@ itb_add_test(
         voxel_chain_fixture_test.cpp
         voxel_fixture_test.cpp
         voxel_grid_fixture_test.cpp
-    DEPENDS itb::colours itb::core itb::json itb::mesh itb::numeric itb::packing itb::picosha2
+    DEPENDS itb::analysis itb::colours itb::core itb::json itb::mesh itb::numeric itb::packing itb::picosha2
 )
 target_include_directories(itb_parity_tests PRIVATE "${PROJECT_SOURCE_DIR}/tests")

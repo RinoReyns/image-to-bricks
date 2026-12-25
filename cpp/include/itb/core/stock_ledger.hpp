@@ -3,7 +3,8 @@
 
 /// @file
 /// The ledger half of `Stock` in `image_to_bricks/stock.py`: which owned pieces are still unused, the sizes a packer
-/// tries, and counting a placed piece as used. The L-piece ledger and the report come with the steps that need them.
+/// tries, and counting a placed piece as used or no longer used. The L-piece ledger and the report come with the steps
+/// that need them.
 
 #include <cstdint>
 #include <optional>
@@ -62,6 +63,12 @@ struct Footprint {
 /// @param stock the stock to change.
 /// @param key the kind, from make_key.
 void take_piece(Stock& stock, const PieceKey& key);
+
+/// Python's `Stock.give` of one piece: counts it as no longer used; a kind whose count reaches 0 leaves the ledger,
+/// so it is listed last when it is taken again.
+/// @param stock the stock to change.
+/// @param key the kind, from make_key.
+void give_piece(Stock& stock, const PieceKey& key);
 
 }  // namespace itb
 

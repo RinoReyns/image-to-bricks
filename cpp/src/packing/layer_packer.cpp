@@ -15,6 +15,7 @@
 #include "itb/core/grid.hpp"
 #include "itb/core/stock.hpp"
 #include "itb/core/stock_ledger.hpp"
+#include "itb/packing/standard_sizes.hpp"
 
 namespace itb::packing {
 namespace {
@@ -39,34 +40,6 @@ constexpr std::size_t TIER_OFF_PHASE = 1;
 constexpr std::size_t TIER_THIN_STRIP = 2;
 /// Layers of a brick band.
 constexpr std::size_t BAND_LAYERS = BRICK_HEIGHT_PLATES;
-
-/// The footprints a packer tries without stock, largest first (Python's `_SIZES`): width, depth.
-constexpr auto STANDARD_SIZE_STUDS = std::to_array<std::array<int, 2>>({
-    {4, 4},
-    {2, 4},
-    {4, 2},
-    {2, 3},
-    {3, 2},
-    {2, 2},
-    {1, 4},
-    {4, 1},
-    {1, 3},
-    {3, 1},
-    {1, 2},
-    {2, 1},
-    {1, 1},
-});
-
-/// The footprints a packer tries without stock.
-/// @return STANDARD_SIZE_STUDS as footprints, in order.
-std::vector<Footprint> standard_sizes() {
-    std::vector<Footprint> sizes;
-    sizes.reserve(STANDARD_SIZE_STUDS.size());
-    for (const auto& [width, depth] : STANDARD_SIZE_STUDS) {
-        sizes.push_back({.width_studs = width, .depth_studs = depth});
-    }
-    return sizes;
-}
 
 /// A cell of a layer.
 struct Cell {

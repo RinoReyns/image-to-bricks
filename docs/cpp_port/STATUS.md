@@ -1105,7 +1105,7 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   baseline, `--check` accepts it); the numeric, mesh_edits and mesh_rotation blobs differ as before (D1 / D2).
 - Next step: P5 (Opus), packing.
 
-## P5.1 layer packer (2026-12-25, Opus 5.5): done in the branch
+## P5.1 layer packer (2026-12-25, Opus 5.5): done, merged (#73, `main` `239dd2b`)
 - Model rule PLAN 2.6: P5 needs Opus; the session ran Opus 5.5 (the user switched with /model). FX2 merged before the
   step: #72, `main` `d78d014` (read from the user's local `main`); its PLAN row and the State are set to merged. Plan
   agreed with the user (2026-12-25, "go"): one PR, no Python change.
@@ -1145,6 +1145,34 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   `EXTRACT_ANON_NSPACES = YES`: every helper has `@param` / `@return`), gersemi, source rules, ruff and mypy on the whole
   repo, vulture, `test_cpp_layer_packer_fixtures.py` 11/11 and the other `test_cpp_*.py`. Not run: MSVC, macOS,
   Android, iOS, the recording on the PC, the full Python suite (no pipeline change).
+
+## P5.2 assembly, retile_setting and placement (2026-12-25, Opus 5.5): done in the branch
+- Model rule PLAN 2.6: P5 needs Opus; the session ran Opus 5.5. P5.1 merged before the step: #73, `main` `239dd2b`
+  (read from the user's local `main`); its PLAN row and the State are set to merged. Plan agreed with the user
+  (2026-12-25, "go"): one PR, no Python pipeline change (so no run of the local model).
+- What was built: see the PLAN.md Status row and ARCHITECTURE.md ("Assembly, retile setting and figure packing
+  (P5.2)"). Scope of `placement`: only the figure packing (`_Packer`, both orders, `_packing_colours`, the joint
+  counts); the stand is P6, the passes after packing are P5.3-P5.5. Of `analysis/stability.py` only `analyse_graph`
+  (new module `itb::analysis`, PLAN 2.5 item 4: diagram and table updated).
+- Order: Python's contact lists are dicts; a contact set again keeps its place, a removed one comes back last
+  (`ContactList`). Tarjan's walk follows that order, so the bridge list and the component ids match Python's exactly;
+  the fixtures check the contact graph in list order after every edit script.
+- Fixtures: `parity_data/placement/` 23 cases (cases.json 348 lines), `parity_data/assembly/` 10 cases (cases.json 348
+  lines); 640 647 bytes by `du -cb` for both. A golden case names the golden pack, stage and `stock.csv`; the final
+  pieces of a model are read from the pack, only the figure pieces (before repair, not in any pack) are stored.
+  Seeded cases store only the settings that differ from `BuildOptions()`. Every golden assembly case runs a seeded
+  edit script of 60 steps (remove, add, `to_plates`, grow, log, rollback) and checks the result and both scores after
+  each step.
+- Planted defects (Python and C++), all reverted: caught except two that cannot change a result (`z < base_layers` as
+  `<=` in `is_footing`: a piece at the base top has no piece below in the base; one piece below as `>= 1`). The scene
+  `two_equal_parts` was added for the main-part tie, the base colours output for the strict base colour.
+- Checks in the cloud: ctest 634/634 (clang Release and gcc Release, `-Werror`), parity `AssemblyFixture.*` 108 and
+  `PlacementFixture.*` 128 metric lines, all 0, `LayerPackerFixture.*` still 0 after its helpers moved to
+  `packing_checks`; clang-tidy 23 and clang-format 23 on a clang compile database (`-DCMAKE_CXX_SCAN_FOR_MODULES=OFF`):
+  0 findings; Doxygen 1.9.8 clean; gersemi, source rules, ruff and mypy on the whole repo, vulture;
+  `test_cpp_assembly_fixtures.py` 10/10, `test_cpp_placement_fixtures.py` 8/8, `test_cpp_layer_packer_fixtures.py`,
+  `test_cpp_compact_json.py`, `test_cpp_stage_fixtures.py`, `test_cpp_source_rules.py`. Not run: MSVC, macOS,
+  Android, iOS, sanitizers, `make_stage_fixtures.py --check` and the recording on the PC.
 
 ## State
 - P0.1-P0.7 merged; Gate P0 passed. Docs PR "Gate P0 follow-ups" = #28.
@@ -1197,9 +1225,15 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - Gate P4 passed (2026-12-25); its PR (branch `cpp/gate-p4`: the chained golden colour test, docs) is merged (#71, `main` `30d348e`).
 - FX2 merged (#72, `main` `d78d014`, 2026-12-25; CI green on the user's word): the `cases.json` of 19 packs 104 396 ->
   21 622 lines, same values and metric lines (section "FX2 compact fixture JSON").
-- P5.1 done in the branch `cpp/p5-1-layer-packer` (2026-12-25): `itb::packing` layer packer and the stock ledger
-  (section "P5.1 layer packer"). Merge and the PC recording are the user's.
-- Next: P5.2 (Opus), `assembly`, `retile_setting` and `placement` (P5 is now four more steps, PLAN.md "P5 Packing"). Every step also updates the module diagram when it adds a module (PLAN 2.5 item 4).
+- P5.1 merged (#73, `main` `239dd2b`, 2026-12-25): `itb::packing` layer packer and the stock ledger
+  (section "P5.1 layer packer").
+- P5.2 done in the branch `cpp/p5-2-assembly-placement` (2026-12-25): `Assembly`, its scores and issues, the contact
+  graph analysis (new module `itb::analysis`), `RetileSetting` and the figure packing (section "P5.2 assembly,
+  retile_setting and placement"). Merge and the PC recording are the user's.
+- Next: P5.3 (Opus), `joint_retile` and `tie_repair` (PLAN.md "P5 Packing"). Every step also updates the module
+  diagram when it adds a module (PLAN 2.5 item 4).
+- CI speed, second pass (user, 2026-12-25: after P5, before or with Gate P5): the C++ CI run grows with every step;
+  look at it again once the packing steps are in.
 - Small later cleanup: the case-writing loop of `gap_fix_fixtures.py`, `colour_cleanup_fixtures.py` and
   `hand_edit_fixtures.py` is the same: a shared helper would be refactor-only.
 - For P4 (`denoise_voxel_colors`, if ever ported into the pipeline): float32 `np.hypot` of the uint8 Lab uses the

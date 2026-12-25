@@ -102,4 +102,18 @@ TEST(StockLedger, SizesWithAddsTheStocksFootprintsByAreaThenWidth) {
     EXPECT_EQ(itb::sizes_with(Stock{}, standard), standard);
 }
 
+TEST(StockLedger, GiveCountsAPieceAsNoLongerUsedAndDropsAKindAtZero) {
+    Stock stock = stock_of_squares();
+    take_pieces(stock, make_key(PLATE, 2, 2, BLUE), 2);
+    itb::take_piece(stock, make_key(PLATE, 2, 2, RED));
+    itb::give_piece(stock, make_key(PLATE, 2, 2, BLUE));
+    EXPECT_EQ(stock.used.count(make_key(PLATE, 2, 2, BLUE)), 1);
+    itb::give_piece(stock, make_key(PLATE, 2, 2, BLUE));
+    ASSERT_EQ(stock.used.entries().size(), 1U);
+    itb::take_piece(stock, make_key(PLATE, 2, 2, BLUE));
+    EXPECT_EQ(stock.used.entries().back().first, make_key(PLATE, 2, 2, BLUE));
+    itb::give_piece(stock, make_key(BRICK, 2, 2, RED));
+    EXPECT_EQ(stock.used.count(make_key(BRICK, 2, 2, RED)), -1);
+}
+
 }  // namespace
