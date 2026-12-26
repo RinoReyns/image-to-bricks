@@ -6,6 +6,8 @@
 #include <optional>
 #include <vector>
 
+#include "itb/core/model.hpp"
+#include "itb/core/ordered_counter.hpp"
 #include "itb/core/stock.hpp"
 
 namespace itb {
@@ -50,6 +52,48 @@ std::vector<Footprint> footprints_missing_from(const Stock& stock, const std::ve
         add_if_missing(missing, known, {.width_studs = key.short_side_studs, .depth_studs = key.long_side_studs});
     }
     return missing;
+}
+
+/// The kind of an L piece in `Stock::l_used` (Python's `l_key`).
+/// @param brick the L piece.
+/// @return its height and colour.
+LKey l_key_of(const PlacedBrick& brick) {
+    return {.height_plates = brick.h_plates, .colour_id = brick.colour};
+}
+
+/// One ledger of a stock: the pieces in use and the owned pieces of one kind of piece; the pointed-to counters outlive
+/// the view.
+/// @tparam Key the kind of piece.
+template <typename Key>
+struct LedgerView {
+    const OrderedCounter<Key>* used{nullptr};  ///< The pieces in use.
+    const OrderedCounter<Key>* have{nullptr};  ///< The owned pieces.
+};
+
+/// The owned pieces in use of one ledger: the sum over the used kinds of min(owned, used).
+/// @param ledger the ledger.
+/// @tparam Key the kind of piece.
+/// @return the count.
+template <typename Key>
+std::int64_t owned_in_use(const LedgerView<Key>& ledger) {
+    std::int64_t owned = 0;
+    for (const auto& [key, count] : ledger.used->entries()) {
+        owned += count > 0 ? std::min(ledger.have->count(key), count) : 0;
+    }
+    return owned;
+}
+
+/// The pieces to buy of one ledger: the sum over the used kinds of max(0, used - owned).
+/// @param ledger the ledger.
+/// @tparam Key the kind of piece.
+/// @return the count.
+template <typename Key>
+std::int64_t beyond_owned(const LedgerView<Key>& ledger) {
+    std::int64_t need = 0;
+    for (const auto& [key, count] : ledger.used->entries()) {
+        need += std::max<std::int64_t>(0, count - ledger.have->count(key));
+    }
+    return need;
 }
 
 }  // namespace
@@ -103,20 +147,51 @@ void give_piece(Stock& stock, const PieceKey& key) {
     }
 }
 
-std::int64_t owned_used(const Stock& stock) {
-    std::int64_t owned = 0;
-    for (const auto& [key, used] : stock.used.entries()) {
-        owned += used > 0 ? std::min(stock.have.count(key), used) : 0;
+void take_brick(Stock& stock, const PlacedBrick& brick) {
+    if (brick.notch == NO_NOTCH) {
+        take_piece(stock, make_key(brick.h_plates, brick.w, brick.d, brick.colour));
+        return;
     }
-    return owned;
+    stock.l_used.add(l_key_of(brick), 1);
+}
+
+void give_brick(Stock& stock, const PlacedBrick& brick) {
+    if (brick.notch == NO_NOTCH) {
+        give_piece(stock, make_key(brick.h_plates, brick.w, brick.d, brick.colour));
+        return;
+    }
+    const LKey key = l_key_of(brick);
+    stock.l_used.add(key, -1);
+    if (stock.l_used.count(key) == 0) {
+        stock.l_used.erase(key);
+    }
+}
+
+std::int64_t l_free(const Stock& stock, const LKey& key) {
+    return stock.l_have.count(key) - stock.l_used.count(key);
+}
+
+std::optional<int> l_any_colour(const Stock& stock, int height_plates) {
+    std::optional<int> best_colour;
+    std::int64_t best_free = 0;
+    for (const auto& entry : stock.l_have.entries()) {
+        const std::int64_t free_count = l_free(stock, entry.first);
+        if (entry.first.height_plates == height_plates && free_count > best_free) {
+            best_colour = entry.first.colour_id;
+            best_free = free_count;
+        }
+    }
+    return best_colour;
+}
+
+std::int64_t owned_used(const Stock& stock) {
+    return owned_in_use(LedgerView<PieceKey>{.used = &stock.used, .have = &stock.have}) +
+           owned_in_use(LedgerView<LKey>{.used = &stock.l_used, .have = &stock.l_have});
 }
 
 std::int64_t need_total(const Stock& stock) {
-    std::int64_t need = 0;
-    for (const auto& [key, used] : stock.used.entries()) {
-        need += std::max<std::int64_t>(0, used - stock.have.count(key));
-    }
-    return need;
+    return beyond_owned(LedgerView<PieceKey>{.used = &stock.used, .have = &stock.have}) +
+           beyond_owned(LedgerView<LKey>{.used = &stock.l_used, .have = &stock.l_have});
 }
 
 }  // namespace itb

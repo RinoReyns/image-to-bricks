@@ -114,17 +114,6 @@ def test_programs_run_in_parallel_but_their_output_is_printed_in_name_order() ->
     assert failed == [] and printed.getvalue() == "".join(f"output of itb_{letter}_tests\n" for letter in "abcd")
 
 
-def test_boot_only_starts_the_same_phone_without_a_build_and_runs_no_test() -> None:
-    simctl = FakeSimctl()
-    exit_code, printed = run_main(make_cpp_dir([]), simctl, "--boot-only")  # no test programs are built yet
-    assert exit_code == 0, printed
-    assert simctl.commands[1:] == [["xcrun", "simctl", "boot", "NEW-PHONE"]], simctl.commands
-    assert "iPhone 17, iOS 26.5" in printed and "is booting" in printed, printed
-    failing = FakeSimctl(failing_text="simctl boot")
-    exit_code, printed = run_main(make_cpp_dir([]), failing, "--boot-only")
-    assert exit_code == 1 and "failed with exit code 1" in printed, printed
-
-
 def test_ios_versions_are_compared_as_numbers() -> None:
     phones = run_ios_simulator_tests.parse_phones(
         json.dumps(

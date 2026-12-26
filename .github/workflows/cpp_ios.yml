@@ -35,17 +35,6 @@ jobs:
         with:
           submodules: recursive  # cpp/third_party
           persist-credentials: false
-      # A later runner image may drop this Xcode or its simulators: these lists then show what it has instead.
-      - name: Tool versions
-        run: |
-          ls -d /Applications/Xcode*.app
-          xcodebuild -version
-          cmake --version
-          xcrun simctl list runtimes
-      # The phone boots while the build compiles; the test step then finds it ready (bootstatus returns at once).
-      - name: Start booting the simulator
-        if: matrix.run_on_simulator
-        run: python3 cpp/tools/run_ios_simulator_tests.py --boot-only
       - name: Configure
         run: cmake --preset ${{ matrix.preset }} ${{ matrix.configure_args }}
         working-directory: cpp
@@ -69,3 +58,12 @@ jobs:
             cat "cpp/build/${{ matrix.preset }}/parity_report.md" >> "$GITHUB_STEP_SUMMARY"
           fi
           exit "$status"
+      # A later runner image may drop this Xcode or its simulators: these lists then show what it has instead. Only
+      # after a failure: listing the simulator runtimes takes up to 50 s.
+      - name: Tool versions
+        if: failure()
+        run: |
+          ls -d /Applications/Xcode*.app
+          xcodebuild -version
+          cmake --version
+          xcrun simctl list runtimes

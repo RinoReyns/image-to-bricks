@@ -115,8 +115,7 @@ public:
     /// Places a piece: it takes its cells and contacts, the stock counts it, the log records it.
     /// @param brick the piece; inside the grid.
     /// @return its index, the next slot.
-    /// @throws itb::Error when the piece lies outside the grid, or is an L piece while a stock is attached (the L-piece
-    /// ledger comes with P5.5).
+    /// @throws itb::Error when the piece lies outside the grid.
     std::size_t add(const PlacedBrick& brick);
 
     /// Removes a live piece: its slot becomes empty, its cells free, the stock gets it back, the log records it.
@@ -200,12 +199,10 @@ private:
 
     /// Counts a piece as used in the attached stock, if any.
     /// @param brick the piece.
-    /// @throws itb::Error for an L piece with a stock attached.
     void take_from_stock(const PlacedBrick& brick);
 
     /// Counts a piece as no longer used in the attached stock, if any.
     /// @param brick the piece.
-    /// @throws itb::Error for an L piece with a stock attached.
     void give_to_stock(const PlacedBrick& brick);
 
     /// Undoes an add: the last slot goes away.

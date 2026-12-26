@@ -6,6 +6,7 @@
 #include <optional>
 #include <vector>
 
+#include "itb/core/model.hpp"
 #include "itb/core/ordered_counter.hpp"
 #include "itb/core/stock.hpp"
 
@@ -129,6 +130,50 @@ TEST(StockLedger, AnEmptyLedgerUsesAndNeedsNothing) {
     const Stock stock = stock_of_squares();
     EXPECT_EQ(itb::owned_used(stock), 0);
     EXPECT_EQ(itb::need_total(stock), 0);
+}
+
+/// An L piece of a height and colour at the origin.
+/// @param height plates high.
+/// @param colour the colour.
+/// @return the piece.
+itb::PlacedBrick l_piece(int height, int colour) {
+    return {.x = 0, .y = 0, .z = 0, .w = 2, .d = 2, .h_plates = height, .colour = colour, .notch = 0};
+}
+
+TEST(StockLedger, AnLPieceIsCountedInItsOwnLedger) {
+    Stock stock = stock_of_squares();
+    itb::take_brick(stock, l_piece(PLATE, RED));
+    itb::take_brick(stock, {.x = 0, .y = 0, .z = 0, .w = 2, .d = 2, .h_plates = PLATE, .colour = RED});
+    EXPECT_EQ(stock.l_used.count({.height_plates = PLATE, .colour_id = RED}), 1);
+    EXPECT_EQ(stock.used.count(make_key(PLATE, 2, 2, RED)), 1);
+    itb::give_brick(stock, l_piece(PLATE, RED));
+    EXPECT_TRUE(stock.l_used.entries().empty());
+}
+
+TEST(StockLedger, LFreeIsOwnedMinusUsedAndAnyColourPrefersTheMostLeft) {
+    Stock stock;
+    stock.l_have.add({.height_plates = PLATE, .colour_id = BLUE}, 2);
+    stock.l_have.add({.height_plates = PLATE, .colour_id = RED}, 2);
+    stock.l_have.add({.height_plates = BRICK, .colour_id = RED}, 5);
+    EXPECT_EQ(itb::l_any_colour(stock, PLATE), BLUE);  // a tie: the colour listed first
+    itb::take_brick(stock, l_piece(PLATE, BLUE));
+    EXPECT_EQ(itb::l_free(stock, {.height_plates = PLATE, .colour_id = BLUE}), 1);
+    EXPECT_EQ(itb::l_any_colour(stock, PLATE), RED);
+    itb::take_brick(stock, l_piece(PLATE, RED));
+    itb::take_brick(stock, l_piece(PLATE, RED));
+    itb::take_brick(stock, l_piece(PLATE, BLUE));
+    EXPECT_EQ(itb::l_any_colour(stock, PLATE), std::nullopt);
+    EXPECT_EQ(itb::l_any_colour(stock, BRICK), RED);
+}
+
+TEST(StockLedger, OwnedUsedAndNeedTotalCountLPiecesToo) {
+    Stock stock = stock_of_squares();
+    stock.l_have.add({.height_plates = PLATE, .colour_id = RED}, 1);
+    itb::take_brick(stock, l_piece(PLATE, RED));
+    itb::take_brick(stock, l_piece(PLATE, RED));
+    itb::take_brick(stock, l_piece(BRICK, BLUE));
+    EXPECT_EQ(itb::owned_used(stock), 1);
+    EXPECT_EQ(itb::need_total(stock), 2);
 }
 
 }  // namespace

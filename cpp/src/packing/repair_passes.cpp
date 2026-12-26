@@ -1,4 +1,5 @@
-// Python's placement.py `_anchor_floating`, `_merge_plates` and `PassContext`, and `l_pieces.stability_score`.
+// Python's placement.py `_anchor_floating`, `_merge_plates`, `_swap_in_l_pieces`, `_figure_box_to_grid` and
+// `PassContext`, and `l_pieces.stability_score`.
 
 #include "itb/packing/repair_passes.hpp"
 
@@ -14,8 +15,10 @@
 #include "itb/core/error.hpp"
 #include "itb/core/grid.hpp"
 #include "itb/core/model.hpp"
+#include "itb/core/options.hpp"
 #include "itb/core/stock_ledger.hpp"
 #include "itb/packing/anchor_floating.hpp"
+#include "itb/packing/l_pieces.hpp"
 #include "itb/packing/merge_plates.hpp"
 #include "itb/packing/retile_setting.hpp"
 #include "itb/packing/standard_sizes.hpp"
@@ -129,6 +132,29 @@ MergePass merge_neighbour_plates(const std::vector<PlacedBrick>& bricks, const P
         .stock = context.stock,
     };
     return merge_plates(bricks, setting, context.visible, context.base_layers);
+}
+
+LSkipBox figure_box_to_grid(const Box& box, int base_layers, int margin) {
+    return {
+        .z0 = box.z.start + base_layers,
+        .z1 = box.z.stop + base_layers,
+        .y0 = box.y.start + margin,
+        .y1 = box.y.stop + margin,
+        .x0 = box.x.start + margin,
+        .x1 = box.x.stop + margin,
+    };
+}
+
+LPass swap_in_l_pieces(const std::vector<PlacedBrick>& bricks, const PassContext& context, int margin,
+                       const std::vector<Box>& skip_boxes) {
+    if (context.stock == nullptr) {
+        return {.bricks = bricks, .placed = {}};
+    }
+    LOptions options{.base_layers = context.base_layers, .hang_min = context.hang_min, .skip = {}};
+    for (const Box& box : skip_boxes) {
+        options.skip.push_back(figure_box_to_grid(box, context.base_layers, margin));
+    }
+    return use_l_pieces(bricks, context.grid.shape(), context.visible, context.stock, options);
 }
 
 }  // namespace itb::packing

@@ -451,3 +451,14 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
   never meet (a region of exactly 16 studs, a group of exactly 30 cells, a merge the score refuses).
 - **Check a set-order mutant against every input it can get**: `set(a) | set(b)` and `set(b) | set(a)` give the same
   order for the two size lists the anchoring can get (no hash collisions), so that mutant cannot change a result.
+
+## L pieces and accents (P5.5)
+
+- **gcc 13 `-Wdangling-reference` on a range-for over a temporary's member** (`for (... : read().entries())`): the
+  temporary dies before the loop, a real bug that clang does not report. Hold the temporary in a local first.
+- **A `std::function` with three `int` parameters** trips `bugprone-easily-swappable-parameters` at every lambda that
+  implements it: let it take a small struct (`ModelCell{.z, .y, .x}`).
+- **A test fixture reader cannot read an empty array entry**: keep the `contains()` check around an optional array
+  input rather than passing a default `Json::array()` to `read_rows`.
+- **A planted C++ defect that only reorders `PythonSet` insertions changes nothing**: the set iterates in hash order. Plant
+  the defect by replacing the set with a plain list instead.

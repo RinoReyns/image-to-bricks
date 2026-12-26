@@ -1,6 +1,7 @@
 itb_add_test(
     itb_unit_tests
     SOURCES
+        accents_test.cpp
         assembly_test.cpp
         cell_range_test.cpp
         centroid_test.cpp
@@ -22,6 +23,7 @@ itb_add_test(
         hand_edits_test.cpp
         integer_division_test.cpp
         joint_retile_test.cpp
+        l_pieces_test.cpp
         label_test.cpp
         layer_packer_test.cpp
         legacy_random_state_test.cpp

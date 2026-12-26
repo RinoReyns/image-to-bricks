@@ -119,7 +119,8 @@ TEST(Assembly, AnAttachedStockFollowsEveryChange) {
     EXPECT_EQ(stock.used.count(itb::make_key(1, 4, 1, RED)), 0);
     PlacedBrick corner = plate(0, 0, 2, 2, 2);
     corner.notch = 0;
-    EXPECT_THROW((void)assembly.add(corner), itb::Error);
+    (void)assembly.add(corner);
+    EXPECT_EQ(stock.l_used.count({.height_plates = 1, .colour_id = RED}), 1);
 }
 
 TEST(Assembly, APieceOutsideTheGridIsAnError) {

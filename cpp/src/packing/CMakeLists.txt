@@ -1,6 +1,8 @@
 itb_add_module(
     packing
     SOURCES
+        accent_merge.cpp
+        accents.cpp
         anchor_floating.cpp
         assembly.cpp
         cell_box.cpp
@@ -8,6 +10,7 @@ itb_add_module(
         cleanup_tiling.cpp
         joint_retile.cpp
         layer_packer.cpp
+        l_pieces.cpp
         merge_plates.cpp
         placement.cpp
         repair_passes.cpp

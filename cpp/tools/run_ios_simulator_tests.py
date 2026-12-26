@@ -7,9 +7,6 @@ Mac, so nothing is copied. CTest cannot do this: it runs on the build machine.
 
 Usage, from the project folder on a Mac with Xcode, after building the preset ios-simulator:
     python3 cpp/tools/run_ios_simulator_tests.py
-    python3 cpp/tools/run_ios_simulator_tests.py --boot-only
-        starts booting the same phone and returns at once (no build needed): CI runs it before the build, so the
-        phone is ready when the tests start; the run above then finds it booted.
 Exit code: 0 when every test program passed, 1 when one failed. A missing file, no usable simulator or a failed simctl
 command ends the run with an error message. The simulator stays booted.
 """
@@ -97,14 +94,6 @@ def boot_phone(phone: SimulatorDevice, run_command: CommandRunner) -> None:
         raise SimulatorTestError(f"'{' '.join(command)}' failed with exit code {exit_code}")
 
 
-def start_booting(phone: SimulatorDevice, run_command: CommandRunner) -> None:
-    """Start booting the simulator and return at once; boot_phone waits for it later."""
-    command = ["xcrun", "simctl", "boot", phone.udid]
-    exit_code = run_command(command)
-    if exit_code != 0:
-        raise SimulatorTestError(f"'{' '.join(command)}' failed with exit code {exit_code}")
-
-
 def run_test_programs(
     programs: Sequence[Path], phone: SimulatorDevice, run_captured: CapturingRunner, jobs: int = DEFAULT_JOBS
 ) -> list[str]:
@@ -165,14 +154,8 @@ def main(
     parser = argparse.ArgumentParser(description="Run the C++ tests of the iOS simulator build with simctl.")
     parser.add_argument("--cpp-dir", type=Path, default=DEFAULT_CPP_DIR, help="C++ folder (default: cpp/)")
     parser.add_argument("--jobs", type=int, default=DEFAULT_JOBS, help="test programs to run at the same time")
-    parser.add_argument("--boot-only", action="store_true", help="only start booting the phone, run no test")
     options = parser.parse_args(arguments)
     try:
-        if options.boot_only:
-            phone = chosen_phone(read_output)
-            start_booting(phone, run_command)
-            print(f"simulator: {phone.name}, iOS {'.'.join(map(str, phone.ios_version))} ({phone.udid}) is booting")
-            return 0
         programs = find_test_programs(options.cpp_dir / TEST_PROGRAM_DIR)
         phone = chosen_phone(read_output)
         print(f"simulator: {phone.name}, iOS {'.'.join(map(str, phone.ios_version))} ({phone.udid})")

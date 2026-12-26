@@ -3,13 +3,13 @@
 
 /// @file
 /// The ledger half of `Stock` in `image_to_bricks/stock.py`: which owned pieces are still unused, the sizes a packer
-/// tries, and counting a placed piece as used or no longer used. The L-piece ledger and the report come with the steps
-/// that need them.
+/// tries, and counting a placed piece (a rectangle or an L piece) as used or no longer used. The report comes with P7.
 
 #include <cstdint>
 #include <optional>
 #include <vector>
 
+#include "itb/core/model.hpp"
 #include "itb/core/stock.hpp"
 
 namespace itb {
@@ -70,13 +70,36 @@ void take_piece(Stock& stock, const PieceKey& key);
 /// @param key the kind, from make_key.
 void give_piece(Stock& stock, const PieceKey& key);
 
-/// Python's `Stock.owned_used` for rectangular pieces: the owned pieces in use, each kind capped at what is owned.
-/// The L-piece ledger comes with P5.5 (an assembly refuses L pieces while a stock is attached).
+/// Python's `Stock.take_brick`: counts a placed piece as used, an L piece in `l_used`.
+/// @param stock the stock to change.
+/// @param brick the piece.
+void take_brick(Stock& stock, const PlacedBrick& brick);
+
+/// Python's `Stock.give_brick`: counts a removed piece as no longer used, an L piece in `l_used` (a kind whose count
+/// reaches 0 leaves the ledger, as in give_piece).
+/// @param stock the stock to change.
+/// @param brick the piece.
+void give_brick(Stock& stock, const PlacedBrick& brick);
+
+/// Python's `Stock.l_free`: owned minus used L pieces of a height and colour.
+/// @param stock the stock.
+/// @param key the height and colour.
+/// @return the count; negative when more are used than owned.
+[[nodiscard]] std::int64_t l_free(const Stock& stock, const LKey& key);
+
+/// Python's `Stock.l_any_colour`: the colour of the owned L piece of a height with the most pieces left; on a tie the
+/// colour listed first in `l_have`.
+/// @param stock the stock.
+/// @param height_plates 1 for a corner plate, 3 for a corner brick.
+/// @return the colour, or nothing when no L piece of that height is left.
+[[nodiscard]] std::optional<int> l_any_colour(const Stock& stock, int height_plates);
+
+/// Python's `Stock.owned_used`: the owned pieces in use, each kind capped at what is owned, L pieces included.
 /// @param stock the stock.
 /// @return the sum over the used kinds of min(owned, used).
 [[nodiscard]] std::int64_t owned_used(const Stock& stock);
 
-/// Python's `Stock.need_total` for rectangular pieces: the pieces to buy, used beyond what is owned, over every kind.
+/// Python's `Stock.need_total`: the pieces to buy, used beyond what is owned, over every kind, L pieces included.
 /// @param stock the stock.
 /// @return the sum over the used kinds of max(0, used - owned).
 [[nodiscard]] std::int64_t need_total(const Stock& stock);

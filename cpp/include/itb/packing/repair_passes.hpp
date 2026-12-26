@@ -3,8 +3,8 @@
 
 /// @file
 /// The re-tiling passes `optimize_brick_placement` runs after tie repair (`image_to_bricks/packing/placement.py`
-/// `_anchor_floating`, `_merge_plates`, `PassContext`) and the stability score they keep (`l_pieces.stability_score`,
-/// also used by the L-piece pass of P5.5). The printed lines come with P8.1.
+/// `_anchor_floating`, `_merge_plates`, `_swap_in_l_pieces`, `PassContext`) and the stability score they keep
+/// (`l_pieces.stability_score`). The printed lines come with P8.1.
 
 #include <cstddef>
 #include <cstdint>
@@ -13,9 +13,11 @@
 
 #include "itb/core/grid.hpp"
 #include "itb/core/model.hpp"
+#include "itb/core/options.hpp"
 #include "itb/core/stock.hpp"
 #include "itb/core/stock_ledger.hpp"
 #include "itb/packing/anchor_floating.hpp"
+#include "itb/packing/l_pieces.hpp"
 #include "itb/packing/merge_plates.hpp"
 #include "itb/packing/retile_setting.hpp"
 
@@ -62,6 +64,24 @@ struct PassContext {
 /// @param context the context.
 /// @return the pieces and counts.
 [[nodiscard]] MergePass merge_neighbour_plates(const std::vector<PlacedBrick>& bricks, const PassContext& context);
+
+/// Python's `_figure_box_to_grid`: a box of the figure's own grid (--l-skip-box) as a box of the model grid, shifted
+/// by the stand's layers and the base margin.
+/// @param box the box in the figure grid.
+/// @param base_layers the stand's plate layers.
+/// @param margin the studs of base around the figure (0 = no base).
+/// @return the box in the model grid.
+[[nodiscard]] LSkipBox figure_box_to_grid(const Box& box, int base_layers, int margin);
+
+/// Python's `_swap_in_l_pieces` (--use-l-pieces), the last pass: use_l_pieces with the context's grid, visible cells,
+/// stock, stand layers and hang_min; without a stock nothing happens.
+/// @param bricks the pieces.
+/// @param context the context.
+/// @param margin the studs of base around the figure (0 = no base).
+/// @param skip_boxes the figure boxes whose pieces are never swapped (--l-skip-box).
+/// @return the pieces and the L pieces placed.
+[[nodiscard]] LPass swap_in_l_pieces(const std::vector<PlacedBrick>& bricks, const PassContext& context, int margin,
+                                     const std::vector<Box>& skip_boxes);
 
 }  // namespace itb::packing
 

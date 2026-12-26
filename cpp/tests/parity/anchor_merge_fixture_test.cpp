@@ -16,6 +16,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "itb/core/model.hpp"
@@ -28,6 +29,7 @@
 #include "parity/fixture.hpp"
 #include "parity/grid_checks.hpp"
 #include "parity/packing_checks.hpp"
+#include "parity/pass_input.hpp"
 #include "parity/piece_rows.hpp"
 
 namespace {
@@ -40,7 +42,6 @@ using SizeRow = std::array<std::int32_t, 2>;  // width, depth
 
 constexpr std::string_view PARITY_DATA_DIR = ITB_PARITY_DATA_DIR;
 constexpr std::string_view ANCHOR_MERGE_FOLDER = "anchor_merge";
-constexpr std::string_view TIE_REPAIR_FOLDER = "tie_repair";
 constexpr std::string_view PASSES_FUNCTION = "image_to_bricks.packing.placement._anchor_floating, then _merge_plates";
 constexpr std::string_view SIZES_FUNCTION =
     "sorted(set(sizes) | set(ANCHOR_EXTRA_SIZES), key=-area) of anchor_floating_pieces";
@@ -58,32 +59,16 @@ struct CaseInput {
 /// @param fixture the case.
 /// @return the input.
 CaseInput read_golden_input(const Fixture& fixture) {
-    const std::filesystem::path folder = std::filesystem::path(PARITY_DATA_DIR) / TIE_REPAIR_FOLDER;
-    const Fixture repair(folder, fixture.inputs().at("repair_case").get<std::string>());
-    const Json& repair_inputs = repair.inputs();
-    const itb::parity::GoldenPlacement golden =
-        itb::parity::read_golden_placement(repair_inputs.at("golden_case").get<std::string>());
-    const int build_mode = golden.options.packing.anchor_floating;
-    CaseInput input{
-        .context =
-            {
-                .grid = itb::parity::repaired_grid(repair, golden.cells.grid),
-                .visible = repair_inputs.value("figure_only", false) ? std::nullopt : golden.cells.visible,
-                .base_layers = golden.cells.base_layers,
-                .hang_min = repair_inputs.value("tie_min_hanging_pieces",
-                                                static_cast<std::size_t>(golden.options.repair.tie_min_hanging_pieces)),
-                .stock = nullptr,
-            },
-        .bricks = itb::parity::pieces_of(repair.read_rows<std::int32_t, 7>(repair.output().at("pieces"))),
-        .stock = std::nullopt,
+    itb::parity::RepairedInput repaired =
+        itb::parity::read_repaired_input(fixture.inputs().at("repair_case").get<std::string>());
+    const int build_mode = repaired.options.packing.anchor_floating;
+    return {
+        .context = std::move(repaired.context),
+        .bricks = std::move(repaired.bricks),
+        .stock = std::move(repaired.stock),
         .mode = fixture.inputs().value("anchor_floating",
                                        build_mode != 0 ? build_mode : itb::packing::ANCHOR_SPLITS_BRICKS_MODE),
     };
-    if (repair_inputs.contains("stock_file")) {
-        input.stock = itb::parity::load_public_stock(repair_inputs.at("stock_file").get<std::string>());
-        input.stock->used = itb::parity::read_ledger(repair, repair.inputs_after().at("used"));
-    }
-    return input;
 }
 
 /// The input of a block scene: its stored grid, pieces and ledger; every filled cell visible, no stand.

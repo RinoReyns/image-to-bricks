@@ -16,6 +16,7 @@ itb_add_test(
         golden_build.cpp
         grid_checks.cpp
         hand_edit_fixture_test.cpp
+        l_accent_fixture_test.cpp
         layer_packer_fixture_test.cpp
         metric.cpp
         mesh_edit_fixture_test.cpp
@@ -27,6 +28,7 @@ itb_add_test(
         options_json.cpp
         packing_checks.cpp
         palette_fixture_test.cpp
+        pass_input.cpp
         piece_rows.cpp
         placement_fixture_test.cpp
         random_fixture_test.cpp

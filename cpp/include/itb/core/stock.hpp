@@ -48,12 +48,13 @@ struct LKey {
     friend auto operator<=>(const LKey& left, const LKey& right) = default;
 };
 
-/// The pieces the user owns and the rectangular pieces placed so far. A copy is Python's `Stock.fork`.
+/// The pieces the user owns and the pieces placed so far. A copy is Python's `Stock.fork`.
 struct Stock {
     OrderedCounter<PieceKey> have;        ///< Owned rectangular pieces.
     OrderedCounter<SpecialKey> specials;  ///< Owned special pieces, in file order.
     OrderedCounter<LKey> l_have;          ///< Owned L pieces, taken from the specials.
     OrderedCounter<PieceKey> used;        ///< Rectangular pieces placed so far, owned or not (stock_ledger.hpp).
+    OrderedCounter<LKey> l_used;          ///< L pieces placed so far (stock_ledger.hpp).
 };
 
 /// A loaded stock and the lines Python prints while loading it.

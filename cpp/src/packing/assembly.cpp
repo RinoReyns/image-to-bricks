@@ -313,20 +313,14 @@ void Assembly::take_from_stock(const PlacedBrick& brick) {
     if (stock_ == nullptr) {
         return;
     }
-    if (brick.notch != NO_NOTCH) {
-        throw Error("an assembly with a stock cannot count L pieces yet (the L-piece ledger comes with P5.5)");
-    }
-    take_piece(*stock_, make_key(brick.h_plates, brick.w, brick.d, brick.colour));
+    take_brick(*stock_, brick);
 }
 
 void Assembly::give_to_stock(const PlacedBrick& brick) {
     if (stock_ == nullptr) {
         return;
     }
-    if (brick.notch != NO_NOTCH) {
-        throw Error("an assembly with a stock cannot count L pieces yet (the L-piece ledger comes with P5.5)");
-    }
-    give_piece(*stock_, make_key(brick.h_plates, brick.w, brick.d, brick.colour));
+    give_brick(*stock_, brick);
 }
 
 void Assembly::undo(const Added& entry) {
