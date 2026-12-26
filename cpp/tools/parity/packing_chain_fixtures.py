@@ -50,7 +50,17 @@ CHAIN_FUNCTION = "image_to_bricks.packing.placement.optimize_brick_placement, th
 FIXTURES_PLACEHOLDER = "{fixtures}"
 ROBOT = [f"{FIXTURES_PLACEHOLDER}/robot.glb", "--rotate-x", "90", "--target-studs", "12", "--no-views"]
 STOCK = ["--stock", f"{FIXTURES_PLACEHOLDER}/{PUBLIC_STOCK_NAME}"]
-# The option sets of run_diff.py and run_diff_extra.py (private notes, step 7 of the Python refactor), by case name.
+LAYOUT_PLACEHOLDER = "{layout}"
+LAYOUT_NAME = "hand_built_base.csv"  # the layout's file name in the build folder, kept as the case's layout_path
+# A hand-built base for the robot (--base-layout): two layers whose seams cross; written for the build only.
+HAND_BUILT_LAYOUT = """layer,x,y,width,depth,color
+1,0,0,6,10,Dark Bluish Gray
+1,6,0,6,10,Dark Bluish Gray
+2,0,0,12,4,Green
+2,0,4,12,6,Green
+"""
+# The option sets of run_diff.py and run_diff_extra.py (private notes, step 7 of the Python refactor) and one with a
+# hand-built base, by case name.
 OPTION_SETS: dict[str, list[str]] = {
     "shape_colour_extras": [
         *ROBOT,
@@ -89,6 +99,8 @@ OPTION_SETS: dict[str, list[str]] = {
     "plates_fill": [*ROBOT, "--base", "3", *STOCK, "--base-fill-colors", "Green", "--base-margin", "3"],
     "prefer_bricks_stock": [*ROBOT, "--prefer-bricks", "--strict-hidden", "--base", "2", *STOCK, "--cleanup-small"],
     "anchor1_no_base": [*ROBOT, "--anchor-floating", "1", "--merge-plates"],
+    # Not a diff script's: the hand-built base (P6.4 runs its tip angle), with the automatic margin.
+    "hand_built_base": [*ROBOT, "--base", "2", "--base-layout", LAYOUT_PLACEHOLDER, *STOCK, "--use-l-pieces"],
 }
 
 
@@ -142,6 +154,13 @@ def changed_options(options: BuildOptions) -> OptionChanges:
     return _changed_fields(options, BuildOptions())
 
 
+def _replaced(value: str, replacements: Mapping[str, str]) -> str:
+    """value with every placeholder replaced."""
+    for placeholder, text in replacements.items():
+        value = value.replace(placeholder, text)
+    return value
+
+
 def _build(argv: Sequence[str]) -> _Captured:
     """Build robot.glb with the command line `argv` (FIXTURES_PLACEHOLDER = the public fixtures) through the
     package's command line, the build's outputs left out; returns what optimize_brick_placement got and made."""
@@ -186,7 +205,10 @@ def _build(argv: Sequence[str]) -> _Captured:
         captured.setdefault("stock", stock)
 
     with tempfile.TemporaryDirectory(prefix="packing_chain_") as outdir:
-        arguments = [value.replace(FIXTURES_PLACEHOLDER, support.PUBLIC_FIXTURES_DIR) for value in argv]
+        layout_path = Path(outdir) / LAYOUT_NAME
+        layout_path.write_text(HAND_BUILT_LAYOUT, encoding="utf-8")
+        replacements = {FIXTURES_PLACEHOLDER: support.PUBLIC_FIXTURES_DIR, LAYOUT_PLACEHOLDER: str(layout_path)}
+        arguments = [_replaced(value, replacements) for value in argv]
         with (
             mock.patch.object(pipeline, "optimize_brick_placement", optimizing),
             mock.patch.object(placement, "_pack_stand", packing_stand),
@@ -195,6 +217,11 @@ def _build(argv: Sequence[str]) -> _Captured:
             contextlib.redirect_stdout(io.StringIO()),
         ):
             cli.main([*arguments, "--outdir", outdir, "--no-log"])
+    options: BuildOptions = captured["options"]
+    if options.base.layout_path:  # the build folder's name changes from run to run
+        captured["options"] = dataclasses.replace(
+            options, base=dataclasses.replace(options.base, layout_path=LAYOUT_NAME)
+        )
     return _Captured(**captured)
 
 

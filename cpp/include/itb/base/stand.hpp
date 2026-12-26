@@ -5,7 +5,7 @@
 /// The stand under the figure as cells (`image_to_bricks/base/stand.py`): the outline, the visible cells, the ponds and
 /// paths of the zones, and `add_base`, which pads the figure's arrays and puts the stand under it. Arrays are [z, y, x]
 /// (one layer: [1, y, x]); x and y are in studs, z in plate layers; the stand is the lowest `base.plates` layers.
-/// `choose_base_margin` (the automatic margin) needs the stability check and comes with P6.4.
+/// `choose_base_margin` finds the automatic margin with the stability check.
 
 #include <cstddef>
 #include <cstdint>
@@ -16,6 +16,11 @@
 #include "itb/core/options.hpp"
 
 namespace itb::base {
+
+/// The smallest margin the automatic margin tries, in studs (Python's `BASE_MARGIN_MIN`).
+inline constexpr int BASE_MARGIN_MIN = 2;
+/// The largest margin the automatic margin tries, in studs (Python's `BASE_MARGIN_MAX`).
+inline constexpr int BASE_MARGIN_MAX = 12;
 
 /// How many studs one colour of the zones covers (a part of the console line "Base zones").
 struct ZoneStuds {
@@ -90,6 +95,27 @@ struct StandGrids {
 /// zones are not valid (see base_zone_map).
 [[nodiscard]] StandGrids add_base(const Grid3D<std::uint8_t>& grid, const Grid3D<std::uint8_t>& voxel_colours,
                                   const Grid3D<std::uint8_t>& visible, const BaseOptions& base);
+
+/// What `choose_base_margin` chose (Python prints it; the warning when `is_stable` is false).
+struct AutomaticMargin {
+    int margin_studs{0};    ///< the margin chosen
+    bool is_stable{false};  ///< whether that margin reaches the minimum tip angle
+
+    /// Compares two choices.
+    /// @param left first choice.
+    /// @param right second choice.
+    /// @return true when margin and flag are equal.
+    friend bool operator==(const AutomaticMargin& left, const AutomaticMargin& right) = default;
+};
+
+/// Python's `choose_base_margin`: the smallest margin in BASE_MARGIN_MIN .. BASE_MARGIN_MAX whose stand (add_base with
+/// that margin, empty colours and visible cells) keeps the centre of mass of the hollow figure and stand at least
+/// `base.min_tip_angle_degrees` from tipping (`stability_check`); BASE_MARGIN_MAX when none does.
+/// @param grid [z, y, x] the figure's filled cells.
+/// @param base the stand's settings; its margin is not used.
+/// @return the margin and whether it is stable.
+/// @throws itb::Error as add_base.
+[[nodiscard]] AutomaticMargin choose_base_margin(const Grid3D<std::uint8_t>& grid, const BaseOptions& base);
 
 }  // namespace itb::base
 

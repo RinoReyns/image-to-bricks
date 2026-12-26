@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "itb/analysis/contact_graph.hpp"
+#include "itb/analysis/stability_rows.hpp"
 #include "itb/core/consts.hpp"
 #include "itb/core/error.hpp"
 #include "itb/core/grid.hpp"
@@ -26,10 +27,7 @@
 namespace itb::packing {
 namespace {
 
-/// A joint with at most this many studs is weak (stability.py `WEAK_STUDS`).
-constexpr int WEAK_STUDS = 1;
-
-/// Python's `_count_big_weak_joints`: the bridges of at most WEAK_STUDS studs with at least hang_min pieces on each
+/// Python's `_count_big_weak_joints`: the bridges of at most `WEAK_STUDS` studs with at least hang_min pieces on each
 /// side.
 /// @param contacts the contact graph.
 /// @param graph its parts and bridges.
@@ -43,37 +41,13 @@ std::int64_t count_big_weak_joints(const analysis::Contacts& contacts, const ana
     }
     std::int64_t count = 0;
     for (const analysis::Bridge& bridge : graph.bridges) {
-        if (contacts.at(bridge.piece).studs_with(bridge.child).value_or(0) > WEAK_STUDS) {
+        if (contacts.at(bridge.piece).studs_with(bridge.child).value_or(0) > analysis::WEAK_STUDS) {
             continue;
         }
         const std::size_t total = pieces_of_part.at(graph.component.at(bridge.piece));
         if (std::min(bridge.child_side_pieces, total - bridge.child_side_pieces) >= hang_min) {
             ++count;
         }
-    }
-    return count;
-}
-
-/// Python's `_count_single_stud_footings`: pieces of the first figure layer that touch the base with one stud.
-/// @param bricks the pieces.
-/// @param contacts their contact graph.
-/// @param base_layers the stand's plate layers.
-/// @return the count, 0 without a base.
-std::int64_t count_single_stud_footings(const std::vector<PlacedBrick>& bricks, const analysis::Contacts& contacts,
-                                        int base_layers) {
-    if (base_layers == 0) {
-        return 0;
-    }
-    std::int64_t count = 0;
-    for (std::size_t index = 0; index < bricks.size(); ++index) {
-        if (bricks.at(index).z != base_layers) {
-            continue;
-        }
-        int base_studs = 0;
-        for (const analysis::Contact& contact : contacts.at(index).contacts()) {
-            base_studs += bricks.at(contact.piece).z < base_layers ? contact.studs : 0;
-        }
-        count += base_studs == 1 ? 1 : 0;
     }
     return count;
 }
@@ -92,7 +66,7 @@ StabilityScore stability_score(const std::vector<PlacedBrick>& bricks, const Gri
     return {
         static_cast<std::int64_t>(bricks.size() - main_pieces),
         count_big_weak_joints(contacts, graph, hang_min),
-        count_single_stud_footings(bricks, contacts, base_layers),
+        static_cast<std::int64_t>(analysis::single_stud_footings(bricks, contacts, base_layers).size()),
     };
 }
 

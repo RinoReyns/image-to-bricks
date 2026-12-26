@@ -3,7 +3,8 @@
 // they are (the stand is P6: Python's pieces), tie repair and the 1x1 clean-up (repair), anchoring, merging and the L
 // pass (repair_passes.hpp), then the accents. The golden builds (robot, frog, bear) start from the cells of their
 // golden pack and take the stand's pieces from the tie_repair pack; the option sets of the Python refactor's diff
-// scripts are the cases of cpp/tools/parity/packing_chain_fixtures.py (parity_data/packing_chain/). Everything is exact
+// scripts and a build with a hand-built base are the cases of cpp/tools/parity/packing_chain_fixtures.py
+// (parity_data/packing_chain/). Everything is exact
 // (PLAN.md 4.2.1, "P5 packing"): the pieces as a set and in their order, the stock ledgers and the model grid (for the
 // option sets: the cells of the pieces, which is what Python's grid is).
 
@@ -22,8 +23,8 @@
 #include <vector>
 
 #include "itb/base/base_fill.hpp"
+#include "itb/base/base_layout.hpp"
 #include "itb/base/base_pieces.hpp"
-#include "itb/core/error.hpp"
 #include "itb/core/grid.hpp"
 #include "itb/core/model.hpp"
 #include "itb/core/model_json.hpp"
@@ -59,7 +60,7 @@ constexpr std::string_view CHAIN_FUNCTION =
 constexpr std::string_view BASE_PHASE = "P6 base";
 constexpr std::string_view PUBLIC_STOCK_FILE = "stock.csv";
 constexpr auto GOLDEN_PACKING_MODELS = std::to_array<std::string_view>({"robot", "frog", "bear"});
-constexpr std::size_t OPTION_SETS = 8;  // run_diff.py has 3, run_diff_extra.py 5
+constexpr std::size_t OPTION_SETS = 9;  // run_diff.py has 3, run_diff_extra.py 5, and the hand-built base
 
 /// What the chain starts from: the cells and settings `optimize_brick_placement` got and the stand Python packed.
 struct ChainInput {
@@ -183,20 +184,16 @@ std::vector<itb::PlacedBrick> pieces_from(const std::vector<itb::PlacedBrick>& b
     return {bricks.begin() + static_cast<std::ptrdiff_t>(first), bricks.end()};
 }
 
-/// The chain: figure, stand (packed in C++), passes, then the accents. A hand-built base needs the tip angle of the
-/// stability check (P6.4) and is a case it does not run.
+/// The chain: figure, stand (packed in C++; a hand-built base placed where the figure tips least), passes, the
+/// hand-built base put back, then the accents.
 /// @param input the cells, settings and stand.
 /// @param stock the ledger every step follows (the public stock, unused); nullptr without --stock.
 /// @return the model and the ledger after the stand.
-/// @throws itb::Error for a build with a hand-built base.
 ChainResult run_chain(const ChainInput& input, itb::Stock* stock) {
     const itb::BuildOptions& options = input.options;
-    if (!options.base.layout.empty()) {
-        throw itb::Error("the packing chain does not run a hand-built base (the tip angle is P6.4)");
-    }
     itb::packing::FigurePacking figure = itb::packing::pack_figure(input.cells, options, stock);
     const std::size_t figure_count = figure.packer.bricks().size();
-    itb::base::PlacedStand placed = itb::base::place_stand(figure.packer, options.base, {});
+    itb::base::PlacedStand placed = itb::base::place_stand(figure.packer, options.base);
     std::vector<itb::PlacedBrick> stand = pieces_from(figure.packer.bricks(), figure_count);
     std::optional<itb::OrderedCounter<itb::PieceKey>> stand_used;
     if (stock != nullptr) {
@@ -204,6 +201,11 @@ ChainResult run_chain(const ChainInput& input, itb::Stock* stock) {
     }
     itb::packing::PassContext context = pass_context(input, placed.grid, stock);
     std::vector<itb::PlacedBrick> bricks = run_passes(figure.packer.bricks(), context, input);
+    if (!placed.layout_plates.empty()) {  // the passes may have re-tiled the base: Python puts the layout back
+        const int base_layers = input.cells.base_layers;
+        bricks = itb::base::reimpose(bricks, base_layers, placed.layout_plates, stock);
+        context.grid = itb::base::base_grid(context.grid, placed.layout_plates, static_cast<std::size_t>(base_layers));
+    }
     ChainResult result{
         .model = finished_model(std::move(bricks), std::move(context.grid), input),
         .stand = std::move(stand),
@@ -452,21 +454,6 @@ TEST(PackingChainFixture, TheCellsOfTheDiffOptionSetsGiveTheirPieces) {
     for (const std::string& case_name : case_names) {
         check_option_set({.phase = itb::parity::PACKING_PHASE, .case_name = case_name}, Fixture(folder, case_name));
     }
-}
-
-TEST(PackingChainFixture, RefusesABuildWithAHandBuiltBase) {
-    ChainInput input{
-        .cells =
-            {
-                .grid = itb::Grid3D<std::uint8_t>({.layers = 1, .rows = 1, .columns = 1}, {1}),
-                .colours = itb::Grid3D<std::uint8_t>({.layers = 1, .rows = 1, .columns = 1}, {1}),
-            },
-        .options = {},
-        .stand = {},
-        .stand_grid = std::nullopt,
-    };
-    input.options.base.layout.emplace_back();
-    EXPECT_THROW(static_cast<void>(run_chain(input, nullptr)), itb::Error);
 }
 
 }  // namespace

@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "itb/analysis/contact_graph.hpp"
+#include "itb/analysis/stability.hpp"
 #include "itb/base/base_layout.hpp"
 #include "itb/base/base_packer.hpp"
 #include "itb/base/base_pieces.hpp"
@@ -91,6 +92,21 @@ void place_packed_base(packing::FigurePacker& packer, const BaseOptions& base, G
     }
 }
 
+/// Python's `tip_angle` of `place_hand_built_base`: the tip angle of `stability_check` of a trial grid.
+/// @param base_layers the stand's plate layers.
+/// @return the function; it throws `itb::Error` for a grid without a centre of mass or a support area (Python's
+/// KeyError).
+TipAngleFunction stability_tip_angle(std::size_t base_layers) {
+    return [base_layers](const Grid3D<std::uint8_t>& trial_grid) {
+        const analysis::StabilityCheck check =
+            analysis::stability_check(trial_grid, base_layers, DEFAULT_MIN_TIP_ANGLE_DEGREES);
+        if (!check.tip.has_value()) {
+            throw Error("the trial grid of the hand-built base has no support area");
+        }
+        return check.tip->tip_angle_degrees;
+    };
+}
+
 }  // namespace
 
 std::vector<std::size_t> loose_base_pieces(const Grid3D<std::uint8_t>& grid,
@@ -145,13 +161,14 @@ LayeredStand pack_layered_base_with_report(const StandCells& cells, const BaseOp
 }
 
 HandBuiltBase place_hand_built_base(const Grid3D<std::uint8_t>& grid, int base_layers, const BaseOptions& base,
-                                    Stock* stock, const TipAngleFunction& tip_angle) {
+                                    Stock* stock) {
     const int layers = layer_count(base.layout);
     if (layers != base_layers) {
         throw Error(std::format("--base-layout {} has {} layer(s) but --base is {}: use --base {}", base.layout_path,
                                 layers, base_layers, layers));
     }
-    const auto placement = choose_placement(grid, static_cast<std::size_t>(base_layers), base.layout, tip_angle);
+    const auto placement = choose_placement(grid, static_cast<std::size_t>(base_layers), base.layout,
+                                            stability_tip_angle(static_cast<std::size_t>(base_layers)));
     if (!placement.has_value()) {
         throw Error(does_not_fit_text(grid, base));
     }
@@ -173,7 +190,7 @@ HandBuiltBase place_hand_built_base(const Grid3D<std::uint8_t>& grid, int base_l
     };
 }
 
-PlacedStand place_stand(packing::FigurePacker& packer, const BaseOptions& base, const TipAngleFunction& tip_angle) {
+PlacedStand place_stand(packing::FigurePacker& packer, const BaseOptions& base) {
     const int base_layers = packer.base_layers();
     const std::size_t count_before = packer.bricks().size();
     if (base_layers == 0) {
@@ -181,10 +198,7 @@ PlacedStand place_stand(packing::FigurePacker& packer, const BaseOptions& base, 
     }
     PlacedStand placed{.grid = packer.grid(), .layout_plates = {}, .piece_count = 0};
     if (!base.layout.empty()) {
-        if (!tip_angle) {
-            throw Error("a hand-built base needs the tip angle function (the stability check)");
-        }
-        HandBuiltBase built = place_hand_built_base(placed.grid, base_layers, base, packer.stock(), tip_angle);
+        HandBuiltBase built = place_hand_built_base(placed.grid, base_layers, base, packer.stock());
         packer.place_pieces(built.plates);
         placed.layout_plates = std::move(built.plates);
         placed.grid = std::move(built.grid);

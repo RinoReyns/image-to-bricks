@@ -42,6 +42,7 @@ from parity.palette_fixtures import write_palette_fixtures
 from parity.placement_fixtures import write_placement_fixtures
 from parity.random_fixtures import write_random_fixtures
 from parity.shape_edit_fixtures import write_shape_edit_fixtures
+from parity.stability_fixtures import write_stability_fixtures
 from parity.stage_encoding import FixtureEncoder
 from parity.stage_model import write_final_model_file
 from parity.stage_recording import StageRecorder, Target
@@ -160,8 +161,8 @@ def record_all_cases(destination: Path) -> None:
     colour sampling ones into destination/colour_sampling/ and destination/surface_colours/, the palette ones into
     destination/palette_matching/, the colour clean-up ones into destination/colour_cleanup/, the layer packer ones into
     destination/layer_packer/, the figure packing ones into destination/placement/, the assembly ones into
-    destination/assembly/, the chained packing ones into destination/packing_chain/ and the hand-built base ones into
-    destination/base_layout/; fails when the installed
+    destination/assembly/, the chained packing ones into destination/packing_chain/, the hand-built base ones into
+    destination/base_layout/ and the stability ones into destination/stability/; fails when the installed
     libraries are not the ones the goldens were frozen with."""
     for case in test_golden_builds.load_cases(str(FIXTURES_DIR)):
         test_golden_builds.fail_if_frozen_elsewhere(case, str(FIXTURES_DIR))
@@ -197,6 +198,7 @@ def record_all_cases(destination: Path) -> None:
     write_l_accent_fixtures(destination, destination, public_stock)
     write_packing_chain_fixtures(destination, public_stock)
     write_base_layout_fixtures(destination)
+    write_stability_fixtures(destination)
 
 
 def load_public_stock() -> Stock:

@@ -23,7 +23,7 @@ from image_to_bricks.stock import Stock
 
 COMMITTED_PACKING_CHAIN = Path(support.PROJECT_DIR) / "cpp" / "tests" / "parity_data" / PACKING_CHAIN_FOLDER_NAME
 NOTCH = 7  # column of a piece row
-OPTION_SET_COUNT = 8  # run_diff.py 3, run_diff_extra.py 5
+OPTION_SET_COUNT = 9  # run_diff.py 3, run_diff_extra.py 5, the hand-built base of P6.4
 
 
 @cache

@@ -115,8 +115,7 @@ itb::base::HandBuiltBase place_with_wrong_layer_count() {
     itb::BaseOptions base;
     base.layout = {piece(1, {.y = 0, .x = 0}, 2, 2)};
     base.layout_path = "layout.csv";
-    const itb::base::TipAngleFunction no_tip = [](const itb::Grid3D<std::uint8_t>&) { return 0.0; };
-    return itb::base::place_hand_built_base(grid, 2, base, nullptr, no_tip);
+    return itb::base::place_hand_built_base(grid, 2, base, nullptr);
 }
 
 TEST(BaseLayout, RefusesAHandBuiltBaseWithTheWrongNumberOfLayers) {

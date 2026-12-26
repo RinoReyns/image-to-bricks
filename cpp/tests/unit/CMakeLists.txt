@@ -53,6 +53,7 @@ itb_add_test(
         repair_passes_test.cpp
         retile_setting_test.cpp
         rotation_matrix_test.cpp
+        stability_test.cpp
         stock_ledger_test.cpp
         stock_test.cpp
         structural_score_test.cpp
