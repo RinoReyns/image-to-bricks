@@ -34,6 +34,7 @@ jobs:
           - target: macos-intel
             runner: macos-15-intel  # x86_64
             preset: macos
+            configure_args: -DCMAKE_OSX_ARCHITECTURES=x86_64
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     name: ${{ matrix.preset }} (${{ matrix.runner }})
@@ -64,8 +65,11 @@ jobs:
         run: echo "CMAKE_CXX_COMPILER_LAUNCHER=ccache" >> "$GITHUB_ENV"
       - name: CMake version
         run: cmake --version
+      # macOS: the runner is Intel and runs the tests, so only x86_64 is built (the preset builds arm64 + x86_64 for
+      # Apple Silicon Macs). Halves the compile time, as for ios-simulator in cpp_ios.yml; the arm64 sources are still
+      # compiled by ios-device.
       - name: Configure
-        run: cmake --preset ${{ matrix.preset }}
+        run: cmake --preset ${{ matrix.preset }} ${{ matrix.configure_args }}
       - name: Build
         run: cmake --build --preset ${{ matrix.preset }} --parallel
       - name: Test

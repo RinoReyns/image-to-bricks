@@ -1,7 +1,7 @@
 """The editable piece model used by tie repair and the clean-up: pieces, owner grid, stud-contact graph with cheap
 add / remove / rollback, and the structural score and issues (loose groups, single-stud joints, footings)."""
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Iterable
 from typing import Any, NamedTuple
 
@@ -13,6 +13,8 @@ from image_to_bricks.model import PlacedBrick
 from image_to_bricks.stock import PLATE_HEIGHT_PLATES, Stock
 
 SIZES = [(4, 4), (2, 4), (4, 2), (2, 3), (3, 2), (2, 2), (1, 4), (4, 1), (1, 3), (3, 1), (1, 2), (2, 1), (1, 1)]
+
+NO_PIECE = -1  # the owner grid's value of a cell no piece covers
 
 type Cells = tuple[slice, slice, slice]  # (z, y, x) slices of a piece's cells
 
@@ -31,7 +33,7 @@ class Assembly:
         """Assembly of `bricks` in a grid of `shape` (z, y, x); grid / fill are copied / kept for grow."""
         self.nb = base_layers
         self.nz, self.ny, self.nx = shape
-        self.owner: NDArray[np.int32] = np.full(shape, -1, np.int32)
+        self.owner: NDArray[np.int32] = np.full(shape, NO_PIECE, np.int32)
         self.grid = None if grid is None else grid.copy()
         self.fill = fill  # cells that may be added (hollowed-out interior), or None
         self.stock: Stock | None = None  # ledger kept in step with the pieces (set after loading)
@@ -54,11 +56,11 @@ class Assembly:
         b = self.piece(i)
         for z in (b.z + b.h_plates, b.z - 1):
             if 0 <= z < self.nz:
-                reg = self.owner[z, b.y : b.y + b.d, b.x : b.x + b.w]
-                ids, cnt = np.unique(reg[reg >= 0], return_counts=True)
-                for j, c in zip(ids.tolist(), cnt.tolist(), strict=True):
-                    self.adj[i][j] = c
-                    self.adj[j][i] = c
+                studs = Counter(self.owner[z, b.y : b.y + b.d, b.x : b.x + b.w].ravel().tolist())
+                studs.pop(NO_PIECE, None)
+                for j in sorted(studs):  # by piece number, as np.unique listed them: the graph's order is the output's
+                    self.adj[i][j] = studs[j]
+                    self.adj[j][i] = studs[j]
 
     def add(self, b: PlacedBrick) -> int:
         """Place piece b (stock taken, change logged); returns its index."""
@@ -82,7 +84,7 @@ class Assembly:
         """Remove piece i (its slot becomes None, stock given back, change logged)."""
         b = self.piece(i)
         self._unlink(i)
-        self.owner[self._cells(b)] = -1
+        self.owner[self._cells(b)] = NO_PIECE
         self.bricks[i] = None
         if self.stock is not None:
             self.stock.give_brick(b)
@@ -114,7 +116,7 @@ class Assembly:
                 i = e[1]
                 self._unlink(i)
                 added = self.piece(i)
-                self.owner[self._cells(added)] = -1
+                self.owner[self._cells(added)] = NO_PIECE
                 if self.stock is not None:
                     self.stock.give_brick(added)
                 self.bricks.pop()

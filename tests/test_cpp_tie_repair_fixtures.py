@@ -17,6 +17,7 @@ sys.path.insert(0, os.path.join(support.PROJECT_DIR, "cpp", "tools"))
 
 from parity.fixture_compare import describe_stale_fixtures
 from parity.fixture_pack import MAX_FIXTURE_FILE_BYTES, PACK_FILE_NAME, read_pack
+from parity.placement_fixtures import write_records
 from parity.stage_encoding import read_fixture_array, read_stage_record
 from parity.tie_repair_fixtures import (
     REPAIR_FUNCTION,
@@ -51,7 +52,7 @@ def _cases() -> dict[str, Any]:
 @cache
 def _fresh_folder() -> Path:
     destination = Path(support.make_temp_dir("tie_repair_fresh"))
-    return write_tie_repair_fixtures(destination, PARITY_DATA_DIR, _public_stock())
+    return write_records(destination / TIE_REPAIR_FOLDER_NAME, _cases())
 
 
 def _record(name: str) -> dict[str, Any]:

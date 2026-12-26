@@ -29,6 +29,7 @@ from unittest import mock
 import numpy as np
 from numpy.typing import NDArray
 from parity.layer_packer_fixtures import GOLDEN_MODELS, PUBLIC_STOCK_NAME, ledger_rows
+from parity.parallel_jobs import Job, run_jobs
 from parity.placement_fixtures import FixtureRecord, golden_cells, pack_figure, write_records
 from parity.stage_encoding import read_fixture_array, read_stage_record
 from parity.tie_repair_fixtures import (
@@ -53,6 +54,7 @@ PASSES_FUNCTION = "image_to_bricks.packing.placement._anchor_floating, then _mer
 SIZES_FUNCTION = "sorted(set(sizes) | set(ANCHOR_EXTRA_SIZES), key=-area) of anchor_floating_pieces"
 SPLITS_BRICKS = placement.ANCHOR_SPLITS_BRICKS_MODE  # --anchor-floating of a case that does not set it
 PLATES_ONLY = 1  # --anchor-floating 1: plate neighbours only
+PLATES_ONLY_VARIANT = "plates_only"  # the own case of a model with PLATES_ONLY
 REPAIR_VARIANTS = ("own", "hang_min_1", "no_ties", "figure_only", "retile_box")  # tie_repair cases of every model
 STOCK_VARIANTS = {"robot": "no_stock", "frog": "no_stock", "bear": "stock"}  # the stock switch of each model
 WIDE_SIDE = 12  # rows and columns of a wide block scene
@@ -233,42 +235,51 @@ def _forked(ledger: Counter[PieceKey] | None, pass_input: _PassInput) -> Stock |
     return copy
 
 
-def _golden_cases(golden_dir: Path, public_stock: Stock) -> dict[str, FixtureRecord]:
-    """The passes after every golden repair case (the build's own mode, or 2), and the own case with mode 1."""
-    cases: dict[str, FixtureRecord] = {}
-    for model in GOLDEN_MODELS:
-        for variant in (*REPAIR_VARIANTS, STOCK_VARIANTS[model]):
-            pass_input = _golden_input(golden_dir, model, variant, public_stock)
-            if variant == "own" and pass_input.mode == SPLITS_BRICKS and model != "frog":
-                _check_build_chain(golden_dir, model, pass_input)
-            inputs: dict[str, object] = {"repair_case": f"{model}_{variant}"}
-            cases[f"{model}_{variant}"] = _passes_record(inputs, pass_input)
+def _golden_case(golden_dir: Path, public_stock: Stock, model: str, variant: str) -> tuple[str, FixtureRecord]:
+    """The passes after the repair case `<model>_<variant>` (the build's own mode, or 1 for the variant
+    "plates_only", which runs on the own case), as (name, record)."""
+    if variant == PLATES_ONLY_VARIANT:
         own = _golden_input(golden_dir, model, "own", public_stock)
-        cases[f"{model}_plates_only"] = _passes_record(
+        record = _passes_record(
             {"repair_case": f"{model}_own", "anchor_floating": PLATES_ONLY}, own._replace(mode=PLATES_ONLY)
         )
-    return cases
+        return f"{model}_{variant}", record
+    pass_input = _golden_input(golden_dir, model, variant, public_stock)
+    if variant == "own" and pass_input.mode == SPLITS_BRICKS and model != "frog":
+        _check_build_chain(golden_dir, model, pass_input)
+    return f"{model}_{variant}", _passes_record({"repair_case": f"{model}_{variant}"}, pass_input)
 
 
-def _scene_cases(public_stock: Stock) -> dict[str, FixtureRecord]:
-    """The passes on the figure pieces of the block scenes (default packing, no repair, every filled cell visible),
-    with a hang_min, with or without the public stock counting the pieces. A case stores its grid and pieces."""
-    cases: dict[str, FixtureRecord] = {}
-    for name, scene in SCENES.items():
-        cells = block_scene(scene.seed, WIDE_SIDE, WIDE_COLOURS) if scene.is_wide else block_scene(scene.seed)
-        packer, _ = pack_figure(cells, BuildOptions(), None)
-        bricks = list(packer.bricks)
-        stock = public_stock.recount(bricks) if scene.uses_stock else None
-        context = PassContext(cells.grid, None, 0, scene.hang_min, stock)
-        inputs: dict[str, object] = {
-            "grid": cells.grid,
-            "pieces": piece_rows(bricks),
-            "tie_min_hanging_pieces": scene.hang_min,
-        }
-        if stock is not None:
-            inputs |= {"stock_file": PUBLIC_STOCK_NAME, "used": ledger_rows(stock.used)}
-        cases[name] = _passes_record(inputs, _PassInput(context, bricks, SPLITS_BRICKS))
-    return cases
+def _golden_jobs(golden_dir: Path, public_stock: Stock) -> list[Job[tuple[str, FixtureRecord]]]:
+    return [
+        (_golden_case, (golden_dir, public_stock, model, variant))
+        for model in GOLDEN_MODELS
+        for variant in (*REPAIR_VARIANTS, STOCK_VARIANTS[model], PLATES_ONLY_VARIANT)
+    ]
+
+
+def _scene(name: str, public_stock: Stock) -> tuple[str, FixtureRecord]:
+    """The passes on the figure pieces of a block scene (default packing, no repair, every filled cell visible), with a
+    hang_min, with or without the public stock counting the pieces, as (name, record). The case stores its grid and
+    pieces."""
+    scene = SCENES[name]
+    cells = block_scene(scene.seed, WIDE_SIDE, WIDE_COLOURS) if scene.is_wide else block_scene(scene.seed)
+    packer, _ = pack_figure(cells, BuildOptions(), None)
+    bricks = list(packer.bricks)
+    stock = public_stock.recount(bricks) if scene.uses_stock else None
+    context = PassContext(cells.grid, None, 0, scene.hang_min, stock)
+    inputs: dict[str, object] = {
+        "grid": cells.grid,
+        "pieces": piece_rows(bricks),
+        "tie_min_hanging_pieces": scene.hang_min,
+    }
+    if stock is not None:
+        inputs |= {"stock_file": PUBLIC_STOCK_NAME, "used": ledger_rows(stock.used)}
+    return name, _passes_record(inputs, _PassInput(context, bricks, SPLITS_BRICKS))
+
+
+def _scene_jobs(public_stock: Stock) -> list[Job[tuple[str, FixtureRecord]]]:
+    return [(_scene, (name, public_stock)) for name in SCENES]
 
 
 def _tried_sizes(sizes: Sequence[tuple[int, int]]) -> list[tuple[int, int]]:
@@ -302,7 +313,8 @@ def _sizes_cases(public_stock: Stock) -> dict[str, FixtureRecord]:
 
 def cases(golden_dir: Path, public_stock: Stock) -> dict[str, FixtureRecord]:
     """Every case by name. golden_dir holds the golden packs (robot, frog, bear) and the tie_repair pack."""
-    return _golden_cases(golden_dir, public_stock) | _scene_cases(public_stock) | _sizes_cases(public_stock)
+    passes = run_jobs(_golden_jobs(golden_dir, public_stock) + _scene_jobs(public_stock))
+    return dict(passes) | _sizes_cases(public_stock)
 
 
 def write_anchor_merge_fixtures(parity_data_dir: Path, golden_dir: Path, public_stock: Stock) -> Path:

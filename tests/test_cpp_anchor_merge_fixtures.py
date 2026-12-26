@@ -22,10 +22,10 @@ from parity.anchor_merge_fixtures import (
     SCENES,
     SIZES_FUNCTION,
     cases,
-    write_anchor_merge_fixtures,
 )
 from parity.fixture_compare import describe_stale_fixtures
 from parity.fixture_pack import MAX_FIXTURE_FILE_BYTES, PACK_FILE_NAME, read_pack
+from parity.placement_fixtures import write_records
 from parity.stage_encoding import read_fixture_array, read_stage_record
 
 from image_to_bricks.packing.anchor_floating import ANCHOR_EXTRA_SIZES
@@ -52,7 +52,7 @@ def _cases() -> dict[str, Any]:
 @cache
 def _fresh_folder() -> Path:
     destination = Path(support.make_temp_dir("anchor_merge_fresh"))
-    return write_anchor_merge_fixtures(destination, PARITY_DATA_DIR, _public_stock())
+    return write_records(destination / ANCHOR_MERGE_FOLDER_NAME, _cases())
 
 
 def _record(name: str) -> dict[str, Any]:

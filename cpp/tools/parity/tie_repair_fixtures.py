@@ -21,6 +21,7 @@ import contextlib
 import dataclasses
 import io
 from collections.abc import Callable, Sequence
+from functools import cache
 from pathlib import Path
 from typing import Any, NamedTuple
 from unittest import mock
@@ -30,6 +31,7 @@ import support
 import test_golden_builds
 from numpy.typing import NDArray
 from parity.layer_packer_fixtures import GOLDEN_MODELS, PLACEMENT_STAGE, PUBLIC_STOCK_NAME, ledger_rows
+from parity.parallel_jobs import Job, run_jobs
 from parity.placement_fixtures import FixtureRecord, golden_cells, pack_figure, write_records
 
 from image_to_bricks import cli
@@ -73,6 +75,7 @@ BLOCK_SIDES = (2, 7)  # a drawn rectangle's sides (range)
 CLEANUP_STACKS, CLEANUP_SEAMS = 2, 6  # the clean-up allowance of a clean-up scene (the robot build's)
 # Block scenes where an ordering detail of the 1x1 clean-up decides the result: name -> seed. Each repairs with the
 # public stock, no ties, hang_min 1 and the allowance above, so only the clean-up and the re-merge run.
+VARIANT_COUNT = 6  # the build's own repair and five switches of it (_variants)
 CLEANUP_SCENES = {
     "cleanup_blocks_1": 1,  # the order a re-tiling removes the group's pieces in (the stock ledger's order)
     "cleanup_blocks_21": 21,  # a group of exactly MAX_GROUP_CELLS cells
@@ -254,20 +257,33 @@ def _variants(repair_input: _RepairInput, public_stock: Stock) -> dict[str, tupl
     }
 
 
-def _golden_cases(golden_dir: Path, public_stock: Stock) -> dict[str, FixtureRecord]:
-    cases: dict[str, FixtureRecord] = {}
-    for model in GOLDEN_MODELS:
-        cells, _ = golden_cells(golden_dir, model)
-        options, stock = _golden_build(model)
-        repair_input = _captured_input(cells, options, stock)
-        golden: dict[str, object] = {"golden_case": model, "stage": PLACEMENT_STAGE}
-        stand = piece_rows(repair_input.bricks[repair_input.figure_count :])
-        for variant, (switches, switched_input) in _variants(repair_input, public_stock).items():
-            inputs: dict[str, object] = {**golden, **switches}
-            if not switches.get("figure_only", False):
-                inputs["stand_pieces"] = stand
-            cases[f"{model}_{variant}"] = _repair_record(inputs, switched_input)
-    return cases
+@cache
+def _golden_repair_input(golden_dir: Path, model: str) -> _RepairInput:
+    """The input the golden build's repair gets (once per process)."""
+    cells, _ = golden_cells(golden_dir, model)
+    options, stock = _golden_build(model)
+    return _captured_input(cells, options, stock)
+
+
+def _golden_variant(golden_dir: Path, public_stock: Stock, model: str, number: int) -> tuple[str, FixtureRecord]:
+    """The case of the model's number-th variant (the build's own repair first) as (name, record)."""
+    repair_input = _golden_repair_input(golden_dir, model)
+    variants = list(_variants(repair_input, public_stock).items())
+    if len(variants) != VARIANT_COUNT:
+        raise AssertionError(f"{len(variants)} variants, VARIANT_COUNT says {VARIANT_COUNT}")
+    variant, (switches, switched_input) = variants[number]
+    inputs: dict[str, object] = {"golden_case": model, "stage": PLACEMENT_STAGE, **switches}
+    if not switches.get("figure_only", False):
+        inputs["stand_pieces"] = piece_rows(repair_input.bricks[repair_input.figure_count :])
+    return f"{model}_{variant}", _repair_record(inputs, switched_input)
+
+
+def _golden_jobs(golden_dir: Path, public_stock: Stock) -> list[Job[tuple[str, FixtureRecord]]]:
+    return [
+        (_golden_variant, (golden_dir, public_stock, model, number))
+        for model in GOLDEN_MODELS
+        for number in range(VARIANT_COUNT)
+    ]
 
 
 def _drawn_scene(seed: int) -> PackingCells:
@@ -301,10 +317,9 @@ def block_scene(seed: int, side: int = BLOCK_SIDE, colours: Sequence[int] = BLOC
     return PackingCells(grid, colour_grid)
 
 
-def _cleanup_scene_cases(public_stock: Stock) -> dict[str, FixtureRecord]:
-    """The clean-up scenes' figure pieces (default packing) repaired with the public stock, no ties and the clean-up
-    allowance. A case stores its grid and pieces."""
-    cases: dict[str, FixtureRecord] = {}
+def _cleanup_scene(name: str, public_stock: Stock) -> tuple[str, FixtureRecord]:
+    """One clean-up scene's figure pieces (default packing) repaired with the public stock, no ties and the clean-up
+    allowance, as (name, record). The case stores its grid and pieces."""
     options = RepairOptions(
         tie_repair=False,
         tie_min_hanging_pieces=1,
@@ -312,47 +327,51 @@ def _cleanup_scene_cases(public_stock: Stock) -> dict[str, FixtureRecord]:
         cleanup_extra_stacks=CLEANUP_STACKS,
         cleanup_extra_seams=CLEANUP_SEAMS,
     )
-    for name, seed in CLEANUP_SCENES.items():
-        cells = block_scene(seed)
-        packer, _ = pack_figure(cells, BuildOptions(), None)
-        bricks = list(packer.bricks)
-        target = tie_repair.RepairTarget(cells.grid, None, None, 0)
-        inputs: dict[str, object] = {
-            "grid": cells.grid,
-            "pieces": piece_rows(bricks),
-            "tie_min_hanging_pieces": 1,
-            "tie_repair": False,
-            "cleanup_small": True,
-            "cleanup_extra_stacks": CLEANUP_STACKS,
-            "cleanup_extra_seams": CLEANUP_SEAMS,
-        }
-        stock = public_stock.recount(bricks)
-        repair_input = _RepairInput(target, bricks, options, stock, len(bricks))
-        cases[name] = _repair_record(inputs, repair_input)
-    return cases
+    cells = block_scene(CLEANUP_SCENES[name])
+    packer, _ = pack_figure(cells, BuildOptions(), None)
+    bricks = list(packer.bricks)
+    target = tie_repair.RepairTarget(cells.grid, None, None, 0)
+    inputs: dict[str, object] = {
+        "grid": cells.grid,
+        "pieces": piece_rows(bricks),
+        "tie_min_hanging_pieces": 1,
+        "tie_repair": False,
+        "cleanup_small": True,
+        "cleanup_extra_stacks": CLEANUP_STACKS,
+        "cleanup_extra_seams": CLEANUP_SEAMS,
+    }
+    stock = public_stock.recount(bricks)
+    repair_input = _RepairInput(target, bricks, options, stock, len(bricks))
+    return name, _repair_record(inputs, repair_input)
 
 
-def _scene_cases(public_stock: Stock) -> dict[str, FixtureRecord]:
-    """The drawn scenes' figure pieces (default options, no stock) repaired with a hang_min, with or without the
-    public stock counting the pieces. A case stores its cells and pieces."""
-    cases: dict[str, FixtureRecord] = {}
-    for name, (seed, hang_min, uses_stock) in SCENES.items():
-        cells = _drawn_scene(seed)
-        packer, _ = pack_figure(cells, BuildOptions(), None)
-        bricks = list(packer.bricks)
-        target = tie_repair.RepairTarget(cells.grid, cells.visible, cells.fill, cells.base_layers)
-        options = RepairOptions(tie_min_hanging_pieces=hang_min)
-        stock = public_stock.recount(bricks) if uses_stock else None
-        inputs: dict[str, object] = {
-            "grid": cells.grid,
-            "visible": cells.visible,
-            "fill": cells.fill,
-            "base_layers": cells.base_layers,
-            "pieces": piece_rows(bricks),
-            "tie_min_hanging_pieces": hang_min,
-        }
-        cases[name] = _repair_record(inputs, _RepairInput(target, bricks, options, stock, len(bricks)))
-    return cases
+def _cleanup_scene_jobs(public_stock: Stock) -> list[Job[tuple[str, FixtureRecord]]]:
+    return [(_cleanup_scene, (name, public_stock)) for name in CLEANUP_SCENES]
+
+
+def _scene(name: str, public_stock: Stock) -> tuple[str, FixtureRecord]:
+    """One drawn scene's figure pieces (default options, no stock) repaired with a hang_min, with or without the
+    public stock counting the pieces, as (name, record). The case stores its cells and pieces."""
+    seed, hang_min, uses_stock = SCENES[name]
+    cells = _drawn_scene(seed)
+    packer, _ = pack_figure(cells, BuildOptions(), None)
+    bricks = list(packer.bricks)
+    target = tie_repair.RepairTarget(cells.grid, cells.visible, cells.fill, cells.base_layers)
+    options = RepairOptions(tie_min_hanging_pieces=hang_min)
+    stock = public_stock.recount(bricks) if uses_stock else None
+    inputs: dict[str, object] = {
+        "grid": cells.grid,
+        "visible": cells.visible,
+        "fill": cells.fill,
+        "base_layers": cells.base_layers,
+        "pieces": piece_rows(bricks),
+        "tie_min_hanging_pieces": hang_min,
+    }
+    return name, _repair_record(inputs, _RepairInput(target, bricks, options, stock, len(bricks)))
+
+
+def _scene_jobs(public_stock: Stock) -> list[Job[tuple[str, FixtureRecord]]]:
+    return [(_scene, (name, public_stock)) for name in SCENES]
 
 
 def _drawn_region(random_state: np.random.RandomState, cell_count: int) -> list[tuple[int, int]]:
@@ -413,14 +432,11 @@ def _set_cases() -> dict[str, FixtureRecord]:
 
 
 def cases(golden_dir: Path, public_stock: Stock) -> dict[str, FixtureRecord]:
-    """Every case by name. golden_dir holds the golden packs (robot, frog, bear)."""
-    return (
-        _golden_cases(golden_dir, public_stock)
-        | _scene_cases(public_stock)
-        | _cleanup_scene_cases(public_stock)
-        | _tiling_cases(public_stock)
-        | _set_cases()
+    """Every case by name. golden_dir holds the golden packs (robot, frog, bear). The repairs are built in parallel."""
+    repairs = run_jobs(
+        _golden_jobs(golden_dir, public_stock) + _scene_jobs(public_stock) + _cleanup_scene_jobs(public_stock)
     )
+    return dict(repairs) | _tiling_cases(public_stock) | _set_cases()
 
 
 def write_tie_repair_fixtures(parity_data_dir: Path, golden_dir: Path, public_stock: Stock) -> Path:

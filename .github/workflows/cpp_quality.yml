@@ -48,6 +48,15 @@ jobs:
           cache-dependency-path: requirements-dev.txt
       - name: Install the pinned clang-tidy
         run: python -m pip install -c requirements-dev.txt clang-tidy
+      # The compile half of every file is cached; clang-tidy itself runs on each file again (CMake runs it beside the
+      # compiler, so ccache cannot cache its result).
+      - name: ccache
+        uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: quality-tidy
+          max-size: 300M
+      - name: Use ccache for the compiler calls
+        run: echo "CMAKE_CXX_COMPILER_LAUNCHER=ccache" >> "$GITHUB_ENV"
       - name: Configure
         run: cmake --preset linux-tidy
         working-directory: cpp

@@ -6,6 +6,7 @@ import io
 import json
 import os
 import sys
+import threading
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -43,6 +44,10 @@ class FakeSimctl:
         self.commands.append(list(command))
         return int(bool(self.failing_text) and self.failing_text in " ".join(command))
 
+    def capture(self, command: Sequence[str]) -> tuple[int, str]:
+        """Like run, for a program run in parallel: the exit code and a pretended output line."""
+        return self.run(command), f"output of {Path(command[-1]).name}\n"
+
     def read(self, command: Sequence[str]) -> str:
         """Record the command; returns the pretended device list."""
         self.commands.append(list(command))
@@ -59,19 +64,22 @@ def make_cpp_dir(program_names: Sequence[str]) -> Path:
     return cpp_dir
 
 
-def run_main(cpp_dir: Path, simctl: FakeSimctl) -> tuple[int, str]:
+def run_main(cpp_dir: Path, simctl: FakeSimctl, *extra_arguments: str) -> tuple[int, str]:
     """Exit code and printed text (stdout and stderr) of one run."""
     printed = io.StringIO()
     try:
         with contextlib.redirect_stdout(printed), contextlib.redirect_stderr(printed):
-            exit_code = run_ios_simulator_tests.main(["--cpp-dir", str(cpp_dir)], simctl.run, simctl.read)
+            exit_code = run_ios_simulator_tests.main(
+                ["--cpp-dir", str(cpp_dir), *extra_arguments], simctl.run, simctl.read, simctl.capture
+            )
     except SystemExit as exit_request:
         exit_code = int(str(exit_request.code))
     return exit_code, printed.getvalue()
 
 
 def spawned_programs(simctl: FakeSimctl) -> list[Path]:
-    return [Path(command[4]) for command in simctl.commands if command[2] == "spawn"]
+    """The programs started, by name (they start in parallel, so not in a fixed order)."""
+    return sorted(Path(command[4]) for command in simctl.commands if command[2] == "spawn")
 
 
 def test_an_iphone_of_the_newest_ios_is_booted_and_runs_every_program() -> None:
@@ -80,11 +88,41 @@ def test_an_iphone_of_the_newest_ios_is_booted_and_runs_every_program() -> None:
     exit_code, printed = run_main(cpp_dir, simctl)
     assert exit_code == 0, printed
     assert simctl.commands[1] == ["xcrun", "simctl", "bootstatus", "NEW-PHONE", "-b"], simctl.commands
-    assert [command[3] for command in simctl.commands[2:]] == ["NEW-PHONE", "NEW-PHONE"], simctl.commands
+    assert sorted(command[3] for command in simctl.commands[2:]) == ["NEW-PHONE", "NEW-PHONE"], simctl.commands
     programs = spawned_programs(simctl)
     assert [path.name for path in programs] == ["itb_a_tests", "itb_b_tests"], programs
     assert all(path.is_absolute() for path in programs), programs
     assert "iPhone 17, iOS 26.5" in printed and "2 program(s) run, 0 failed" in printed, printed
+
+
+def test_programs_run_in_parallel_but_their_output_is_printed_in_name_order() -> None:
+    names = [f"itb_{letter}_tests" for letter in "dcba"]
+    started = threading.Barrier(len(names), timeout=10)  # every program must be running before one may finish
+
+    def capture(command: Sequence[str]) -> tuple[int, str]:
+        started.wait()
+        return 0, f"output of {Path(command[-1]).name}\n"
+
+    printed = io.StringIO()
+    with contextlib.redirect_stdout(printed):
+        failed = run_ios_simulator_tests.run_test_programs(
+            [Path(name) for name in sorted(names)],
+            run_ios_simulator_tests.SimulatorDevice("U", "iPhone", (26,)),
+            capture,
+            len(names),
+        )
+    assert failed == [] and printed.getvalue() == "".join(f"output of itb_{letter}_tests\n" for letter in "abcd")
+
+
+def test_boot_only_starts_the_same_phone_without_a_build_and_runs_no_test() -> None:
+    simctl = FakeSimctl()
+    exit_code, printed = run_main(make_cpp_dir([]), simctl, "--boot-only")  # no test programs are built yet
+    assert exit_code == 0, printed
+    assert simctl.commands[1:] == [["xcrun", "simctl", "boot", "NEW-PHONE"]], simctl.commands
+    assert "iPhone 17, iOS 26.5" in printed and "is booting" in printed, printed
+    failing = FakeSimctl(failing_text="simctl boot")
+    exit_code, printed = run_main(make_cpp_dir([]), failing, "--boot-only")
+    assert exit_code == 1 and "failed with exit code 1" in printed, printed
 
 
 def test_ios_versions_are_compared_as_numbers() -> None:
@@ -139,9 +177,13 @@ def test_an_unreadable_device_list_is_reported() -> None:
 def test_the_real_runners_report_exit_codes_and_missing_programs() -> None:
     assert run_ios_simulator_tests.run_command_in_console([sys.executable, "-c", "raise SystemExit(3)"]) == 3
     assert run_ios_simulator_tests.read_command_output([sys.executable, "-c", "print('out')"]) == "out\n"
+    both_streams = "import sys; print('out'); print('err', file=sys.stderr); raise SystemExit(2)"
+    captured = run_ios_simulator_tests.run_command_captured([sys.executable, "-c", both_streams])
+    assert captured[0] == 2 and sorted(captured[1].split()) == ["err", "out"], captured
     failing_calls = (
         (run_ios_simulator_tests.run_command_in_console, ["itb-no-such-program"], "Mac with Xcode"),
         (run_ios_simulator_tests.read_command_output, ["itb-no-such-program"], "Mac with Xcode"),
+        (run_ios_simulator_tests.run_command_captured, ["itb-no-such-program"], "Mac with Xcode"),
         (run_ios_simulator_tests.read_command_output, [sys.executable, "-c", "raise SystemExit(3)"], "exit code 3"),
     )
     for call, command, expected_text in failing_calls:
