@@ -54,13 +54,6 @@ std::vector<Footprint> footprints_missing_from(const Stock& stock, const std::ve
     return missing;
 }
 
-/// The kind of an L piece in `Stock::l_used` (Python's `l_key`).
-/// @param brick the L piece.
-/// @return its height and colour.
-LKey l_key_of(const PlacedBrick& brick) {
-    return {.height_plates = brick.h_plates, .colour_id = brick.colour};
-}
-
 /// One ledger of a stock: the pieces in use and the owned pieces of one kind of piece; the pointed-to counters outlive
 /// the view.
 /// @tparam Key the kind of piece.
@@ -97,6 +90,10 @@ std::int64_t beyond_owned(const LedgerView<Key>& ledger) {
 }
 
 }  // namespace
+
+LKey l_key(const PlacedBrick& brick) noexcept {
+    return {.height_plates = brick.h_plates, .colour_id = brick.colour};
+}
 
 std::int64_t free_pieces(const Stock& stock, const PieceKey& key) {
     return stock.have.count(key) - stock.used.count(key);
@@ -152,7 +149,7 @@ void take_brick(Stock& stock, const PlacedBrick& brick) {
         take_piece(stock, make_key(brick.h_plates, brick.w, brick.d, brick.colour));
         return;
     }
-    stock.l_used.add(l_key_of(brick), 1);
+    stock.l_used.add(l_key(brick), 1);
 }
 
 void give_brick(Stock& stock, const PlacedBrick& brick) {
@@ -160,7 +157,7 @@ void give_brick(Stock& stock, const PlacedBrick& brick) {
         give_piece(stock, make_key(brick.h_plates, brick.w, brick.d, brick.colour));
         return;
     }
-    const LKey key = l_key_of(brick);
+    const LKey key = l_key(brick);
     stock.l_used.add(key, -1);
     if (stock.l_used.count(key) == 0) {
         stock.l_used.erase(key);

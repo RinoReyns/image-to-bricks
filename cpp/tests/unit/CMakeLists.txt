@@ -5,6 +5,7 @@ itb_add_test(
         assembly_test.cpp
         base_layout_test.cpp
         base_packer_test.cpp
+        build_order_test.cpp
         cell_range_test.cpp
         centroid_test.cpp
         closest_point_test.cpp
@@ -41,6 +42,7 @@ itb_add_test(
         opencv_soft_math_test.cpp
         opencv_spline_test.cpp
         ordered_counter_test.cpp
+        owned_layers_test.cpp
         pairwise_sum_test.cpp
         palette_matching_test.cpp
         placement_test.cpp

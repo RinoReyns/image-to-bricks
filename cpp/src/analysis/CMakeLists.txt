@@ -1,7 +1,10 @@
 itb_add_module(
     analysis
     SOURCES
+        build_order.cpp
         contact_graph.cpp
+        hanging_groups.cpp
+        owned_layers.cpp
         qhull_2d.cpp
         qhull_add_point.cpp
         qhull_facet_list.cpp

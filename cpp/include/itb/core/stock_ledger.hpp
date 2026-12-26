@@ -26,6 +26,11 @@ struct Footprint {
     friend bool operator==(const Footprint& left, const Footprint& right) = default;
 };
 
+/// Python's `l_key`: the kind of an L piece in `Stock::l_used` and `Stock::l_have`.
+/// @param brick the L piece.
+/// @return its height and colour.
+[[nodiscard]] LKey l_key(const PlacedBrick& brick) noexcept;
+
 /// Python's `Stock.free`: owned minus used pieces of a kind.
 /// @param stock the stock.
 /// @param key the kind, from make_key.

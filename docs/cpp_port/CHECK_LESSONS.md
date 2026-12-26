@@ -511,3 +511,31 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
   `palette_matching`): restore them with `git checkout` and commit only the packs of the step.
 - **A Python dict in a fixture is written as `{"pairs": ...}`**: to get a JSON object, use a tuple class with
   `_asdict` that also accepts the pairs back (pickle hands pairs to the constructor in parallel jobs).
+
+## P6.5
+
+- **Python names pieces by identity, C++ by index: keep one list and pass `members`.** A sub-assembly plans its own
+  sub-list; with indices into the caller's list every level speaks of the same pieces and the fixture stores indices.
+  Anything Python does with `id()` in a dict becomes a `std::map` by index, but a dict that is walked (`floating`,
+  groups) must keep its order: use a vector of pairs.
+- **A merge rule that never runs hides in the order of a list.** Groups that share a joining piece merge into the unit
+  with the lowest index; nothing but an order of joining pieces shows which unit took the others. Planted defects found
+  it: a scene with two clamps and three hanging plates, the third under both (`three_parts_two_clamps`), and another
+  with a part that overhangs its neighbour on the same join layer (`neighbouring_units`), were missing.
+- **Equivalent defects are real: say which cannot act.** `blocked >=` (a built piece cannot start on the same layer
+  over the same stud as a unit piece) and "a piece touches itself" (the layer below never holds the piece) change no
+  result in a valid build; do not add a case for them.
+- **Partial designated initialisers: list every field.** gcc's `-Wmissing-field-initializers` wants all of them, and
+  clang-tidy's `readability-redundant-member-init` forbids `{}` member initialisers, so name every field (`.floating =
+  {}`) where the struct is built. An initialiser on a member of a type that is still incomplete (`std::vector<SubAssembly>`
+  inside `Build`) also breaks clang ("arithmetic on pointer to incomplete type").
+- **Recursion (`misc-no-recursion`) becomes a queue of work.** The plan of sub-assemblies of sub-assemblies fills one
+  level, queues the builds of its sub-assemblies (pointers into vectors that are complete by then) and goes on; a
+  depth-first walk keeps a stack of pointers (children pushed in reverse).
+- **Two parameters of one type, or an int and a size_t, are "easily swappable":** pass a small struct with designated
+  initialisers (`PieceAtLayer`, `LayerRange`, `UnitPlacement`). A struct with a method and public data is also a finding:
+  make the method a free function. Reference members of a class are a finding too (use a pointer or own the data).
+- **`std::vector<bool>` is fine for a flag per piece** when the caller reads it by index; the fixture stores it as uint8.
+- **Store the part that follows from the rest only where it is cheap.** The kinds to buy per layer are 85 % of a pack
+  (frog 10 kB); they follow from the pieces, the stock and the owned flags, so only the golden builds and the scenes
+  keep them and the nine option sets keep the plan, the owned flags and the counts.
