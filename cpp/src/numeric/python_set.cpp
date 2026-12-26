@@ -45,6 +45,28 @@ std::uint64_t as_unsigned(std::int64_t hash) noexcept {
 
 }  // namespace
 
+namespace {
+
+/// CPython's `tuplehash`: mixes the hash of each item into the accumulator.
+/// @param items the items.
+/// @param hash_of gives the hash of an item.
+/// @tparam Hash a function from an item to its int64 hash.
+/// @return the hash of the tuple.
+template <typename Hash>
+[[nodiscard]] std::int64_t mix_item_hashes(std::span<const std::int64_t> items, Hash hash_of) noexcept {
+    std::uint64_t accumulator = XX_PRIME_5;
+    for (const std::int64_t item : items) {
+        accumulator += as_unsigned(hash_of(item)) * XX_PRIME_2;
+        accumulator = (accumulator << XX_ROTATE_BITS) | (accumulator >> (HASH_BITS - XX_ROTATE_BITS));
+        accumulator *= XX_PRIME_1;
+    }
+    accumulator += items.size() ^ (XX_PRIME_5 ^ EMPTY_TUPLE_MANGLE);
+    const auto hash = static_cast<std::int64_t>(accumulator);
+    return hash == ERROR_HASH ? TUPLE_ERROR_HASH_REPLACEMENT : hash;
+}
+
+}  // namespace
+
 std::int64_t python_hash(std::int64_t value) noexcept {
     const std::uint64_t magnitude =
         value < 0 ? 0U - static_cast<std::uint64_t>(value) : static_cast<std::uint64_t>(value);
@@ -53,16 +75,12 @@ std::int64_t python_hash(std::int64_t value) noexcept {
     return hash == ERROR_HASH ? ERROR_HASH_REPLACEMENT : hash;
 }
 
+std::int64_t python_tuple_hash_of_hashes(std::span<const std::int64_t> item_hashes) noexcept {
+    return mix_item_hashes(item_hashes, [](std::int64_t item_hash) noexcept { return item_hash; });
+}
+
 std::int64_t python_tuple_hash(std::span<const std::int64_t> items) noexcept {
-    std::uint64_t accumulator = XX_PRIME_5;
-    for (const std::int64_t item : items) {
-        accumulator += as_unsigned(python_hash(item)) * XX_PRIME_2;
-        accumulator = (accumulator << XX_ROTATE_BITS) | (accumulator >> (HASH_BITS - XX_ROTATE_BITS));
-        accumulator *= XX_PRIME_1;
-    }
-    accumulator += items.size() ^ (XX_PRIME_5 ^ EMPTY_TUPLE_MANGLE);
-    const auto hash = static_cast<std::int64_t>(accumulator);
-    return hash == ERROR_HASH ? TUPLE_ERROR_HASH_REPLACEMENT : hash;
+    return mix_item_hashes(items, [](std::int64_t item) noexcept { return python_hash(item); });
 }
 
 PythonSetTable::PythonSetTable() : PythonSetTable(MINIMUM_SLOTS) {}

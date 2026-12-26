@@ -19,6 +19,7 @@ flowchart TB
         colours["colours<br/>closest point on triangles<br/>barycentric weights<br/>nearest triangles (nanoflann)<br/>mesh colours, face points<br/>sampled RGB, fills<br/>CIEDE2000, palette matching<br/>colour groups, regions<br/>gap, pinhole, corner fixes<br/>colour clean-up, trim rings"]
         analysis["analysis<br/>contact graph: parts, bridges"]
         packing["packing<br/>layer packer, brick bands<br/>assembly, scores, issues<br/>retile setting, figure packing"]
+        base["base<br/>stand, base pieces, layered base<br/>ties, layout, base fill"]
     end
     lib --> cli["itb command<br/>loads a GLB"]
     lib --> unit["Unit tests<br/>synthetic data"]
@@ -44,6 +45,7 @@ flowchart TB
 | `itb::colours` | `cpp/src/colours`, `cpp/include/itb/colours` | `colours/colour_sampling.py` (part: P4.1a, P4.1b), `colours/palette_matching.py` (P4.2), `colours/gap_spurs.py`, `colours/pinholes.py`, `colours/corner_joins.py` and `fix_gaps_and_pinholes` of `mesh/shape_edits.py` (P4.3a), `colours/color_cleanup.py`, `colours/trim_snap.py`, `colours/surface_cleanup.py` (P4.3b, without `denoise_voxel_colors` and `unify_layer_regions`); trimesh's `triangles.closest_point`; scipy's `cKDTree` as `_surface_sampler` uses it | `closest_point_on_triangle`, `barycentric_weights`, `NearestTriangleFinder` (nanoflann; equal distances in proxy order, D3); `MeshColours`, `SampledRgb` (`mesh_colours.hpp`); `face_sample_points`, `sample_surface_rgb`, `VoxelFrame` (`surface_sampling.hpp`); `fill_from_nearest` (template), `fill_missing_data` (`fill_from_nearest.hpp`); `ciede2000`, `PaletteMatcher` (`palette_lab.hpp`); `enhance_colours`, `cluster_to_lego`, `map_regions_to_lego` (`palette_matching.hpp`; within 1e-5 for distances, D4); `open_gaps` (`gap_spurs.hpp`), `fill_pinholes` (`pinholes.hpp`), `join_corners` (`corner_joins.hpp`), `fix_gaps_and_pinholes` (`gap_fixes.hpp`: `FixedShape`); `despeckle`, `neutral_enclaves`, `dark_enclaves` (`colour_cleanup.hpp`), `snap_all`, `clear_strays`, `part_outline` (`trim_snap.hpp`), `smooth_lego_colours`, `absorb_small_colour_regions`, `recolour_from_neighbours`, `apply_colour_aliases`, `hand_painted_mask`, `apply_automatic_colour_cleanup` (`surface_cleanup.hpp`), `trim_ring_mask`, `snap_trim_to_rings` (`trim_rings.hpp`); private: `cell_grid.hpp` (`CellGrid`, the filled cells the fixes edit one by one), `cell_masks.hpp` (`EditableGrid`, masks as lists of cells, the two tie rules of most common colours) |
 | `itb::analysis` | `cpp/src/analysis`, `cpp/include/itb/analysis` | `analysis/stability.py` (`analyse_graph` only, P5.2) | `Contact`, `ContactList` (Python dict order), `Contacts`, `Bridge`, `ComponentSize`, `GraphAnalysis`, `analyse_graph` (`contact_graph.hpp`) |
 | `itb::packing` | `cpp/src/packing`, `cpp/include/itb/packing` | `packing/layer_packer.py` (P5.1); `packing/assembly.py`, `packing/retile_setting.py`, `packing/placement.py` (figure packing only) (P5.2); `packing/joint_retile.py`, `packing/tie_repair.py` (P5.3, `cleanup_small` P5.4); `packing/anchor_floating.py`, `packing/merge_plates.py`, `packing/cleanup.py`, the two passes of `packing/placement.py` (P5.4); `packing/l_pieces.py`, `packing/accents.py`, `packing/accent_merge.py`, the pass `_swap_in_l_pieces` of `packing/placement.py` (P5.5) | `pack_layer_staggered` (without and with a stock), `brick_band`, `harmonize_bands`, `Rect`, `PackedRect`, `ColouredCells`, `LayerBelow`, `PackStyle`, `BondPhase`, `StockUse`, `BuyRule`, `FallbackColour` (`layer_packer.hpp`); `Assembly`, `AssemblyCells`, `GrowRect`, `AssemblyAnalysis`, `LooseGroup` (`assembly.hpp`), `score`, `score_drop`, `find_issues`, `to_plates` (`structural_score.hpp`), `RetileSetting`, `is_not_worse` (`retile_setting.hpp`), `FigurePacker`, `pack_figure`, `packing_colours` (`placement.hpp`), `standard_sizes`; `sample_tilings`, `colour_tiling`, `RetileJob` (`joint_retile.hpp`), `repair`, `RepairTarget`, `RepairResult` (`tie_repair.hpp`); `anchor_floating_pieces`, `enumerate_tilings`, `anchor_sizes` (`anchor_floating.hpp`), `merge_plates` (`merge_plates.hpp`), `cleanup` (`cleanup.hpp`), `anchor_floating`, `merge_neighbour_plates`, `stability_score` (`repair_passes.hpp`); `find_l_candidates`, `l_demand`, `use_l_pieces`, `LSkipBox` (`l_pieces.hpp`), `swap_in_l_pieces`, `figure_box_to_grid` (`repair_passes.hpp`), `apply_accents` (`accents.hpp`), `find_mergeable_footprint`, `apply_merge` (`accent_merge.hpp`); private: `tie_candidates.hpp` (the tie and growth candidates of one issue), `cleanup_tiling.hpp` (the clean-up's tilings) |
+| `itb::base` | `cpp/src/base`, `cpp/include/itb/base` | `base/stand.py`, `base_pieces.py`, `base_packer.py`, `base_layout.py` (no CSV reader), `base_ties.py`, `base_fill.py` (P6.1-P6.3) | `Plane<T>`, `add_base`, `base_visibility`, `base_zone_map`, `pack_base_with_plates`, `pack_layered_base`, `place_hand_built_base`, `place_stand`, `choose_placement`, `refill_base_layer` (see "Base (P6.1-P6.3)") |
 | `itb::cli` | `cpp/apps/itb`, `cpp/include/itb/cli` | `cli.py` (part) | the code of the program `itb` |
 
 `core` is a folder, not a namespace: its content mirrors modules at the top of the Python package, so it lives in
@@ -209,7 +211,7 @@ build settings, stage files and mesh loading of both chain tests are in `cpp/tes
 
 `PackingChainFixture` (`cpp/tests/parity/packing_chain_fixture_test.cpp`) runs `optimize_brick_placement` as a whole
 and then `apply_accents`, each step on the C++ output before it: `pack_figure`, the stand's pieces placed as they are
-(the stand is P6, so Python's stand pieces are read), `repair` (ties and the 1x1 clean-up, the retile box shifted by
+(the stand: `place_stand` of P6.1, C++ since P6), `repair` (ties and the 1x1 clean-up, the retile box shifted by
 the stand), `anchor_floating`, `merge_neighbour_plates`, `swap_in_l_pieces`, then the accents on the model with its
 front. It compares the pieces (as a set and in order), the stock ledgers and the model grid. The golden builds start
 from the cells of their golden pack and take the stand's pieces from the tie_repair case `<model>_own`; the option
@@ -548,6 +550,36 @@ Gate P5 cases: `parity_data/packing_chain/` (`packing_chain_fixtures.py`) holds 
 the stand's layers of the grid where the layered base changed them, and the pieces after the accents with the
 ledgers. The model grid is not stored: it is exactly the cells of the pieces (the writer checks that). 8 cases, 305
 lines.
+
+## Base (P6.1-P6.3)
+
+`itb::base`: `stand.py` (+ the RandomState waves of the zones), `base_pieces.py`, `base_packer.py`, `base_layout.py`
+(without `load_layout`), `base_ties.py`, `base_fill.py`. `choose_base_margin` (needs `stability_check`) is P6.4.
+
+- **`plane.hpp`:** `Plane<T>` is a mutable [y, x] array (`at` / `set` / `fill(Rect)` / `is_full(Rect)`, throws outside),
+  `visit_rect`, `layer_of`, `transposed`, `to_grid`; the stand code works in planes and packs a transposed copy for
+  the transposed variants.
+- **`stand.cpp`, `stand_zones.cpp`:** `add_base` pads the figure arrays, finds the footprint, the outline (rounded
+  corners), fills the stand layers, paints the zones (`base_zone_map`: ponds and paths from `LegacyRandomState`) and
+  marks the visible studs (`base_visibility`).
+- **`base_pieces.cpp`:** `pack_base_with_plates` tries 16 variants (thin-strip guard, parity shift, bond phase,
+  transposed), keeps the fewest loose pieces, fewest bought, fewest pieces, then re-tiles loose plates with their
+  touching neighbours (20 variants, up to 30 rounds). `loose_base_pieces` is the contact graph of the figure plus the
+  stand (`base_stand.cpp` holds it with `place_stand`, `place_hand_built_base`, `pack_layered_base_with_report`).
+  `place_stand(FigurePacker&, BaseOptions, TipAngleFunction)` is the stand step of `optimize_brick_placement`; the tip
+  angle is passed in (P6.4).
+- **`base_packer.cpp`, `base_ties.cpp`, `base_tie_layer.cpp`:** the layered base: full layers in 8 scan orders, sparse
+  tie layers (seam and foot requirements, greedy cover, repair, four area caps).
+- **`base_layout.cpp`:** `choose_placement` (feet on top plates, best rounded tip angle, nearest the centre),
+  `untied_seams` (Python's message text), `register_special_pieces`, `reimpose`.
+- **`base_fill.cpp`:** `refill_base_layer` / `fill_base_from_spare` (two tilers, two regions). `_bought_sizes` sorts a
+  Python set by `(-area, colour)` only; `PythonSet` with `python_tuple_hash_of_hashes` keeps CPython's order.
+- **Stock quirk (not copied):** Python's `Stock._by_size` index is built once, so a `have` key added by
+  `register_special_pieces` is invisible to `any_owned_colour`; the C++ scan of `have` sees it.
+
+Parity cases: `parity_data/base_layout/` (`base_layout_fixtures.py`, 3 cases, 76 lines), the stand checks read the
+goldens and `packing_chain` (stand pieces, stand layers, `filled_base` and `used_filled` after the base fill).
+`FigurePacker` got read accessors (`rects`, `grid`, `colours`, `base_layers`, `stock`).
 
 ## Test data
 

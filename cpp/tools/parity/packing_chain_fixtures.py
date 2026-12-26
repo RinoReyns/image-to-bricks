@@ -9,7 +9,8 @@ cannot compute: the cells `optimize_brick_placement` got (grid, colours, visible
 settings that differ from `BuildOptions()` (`options`, in the JSON form of stage_encoding.py), the stand's pieces, the
 stand's layers of the grid where the stand changed them (`stand_grid`, the layered base) and `stock_file` for a build
 with --stock. The output is the pieces after the accents (rows x, y, z, width, depth, height, colour, notch), before
-the base fill from spare pieces (P6); the model grid is not stored, because it is exactly the cells of the pieces
+the base fill from spare pieces (a case with --base-fill-colors also stores the base layers' pieces and the ledger after
+the fill, in "inputs_after"); the model grid is not stored, because it is exactly the cells of the pieces
 (checked here); "inputs_after" holds the stock ledger then (`used`, `l_used`). The three golden
 builds need no case: the C++ test reads their cells and settings from the golden packs and the stand's pieces from the
 tie_repair pack.
@@ -103,6 +104,8 @@ class _Captured(NamedTuple):
     pieces: list[PlacedBrick]
     grid: NDArray[np.bool_]
     stock: Stock | None
+    filled_pieces: list[PlacedBrick] | None = None
+    filled_stock: Stock | None = None
 
 
 class OptionChanges(tuple[tuple[str, object], ...]):
@@ -173,6 +176,7 @@ def _build(argv: Sequence[str]) -> _Captured:
         keeping_pieces(model)
         captured["stock"] = stock.fork()
         fill_base(model, base_layers, base, stock)
+        captured.update(filled_pieces=list(model.bricks), filled_stock=stock.fork())
 
     def build_without_outputs(
         build_input: pipeline.BuildInput, outdir: str, options: BuildOptions, stock: Stock | None, **_: object
@@ -246,6 +250,12 @@ def _chain_case(name: str, public_stock: Stock) -> tuple[str, FixtureRecord]:
         _check_stand_ledger(captured, public_stock)
         inputs["stock_file"] = PUBLIC_STOCK_NAME
         after = {"used": ledger_rows(captured.stock.used), "l_used": _l_ledger_rows(captured.stock.l_used)}
+        if captured.filled_pieces is not None and captured.filled_stock is not None:
+            base_pieces_after = [piece for piece in captured.filled_pieces if piece.z < cells.base_layers]
+            after |= {
+                "filled_base": piece_rows(base_pieces_after),
+                "used_filled": ledger_rows(captured.filled_stock.used),
+            }
     return name, FixtureRecord(CHAIN_FUNCTION, inputs, after, piece_rows_with_notch(captured.pieces))
 
 

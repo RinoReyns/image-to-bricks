@@ -21,6 +21,8 @@
 #include <utility>
 #include <vector>
 
+#include "itb/base/base_fill.hpp"
+#include "itb/base/base_pieces.hpp"
 #include "itb/core/error.hpp"
 #include "itb/core/grid.hpp"
 #include "itb/core/model.hpp"
@@ -54,6 +56,7 @@ constexpr std::string_view PACKING_CHAIN_FOLDER = "packing_chain";
 constexpr std::string_view TIE_REPAIR_FOLDER = "tie_repair";
 constexpr std::string_view CHAIN_FUNCTION =
     "image_to_bricks.packing.placement.optimize_brick_placement, then accents.apply_accents";
+constexpr std::string_view BASE_PHASE = "P6 base";
 constexpr std::string_view PUBLIC_STOCK_FILE = "stock.csv";
 constexpr auto GOLDEN_PACKING_MODELS = std::to_array<std::string_view>({"robot", "frog", "bear"});
 constexpr std::size_t OPTION_SETS = 8;  // run_diff.py has 3, run_diff_extra.py 5
@@ -66,25 +69,13 @@ struct ChainInput {
     std::optional<itb::Grid3D<std::uint8_t>> stand_grid;  ///< the stand's layers after the stand, if it changed them
 };
 
-/// What the chain gives: the model after the accents and the ledger after the stand.
+/// What the chain gives: the model after the accents, the stand and the ledger after the stand.
 struct ChainResult {
     itb::LegoModel model;                                          ///< pieces, grid, stand, front, accents
+    std::vector<itb::PlacedBrick> stand;                           ///< the stand's pieces, as the C++ stand placed them
+    itb::Grid3D<std::uint8_t> stand_grid;                          ///< the grid after the C++ stand
     std::optional<itb::OrderedCounter<itb::PieceKey>> stand_used;  ///< used pieces after the stand (with a stock)
 };
-
-/// The model grid after the stand: the cells, with the stand's layers replaced where the stand changed them.
-/// @param input the chain's input.
-/// @return the grid.
-itb::Grid3D<std::uint8_t> grid_after_stand(const ChainInput& input) {
-    if (!input.stand_grid.has_value()) {
-        return input.cells.grid;
-    }
-    const std::span<const std::uint8_t> stand = input.stand_grid->values();
-    const std::span<const std::uint8_t> cells = input.cells.grid.values();
-    std::vector<std::uint8_t> values(stand.begin(), stand.end());
-    values.insert(values.end(), cells.begin() + static_cast<std::ptrdiff_t>(stand.size()), cells.end());
-    return {input.cells.grid.shape(), std::move(values)};
-}
 
 /// A figure box (--retile-box) as a box of the model grid, as Python's `_repair_ties` shifts it.
 /// @param box the box in the figure grid.
@@ -168,8 +159,32 @@ itb::LegoModel finished_model(std::vector<itb::PlacedBrick> bricks, itb::Grid3D<
     };
 }
 
-/// The chain: figure, stand, passes, then the accents. A hand-built base (put back by P6's `base_layout.reimpose`) is
-/// a step it does not run.
+/// The context of the passes after the stand.
+/// @param input the chain's input.
+/// @param grid the grid with the stand.
+/// @param stock the ledger, or null.
+/// @return the context.
+itb::packing::PassContext pass_context(const ChainInput& input, const itb::Grid3D<std::uint8_t>& grid,
+                                       itb::Stock* stock) {
+    return {
+        .grid = grid,
+        .visible = input.cells.visible,
+        .base_layers = input.cells.base_layers,
+        .hang_min = static_cast<std::size_t>(input.options.repair.tie_min_hanging_pieces),
+        .stock = stock,
+    };
+}
+
+/// The pieces from an index on.
+/// @param bricks all pieces.
+/// @param first the index of the first piece wanted.
+/// @return the pieces.
+std::vector<itb::PlacedBrick> pieces_from(const std::vector<itb::PlacedBrick>& bricks, std::size_t first) {
+    return {bricks.begin() + static_cast<std::ptrdiff_t>(first), bricks.end()};
+}
+
+/// The chain: figure, stand (packed in C++), passes, then the accents. A hand-built base needs the tip angle of the
+/// stability check (P6.4) and is a case it does not run.
 /// @param input the cells, settings and stand.
 /// @param stock the ledger every step follows (the public stock, unused); nullptr without --stock.
 /// @return the model and the ledger after the stand.
@@ -177,24 +192,22 @@ itb::LegoModel finished_model(std::vector<itb::PlacedBrick> bricks, itb::Grid3D<
 ChainResult run_chain(const ChainInput& input, itb::Stock* stock) {
     const itb::BuildOptions& options = input.options;
     if (!options.base.layout.empty()) {
-        throw itb::Error("the packing chain does not put back a hand-built base (base_layout.reimpose, P6)");
+        throw itb::Error("the packing chain does not run a hand-built base (the tip angle is P6.4)");
     }
     itb::packing::FigurePacking figure = itb::packing::pack_figure(input.cells, options, stock);
-    figure.packer.place_pieces(input.stand);
+    const std::size_t figure_count = figure.packer.bricks().size();
+    itb::base::PlacedStand placed = itb::base::place_stand(figure.packer, options.base, {});
+    std::vector<itb::PlacedBrick> stand = pieces_from(figure.packer.bricks(), figure_count);
     std::optional<itb::OrderedCounter<itb::PieceKey>> stand_used;
     if (stock != nullptr) {
         stand_used = stock->used;
     }
-    itb::packing::PassContext context{
-        .grid = grid_after_stand(input),
-        .visible = input.cells.visible,
-        .base_layers = input.cells.base_layers,
-        .hang_min = static_cast<std::size_t>(options.repair.tie_min_hanging_pieces),
-        .stock = stock,
-    };
+    itb::packing::PassContext context = pass_context(input, placed.grid, stock);
     std::vector<itb::PlacedBrick> bricks = run_passes(figure.packer.bricks(), context, input);
     ChainResult result{
         .model = finished_model(std::move(bricks), std::move(context.grid), input),
+        .stand = std::move(stand),
+        .stand_grid = std::move(placed.grid),
         .stand_used = std::move(stand_used),
     };
     if (!options.colour.accents.empty()) {
@@ -228,6 +241,46 @@ std::vector<itb::PlacedBrick> recorded_pieces(const Json& bricks) {
     return pieces;
 }
 
+/// Checks the stand the C++ packed against the one Python packed: its pieces in their order and, where the stand
+/// changed the stand's layers, those layers.
+/// @param check the phase and case.
+/// @param input the chain's input with Python's stand.
+/// @param result the chain's result with the C++ stand.
+void expect_stand(const VoxelCheck& check, const ChainInput& input, const ChainResult& result) {
+    const VoxelCheck stand_check{.phase = BASE_PHASE, .case_name = check.case_name};
+    itb::parity::expect_same_rows(stand_check, "pieces of the stand", itb::parity::notched_piece_rows(input.stand),
+                                  itb::parity::notched_piece_rows(result.stand));
+    if (input.stand_grid.has_value()) {
+        const itb::GridShape& shape = input.stand_grid->shape();
+        const std::span<const std::uint8_t> cells = result.stand_grid.values();
+        itb::parity::check_cells(
+            stand_check, "grid after the stand", *input.stand_grid,
+            {shape, {cells.begin(), cells.begin() + static_cast<std::ptrdiff_t>(input.stand_grid->values().size())}});
+    }
+}
+
+/// The recorded cases of a golden build.
+struct GoldenFixtures {
+    const Fixture* own_repair{nullptr};  ///< the tie repair case with the stand's ledger
+    const Fixture* stage{nullptr};       ///< the golden stage
+};
+
+/// Checks the ledgers of a golden build with stock: after the stand and after the chained packing.
+/// @param check the phase and case.
+/// @param fixtures the recorded cases.
+/// @param result the chain's result.
+/// @param stock the stock after the chain.
+void check_golden_stock(const VoxelCheck& check, const GoldenFixtures& fixtures, const ChainResult& result,
+                        const itb::Stock& stock) {
+    expect_zero_metric(check, "used pieces of the stock after the stand", "entries differing",
+                       itb::parity::count_differing_entries(
+                           itb::parity::read_ledger(*fixtures.own_repair, fixtures.own_repair->inputs().at("used")),
+                           result.stand_used.value_or(itb::OrderedCounter<itb::PieceKey>{})));
+    expect_zero_metric(check, "stock after the chained packing", "entries differing",
+                       itb::parity::count_differing_stock_entries(fixtures.stage->inputs_after().at("stock"),
+                                                                  itb::parity::write_stock_ledgers(stock)));
+}
+
 /// Checks a golden build: the chain from the golden pack's cells against the recorded `optimize_brick_placement`.
 /// @param model_name the golden case.
 void check_golden_build(std::string_view model_name) {
@@ -245,6 +298,7 @@ void check_golden_build(std::string_view model_name) {
         .stand_grid = std::nullopt,
     };
     const ChainResult result = run_chain(input, stock_pointer(stock));
+    expect_stand(check, input, result);
     const Json& output = golden.stage.output();
     itb::parity::expect_same_rows(check, "pieces of the chained packing",
                                   itb::parity::notched_piece_rows(recorded_pieces(output.at("bricks"))),
@@ -252,13 +306,7 @@ void check_golden_build(std::string_view model_name) {
     itb::parity::check_cells(check, "model grid of the chained packing",
                              golden.stage.read_grid<std::uint8_t>(output.at("grid")), result.model.grid);
     if (stock.has_value()) {
-        expect_zero_metric(
-            check, "used pieces of the stock after the stand", "entries differing",
-            itb::parity::count_differing_entries(itb::parity::read_ledger(own_repair, own_repair.inputs().at("used")),
-                                                 result.stand_used.value_or(itb::OrderedCounter<itb::PieceKey>{})));
-        expect_zero_metric(check, "stock after the chained packing", "entries differing",
-                           itb::parity::count_differing_stock_entries(golden.stage.inputs_after().at("stock"),
-                                                                      itb::parity::write_stock_ledgers(*stock)));
+        check_golden_stock(check, {.own_repair = &own_repair, .stage = &golden.stage}, result, *stock);
     }
 }
 
@@ -313,13 +361,66 @@ itb::Grid3D<std::uint8_t> cells_of_pieces(const itb::LegoModel& model) {
     return {owners.shape(), std::move(filled)};
 }
 
+/// Python's `fill_base_from_spare_pieces` on the model the chain made, as `build_model` runs it.
+/// @param model the model after the accents, its pieces change.
+/// @param options the build settings.
+/// @param stock the stock with the ledger, changed.
+void fill_base_from_spare_pieces(itb::LegoModel& model, const itb::BuildOptions& options, itb::Stock& stock) {
+    const itb::BaseOptions& base = options.base;
+    const int base_layers = model.base_layers;
+    const itb::base::BaseFillOptions fill{
+        .fill_colours = base.fill_colour_ids,
+        .hidden_layers = base.layered.has_value() ? base.layered->hidden_layers : base_layers - 1,
+        .buy_sizes = {itb::DEFAULT_BASE_BUY_SIZES.begin(), itb::DEFAULT_BASE_BUY_SIZES.end()},
+    };
+    const auto count_loose = [&](const std::vector<itb::PlacedBrick>& bricks) {
+        std::vector<itb::PlacedBrick> figure;
+        std::vector<itb::PlacedBrick> stand;
+        for (const itb::PlacedBrick& brick : bricks) {
+            (brick.z >= base_layers ? figure : stand).push_back(brick);
+        }
+        return itb::base::loose_base_pieces(model.grid, figure, stand).size();
+    };
+    static_cast<void>(itb::base::fill_base_from_spare(model.bricks, base_layers, stock, fill, count_loose));
+}
+
+/// Checks the base fill of a case that has one: the stand's pieces and the ledger after it.
+/// @param check the phase and case.
+/// @param fixture the case.
+/// @param model the model after the accents, its pieces change.
+/// @param stock the stock with the ledger, changed.
+void check_base_fill(const VoxelCheck& check, const Fixture& fixture, itb::LegoModel& model, itb::Stock& stock) {
+    const Json& after = fixture.inputs_after();
+    if (!after.contains("filled_base")) {
+        return;
+    }
+    const itb::BuildOptions options = read_changed_options(fixture.inputs().at("options"));
+    fill_base_from_spare_pieces(model, options, stock);
+    std::vector<itb::PlacedBrick> stand;
+    for (const itb::PlacedBrick& brick : model.bricks) {
+        if (brick.z < model.base_layers) {
+            stand.push_back(brick);
+        }
+    }
+    const VoxelCheck fill_check{.phase = BASE_PHASE, .case_name = check.case_name};
+    itb::parity::expect_same_rows(fill_check, "base pieces after the base fill",
+                                  itb::parity::notched_piece_rows(itb::parity::pieces_of(
+                                      fixture.read_rows<std::int32_t, 7>(after.at("filled_base")))),
+                                  itb::parity::notched_piece_rows(stand));
+    expect_zero_metric(
+        fill_check, "used pieces of the stock after the base fill", "entries differing",
+        itb::parity::count_differing_entries(itb::parity::read_ledger(fixture, after.at("used_filled")), stock.used));
+}
+
 /// Checks an option-set case: the pieces after the accents and the ledger.
 /// @param check the phase and case.
 /// @param fixture the case.
 void check_option_set(const VoxelCheck& check, const Fixture& fixture) {
     ASSERT_EQ(fixture.function(), CHAIN_FUNCTION) << check.case_name;
     std::optional<itb::Stock> stock = build_stock(fixture.inputs().contains("stock_file"));
-    const ChainResult result = run_chain(read_case_input(fixture), stock_pointer(stock));
+    const ChainInput input = read_case_input(fixture);
+    ChainResult result = run_chain(input, stock_pointer(stock));
+    expect_stand(check, input, result);
     itb::parity::expect_same_rows(check, "pieces of the chained packing",
                                   fixture.read_rows<std::int32_t, 8>(fixture.output()),
                                   itb::parity::notched_piece_rows(result.model.bricks));
@@ -335,6 +436,7 @@ void check_option_set(const VoxelCheck& check, const Fixture& fixture) {
     expect_zero_metric(
         check, "used L pieces of the stock after the chained packing", "entries differing",
         itb::parity::count_differing_l_entries(itb::parity::read_l_ledger(fixture, after.at("l_used")), stock->l_used));
+    check_base_fill(check, fixture, result.model, *stock);
 }
 
 TEST(PackingChainFixture, TheCellsOfTheGoldenBuildsGiveTheirPieces) {

@@ -1340,6 +1340,37 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - No deviation, no tolerance change. New traps in CHECK_LESSONS.md ("Gate P5").
 - Next step: P6 (Sonnet; its stability part is Opus), base and analysis.
 
+## P6.1-P6.3 base, stand, packer, layout, ties, fill (2026-12-26, Sonnet 5.5): done, PR open
+- Plan agreed with the user (2026-12-26): P6.1 stand, P6.2 base_pieces + base_packer, P6.3 base_layout + base_ties +
+  base_fill, all in one PR; later P6.4 stability (Opus), P6.5 build_order + owned_layers, Gate P6. Gate P5 is merged to
+  `main` (the user's word; #79; the merge commit was not read).
+- What was built: see the PLAN.md row P6.1-P6.3 and ARCHITECTURE.md ("Base (P6.1-P6.3)"). All integer or the same
+  float formulas as Python: E0.
+- Deviations from Python (none changes a result): `choose_base_margin` is left to P6.4 (it calls `stability_check`);
+  the tip angle of the hand-built base is a `TipAngleFunction` the caller passes (the chain test refuses a hand-built
+  base, as before); `load_layout` (CSV reader) is not ported, the options carry the parsed layout (P8.1);
+  `round(angle, 3)` is done by printing `{:.3f}` and reading it back (same value as Python's correctly rounded
+  `round`). Python quirk not copied: `Stock._by_size` / `_by_color` are built once, so `register_special_pieces` adds
+  `have` keys that Python's `any_owned_colour` does not see; the C++ scan of `have` sees them. It differs only for a
+  layout special plate whose key is not in `have` otherwise; no case of the three builds or the option sets has it.
+- Result (cloud): `StandFixture` (golden robot / frog / bear `add_base` and 6 option sets with a stand),
+  `BaseLayoutFixture` (3 cases: windows, fits nowhere, special note), `PackingChainFixture` now with the C++ stand:
+  23 "P6 base" metric lines (stand pieces as a set and in order for 3 golden builds and 8 option sets, stand layers,
+  base fill pieces and ledger after fill for the layered and the plates cases), all 0; the older P5 lines still 0.
+  31 new unit tests (`base_packer_test`, `base_layout_test`, `python_set_test`). Fixtures: `base_layout` pack 76 lines;
+  `packing_chain` pack 313 lines (was 305), both under the 4 100-line limit; no test, count or tolerance of an existing
+  check changed.
+- CPython hash: the set of `(area, colour, (w, d))` in `base_fill._bought_sizes` is sorted by `(-area, colour)` only, so
+  equal keys keep the set's order. `numeric::python_tuple_hash_of_hashes` (new, with `PythonSet`) reproduces
+  `hash((a, b, (c, d)))`, checked against CPython 3.13 values.
+- Evidence (cloud): linux-gcc and linux-clang build with `-Werror`, parity and unit tests pass; clang-tidy 23.1.7 and
+  clang-format 23.1.5 on every new and changed file: 0 findings; ruff, ruff format, mypy, vulture on the fixture tools
+  and tests; source rules 0 findings (new `base_stand.cpp` and `base_tie_layer.cpp` keep files under 600 lines).
+  Not run in the cloud: Doxygen (not installed there; every new function has `@param` / `@return`), MSVC, macOS,
+  Android, iOS, sanitizers, coverage, the whole C++ suite (CI on the PR).
+- Next step: P6.4 `stability` (Opus), then `choose_base_margin`, the hand-built base's tip angle and the chain test with
+  a hand-built base.
+
 ## State
 - P0.1-P0.7 merged; Gate P0 passed. Docs PR "Gate P0 follow-ups" = #28.
 - P1.1 (#30), P1.2 (#31), P1.3 (#34) merged, CI green. Gate P1 passed (2026-12-06). Gate P1 docs + P1.4 merged.
@@ -1482,3 +1513,5 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   linux-gcc / clang / arm64 31s / 36s / 39s (3m 36s / 2m 48s / 3m 8s in #99, ccache warm), linux-sanitize 48s, parity 31s,
   doxygen 23s, format 9s. The slowest jobs are now macos, the two iOS jobs and linux-tidy, all 8 to 9 min; the
   run waits for the slowest one. Left as it is: the iOS test step (5m 40s in #114), clang-tidy (no cache possible).
+- Gate P5 merged to `main` (user, 2026-12-26; #79). P6.1-P6.3 done in the branch
+  `cpp/p6-1-base-stand` (section "P6.1-P6.3 base, stand, packer, layout, ties, fill").

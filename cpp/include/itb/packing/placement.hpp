@@ -118,6 +118,26 @@ public:
     /// @return [z, y, x] index into bricks, -1 for none.
     [[nodiscard]] Grid3D<std::int32_t> owner() const;
 
+    /// The footprints of the pieces placed so far.
+    /// @return the footprints, in placing order.
+    [[nodiscard]] const std::vector<Rect>& rects() const noexcept;
+
+    /// The cells the packer works on.
+    /// @return [z, y, x] filled cells.
+    [[nodiscard]] const Grid3D<std::uint8_t>& grid() const noexcept;
+
+    /// The packing colours.
+    /// @return [z, y, x] colours, WILD_COLOUR = any.
+    [[nodiscard]] const Grid3D<std::uint8_t>& colours() const noexcept;
+
+    /// The stand's plate layers.
+    /// @return the number of base layers.
+    [[nodiscard]] int base_layers() const noexcept;
+
+    /// The stock the packer takes from.
+    /// @return the stock, nullptr for none.
+    [[nodiscard]] Stock* stock() const noexcept;
+
 private:
     /// A layer of the owner grid.
     /// @param z the layer.

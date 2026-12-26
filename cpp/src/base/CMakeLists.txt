@@ -1,0 +1,14 @@
+itb_add_module(
+    base
+    SOURCES
+        base_fill.cpp
+        base_layout.cpp
+        base_packer.cpp
+        base_pieces.cpp
+        base_stand.cpp
+        base_tie_layer.cpp
+        base_ties.cpp
+        stand.cpp
+        stand_zones.cpp
+    DEPENDS itb::analysis itb::core itb::numeric itb::packing
+)
