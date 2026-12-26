@@ -5,6 +5,7 @@ itb_add_test(
         anchor_merge_fixture_test.cpp
         assembly_fixture_test.cpp
         base_layout_fixture_test.cpp
+        build_order_fixture_test.cpp
         colour_chain_fixture_test.cpp
         colour_cleanup_fixture_test.cpp
         colour_fixture_test.cpp

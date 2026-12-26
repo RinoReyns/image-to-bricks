@@ -1,10 +1,14 @@
 #include "parity/golden_build.hpp"
 
 #include <filesystem>
+#include <fstream>
+#include <ios>
 #include <nlohmann/json.hpp>
 #include <string>
 #include <string_view>
 
+#include "itb/core/model.hpp"
+#include "itb/core/model_json.hpp"
 #include "itb/core/options.hpp"
 #include "itb/mesh/glb_loading.hpp"
 #include "itb/mesh/mesh_edits.hpp"
@@ -18,6 +22,8 @@ namespace {
 
 /// The folder of the recorded stages (set by CMake).
 constexpr std::string_view PARITY_DATA_DIR = ITB_PARITY_DATA_DIR;
+/// The model file that the recording writes next to a golden pack.
+constexpr std::string_view MODEL_FILE_NAME = "build_model.model.json";
 /// The folder of the GLB files (set by CMake).
 constexpr std::string_view TEST_DATA_DIR = ITB_TEST_DATA_DIR;
 
@@ -25,6 +31,14 @@ constexpr std::string_view TEST_DATA_DIR = ITB_TEST_DATA_DIR;
 
 Fixture read_golden_stage(std::string_view case_name, std::string_view stage) {
     return {std::filesystem::path(PARITY_DATA_DIR) / case_name, stage};
+}
+
+LegoModel read_golden_final_model(std::string_view case_name) {
+    const std::filesystem::path path = std::filesystem::path(PARITY_DATA_DIR) / case_name / MODEL_FILE_NAME;
+    std::ifstream stream(path, std::ios::binary);
+    std::string text(std::filesystem::file_size(path), '\0');
+    stream.read(text.data(), static_cast<std::streamsize>(text.size()));
+    return parse_model_json_text(text);
 }
 
 GoldenBuild read_golden_build(std::string_view case_name) {

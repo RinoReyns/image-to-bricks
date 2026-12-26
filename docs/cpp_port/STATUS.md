@@ -1470,9 +1470,11 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   (section "Gate P5 review").
 - P6.1-P6.3 merged (#80, `main` `2e75898`, 2026-12-26): `itb::base` (section "P6.1-P6.3 base, stand, packer, layout,
   ties, fill").
-- P6.4 done (2026-12-26) in the branch `cpp/p6-4-stability`: `stability_check`, the qhull 2-D port, the automatic
-  base margin, the hand-built base in the chain test (section "P6.4 stability").
-- Next: P6.5 `build_order` + `owned_layers` (Sonnet), then Gate P6 (Opus). Every step also updates the module diagram
+- P6.4 merged (#81, `main` `11202fd`, 2026-12-26): `stability_check`, the qhull 2-D port, the automatic base margin,
+  the hand-built base in the chain test (section "P6.4 stability").
+- P6.5 done (2026-12-26) in the branch `cpp/p6-5-build-order`: `build_order`, `hanging_groups`, `owned_layers`
+  (section "P6.5 build_order + owned_layers").
+- Next: Gate P6 (Opus; full model E0 with `compare_builds.py`, and the layer-name text that P7.1 needs). Every step also updates the module diagram
   when it adds a module (PLAN 2.5 item 4).
 - Small later cleanup: the case-writing loop of `gap_fix_fixtures.py`, `colour_cleanup_fixtures.py` and
   `hand_edit_fixtures.py` is the same: a shared helper would be refactor-only.
@@ -1549,3 +1551,21 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   run waits for the slowest one. Left as it is: the iOS test step (5m 40s in #114), clang-tidy (no cache possible).
 - Gate P5 merged to `main` (user, 2026-12-26; #79). P6.1-P6.3 done in the branch
   `cpp/p6-1-base-stand` (section "P6.1-P6.3 base, stand, packer, layout, ties, fill").
+
+## P6.5 build_order + owned_layers (2026-12-26, Sonnet 5.5): done, PR open
+- Previous step: P6.4 merged (#81, `main` `11202fd`, the user's word and the clone). Plan agreed with the user: one PR,
+  one small pack naming committed inputs, phase "P6 build order" (PLAN 4.2.1), Gate P6 and the layer-name text not here.
+- What was built: see the PLAN.md row P6.5 and ARCHITECTURE.md ("Build order and owned layers (P6.5)"). E0, no
+  deviation. A piece is named by its index in the caller's list (Python uses `id(piece)`); sub-assemblies nest by value
+  in `Build`, and the plan is made without recursion (a queue of builds to plan).
+- Pack `parity_data/build_order/`: 21 cases (robot, frog, bear by name; the 9 option sets of the P5 chain by name; 9
+  hand-built scenes), 467 lines, 67 kB, only the plan and the owned layers in columns. 258 metric lines, all 0.
+- Small changes to existing code (no check changed): `itb::l_key` is public; `read_golden_final_model` in the parity
+  helpers; `make_stage_fixtures.py` writes the new pack.
+- Checks in the cloud: gcc and clang build with -Werror, ctest 741/741 on both (was 722: 18 unit tests, 1 parity test),
+  clang-tidy 23 on every new and changed file clean (no NOLINT), Doxygen 1.9.8 0 warnings, ruff, mypy, vulture,
+  `check_source_rules.py` (410 files, 0 findings), `make_stage_fixtures.py --check` up to date. Planted defects (20):
+  18 caught, 2 cannot act (CHECK_LESSONS, P6.5); run on the code before the clang-tidy refactor, whose tests and
+  fixtures did not change.
+- Not run in the cloud: the local model (no Python pipeline change), MSVC, macOS, iOS, Android, sanitizers, coverage.
+- Left out: `write_ownership_csv` (prints the layers' names; P7.1).

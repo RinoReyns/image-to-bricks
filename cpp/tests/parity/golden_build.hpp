@@ -8,6 +8,7 @@
 #include <string>
 #include <string_view>
 
+#include "itb/core/model.hpp"
 #include "itb/core/options.hpp"
 #include "itb/mesh/mesh_edits.hpp"
 #include "itb/mesh/triangle_mesh.hpp"
@@ -30,6 +31,12 @@ struct GoldenBuild {
 /// @return the stage's inputs and output.
 /// @throws itb::Error when the case has no such stage.
 [[nodiscard]] Fixture read_golden_stage(std::string_view case_name, std::string_view stage);
+
+/// The final model of a golden build, from the model file next to its pack (build_model.model.json).
+/// @param case_name the golden case.
+/// @return the model.
+/// @throws itb::Error when the file cannot be read or parsed.
+[[nodiscard]] LegoModel read_golden_final_model(std::string_view case_name);
 
 /// The settings of a golden build, from its recorded `build_model` call.
 /// @param case_name the golden case.
