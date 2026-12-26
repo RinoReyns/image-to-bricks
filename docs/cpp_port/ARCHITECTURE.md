@@ -1007,8 +1007,8 @@ Coverage counts `cpp/src` and `cpp/include`; the branches the compiler adds for 
 
 - Intel, because GitHub has too few macOS arm64 runners (user's decision 2026-12-05). Xcode 27 is offered on arm64
   runners only (preview image). Apple's arm64 simulator is therefore not tested in CI.
-- A newer runner image may drop Xcode 26.6: the job's step "Tool versions" lists what it has. Change `DEVELOPER_DIR`
-  and the version below together.
+- A newer runner image may drop Xcode 26.6: the job's step "Tool versions" (last, only after a failure) lists what it
+  has. Change `DEVELOPER_DIR` and the version below together.
 
 ## Android
 
