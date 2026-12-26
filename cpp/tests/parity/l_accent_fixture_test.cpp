@@ -43,7 +43,6 @@ using itb::parity::VoxelCheck;
 using Json = nlohmann::json;
 using CandidateRow = std::array<std::int32_t, 8>;  // gain, z, height, x, y, notch, colour, visible colour
 using DemandRow = std::array<std::int32_t, 3>;     // height, colour, places
-using LLedgerRow = std::array<std::int64_t, 3>;    // height, colour, count
 using AccentRow = std::array<std::int32_t, 10>;    // z0, z1, y0, y1, x0, x1, colour, width, depth, only colour
 using SpecialRow = std::array<std::int64_t, 5>;    // height, width, depth, colour, count
 using BoxRow = std::array<std::int32_t, 6>;        // z0, z1, y0, y1, x0, x1
@@ -94,18 +93,6 @@ itb::Box box_of(const std::array<std::int32_t, Width>& row) {
     };
 }
 
-/// An L ledger written as rows (height, colour, count).
-/// @param fixture the case that names the array.
-/// @param entry the array's entry.
-/// @return the counts, keys in row order.
-itb::OrderedCounter<itb::LKey> read_l_ledger(const Fixture& fixture, const Json& entry) {
-    itb::OrderedCounter<itb::LKey> ledger;
-    for (const LLedgerRow& row : fixture.read_rows<std::int64_t, 3>(entry)) {
-        ledger.add({.height_plates = static_cast<int>(row.at(0)), .colour_id = static_cast<int>(row.at(1))}, row.at(2));
-    }
-    return ledger;
-}
-
 /// The stock before the L pass: the passes case's ledger after the passes, or the public stock counting the pieces.
 /// @param passes the anchor_merge case.
 /// @param stock_file the public stock file to load when the passes ran without a stock.
@@ -144,7 +131,7 @@ LInput read_l_input(const Fixture& fixture) {
         read_l_stock(passes, inputs.value("stock_file", std::string{}), std::move(input.repaired.stock), input.bricks);
     input.repaired.stock.reset();
     if (inputs.contains("l_extra")) {
-        const itb::OrderedCounter<itb::LKey> extra = read_l_ledger(fixture, inputs.at("l_extra"));
+        const itb::OrderedCounter<itb::LKey> extra = itb::parity::read_l_ledger(fixture, inputs.at("l_extra"));
         for (const auto& [key, count] : extra.entries()) {
             input.stock.l_have.add(key, count);
         }
@@ -202,15 +189,6 @@ void expect_same_values(const VoxelCheck& check, std::string_view what, const st
     expect_zero_metric(check, what, "values differing", itb::parity::count_out_of_order(expected, actual));
 }
 
-/// The entries of an L ledger at the same place that differ, plus the entries only one ledger has.
-/// @param expected the reference ledger.
-/// @param actual the ledger of the C++ code.
-/// @return the count.
-std::size_t count_differing_l_entries(const itb::OrderedCounter<itb::LKey>& expected,
-                                      const itb::OrderedCounter<itb::LKey>& actual) {
-    return itb::parity::count_out_of_order(expected.entries(), actual.entries());
-}
-
 /// The skip boxes of an L case in the model grid.
 /// @param input the case's input.
 /// @return the boxes.
@@ -262,7 +240,8 @@ void check_l_pass(const VoxelCheck& check, const Fixture& fixture, LInput& input
         check, "used pieces of the stock after the L pass", "entries differing",
         itb::parity::count_differing_entries(itb::parity::read_ledger(fixture, after.at("used")), input.stock.used));
     expect_zero_metric(check, "used L pieces of the stock after the L pass", "entries differing",
-                       count_differing_l_entries(read_l_ledger(fixture, after.at("l_used")), input.stock.l_used));
+                       itb::parity::count_differing_l_entries(itb::parity::read_l_ledger(fixture, after.at("l_used")),
+                                                              input.stock.l_used));
 }
 
 /// Checks one L case.
@@ -299,7 +278,7 @@ struct AccentCases {
 itb::Stock read_accent_stock(const AccentCases& cases, itb::Stock stock) {
     const Fixture& l_case = *cases.l_case;
     stock.used = itb::parity::read_ledger(l_case, l_case.inputs_after().at("used"));
-    stock.l_used = read_l_ledger(l_case, l_case.inputs_after().at("l_used"));
+    stock.l_used = itb::parity::read_l_ledger(l_case, l_case.inputs_after().at("l_used"));
     for (const SpecialRow& row :
          cases.accent->read_rows<std::int64_t, 5>(cases.accent->inputs().at("specials_extra"))) {
         stock.specials.add(
@@ -453,7 +432,7 @@ itb::Stock read_scene_stock(const Fixture& fixture, const std::vector<itb::Place
     for (const itb::PlacedBrick& brick : bricks) {
         itb::take_brick(stock, brick);
     }
-    stock.l_have = read_l_ledger(fixture, fixture.inputs().at("l_have"));
+    stock.l_have = itb::parity::read_l_ledger(fixture, fixture.inputs().at("l_have"));
     return stock;
 }
 
@@ -501,8 +480,9 @@ void check_l_scene_case(const VoxelCheck& check, const Fixture& fixture) {
     expect_zero_metric(
         check, "used pieces of the stock after the L pass", "entries differing",
         itb::parity::count_differing_entries(itb::parity::read_ledger(fixture, after.at("used")), stock.used));
-    expect_zero_metric(check, "used L pieces of the stock after the L pass", "entries differing",
-                       count_differing_l_entries(read_l_ledger(fixture, after.at("l_used")), stock.l_used));
+    expect_zero_metric(
+        check, "used L pieces of the stock after the L pass", "entries differing",
+        itb::parity::count_differing_l_entries(itb::parity::read_l_ledger(fixture, after.at("l_used")), stock.l_used));
 }
 
 /// Checks one case by its function.

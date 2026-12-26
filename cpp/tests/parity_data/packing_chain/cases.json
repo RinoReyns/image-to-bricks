@@ -1,0 +1,305 @@
+{
+ "format": "itb-fixture-pack-1",
+ "arrays": {
+  "anchor1_no_base.in.colours": {"file": "arrays.0.bin", "offset": 0, "size": 4784},
+  "anchor1_no_base.in.grid": {"file": "arrays.0.bin", "offset": 4784, "size": 4784},
+  "anchor1_no_base.in.visible": {"file": "arrays.0.bin", "offset": 9568, "size": 4784},
+  "anchor1_no_base.out": {"file": "arrays.0.bin", "offset": 14352, "size": 10272},
+  "anchor_merge_zones.after.l_used": {"file": "arrays.0.bin", "offset": 24624, "size": 0},
+  "anchor_merge_zones.after.used": {"file": "arrays.0.bin", "offset": 24624, "size": 2600},
+  "anchor_merge_zones.in.colours": {"file": "arrays.0.bin", "offset": 27224, "size": 9996},
+  "anchor_merge_zones.in.fill": {"file": "arrays.0.bin", "offset": 37224, "size": 9996},
+  "anchor_merge_zones.in.grid": {"file": "arrays.0.bin", "offset": 47224, "size": 9996},
+  "anchor_merge_zones.in.stand_pieces": {"file": "arrays.0.bin", "offset": 57224, "size": 1624},
+  "anchor_merge_zones.in.visible": {"file": "arrays.0.bin", "offset": 58848, "size": 9996},
+  "anchor_merge_zones.out": {"file": "arrays.0.bin", "offset": 68848, "size": 13984},
+  "base_repair_extras.after.l_used": {"file": "arrays.0.bin", "offset": 82832, "size": 24},
+  "base_repair_extras.after.used": {"file": "arrays.0.bin", "offset": 82856, "size": 3240},
+  "base_repair_extras.in.colours": {"file": "arrays.0.bin", "offset": 86096, "size": 10200},
+  "base_repair_extras.in.fill": {"file": "arrays.0.bin", "offset": 96296, "size": 10200},
+  "base_repair_extras.in.grid": {"file": "arrays.0.bin", "offset": 106496, "size": 10200},
+  "base_repair_extras.in.stand_pieces": {"file": "arrays.0.bin", "offset": 116696, "size": 1344},
+  "base_repair_extras.in.visible": {"file": "arrays.0.bin", "offset": 118040, "size": 10200},
+  "base_repair_extras.out": {"file": "arrays.0.bin", "offset": 128240, "size": 17216},
+  "layered_sparse_fill.after.used": {"file": "arrays.0.bin", "offset": 145456, "size": 1680},
+  "layered_sparse_fill.in.colours": {"file": "arrays.0.bin", "offset": 147136, "size": 10200},
+  "layered_sparse_fill.in.fill": {"file": "arrays.0.bin", "offset": 157336, "size": 10200},
+  "layered_sparse_fill.in.grid": {"file": "arrays.0.bin", "offset": 167536, "size": 10200},
+  "layered_sparse_fill.in.stand_grid": {"file": "arrays.0.bin", "offset": 177736, "size": 816},
+  "layered_sparse_fill.in.stand_pieces": {"file": "arrays.0.bin", "offset": 178552, "size": 896},
+  "layered_sparse_fill.in.visible": {"file": "arrays.0.bin", "offset": 179448, "size": 10200},
+  "layered_sparse_fill.out": {"file": "arrays.0.bin", "offset": 189648, "size": 14560},
+  "plates_fill.after.used": {"file": "arrays.0.bin", "offset": 204208, "size": 3520},
+  "plates_fill.in.colours": {"file": "arrays.0.bin", "offset": 207728, "size": 13034},
+  "plates_fill.in.fill": {"file": "arrays.0.bin", "offset": 220768, "size": 13034},
+  "plates_fill.in.grid": {"file": "arrays.0.bin", "offset": 233808, "size": 13034},
+  "plates_fill.in.stand_pieces": {"file": "arrays.0.bin", "offset": 246848, "size": 1232},
+  "plates_fill.in.visible": {"file": "arrays.0.bin", "offset": 248080, "size": 13034},
+  "plates_fill.out": {"file": "arrays.0.bin", "offset": 261120, "size": 14688},
+  "prefer_bricks_stock.after.used": {"file": "arrays.0.bin", "offset": 275808, "size": 2040},
+  "prefer_bricks_stock.in.colours": {"file": "arrays.0.bin", "offset": 277848, "size": 9792},
+  "prefer_bricks_stock.in.fill": {"file": "arrays.0.bin", "offset": 287640, "size": 9792},
+  "prefer_bricks_stock.in.grid": {"file": "arrays.0.bin", "offset": 297432, "size": 9792},
+  "prefer_bricks_stock.in.stand_pieces": {"file": "arrays.0.bin", "offset": 307224, "size": 700},
+  "prefer_bricks_stock.in.visible": {"file": "arrays.0.bin", "offset": 307928, "size": 9792},
+  "prefer_bricks_stock.out": {"file": "arrays.0.bin", "offset": 317720, "size": 13760},
+  "shape_colour_extras.in.colours": {"file": "arrays.0.bin", "offset": 331480, "size": 4784},
+  "shape_colour_extras.in.fill": {"file": "arrays.0.bin", "offset": 336264, "size": 4784},
+  "shape_colour_extras.in.grid": {"file": "arrays.0.bin", "offset": 341048, "size": 4784},
+  "shape_colour_extras.in.visible": {"file": "arrays.0.bin", "offset": 345832, "size": 4784},
+  "shape_colour_extras.out": {"file": "arrays.0.bin", "offset": 350616, "size": 8864},
+  "switches_off.in.colours": {"file": "arrays.0.bin", "offset": 359480, "size": 16464},
+  "switches_off.in.fill": {"file": "arrays.0.bin", "offset": 375944, "size": 16464},
+  "switches_off.in.grid": {"file": "arrays.0.bin", "offset": 392408, "size": 16464},
+  "switches_off.in.stand_pieces": {"file": "arrays.0.bin", "offset": 408872, "size": 1596},
+  "switches_off.in.visible": {"file": "arrays.0.bin", "offset": 410472, "size": 16464},
+  "switches_off.out": {"file": "arrays.0.bin", "offset": 426936, "size": 10880}
+ },
+ "cases": {
+  "anchor1_no_base": {
+   "function": "image_to_bricks.packing.placement.optimize_brick_placement, then accents.apply_accents",
+   "inputs": {
+    "grid": {"array": "anchor1_no_base.in.grid", "dtype": "bool", "shape": [46, 8, 13]},
+    "colours": {"array": "anchor1_no_base.in.colours", "dtype": "uint8", "shape": [46, 8, 13]},
+    "visible": {"array": "anchor1_no_base.in.visible", "dtype": "bool", "shape": [46, 8, 13]},
+    "fill": {"array": "shape_colour_extras.in.fill", "dtype": "bool", "shape": [46, 8, 13]},
+    "options": {"packing": {"merge_plates": true, "anchor_floating": 1}, "output": {"write_views": false}}
+   },
+   "inputs_after": {},
+   "output": {"array": "anchor1_no_base.out", "dtype": "int32", "shape": [321, 8]}
+  },
+  "anchor_merge_zones": {
+   "function": "image_to_bricks.packing.placement.optimize_brick_placement, then accents.apply_accents",
+   "inputs": {
+    "grid": {"array": "anchor_merge_zones.in.grid", "dtype": "bool", "shape": [49, 12, 17]},
+    "colours": {"array": "anchor_merge_zones.in.colours", "dtype": "uint8", "shape": [49, 12, 17]},
+    "visible": {"array": "anchor_merge_zones.in.visible", "dtype": "bool", "shape": [49, 12, 17]},
+    "fill": {"array": "anchor_merge_zones.in.fill", "dtype": "bool", "shape": [49, 12, 17]},
+    "base_layers": 3,
+    "stand_pieces": {"array": "anchor_merge_zones.in.stand_pieces", "dtype": "int32", "shape": [58, 7]},
+    "options": {
+     "packing": {"merge_plates": true, "anchor_floating": 2},
+     "repair": {"cleanup_small": true},
+     "base": {
+      "plates": 3,
+      "margin_studs": 2,
+      "shape": "rounded",
+      "zones": [
+       {"colour_id": 21, "kind": "pond", "side": "left", "size": 15.0},
+       {"colour_id": 11, "kind": "path", "side": "down", "size": 3.0}
+      ],
+      "zone_seed": 7
+     },
+     "output": {"write_views": false}
+    },
+    "stock_file": "stock.csv"
+   },
+   "inputs_after": {
+    "used": {"array": "anchor_merge_zones.after.used", "dtype": "int64", "shape": [65, 5]},
+    "l_used": {"array": "anchor_merge_zones.after.l_used", "dtype": "int64", "shape": [0, 3]}
+   },
+   "output": {"array": "anchor_merge_zones.out", "dtype": "int32", "shape": [437, 8]}
+  },
+  "base_repair_extras": {
+   "function": "image_to_bricks.packing.placement.optimize_brick_placement, then accents.apply_accents",
+   "inputs": {
+    "grid": {"array": "base_repair_extras.in.grid", "dtype": "bool", "shape": [50, 12, 17]},
+    "colours": {"array": "base_repair_extras.in.colours", "dtype": "uint8", "shape": [50, 12, 17]},
+    "visible": {"array": "base_repair_extras.in.visible", "dtype": "bool", "shape": [50, 12, 17]},
+    "fill": {"array": "base_repair_extras.in.fill", "dtype": "bool", "shape": [50, 12, 17]},
+    "base_layers": 4,
+    "stand_pieces": {"array": "base_repair_extras.in.stand_pieces", "dtype": "int32", "shape": [48, 7]},
+    "options": {
+     "colour": {
+      "accents": [
+       {
+        "box": [{"slice": [4, 18, null]}, {"slice": [0, 11, null]}, {"slice": [0, 11, null]}],
+        "colour_id": 6,
+        "width_studs": 1,
+        "depth_studs": 2,
+        "note": "test",
+        "only_colour_id": null
+       }
+      ]
+     },
+     "shape": {
+      "shell_thickness_studs": 2,
+      "thicken_thin": true,
+      "thicken_box": [{"slice": [0, 35, null]}, {"slice": [0, 11, null]}, {"slice": [0, 11, null]}]
+     },
+     "packing": {"harmonize_bricks": true},
+     "repair": {
+      "tie_min_hanging_pieces": 4,
+      "tie_drop_max_pieces": 3,
+      "retile_box": [{"slice": [0, 26, null]}, {"slice": [0, 13, null]}, {"slice": [0, 13, null]}],
+      "retile_reach_studs": 2,
+      "retile_drop_max_pieces": 0,
+      "cleanup_small": true,
+      "use_l_pieces": true,
+      "l_skip_boxes": [[{"slice": [0, 5, null]}, {"slice": [0, 12, null]}, {"slice": [0, 12, null]}]]
+     },
+     "base": {
+      "plates": 4,
+      "brick_bands": 1,
+      "margin_studs": 2,
+      "min_tip_angle_degrees": 12.0,
+      "shape": "rounded",
+      "corner_radius_studs": 2,
+      "footprint_layers": 2,
+      "zones": [{"colour_id": 21, "kind": "pond", "side": "right", "size": 18.0}],
+      "zone_seed": 3,
+      "hidden_any_colour": false
+     },
+     "output": {"write_views": false}
+    },
+    "stock_file": "stock.csv"
+   },
+   "inputs_after": {
+    "used": {"array": "base_repair_extras.after.used", "dtype": "int64", "shape": [81, 5]},
+    "l_used": {"array": "base_repair_extras.after.l_used", "dtype": "int64", "shape": [1, 3]}
+   },
+   "output": {"array": "base_repair_extras.out", "dtype": "int32", "shape": [538, 8]}
+  },
+  "layered_sparse_fill": {
+   "function": "image_to_bricks.packing.placement.optimize_brick_placement, then accents.apply_accents",
+   "inputs": {
+    "grid": {"array": "layered_sparse_fill.in.grid", "dtype": "bool", "shape": [50, 12, 17]},
+    "colours": {"array": "layered_sparse_fill.in.colours", "dtype": "uint8", "shape": [50, 12, 17]},
+    "visible": {"array": "layered_sparse_fill.in.visible", "dtype": "bool", "shape": [50, 12, 17]},
+    "fill": {"array": "layered_sparse_fill.in.fill", "dtype": "bool", "shape": [50, 12, 17]},
+    "base_layers": 4,
+    "stand_pieces": {"array": "layered_sparse_fill.in.stand_pieces", "dtype": "int32", "shape": [32, 7]},
+    "stand_grid": {"array": "layered_sparse_fill.in.stand_grid", "dtype": "bool", "shape": [4, 12, 17]},
+    "options": {
+     "base": {
+      "plates": 4,
+      "margin_studs": 2,
+      "layered": {
+       "hidden_layers": 2,
+       "sparse_layers": 1,
+       "tie_every": 3,
+       "max_plate": [8, 6],
+       "buy_sizes": [[8, 2], [4, 4], [6, 1], [4, 2], [3, 2], [4, 1], [2, 2], [3, 1], [2, 1], [1, 1]],
+       "min_bridged": 0.75
+      },
+      "fill_colour_ids": [3, 10]
+     },
+     "output": {"write_views": false}
+    },
+    "stock_file": "stock.csv"
+   },
+   "inputs_after": {
+    "used": {"array": "layered_sparse_fill.after.used", "dtype": "int64", "shape": [42, 5]},
+    "l_used": {"array": "anchor_merge_zones.after.l_used", "dtype": "int64", "shape": [0, 3]}
+   },
+   "output": {"array": "layered_sparse_fill.out", "dtype": "int32", "shape": [455, 8]}
+  },
+  "plates_fill": {
+   "function": "image_to_bricks.packing.placement.optimize_brick_placement, then accents.apply_accents",
+   "inputs": {
+    "grid": {"array": "plates_fill.in.grid", "dtype": "bool", "shape": [49, 14, 19]},
+    "colours": {"array": "plates_fill.in.colours", "dtype": "uint8", "shape": [49, 14, 19]},
+    "visible": {"array": "plates_fill.in.visible", "dtype": "bool", "shape": [49, 14, 19]},
+    "fill": {"array": "plates_fill.in.fill", "dtype": "bool", "shape": [49, 14, 19]},
+    "base_layers": 3,
+    "stand_pieces": {"array": "plates_fill.in.stand_pieces", "dtype": "int32", "shape": [44, 7]},
+    "options": {"base": {"plates": 3, "is_margin_auto": false, "fill_colour_ids": [3]}, "output": {"write_views": false}},
+    "stock_file": "stock.csv"
+   },
+   "inputs_after": {
+    "used": {"array": "plates_fill.after.used", "dtype": "int64", "shape": [88, 5]},
+    "l_used": {"array": "anchor_merge_zones.after.l_used", "dtype": "int64", "shape": [0, 3]}
+   },
+   "output": {"array": "plates_fill.out", "dtype": "int32", "shape": [459, 8]}
+  },
+  "prefer_bricks_stock": {
+   "function": "image_to_bricks.packing.placement.optimize_brick_placement, then accents.apply_accents",
+   "inputs": {
+    "grid": {"array": "prefer_bricks_stock.in.grid", "dtype": "bool", "shape": [48, 12, 17]},
+    "colours": {"array": "prefer_bricks_stock.in.colours", "dtype": "uint8", "shape": [48, 12, 17]},
+    "visible": {"array": "prefer_bricks_stock.in.visible", "dtype": "bool", "shape": [48, 12, 17]},
+    "fill": {"array": "prefer_bricks_stock.in.fill", "dtype": "bool", "shape": [48, 12, 17]},
+    "base_layers": 2,
+    "stand_pieces": {"array": "prefer_bricks_stock.in.stand_pieces", "dtype": "int32", "shape": [25, 7]},
+    "options": {
+     "packing": {"hidden_any_colour": false, "prefer_bricks": true},
+     "repair": {"cleanup_small": true},
+     "base": {"plates": 2, "margin_studs": 2},
+     "output": {"write_views": false}
+    },
+    "stock_file": "stock.csv"
+   },
+   "inputs_after": {
+    "used": {"array": "prefer_bricks_stock.after.used", "dtype": "int64", "shape": [51, 5]},
+    "l_used": {"array": "anchor_merge_zones.after.l_used", "dtype": "int64", "shape": [0, 3]}
+   },
+   "output": {"array": "prefer_bricks_stock.out", "dtype": "int32", "shape": [430, 8]}
+  },
+  "shape_colour_extras": {
+   "function": "image_to_bricks.packing.placement.optimize_brick_placement, then accents.apply_accents",
+   "inputs": {
+    "grid": {"array": "shape_colour_extras.in.grid", "dtype": "bool", "shape": [46, 8, 13]},
+    "colours": {"array": "shape_colour_extras.in.colours", "dtype": "uint8", "shape": [46, 8, 13]},
+    "visible": {"array": "shape_colour_extras.in.visible", "dtype": "bool", "shape": [46, 8, 13]},
+    "fill": {"array": "shape_colour_extras.in.fill", "dtype": "bool", "shape": [46, 8, 13]},
+    "options": {
+     "voxel": {
+      "supersample": 3,
+      "box": [{"slice": [0, 20, null]}, {"slice": [0, 12, null]}, {"slice": [0, 12, null]}],
+      "box_threshold": 0.02
+     },
+     "colour": {
+      "max_colours": 5,
+      "colour_groups": 8,
+      "smooth_iterations": 3,
+      "absorb_min_region": 5,
+      "missing_rgb": [192, 196, 205],
+      "trim_colour_ids": [2],
+      "trim_min_fraction": 0.2,
+      "trim_snap_layers": 3,
+      "trim_snap_min_area_ratio": 0.5,
+      "carve_gap": true,
+      "carve_from_height": 0.3,
+      "carve_to_height": 0.6
+     },
+     "shape": {
+      "front": "-y",
+      "thicken_sheet_boxes": [[{"slice": [0, 30, null]}, {"slice": [0, 12, null]}, {"slice": [0, 12, null]}]],
+      "sheet_direction": -1,
+      "prop_box": [{"slice": [0, 6, null]}, {"slice": [0, 12, null]}, {"slice": [0, 12, null]}],
+      "prop_colour_id": 2,
+      "drop_boxes": [[{"slice": [10, 11, null]}, {"slice": [0, 3, null]}, {"slice": [0, 3, null]}]]
+     },
+     "output": {"write_views": false}
+    }
+   },
+   "inputs_after": {},
+   "output": {"array": "shape_colour_extras.out", "dtype": "int32", "shape": [277, 8]}
+  },
+  "switches_off": {
+   "function": "image_to_bricks.packing.placement.optimize_brick_placement, then accents.apply_accents",
+   "inputs": {
+    "grid": {"array": "switches_off.in.grid", "dtype": "bool", "shape": [49, 16, 21]},
+    "colours": {"array": "switches_off.in.colours", "dtype": "uint8", "shape": [49, 16, 21]},
+    "visible": {"array": "switches_off.in.visible", "dtype": "bool", "shape": [49, 16, 21]},
+    "fill": {"array": "switches_off.in.fill", "dtype": "bool", "shape": [49, 16, 21]},
+    "base_layers": 3,
+    "stand_pieces": {"array": "switches_off.in.stand_pieces", "dtype": "int32", "shape": [57, 7]},
+    "options": {
+     "colour": {
+      "allowed_colour_ids": [2, 4, 6, 1, 5],
+      "colour_alias": {"pairs": [[5, 9]]},
+      "paints": [
+       {"box": [{"slice": [20, 21, null]}, {"slice": [0, 2, null]}, {"slice": [5, 7, null]}], "colour_id": 1, "is_deep": false}
+      ]
+     },
+     "repair": {"tie_repair": false, "retile": false},
+     "base": {"plates": 3, "margin_studs": 4, "is_margin_auto": false},
+     "output": {"write_views": false, "debug": true, "make_pdf": true, "show_layer_below": false}
+    }
+   },
+   "inputs_after": {},
+   "output": {"array": "switches_off.out", "dtype": "int32", "shape": [340, 8]}
+  }
+ }
+}

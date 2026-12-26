@@ -36,6 +36,7 @@ from parity.mesh_edit_fixtures import write_mesh_edit_fixtures, write_rotation_m
 from parity.mesh_fixtures import write_mesh_fixtures
 from parity.numeric_fixtures import write_numeric_fixtures
 from parity.option_defaults import write_option_defaults_file
+from parity.packing_chain_fixtures import write_packing_chain_fixtures
 from parity.palette_fixtures import write_palette_fixtures
 from parity.placement_fixtures import write_placement_fixtures
 from parity.random_fixtures import write_random_fixtures
@@ -157,8 +158,9 @@ def record_all_cases(destination: Path) -> None:
     destination/gap_fixes/, the random ones into destination/random/, the colour ones into destination/colour/, the
     colour sampling ones into destination/colour_sampling/ and destination/surface_colours/, the palette ones into
     destination/palette_matching/, the colour clean-up ones into destination/colour_cleanup/, the layer packer ones into
-    destination/layer_packer/, the figure packing ones into destination/placement/ and the assembly ones into
-    destination/assembly/; fails when the installed libraries are not the ones the goldens were frozen with."""
+    destination/layer_packer/, the figure packing ones into destination/placement/, the assembly ones into
+    destination/assembly/ and the chained packing ones into destination/packing_chain/; fails when the installed
+    libraries are not the ones the goldens were frozen with."""
     for case in test_golden_builds.load_cases(str(FIXTURES_DIR)):
         test_golden_builds.fail_if_frozen_elsewhere(case, str(FIXTURES_DIR))
         print(f"recording {case['name']} ...", flush=True)
@@ -191,6 +193,7 @@ def record_all_cases(destination: Path) -> None:
     write_tie_repair_fixtures(destination, destination, public_stock)
     write_anchor_merge_fixtures(destination, destination, public_stock)
     write_l_accent_fixtures(destination, destination, public_stock)
+    write_packing_chain_fixtures(destination, public_stock)
 
 
 def load_public_stock() -> Stock:

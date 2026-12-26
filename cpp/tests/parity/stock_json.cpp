@@ -62,7 +62,7 @@ Json write_stock_ledgers(const Stock& stock) {
     ledgers.emplace("used", write_ledger(stock.used));
     ledgers.emplace("specials", write_ledger(stock.specials));
     ledgers.emplace("l_have", write_ledger(stock.l_have));
-    ledgers.emplace("l_used", write_ledger(OrderedCounter<LKey>{}));
+    ledgers.emplace("l_used", write_ledger(stock.l_used));
     return ledgers;
 }
 
