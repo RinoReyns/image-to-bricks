@@ -59,12 +59,14 @@ def make_cpp_dir(program_names: Sequence[str]) -> Path:
     return cpp_dir
 
 
-def run_main(cpp_dir: Path, simctl: FakeSimctl) -> tuple[int, str]:
+def run_main(cpp_dir: Path, simctl: FakeSimctl, *extra_arguments: str) -> tuple[int, str]:
     """Exit code and printed text (stdout and stderr) of one run."""
     printed = io.StringIO()
     try:
         with contextlib.redirect_stdout(printed), contextlib.redirect_stderr(printed):
-            exit_code = run_ios_simulator_tests.main(["--cpp-dir", str(cpp_dir)], simctl.run, simctl.read)
+            exit_code = run_ios_simulator_tests.main(
+                ["--cpp-dir", str(cpp_dir), *extra_arguments], simctl.run, simctl.read
+            )
     except SystemExit as exit_request:
         exit_code = int(str(exit_request.code))
     return exit_code, printed.getvalue()
@@ -85,6 +87,17 @@ def test_an_iphone_of_the_newest_ios_is_booted_and_runs_every_program() -> None:
     assert [path.name for path in programs] == ["itb_a_tests", "itb_b_tests"], programs
     assert all(path.is_absolute() for path in programs), programs
     assert "iPhone 17, iOS 26.5" in printed and "2 program(s) run, 0 failed" in printed, printed
+
+
+def test_boot_only_starts_the_same_phone_without_a_build_and_runs_no_test() -> None:
+    simctl = FakeSimctl()
+    exit_code, printed = run_main(make_cpp_dir([]), simctl, "--boot-only")  # no test programs are built yet
+    assert exit_code == 0, printed
+    assert simctl.commands[1:] == [["xcrun", "simctl", "boot", "NEW-PHONE"]], simctl.commands
+    assert "iPhone 17, iOS 26.5" in printed and "is booting" in printed, printed
+    failing = FakeSimctl(failing_text="simctl boot")
+    exit_code, printed = run_main(make_cpp_dir([]), failing, "--boot-only")
+    assert exit_code == 1 and "failed with exit code 1" in printed, printed
 
 
 def test_ios_versions_are_compared_as_numbers() -> None:
