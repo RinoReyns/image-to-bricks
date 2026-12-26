@@ -539,3 +539,16 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
 - **Store the part that follows from the rest only where it is cheap.** The kinds to buy per layer are 85 % of a pack
   (frog 10 kB); they follow from the pieces, the stock and the owned flags, so only the golden builds and the scenes
   keep them and the nine option sets keep the plan, the owned flags and the counts.
+
+## Gate P6
+
+- **A parameter named like a namespace hides it**: inside `itb::pipeline`, a parameter `const BaseOptions& base` makes
+  `base::add_base(...)` in that function a compile error. Name the parameter `base_options`.
+- **`Grid3D::at` is read-only**: to build a grid cell by cell, fill a `std::vector` with `.at(ravel_index(cell, shape))`
+  and construct the grid from it.
+- **A planted defect must keep the old code used**: with `-Werror` a defect that leaves a variable, parameter or helper
+  unused fails to build instead of failing the test. Plant it as `(flag && false) ? new : old` or by changing an
+  argument, not by deleting the call.
+- **A step that changes nothing on the goldens hides a missed call**: smoothing (majority 4, 2 passes) changes 0 cells
+  in robot, frog and bear, so the full build passes without it. Count what a step changes before calling a defect
+  "cannot act".
