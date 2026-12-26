@@ -2,11 +2,14 @@
 // the outline, from the recorded `add_base` call of each golden build (robot, frog, bear) and from the cells that the
 // option sets of the packing chain hold after the stand (the figure is cut back out of them: its layers above the
 // stand, inside the margin). Those option sets have a rounded stand, ponds and paths with seeds, and a layered base.
-// Everything is exact (PLAN.md 4.2.1, "P6 base").
+// P6.4: the automatic margin (`choose_base_margin`, the stability check of trial stands), from the recorded call of
+// each golden build and for the option sets with --base-margin auto (the default). Everything is exact (PLAN.md
+// 4.2.1, "P6 base").
 
 #include <gtest/gtest.h>
 
 #include <array>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
@@ -21,6 +24,7 @@
 #include "itb/core/options.hpp"
 #include "parity/fixture.hpp"
 #include "parity/grid_checks.hpp"
+#include "parity/metric.hpp"
 #include "parity/options_json.hpp"
 
 namespace {
@@ -88,6 +92,22 @@ Grid3D<std::uint8_t> read_outline(const Fixture& stage, const Json& entry) {
     return {{.layers = 1, .rows = array.shape.at(0), .columns = array.shape.at(1)}, std::move(array.values)};
 }
 
+/// Prints the metric of the automatic margin and expects Python's.
+/// @param check the phase and case.
+/// @param expected Python's margin.
+/// @param actual the C++ margin.
+void expect_margin(const VoxelCheck& check, int expected, int actual) {
+    itb::parity::print_metric_line({
+        .phase = check.phase,
+        .case_name = check.case_name,
+        .what = "automatic base margin",
+        .metric = "studs differing",
+        .value = std::abs(static_cast<double>(actual - expected)),
+        .tolerance = 0.0,
+    });
+    EXPECT_EQ(actual, expected) << check.case_name;
+}
+
 /// Checks the four arrays of `add_base` against the recorded ones.
 /// @param check the phase and case.
 /// @param actual what the C++ code made.
@@ -144,6 +164,37 @@ TEST(StandFixture, TheCellsOfTheOptionSetsGetTheirStand) {
         itb::parity::check_cells(check, "visible cells after add_base", visible, actual.visible);
     }
     EXPECT_GE(with_stand, 6U);
+}
+
+TEST(StandFixture, TheGoldenBuildsChooseTheirAutomaticMargin) {
+    for (const std::string_view model_name : GOLDEN_MODELS) {
+        const Fixture stage(std::filesystem::path(PARITY_DATA_DIR) / model_name, "choose_base_margin");
+        const Json& inputs = stage.inputs();
+        const itb::base::AutomaticMargin margin = itb::base::choose_base_margin(
+            stage.read_grid<std::uint8_t>(inputs.at("grid")), read_base(inputs.at("base")));
+        expect_margin({.phase = BASE_PHASE, .case_name = model_name}, stage.output().get<int>(), margin.margin_studs);
+    }
+}
+
+TEST(StandFixture, TheOptionSetsWithAnAutomaticMarginChooseIt) {
+    const std::filesystem::path folder = std::filesystem::path(PARITY_DATA_DIR) / PACKING_CHAIN_FOLDER;
+    std::size_t automatic = 0;
+    for (const std::string& case_name : Fixture::case_names(folder)) {
+        const Fixture fixture(folder, case_name);
+        const Json& inputs = fixture.inputs();
+        const itb::BaseOptions base = read_base(inputs.at("options").value("base", Json::object()));
+        if (!base.is_margin_auto || base.plates == 0) {
+            continue;
+        }
+        ++automatic;
+        const Grid3D<std::uint8_t> grid = fixture.read_grid<std::uint8_t>(inputs.at("grid"));
+        const Grid3D<std::uint8_t> figure =
+            figure_part(grid, static_cast<std::size_t>(inputs.at("base_layers").get<int>()),
+                        static_cast<std::size_t>(base.margin_studs));
+        expect_margin({.phase = BASE_PHASE, .case_name = case_name}, base.margin_studs,
+                      itb::base::choose_base_margin(figure, base).margin_studs);
+    }
+    EXPECT_GE(automatic, 5U);
 }
 
 }  // namespace

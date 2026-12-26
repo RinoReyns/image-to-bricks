@@ -494,3 +494,20 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
   class or move the method out. Reference members (`cppcoreguidelines-avoid-const-or-ref-data-members`): use pointers.
 - **A Python index built at construction is not updated later**: `Stock._by_size` and `Stock._by_color`; C++ scans the
   live map, so results differ only where Python's index is stale (documented, no case has it).
+
+## P6.4
+
+- **"The same hull" is not enough when Python takes the first of equal values**: `np.argmin` over scipy's hull
+  edges picks by qhull's order. Compare `ConvexHull(points).equations` bit for bit and in order, on point sets with
+  repeated and collinear points (footprints are full of them), not only area and inclusion.
+- **qhull's search distances move during the build**: `max_outside` is raised in three places (findhorizon,
+  partitionpoint's coplanar branch, the leftovers of partitionall); missing one gives the right hull with another
+  order only on rare sets. Test tens of thousands of random sets, not a handful.
+- **A merged facet keeps the old hyperplane**: its equation depends on the build's history, so a hull edge cannot be
+  recomputed from its two end points.
+- **Values through `atan2` / `tan` differ in the last digits between platforms**: store them with 12 digits in the
+  fixture and compare with a relative tolerance; integers and values from `+ - * /` stay exact.
+- **Regenerating all fixtures on Linux rewrites the Windows-made packs** (`mesh_edits`, `mesh_rotation`, `numeric`,
+  `palette_matching`): restore them with `git checkout` and commit only the packs of the step.
+- **A Python dict in a fixture is written as `{"pairs": ...}`**: to get a JSON object, use a tuple class with
+  `_asdict` that also accepts the pairs back (pickle hands pairs to the constructor in parallel jobs).

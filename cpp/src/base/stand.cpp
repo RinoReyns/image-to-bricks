@@ -10,6 +10,7 @@
 #include <utility>
 #include <vector>
 
+#include "itb/analysis/stability.hpp"
 #include "itb/core/error.hpp"
 #include "itb/core/grid.hpp"
 #include "itb/core/options.hpp"
@@ -384,6 +385,21 @@ StandGrids add_base(const Grid3D<std::uint8_t>& grid, const Grid3D<std::uint8_t>
         .outline = as_layer(outline, padded.shape),
         .summary = std::move(summary),
     };
+}
+
+AutomaticMargin choose_base_margin(const Grid3D<std::uint8_t>& grid, const BaseOptions& base) {
+    const Grid3D<std::uint8_t> empty(grid.shape(), std::vector<std::uint8_t>(grid.values().size(), 0));
+    BaseOptions trial_base = base;
+    for (int margin = BASE_MARGIN_MIN; margin <= BASE_MARGIN_MAX; ++margin) {
+        trial_base.margin_studs = margin;
+        const StandGrids trial = add_base(grid, empty, empty, trial_base);
+        const analysis::StabilityCheck check =
+            analysis::stability_check(trial.grid, static_cast<std::size_t>(base.plates), base.min_tip_angle_degrees);
+        if (check.tip.has_value() && check.tip->is_ok) {
+            return {.margin_studs = margin, .is_stable = true};
+        }
+    }
+    return {.margin_studs = BASE_MARGIN_MAX, .is_stable = false};
 }
 
 }  // namespace itb::base

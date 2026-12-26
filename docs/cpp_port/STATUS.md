@@ -1340,7 +1340,7 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - No deviation, no tolerance change. New traps in CHECK_LESSONS.md ("Gate P5").
 - Next step: P6 (Sonnet; its stability part is Opus), base and analysis.
 
-## P6.1-P6.3 base, stand, packer, layout, ties, fill (2026-12-26, Sonnet 5.5): done, PR open
+## P6.1-P6.3 base, stand, packer, layout, ties, fill (2026-12-26, Sonnet 5.5): done, merged (#80, `main` `2e75898`)
 - Plan agreed with the user (2026-12-26): P6.1 stand, P6.2 base_pieces + base_packer, P6.3 base_layout + base_ties +
   base_fill, all in one PR; later P6.4 stability (Opus), P6.5 build_order + owned_layers, Gate P6. Gate P5 is merged to
   `main` (the user's word; #79; the merge commit was not read).
@@ -1370,6 +1370,36 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   Android, iOS, sanitizers, coverage, the whole C++ suite (CI on the PR).
 - Next step: P6.4 `stability` (Opus), then `choose_base_margin`, the hand-built base's tip angle and the chain test with
   a hand-built base.
+
+## P6.4 stability (2026-12-26, Opus 5.5): done, PR open
+- Previous step: P6.1-P6.3 merged (#80, `main` `2e75898`, the user's word and the clone's `main`); its PLAN row and the
+  State are set to merged. Plan agreed with the user (2026-12-26); scope choice on a card: "All in one PR" (the qhull
+  edge order is ported here, not split out).
+- What was built: see the PLAN.md row P6.4 and ARCHITECTURE.md ("Support hull and stability check (P6.4)"). E0: the
+  hull equations are bit for bit scipy's; tip angle and extra margin pass `atan2` / `tan` (relative error <= 1e-9,
+  measured <= 2e-12).
+- Done from P6.1-P6.3: `choose_base_margin` (`AutomaticMargin`), the real tip angle in `place_hand_built_base` and
+  `place_stand` (they no longer take a `TipAngleFunction`; they pass `stability_tip_angle` to
+  `choose_placement`), `PackingChainFixture` with a hand-built base (new option
+  set `hand_built_base`: robot, 2 base layers, a 12 x 10 layout, L pieces; the test `RefusesABuildWithAHandBuiltBase`
+  is removed because the refusal is gone). `l_pieces.stability_score` uses `analysis::single_stud_footings`.
+- Test counts changed by the scope (the user's ask): `PackingChainFixture` has 9 option sets (was 8), and
+  `tests/test_cpp_packing_chain_fixtures.py` `OPTION_SET_COUNT` 8 -> 9. No tolerance changed.
+- Result (cloud): `StabilityFixture` 38 "P6 stability" lines; `StandFixture` 8 new "automatic base margin" lines
+  (golden builds and the option sets with an automatic margin); `PackingChainFixture` 12 lines for the hand-built
+  base; all 0. 9 new unit tests (`stability_test.cpp`). Fixtures: `stability` 396 lines (13.8 kB),
+  `packing_chain` 351 lines (only the new case and offsets changed).
+- Evidence (cloud): linux-gcc and linux-clang build, ctest 722/722 each; clang-tidy 23.1.7 and clang-format 23.1.5
+  on every new and changed C++ file: 0 findings; gersemi; Doxygen 1.9.8 0 warnings; ruff, ruff format, mypy, vulture
+  on the whole repo; source rules 0 findings; `make_stage_fixtures.py --check` up to date; pytest of the changed
+  fixture tests and `test_stability.py` / `test_base_layout.py` pass. A cloud run of every C++ fixture test file with
+  pytest-xdist shows trimesh errors that `main` shows too (cloud environment, not this step). Not run in the cloud:
+  MSVC, macOS, Android, iOS, sanitizers, coverage (CI on the PR).
+- Fixture regeneration on Linux also rewrites `mesh_edits`, `mesh_rotation`, `numeric` and `palette_matching`
+  (the platform's libm digits); they were restored, the committed Windows packs stay.
+- Licence: the qhull port is a modified copy of Qhull's logic; `cpp/src/analysis/qhull_COPYING.txt` holds Qhull's
+  COPYING.txt and the notice of modification its conditions 3 and 4 ask for; each qhull file names it.
+- Next step: P6.5 `build_order` + `owned_layers`. The printed stability report (text) comes with P8.
 
 ## State
 - P0.1-P0.7 merged; Gate P0 passed. Docs PR "Gate P0 follow-ups" = #28.
@@ -1438,7 +1468,11 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   "P5.5 l_pieces, accents and accent_merge"). Every module of P5 is ported.
 - Gate P5 passed (2026-12-26) in the branch `cpp/gate-p5`: the chained packing test, the packing_chain pack, docs
   (section "Gate P5 review").
-- Next: P6 (Sonnet; P6 stability is Opus, PLAN 2.6): base and analysis. Every step also updates the module diagram
+- P6.1-P6.3 merged (#80, `main` `2e75898`, 2026-12-26): `itb::base` (section "P6.1-P6.3 base, stand, packer, layout,
+  ties, fill").
+- P6.4 done (2026-12-26) in the branch `cpp/p6-4-stability`: `stability_check`, the qhull 2-D port, the automatic
+  base margin, the hand-built base in the chain test (section "P6.4 stability").
+- Next: P6.5 `build_order` + `owned_layers` (Sonnet), then Gate P6 (Opus). Every step also updates the module diagram
   when it adds a module (PLAN 2.5 item 4).
 - Small later cleanup: the case-writing loop of `gap_fix_fixtures.py`, `colour_cleanup_fixtures.py` and
   `hand_edit_fixtures.py` is the same: a shared helper would be refactor-only.

@@ -106,17 +106,16 @@ struct HandBuiltBase {
 [[nodiscard]] LayeredStand pack_layered_base_with_report(const StandCells& cells, const BaseOptions& base,
                                                          const Stock* stock);
 
-/// Places the hand-built base (--base-layout) where the figure tips least. Throws `itb::Error` with Python's text when
-/// the layout's layers differ from `base_layers` or it fits nowhere.
+/// Places the hand-built base (--base-layout) where the figure tips least: the tip angle of `stability_check` of each
+/// trial grid. Throws `itb::Error` with Python's text when the layout's layers differ from `base_layers` or it fits
+/// nowhere.
 /// @param grid the model grid with the figure.
 /// @param base_layers the base layers.
 /// @param base the base options with the layout.
 /// @param stock the stock; special layout plates are registered in it; or null.
-/// @param tip_angle gives the tip angle of a grid with a trial base.
 /// @return the plates, the new grid and where they lie.
 [[nodiscard]] HandBuiltBase place_hand_built_base(const Grid3D<std::uint8_t>& grid, int base_layers,
-                                                  const BaseOptions& base, Stock* stock,
-                                                  const TipAngleFunction& tip_angle);
+                                                  const BaseOptions& base, Stock* stock);
 
 /// The stand placed on the figure packer.
 struct PlacedStand {
@@ -130,10 +129,8 @@ struct PlacedStand {
 /// brick packer. The pieces are taken from the packer's stock.
 /// @param packer the packer with the figure's pieces; the stand's pieces are added.
 /// @param base the base options.
-/// @param tip_angle gives the tip angle of a grid; needed for a hand-built base only.
 /// @return the grid after the stand, the hand-built plates and the number of stand pieces.
-[[nodiscard]] PlacedStand place_stand(packing::FigurePacker& packer, const BaseOptions& base,
-                                      const TipAngleFunction& tip_angle);
+[[nodiscard]] PlacedStand place_stand(packing::FigurePacker& packer, const BaseOptions& base);
 
 }  // namespace itb::base
 

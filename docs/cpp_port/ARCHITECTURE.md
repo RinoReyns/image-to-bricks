@@ -17,7 +17,7 @@ flowchart TB
         mesh["mesh<br/>GLB loading (cgltf, json, stb PNG)<br/>node transforms, colours, texture<br/>centroid, rotate, scale<br/>subdivide, voxelise, fill<br/>downsample, reconnect<br/>hollow, surface<br/>shape edits"]
         numeric["numeric<br/>floor division, pairwise sum<br/>unique, bincount, convolve<br/>label, dilate, erode, fill<br/>EDT indices, gaussian filter<br/>random: numpy RandomState,<br/>CPython Random, area ** 1.5<br/>colour: OpenCV Lab both ways,<br/>float and uint8<br/>OpenCV k-means and RNG"]
         colours["colours<br/>closest point on triangles<br/>barycentric weights<br/>nearest triangles (nanoflann)<br/>mesh colours, face points<br/>sampled RGB, fills<br/>CIEDE2000, palette matching<br/>colour groups, regions<br/>gap, pinhole, corner fixes<br/>colour clean-up, trim rings"]
-        analysis["analysis<br/>contact graph: parts, bridges"]
+        analysis["analysis<br/>contact graph: parts, bridges<br/>2-D hull (qhull port)<br/>stability check, report rows"]
         packing["packing<br/>layer packer, brick bands<br/>assembly, scores, issues<br/>retile setting, figure packing"]
         base["base<br/>stand, base pieces, layered base<br/>ties, layout, base fill"]
     end
@@ -43,7 +43,7 @@ flowchart TB
 | `itb::mesh` | `cpp/src/mesh`, `cpp/include/itb/mesh` | `mesh/loading.py` (`load_mesh`), trimesh's glTF loader and `apply_transform`; trimesh's `voxelized(pitch).fill()` (called by `mesh/voxelize.py`); `mesh/voxelize.py`; `mesh/shape_edits.py` (part), `mesh/drop_cells.py`, `mesh/ground_overhangs.py` | `load_mesh` (`glb_loading.hpp`): the scene node's transform in float64, vertex colours, texture coordinates, base colour factor and PNG texture (`triangle_mesh.hpp`: `TriangleMesh`, `Material`, `TextureImage`); `compute_bounds`; `Matrix4`, `multiply`, `multiply_chain`, `apply_transform` (`transform.hpp`); `compute_centroid` (`centroid.hpp`), `rotation_matrix_about_point` (`rotation_matrix.hpp`), `rotate_mesh`, `scale_mesh` (`mesh_edits.hpp`); `NodeTransform`, `local_matrix`, `scene_matrix` (`node_transform.hpp`); `decode_png_texture` (`texture.hpp`); `subdivide_to_size` (`subdivide.hpp`: `TriangleSurface`, `SubdivisionLimits`); `voxelize_subdivide`, `fill_voxel_holes` (`voxel_matrix.hpp`: `VoxelMatrix`, axis order [x, y, z]); `reconnect_pieces` (`reconnect.hpp`); `downsample_voxels` (`downsample.hpp`); `voxelize_mesh`, `hollow_to_shell`, `surface_mask` (`voxelize.hpp`: `VoxelizedMesh`); `thicken_thin`, `widen_joints`, `thicken_sheets` (`thin_parts.hpp`), `add_prop` (`prop.hpp`), `drop_cells_in_boxes` (`drop_cells.hpp`), `ground_overhangs` (`ground_overhangs.hpp`); private: `filled_cells.hpp` (reading cells and the cells of a box, shared by the shape edits), `gltf_json.hpp` (the numbers of the GLB's JSON in double), `cell_index.hpp` (cell indices and the matrix spanning them, shared by voxelising and downsampling) |
 | `itb::numeric` | `cpp/src/numeric`, `cpp/include/itb/numeric` | numpy / scipy as the package calls them | identical results: `floor_div` / `floor_mod`, `pairwise_sum`, `count_values` / `bincount`, `convolve`, `label`, `binary_dilation` / `binary_erosion` / `binary_fill_holes`, `distance_transform_edt_indices`, `gaussian_filter` (within 1e-12, DEVIATIONS.md D1; see "Numeric replicas"); in `random/`: `LegacyRandomState` (numpy `RandomState`), `PythonRandom` (CPython `random.Random`), `random_double_53bit`; `power_three_halves` (Python's `area ** 1.5`); `PythonSet`, `python_hash`, `python_tuple_hash` (`python_set.hpp`: CPython's set order); in `colour/`: `OpenCvLabConverter` (OpenCV's `cvtColor` RGB->Lab and Lab->RGB of float pixels), `OpenCvByteLabConverter` (RGB->Lab of uint8 pixels), `opencv_cube_root` / `opencv_power` (OpenCV's own soft maths), `build_cubic_spline` / `interpolate_cubic_spline` (OpenCV's gamma spline), `opencv_srgb_to_linear` / `opencv_linear_to_srgb` and the table builders (OpenCV's Lab tables), the D65 constants (`opencv_colour_constants.hpp`); `opencv_kmeans`, `opencv_squared_distance`, `opencv_sum` (`opencv_kmeans.hpp`: OpenCV's `kmeans` with k-means++), `OpenCvRng` (`random/opencv_rng.hpp`: cv::RNG) |
 | `itb::colours` | `cpp/src/colours`, `cpp/include/itb/colours` | `colours/colour_sampling.py` (part: P4.1a, P4.1b), `colours/palette_matching.py` (P4.2), `colours/gap_spurs.py`, `colours/pinholes.py`, `colours/corner_joins.py` and `fix_gaps_and_pinholes` of `mesh/shape_edits.py` (P4.3a), `colours/color_cleanup.py`, `colours/trim_snap.py`, `colours/surface_cleanup.py` (P4.3b, without `denoise_voxel_colors` and `unify_layer_regions`); trimesh's `triangles.closest_point`; scipy's `cKDTree` as `_surface_sampler` uses it | `closest_point_on_triangle`, `barycentric_weights`, `NearestTriangleFinder` (nanoflann; equal distances in proxy order, D3); `MeshColours`, `SampledRgb` (`mesh_colours.hpp`); `face_sample_points`, `sample_surface_rgb`, `VoxelFrame` (`surface_sampling.hpp`); `fill_from_nearest` (template), `fill_missing_data` (`fill_from_nearest.hpp`); `ciede2000`, `PaletteMatcher` (`palette_lab.hpp`); `enhance_colours`, `cluster_to_lego`, `map_regions_to_lego` (`palette_matching.hpp`; within 1e-5 for distances, D4); `open_gaps` (`gap_spurs.hpp`), `fill_pinholes` (`pinholes.hpp`), `join_corners` (`corner_joins.hpp`), `fix_gaps_and_pinholes` (`gap_fixes.hpp`: `FixedShape`); `despeckle`, `neutral_enclaves`, `dark_enclaves` (`colour_cleanup.hpp`), `snap_all`, `clear_strays`, `part_outline` (`trim_snap.hpp`), `smooth_lego_colours`, `absorb_small_colour_regions`, `recolour_from_neighbours`, `apply_colour_aliases`, `hand_painted_mask`, `apply_automatic_colour_cleanup` (`surface_cleanup.hpp`), `trim_ring_mask`, `snap_trim_to_rings` (`trim_rings.hpp`); private: `cell_grid.hpp` (`CellGrid`, the filled cells the fixes edit one by one), `cell_masks.hpp` (`EditableGrid`, masks as lists of cells, the two tie rules of most common colours) |
-| `itb::analysis` | `cpp/src/analysis`, `cpp/include/itb/analysis` | `analysis/stability.py` (`analyse_graph` only, P5.2) | `Contact`, `ContactList` (Python dict order), `Contacts`, `Bridge`, `ComponentSize`, `GraphAnalysis`, `analyse_graph` (`contact_graph.hpp`) |
+| `itb::analysis` | `cpp/src/analysis`, `cpp/include/itb/analysis` | `analysis/stability.py` (`analyse_graph` P5.2, the rest P6.4); scipy's `ConvexHull` in 2-D (qhull 2020.2) | `Contact`, `ContactList` (Python dict order), `Contacts`, `Bridge`, `ComponentSize`, `GraphAnalysis`, `analyse_graph` (`contact_graph.hpp`); `PlanePoint`, `HullEdge`, `qhull_2d_edges` (`qhull_2d.hpp`); `centre_of_mass`, `footprint_corners`, `support_hull`, `edge_direction`, `TipCheck`, `StabilityCheck`, `stability_check` (`stability.hpp`); `single_stud_footings`, `StabilityRow`, `StabilityRows`, `stability_rows`, `WEAK_STUDS` (`stability_rows.hpp`); private: `qhull_builder.hpp`, `qhull_facet_list.hpp` |
 | `itb::packing` | `cpp/src/packing`, `cpp/include/itb/packing` | `packing/layer_packer.py` (P5.1); `packing/assembly.py`, `packing/retile_setting.py`, `packing/placement.py` (figure packing only) (P5.2); `packing/joint_retile.py`, `packing/tie_repair.py` (P5.3, `cleanup_small` P5.4); `packing/anchor_floating.py`, `packing/merge_plates.py`, `packing/cleanup.py`, the two passes of `packing/placement.py` (P5.4); `packing/l_pieces.py`, `packing/accents.py`, `packing/accent_merge.py`, the pass `_swap_in_l_pieces` of `packing/placement.py` (P5.5) | `pack_layer_staggered` (without and with a stock), `brick_band`, `harmonize_bands`, `Rect`, `PackedRect`, `ColouredCells`, `LayerBelow`, `PackStyle`, `BondPhase`, `StockUse`, `BuyRule`, `FallbackColour` (`layer_packer.hpp`); `Assembly`, `AssemblyCells`, `GrowRect`, `AssemblyAnalysis`, `LooseGroup` (`assembly.hpp`), `score`, `score_drop`, `find_issues`, `to_plates` (`structural_score.hpp`), `RetileSetting`, `is_not_worse` (`retile_setting.hpp`), `FigurePacker`, `pack_figure`, `packing_colours` (`placement.hpp`), `standard_sizes`; `sample_tilings`, `colour_tiling`, `RetileJob` (`joint_retile.hpp`), `repair`, `RepairTarget`, `RepairResult` (`tie_repair.hpp`); `anchor_floating_pieces`, `enumerate_tilings`, `anchor_sizes` (`anchor_floating.hpp`), `merge_plates` (`merge_plates.hpp`), `cleanup` (`cleanup.hpp`), `anchor_floating`, `merge_neighbour_plates`, `stability_score` (`repair_passes.hpp`); `find_l_candidates`, `l_demand`, `use_l_pieces`, `LSkipBox` (`l_pieces.hpp`), `swap_in_l_pieces`, `figure_box_to_grid` (`repair_passes.hpp`), `apply_accents` (`accents.hpp`), `find_mergeable_footprint`, `apply_merge` (`accent_merge.hpp`); private: `tie_candidates.hpp` (the tie and growth candidates of one issue), `cleanup_tiling.hpp` (the clean-up's tilings) |
 | `itb::base` | `cpp/src/base`, `cpp/include/itb/base` | `base/stand.py`, `base_pieces.py`, `base_packer.py`, `base_layout.py` (no CSV reader), `base_ties.py`, `base_fill.py` (P6.1-P6.3) | `Plane<T>`, `add_base`, `base_visibility`, `base_zone_map`, `pack_base_with_plates`, `pack_layered_base`, `place_hand_built_base`, `place_stand`, `choose_placement`, `refill_base_layer` (see "Base (P6.1-P6.3)") |
 | `itb::cli` | `cpp/apps/itb`, `cpp/include/itb/cli` | `cli.py` (part) | the code of the program `itb` |
@@ -554,7 +554,8 @@ lines.
 ## Base (P6.1-P6.3)
 
 `itb::base`: `stand.py` (+ the RandomState waves of the zones), `base_pieces.py`, `base_packer.py`, `base_layout.py`
-(without `load_layout`), `base_ties.py`, `base_fill.py`. `choose_base_margin` (needs `stability_check`) is P6.4.
+(without `load_layout`), `base_ties.py`, `base_fill.py`; `choose_base_margin` came with P6.4 (it calls
+`stability_check`).
 
 - **`plane.hpp`:** `Plane<T>` is a mutable [y, x] array (`at` / `set` / `fill(Rect)` / `is_full(Rect)`, throws outside),
   `visit_rect`, `layer_of`, `transposed`, `to_grid`; the stand code works in planes and packs a transposed copy for
@@ -566,8 +567,8 @@ lines.
   transposed), keeps the fewest loose pieces, fewest bought, fewest pieces, then re-tiles loose plates with their
   touching neighbours (20 variants, up to 30 rounds). `loose_base_pieces` is the contact graph of the figure plus the
   stand (`base_stand.cpp` holds it with `place_stand`, `place_hand_built_base`, `pack_layered_base_with_report`).
-  `place_stand(FigurePacker&, BaseOptions, TipAngleFunction)` is the stand step of `optimize_brick_placement`; the tip
-  angle is passed in (P6.4).
+  `place_stand(FigurePacker&, BaseOptions)` is the stand step of `optimize_brick_placement`; since P6.4 the tip angle of
+  a layout placement is `stability_tip_angle` (`stability_check` of the figure on the stand).
 - **`base_packer.cpp`, `base_ties.cpp`, `base_tie_layer.cpp`:** the layered base: full layers in 8 scan orders, sparse
   tie layers (seam and foot requirements, greedy cover, repair, four area caps).
 - **`base_layout.cpp`:** `choose_placement` (feet on top plates, best rounded tip angle, nearest the centre),
@@ -580,6 +581,40 @@ lines.
 Parity cases: `parity_data/base_layout/` (`base_layout_fixtures.py`, 3 cases, 76 lines), the stand checks read the
 goldens and `packing_chain` (stand pieces, stand layers, `filled_base` and `used_filled` after the base fill).
 `FigurePacker` got read accessors (`rects`, `grid`, `colours`, `base_layers`, `stock`).
+
+## Support hull and stability check (P6.4)
+
+`analysis/stability.py` in `itb::analysis`, and the 2-D convex hull it gets from scipy.
+
+- **Why a qhull port and not any convex hull:** Python's `stability_check` takes the nearest hull edge with
+  `np.argmin`, so on equal distances the first edge in scipy's order wins, and that edge names the side the model tips
+  to ("low x" etc.). The order and the bits of `ConvexHull(points).equations` are qhull's: they depend on its
+  incremental build (initial triangle, furthest point first, merges of coplanar new facets that keep the old facet's
+  hyperplane). A textbook hull gives the same area and inclusion but another order and other last bits.
+- **`qhull_2d_edges` (`qhull_2d.cpp`, `qhull_add_point.cpp`, `qhull_merge.cpp`, `qhull_search.cpp`,
+  `qhull_facet_list.cpp`):** qhull 2020.2 (`libqhull_r`) with scipy's options `i Qt` and qhull's defaults (C-0
+  pre-merge, ZEROcentrum), function by function; each function's comment names the qhull function. The facet list keeps
+  qhull's list pointers (`facet_next`, `newfacet_list`, `visible_list`) because the order of the edges is the list
+  order. The roundoff constants (`DISTround`, `MINvisible`, `MAXcoplanar`, `MINoutside`, `NEARzero`) and
+  `max_outside` follow qhull, including the three places that raise `max_outside` (findhorizon, partitionpoint's
+  coplanar branch, the leftovers of partitionall) and `qh_findbestnew` after a merge.
+- **Not covered (throws `itb::Error`):** fewer than 3 points, all points on a line, a cone with other than two new
+  facets, and other merge kinds than the coplanar-horizon cycle (a qhull trace of 1 674 pre-merge cases had none).
+  More than 50 merges (qhull's factor 2 in the search distances) is ported but no test reaches it; footprints reach
+  about 4 merges.
+- **Checked against scipy 1.18.1** (`ConvexHull(points).equations`, bit for bit, cloud): about 80 000 point sets
+  (random, repeated and collinear points, square boundaries, lattice rings up to 48 004 points), 0 differing. The
+  footprint corners (`footprint_corners`: each filled cell of the bottom layer gives its four corners in C order,
+  times 8 mm) have many collinear and repeated points, so merges are common.
+- **`stability.cpp`, `stability_rows.cpp`:** the centre of mass (cells above the base), the nearest edge (first of
+  equal distances), `edge_direction` (`|nx| >= |ny|` first), the tip angle `atan2(d, z)` in degrees and the extra
+  margin; `stability_rows` gives the report rows (disconnected parts, weak joints, single-stud footings) that the
+  printed report of P8 turns into text. `l_pieces.stability_score` and `choose_base_margin` use the same code.
+
+Parity cases: `parity_data/stability/` (`stability_fixtures.py`, 8 cases, 396 lines: robot, frog and bear by name from
+the golden packs, and five scenes: parts and joints, a model that tips over, the centre on an edge, equal edges, an
+empty bottom layer). Values that pass `atan2` or `tan` are stored with 12 digits (the platform's libm), the rest
+exactly. `PackingChainFixture` runs a hand-built base (`hand_built_base`, a 2-layer 12 x 10 layout written by the tool).
 
 ## Test data
 

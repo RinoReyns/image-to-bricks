@@ -35,6 +35,7 @@ itb_add_test(
         placement_fixture_test.cpp
         random_fixture_test.cpp
         shape_edit_fixture_test.cpp
+        stability_fixture_test.cpp
         stand_fixture_test.cpp
         stock_fixture_test.cpp
         stock_json.cpp
