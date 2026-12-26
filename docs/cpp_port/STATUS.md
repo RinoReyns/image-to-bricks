@@ -1235,7 +1235,7 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   `test_cpp_compact_json.py`. Not run: MSVC, macOS, Android, iOS, sanitizers, `make_stage_fixtures.py --check` and the
   recording on the PC.
 
-## Speed step (Sonnet 5.5, 2026-12-25): done in the branch `cpp/speed-step`
+## Speed step (Sonnet 5.5, 2026-12-25): done, merged (#77, `main` `96a8a49`)
 - Rule (user, 2026-12-25): no test, test count or acceptance criterion changes; fixture bytes and metric lines stay.
 - Measured before (cloud, 4 cores): `make_stage_fixtures.py --check` 96 s (tie_repair 59 s, anchor_merge 15 s, the
   three goldens about 12 s, every other pack under 3 s); `test_cpp_tie_repair_fixtures.py` 183 s (three builds of the
@@ -1259,13 +1259,41 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   tidy ccache run was cold, the macOS x86_64-only build gave no gain: Build 9 min 30 s against 9 min 49 s). The longest job
   is always ios-simulator: Test on the simulator 9 min 38 s (boot about 1 min, then 97 test programs one after another
   with `simctl spawn`, about 5 s each; the same tests take 1 min on macOS).
-- iOS (user, 2026-12-26): `run_ios_simulator_tests.py` starts the phone booting before the build (`--boot-only`, step
-  "Start booting the simulator" in `cpp_ios.yml`) and runs the test programs 4 at a time (`--jobs`), each one's output
+- iOS (user, 2026-12-26): `run_ios_simulator_tests.py` runs the test programs 4 at a time (`--jobs`), each one's output
   printed in name order; the two C++ tests that write files name them after the running test, so programs do not clash.
-  `test_cpp_ios_tests.py`: 8 -> 10 tests (the two new options). To be measured in the next CI run.
+  `test_cpp_ios_tests.py`: 8 -> 9 tests. Measured (run 51918221954): the Test on the simulator step dropped from 9 min
+  38 s to under 45 s. An early `simctl boot` before the build was tried and removed: it made Configure 5 min 52 s
+  (1 min 40 s without it) and Build 10 min 17 s (6 min 38 s on ios-device), more than the 1 min boot it saves.
 - Not done: a change of `stability.analyse_graph` (ruff's complexity limit stops a faster loop; the graph is rebuilt
   for every candidate in `try_retile`, an incremental analysis would be a pipeline change of its own), the golden
   records of `make_stage_fixtures.py` (about 12 s, sequential), the iOS simulator test step (needs its log).
+
+## P5.5 l_pieces, accents and accent_merge (2026-12-26, Opus 5.5): done in the branch `cpp/p5-5-l-pieces-accents`
+- Model rule PLAN 2.6: P5 needs Opus; the session ran Opus 5.5. The speed step merged before the step: #77, `main`
+  `96a8a49` (read from the user's local `main`); its PLAN row (SP1) and the State are set to merged. Plan agreed with
+  the user (2026-12-26, "go"): one PR; no Python pipeline change (so no run of the local model).
+- What was built: see the PLAN.md Status row and ARCHITECTURE.md ("L pieces and accents (P5.5)"). The P5.2 unit test
+  `AnAttachedStockFollowsEveryChange` expected a throw for an L piece; it now checks `l_used` (not a parity check).
+- Fixtures: `parity_data/l_accents/` 36 cases, cases.json 697 lines, 459 917 bytes by `du -cb`: 22 L cases name their
+  anchor_merge case (each golden variant, `l_rich` with owned L pieces of every wanted colour and two hidden-only
+  colours, robot with a skip box over its first L piece; the public stock owns corner plates of two colours only), 8
+  accent cases name their L case (each golden model; robot also with four other fronts and without a stock), two
+  seeded L block scenes (a brick L replacing plates, gains up to 5, stability refusals; the second with a skip box
+  just beside its first L) and four merge scenes (orientation order twice, corners row by row, an L piece never
+  merged). The writer checks that robot's build hands the L pass the own anchor_merge case's pieces and ledger and
+  that the pass gives the build's final pieces.
+- Planted defects: Python 44 mutants of the five modules, C++ 15. Caught: every one that can change a result (the
+  first run left nine survivors; the block scenes, the merge scenes, an x half-box for the 1x2 accent and a Chrome
+  Silver special with fewer owned than listed were added for them). Cannot change a result: the member size limit
+  (a larger piece never lies inside an L with another), the notch as last sort key (two candidates never share the
+  rest), the x0 range start, the trial list's order, the duplicate check and the set order of the orientations when
+  only the insertion order changes (`PythonSet` orders by hash). The C++ `give_brick` key drop at 0 is caught by the
+  unit tests only (no fixture gives an L piece back).
+- Checks in the cloud: ctest 684/684 (gcc Release, `-Werror`; clang Release); parity `LAccentFixture.*` 250 metric
+  lines, all 0; clang-tidy 23 and clang-format 23 on a clang compile database (`-DCMAKE_CXX_SCAN_FOR_MODULES=OFF`):
+  0 findings; Doxygen 1.9.8 clean; gersemi, ruff and mypy on the whole repo, vulture; `make_stage_fixtures.py --check`
+  (fixtures up to date, 62 s); `test_cpp_l_accent_fixtures.py` (9 tests, 6 s), `test_cpp_compact_json.py`. Not run:
+  MSVC, macOS, Android, iOS, sanitizers and the recording on the PC.
 
 ## State
 - P0.1-P0.7 merged; Gate P0 passed. Docs PR "Gate P0 follow-ups" = #28.
@@ -1327,20 +1355,13 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   `repair` without `cleanup_small` (section "P5.3 joint_retile and tie_repair").
 - P5.4 merged (#76, `main` `c57dd27`, 2026-12-25): `anchor_floating`, `merge_plates`, `cleanup`, `repair` with
   `cleanup_small` (section "P5.4 anchor_floating, merge_plates and cleanup").
-- Speed step done in the branch `cpp/speed-step` (2026-12-25, Sonnet 5.5): the fixture tool 96 s -> 46 s, the
+- Speed step merged (#77, `main` `96a8a49`, 2026-12-26, Sonnet 5.5): the fixture tool 96 s -> 46 s, the
   tie_repair fixture test 183 s -> about 50 s, the anchor_merge one 32 s -> about 12 s; same fixture bytes, same
   tests (section "Speed step").
-- Next: P5.5 (Opus), `l_pieces`, `accents`,
-  `accent_merge` (PLAN.md "P5 Packing"). Every step also updates the module diagram when it adds a module (PLAN 2.5 item 4).
-- CI speed, second pass (user, 2026-12-25): the C++ CI run grows with every step; moved into the speed step below
-  (user, 2026-12-25: before P5.5).
-- Speed step (Sonnet, as CI1, FX1 and FX2: tooling and CI, no port; user, 2026-12-25: next, before P5.5):
-  `cpp/tools/parity/make_stage_fixtures.py`, the `tests/test_cpp_*_fixtures.py` that rebuild the packs
-  (`test_cpp_tie_repair_fixtures.py` above all) and CI (the second CI speed pass above) are too slow; measure and
-  speed them up in one step. The fixture bytes and metric lines must stay the same.
-  First finding (P5.4, the user's PC): each fixture test builds its cases more than once: `_fresh_folder()` writes
-  them, `_cases()` builds them again, and the tie_repair test's "two runs" test a third time (3 x 70 s there,
-  2 x 18 s in the anchor_merge test). Build once per test file and read both from that run.
+- P5.5 done in the branch `cpp/p5-5-l-pieces-accents` (2026-12-26): `l_pieces`, `accents`, `accent_merge`, the L
+  ledger (section "P5.5 l_pieces, accents and accent_merge"). Every module of P5 is ported.
+- Next: Gate P5 (Opus): piece lists after packing and repair E0 for the three golden cases and the `run_diff` option
+  sets (PLAN.md "P5 Packing"). Every step also updates the module diagram when it adds a module (PLAN 2.5 item 4).
 - Small later cleanup: the case-writing loop of `gap_fix_fixtures.py`, `colour_cleanup_fixtures.py` and
   `hand_edit_fixtures.py` is the same: a shared helper would be refactor-only.
 - For P4 (`denoise_voxel_colors`, if ever ported into the pipeline): float32 `np.hypot` of the uint8 Lab uses the

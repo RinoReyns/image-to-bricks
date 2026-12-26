@@ -30,6 +30,7 @@ from parity.fixture_compare import describe_stale_fixtures
 from parity.fixture_pack import FixturePackWriter
 from parity.gap_fix_fixtures import write_gap_fix_fixtures
 from parity.hand_edit_fixtures import write_hand_edit_fixtures
+from parity.l_accent_fixtures import write_l_accent_fixtures
 from parity.layer_packer_fixtures import write_layer_packer_fixtures
 from parity.mesh_edit_fixtures import write_mesh_edit_fixtures, write_rotation_matrix_fixture
 from parity.mesh_fixtures import write_mesh_fixtures
@@ -189,6 +190,7 @@ def record_all_cases(destination: Path) -> None:
     write_assembly_fixtures(destination, destination, public_stock)
     write_tie_repair_fixtures(destination, destination, public_stock)
     write_anchor_merge_fixtures(destination, destination, public_stock)
+    write_l_accent_fixtures(destination, destination, public_stock)
 
 
 def load_public_stock() -> Stock:
