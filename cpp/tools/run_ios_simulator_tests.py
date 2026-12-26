@@ -1,7 +1,8 @@
 """Run the C++ test programs of the iOS simulator build on a simulated iPhone, with xcrun simctl.
 
 Picks an iPhone of the newest installed iOS simulator runtime, boots it if needed and runs every program of
-cpp/build/ios-simulator/test_programs/Release on it, one after another. The simulator shares the file system of the
+cpp/build/ios-simulator/test_programs/Release on it, several at a time (--jobs, 4 by default; one `simctl spawn` takes
+seconds to start), with the output of each program printed in name order. The simulator shares the file system of the
 Mac, so nothing is copied. CTest cannot do this: it runs on the build machine.
 
 Usage, from the project folder on a Mac with Xcode, after building the preset ios-simulator:
@@ -18,6 +19,7 @@ import json
 import subprocess
 import sys
 from collections.abc import Callable, Sequence
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -29,6 +31,11 @@ PHONE_NAME_PREFIX = "iPhone"
 
 CommandRunner = Callable[[Sequence[str]], int]
 """Runs one command with its output on the console and returns its exit code."""
+
+CapturingRunner = Callable[[Sequence[str]], tuple[int, str]]
+"""Runs one command and returns its exit code and what it printed (stdout and stderr together)."""
+
+DEFAULT_JOBS = 4  # test programs run at the same time (a GitHub macOS runner has 4 cores)
 
 OutputReader = Callable[[Sequence[str]], str]
 """Runs one command that has to succeed and returns what it printed to stdout."""
@@ -98,10 +105,30 @@ def start_booting(phone: SimulatorDevice, run_command: CommandRunner) -> None:
         raise SimulatorTestError(f"'{' '.join(command)}' failed with exit code {exit_code}")
 
 
-def run_test_programs(programs: Sequence[Path], phone: SimulatorDevice, run_command: CommandRunner) -> list[str]:
-    """Run each program on the booted phone; returns the names of the programs that failed."""
+def run_test_programs(
+    programs: Sequence[Path], phone: SimulatorDevice, run_captured: CapturingRunner, jobs: int = DEFAULT_JOBS
+) -> list[str]:
+    """Run the programs on the booted phone, `jobs` at a time; prints each program's output in the order of
+    `programs` once it and the programs before it have finished; returns the names of the programs that failed."""
     # simctl spawn ends with the exit code of the program it started.
-    return [program.name for program in programs if run_command(["xcrun", "simctl", "spawn", phone.udid, str(program)])]
+    commands = [["xcrun", "simctl", "spawn", phone.udid, str(program)] for program in programs]
+    failed_names: list[str] = []
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
+        for program, (exit_code, output) in zip(programs, pool.map(run_captured, commands), strict=True):
+            sys.stdout.write(output)
+            sys.stdout.flush()
+            if exit_code:
+                failed_names.append(program.name)
+    return failed_names
+
+
+def run_command_captured(command: Sequence[str]) -> tuple[int, str]:
+    """Run a command; returns its exit code and its stdout and stderr together."""
+    try:
+        done = subprocess.run(command, check=False, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    except FileNotFoundError as error:
+        raise SimulatorTestError(f"'{command[0]}' not found: run this on a Mac with Xcode") from error
+    return done.returncode, done.stdout
 
 
 def run_command_in_console(command: Sequence[str]) -> int:
@@ -132,10 +159,12 @@ def main(
     arguments: Sequence[str] | None = None,
     run_command: CommandRunner = run_command_in_console,
     read_output: OutputReader = read_command_output,
+    run_captured: CapturingRunner = run_command_captured,
 ) -> int:
     """Run the tests of the simulator build; returns the exit code (0 passed, 1 failed)."""
     parser = argparse.ArgumentParser(description="Run the C++ tests of the iOS simulator build with simctl.")
     parser.add_argument("--cpp-dir", type=Path, default=DEFAULT_CPP_DIR, help="C++ folder (default: cpp/)")
+    parser.add_argument("--jobs", type=int, default=DEFAULT_JOBS, help="test programs to run at the same time")
     parser.add_argument("--boot-only", action="store_true", help="only start booting the phone, run no test")
     options = parser.parse_args(arguments)
     try:
@@ -148,7 +177,7 @@ def main(
         phone = chosen_phone(read_output)
         print(f"simulator: {phone.name}, iOS {'.'.join(map(str, phone.ios_version))} ({phone.udid})")
         boot_phone(phone, run_command)
-        failed_names = run_test_programs(programs, phone, run_command)
+        failed_names = run_test_programs(programs, phone, run_captured, options.jobs)
     except SimulatorTestError as error:
         parser.exit(1, f"error: {error}\n")
     print(f"ios simulator tests: {len(programs)} program(s) run, {len(failed_names)} failed")

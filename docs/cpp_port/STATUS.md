@@ -1255,6 +1255,14 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   anchor_merge test about 12 s (7 and 11 tests, as before); `tests/run_all.py` 151 s -> 117 s. `--check`: fixtures up to
   date (same bytes); the golden builds and the local model pass. The `_link` change is worth about 5 to 10 % of the
   pack time (timings vary by that much between runs).
+- Measured in PR #77 (C++ CI run 148, 22 min 9 s against 16 min 11 s for run 144: runner noise of at least 5 min; the
+  tidy ccache run was cold, the macOS x86_64-only build gave no gain: Build 9 min 30 s against 9 min 49 s). The longest job
+  is always ios-simulator: Test on the simulator 9 min 38 s (boot about 1 min, then 97 test programs one after another
+  with `simctl spawn`, about 5 s each; the same tests take 1 min on macOS).
+- iOS (user, 2026-12-26): `run_ios_simulator_tests.py` starts the phone booting before the build (`--boot-only`, step
+  "Start booting the simulator" in `cpp_ios.yml`) and runs the test programs 4 at a time (`--jobs`), each one's output
+  printed in name order; the two C++ tests that write files name them after the running test, so programs do not clash.
+  `test_cpp_ios_tests.py`: 8 -> 10 tests (the two new options). To be measured in the next CI run.
 - Not done: a change of `stability.analyse_graph` (ruff's complexity limit stops a faster loop; the graph is rebuilt
   for every candidate in `try_retile`, an incremental analysis would be a pipeline change of its own), the golden
   records of `make_stage_fixtures.py` (about 12 s, sequential), the iOS simulator test step (needs its log).
