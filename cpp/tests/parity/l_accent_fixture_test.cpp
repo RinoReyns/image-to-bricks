@@ -19,6 +19,7 @@
 #include <utility>
 #include <vector>
 
+#include "itb/core/grid.hpp"
 #include "itb/core/model.hpp"
 #include "itb/core/options.hpp"
 #include "itb/core/ordered_counter.hpp"
@@ -482,7 +483,10 @@ void check_l_scene_case(const VoxelCheck& check, const Fixture& fixture) {
     const itb::GridShape shape{.layers = layers.at(0), .rows = layers.at(1), .columns = layers.at(2)};
     itb::Stock stock = read_scene_stock(fixture, bricks);
     const itb::packing::LOptions options{
-        .base_layers = 0, .hang_min = inputs.at("hang_min").get<std::size_t>(), .skip = read_scene_skip(fixture)};
+        .base_layers = 0,
+        .hang_min = inputs.at("hang_min").get<std::size_t>(),
+        .skip = read_scene_skip(fixture),
+    };
     const Json& output = fixture.output();
     expect_same_values(
         check, "L candidates", fixture.read_rows<std::int32_t, 8>(output.at("candidates")),
