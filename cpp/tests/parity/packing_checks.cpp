@@ -27,6 +27,7 @@ namespace {
 
 constexpr std::string_view TEST_DATA_DIR = ITB_TEST_DATA_DIR;
 constexpr std::size_t KEY_FIELDS = 4;
+constexpr std::size_t L_KEY_FIELDS = 2;  // height, colour
 constexpr std::string_view PLACEMENT_STAGE = "optimize_brick_placement";
 
 }  // namespace
@@ -67,6 +68,20 @@ std::size_t count_differing_entries(const OrderedCounter<PieceKey>& expected, co
         differing += expected_entries.at(index) == actual_entries.at(index) ? 0U : 1U;
     }
     return differing;
+}
+
+OrderedCounter<LKey> read_l_ledger(const Fixture& fixture, const nlohmann::json& entry) {
+    OrderedCounter<LKey> ledger;
+    for (const std::array<std::int64_t, L_KEY_FIELDS + 1>& row :
+         fixture.read_rows<std::int64_t, L_KEY_FIELDS + 1>(entry)) {
+        ledger.add({.height_plates = static_cast<int>(row.at(0)), .colour_id = static_cast<int>(row.at(1))},
+                   row.at(L_KEY_FIELDS));
+    }
+    return ledger;
+}
+
+std::size_t count_differing_l_entries(const OrderedCounter<LKey>& expected, const OrderedCounter<LKey>& actual) {
+    return count_out_of_order(expected.entries(), actual.entries());
 }
 
 GoldenPlacement read_golden_placement(std::string_view case_name) {

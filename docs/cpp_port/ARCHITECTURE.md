@@ -205,6 +205,18 @@ colours after `fix_gaps_and_pinholes` for every golden case. A golden case that 
 (thickening, sheets, the prop and its colour, region growing with `--color-groups 0`) fails the test. The golden
 build settings, stage files and mesh loading of both chain tests are in `cpp/tests/parity/golden_build.hpp`.
 
+### The packing chained (Gate P5)
+
+`PackingChainFixture` (`cpp/tests/parity/packing_chain_fixture_test.cpp`) runs `optimize_brick_placement` as a whole
+and then `apply_accents`, each step on the C++ output before it: `pack_figure`, the stand's pieces placed as they are
+(the stand is P6, so Python's stand pieces are read), `repair` (ties and the 1x1 clean-up, the retile box shifted by
+the stand), `anchor_floating`, `merge_neighbour_plates`, `swap_in_l_pieces`, then the accents on the model with its
+front. It compares the pieces (as a set and in order), the stock ledgers and the model grid. The golden builds start
+from the cells of their golden pack and take the stand's pieces from the tie_repair case `<model>_own`; the option
+sets of the Python refactor's diff scripts (`run_diff.py`, `run_diff_extra.py`) are the cases of
+`parity_data/packing_chain/` (`packing_chain_fixtures.py`). A build with a hand-built base (`base_layout.reimpose`,
+P6) fails the test; the base fill from spare pieces (P6) comes after the compared pieces.
+
 ### stb_image
 
 stb has no release tags, so `cpp/third_party/stb` is pinned to one commit, the exception to the rule that submodules
@@ -530,6 +542,13 @@ two seeded block scenes (a brick L, gains up to 5, stability refusals, a skip bo
 finished pieces of each golden model (robot also with other fronts and without a stock) and four merge scenes. 36
 cases, 697 lines.
 
+Gate P5 cases: `parity_data/packing_chain/` (`packing_chain_fixtures.py`) holds the 8 option sets of `run_diff.py` and
+`run_diff_extra.py` (robot.glb, stock.csv): the cells `optimize_brick_placement` got, the settings that differ from
+`BuildOptions()` (groups hold only their changed fields; the C++ test lays them over the defaults), the stand's pieces,
+the stand's layers of the grid where the layered base changed them, and the pieces after the accents with the
+ledgers. The model grid is not stored: it is exactly the cells of the pieces (the writer checks that). 8 cases, 305
+lines.
+
 ## Test data
 
 Tests find their files through two compile definitions (CMake cache paths): `ITB_TEST_DATA_DIR` (the public files of
@@ -594,6 +613,7 @@ single files.
 | `gap_fixes/` (in `parity_data`) | seeded grids, seeded thin sheets with gaps and grids of blocks, with seeded colours, and what `open_gaps`, `fill_pinholes`, `join_corners` and `fix_gaps_and_pinholes` make of them, in the stage-file form; written by `gap_fix_fixtures.py` (P4.3a) |
 | `colour_cleanup/` (in `parity_data`) | text-layer scenes and seeded figures, and what the colour clean-up rules, the trim rings and the automatic clean-up of P4.3b make of them, in the stage-file form; written by `colour_cleanup_fixtures.py` (P4.3b) |
 | `layer_packer/` (in `parity_data`) | seeded and built layers, layers below and small stocks, every layer of the golden robot, frog and bear, and what `pack_layer_staggered`, `brick_band` and `harmonize_bands` make of them, in the stage-file form (stocks and pieces as integer arrays, see "Layer packer (P5.1)"); written by `layer_packer_fixtures.py` from the golden packs (P5.1) |
+| `packing_chain/` (in `parity_data`) | the cells, changed settings and stand of the 8 option sets of `run_diff.py` / `run_diff_extra.py` and the pieces and ledgers after `optimize_brick_placement` and the accents, in the stage-file form; written by `packing_chain_fixtures.py` (see "The packing chained (Gate P5)") |
 | `colour_sampling/` (in `parity_data`, next to the case folders; one case per synthetic case) | triangles and points and trimesh's closest points, the barycentric weights of `colour_sampling.py`, and small meshes with sample points and their candidate triangles in the order of D3, in the stage-file form; written by `colour_sampling_fixtures.py` (see "Colour sampling") |
 | `colour/` (in `parity_data`, next to the case folders; one case per conversion) | the sha256 of full tables of the OpenCV colour conversions and seeded samples, in the stage-file form: `rgb_to_lab`, `lab_to_rgb`, `rgb_to_lab_bytes`; written by `colour_fixtures.py` (see "Numeric replicas", P2.5) |
 

@@ -26,6 +26,7 @@ itb_add_test(
         numeric_fixture_test.cpp
         options_fixture_test.cpp
         options_json.cpp
+        packing_chain_fixture_test.cpp
         packing_checks.cpp
         palette_fixture_test.cpp
         pass_input.cpp

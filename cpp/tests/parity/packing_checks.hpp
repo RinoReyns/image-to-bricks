@@ -82,6 +82,19 @@ void expect_same_rows(const VoxelCheck& check, std::string_view what, const std:
 /// @return the counts, keys in row order.
 [[nodiscard]] OrderedCounter<PieceKey> read_ledger(const Fixture& fixture, const nlohmann::json& entry);
 
+/// An L ledger written as rows (height, colour, count) in key order.
+/// @param fixture the case that names the array.
+/// @param entry the array's entry.
+/// @return the counts, keys in row order.
+[[nodiscard]] OrderedCounter<LKey> read_l_ledger(const Fixture& fixture, const nlohmann::json& entry);
+
+/// The entries of an L ledger at the same place that differ, plus the entries only one ledger has.
+/// @param expected the reference ledger.
+/// @param actual the ledger of the C++ code.
+/// @return the count.
+[[nodiscard]] std::size_t count_differing_l_entries(const OrderedCounter<LKey>& expected,
+                                                    const OrderedCounter<LKey>& actual);
+
 /// The entries (key and count) at the same place that differ, plus the entries only one ledger has.
 /// @param expected the reference ledger.
 /// @param actual the ledger of the C++ code.

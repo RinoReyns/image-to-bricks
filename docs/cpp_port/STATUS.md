@@ -1268,7 +1268,7 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   for every candidate in `try_retile`, an incremental analysis would be a pipeline change of its own), the golden
   records of `make_stage_fixtures.py` (about 12 s, sequential), the iOS simulator test step (needs its log).
 
-## P5.5 l_pieces, accents and accent_merge (2026-12-26, Opus 5.5): done in the branch `cpp/p5-5-l-pieces-accents`
+## P5.5 l_pieces, accents and accent_merge (2026-12-26, Opus 5.5): done, merged (#78, `main` `941995b`)
 - Model rule PLAN 2.6: P5 needs Opus; the session ran Opus 5.5. The speed step merged before the step: #77, `main`
   `96a8a49` (read from the user's local `main`); its PLAN row (SP1) and the State are set to merged. Plan agreed with
   the user (2026-12-26, "go"): one PR; no Python pipeline change (so no run of the local model).
@@ -1294,6 +1294,51 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   0 findings; Doxygen 1.9.8 clean; gersemi, ruff and mypy on the whole repo, vulture; `make_stage_fixtures.py --check`
   (fixtures up to date, 62 s); `test_cpp_l_accent_fixtures.py` (9 tests, 6 s), `test_cpp_compact_json.py`. Not run:
   MSVC, macOS, Android, iOS, sanitizers and the recording on the PC.
+
+## Gate P5 review (2026-12-26, Opus 5.5): PASSED
+- Model rule PLAN 2.6: every gate review is Opus; the session ran Opus 5.5. P5.5 merged before the gate: #78, `main`
+  `941995b` (read from GitHub, the same commit as the user's local `main`); its PLAN row and the State are set to
+  merged. The check runs of its PR (read from the GitHub API): 20 of 20 success; ios-simulator took 18 min 16 s. Plan agreed with the user (2026-12-26, "go"): one PR, no Python pipeline change (so no run of the
+  local model).
+- The gate: "piece lists after packing and repair E0 for the three golden cases and the `run_diff` option sets" (PLAN
+  6, P5; 4.2.1 row "P5 packing"). Each pass was compared on Python's recorded input in P5.1-P5.5; now the whole of
+  `optimize_brick_placement` and then `apply_accents` run chained in C++.
+- Added (test-only, as Gates P3 and P4): `PackingChainFixture` (`packing_chain_fixture_test.cpp`): `pack_figure`, the
+  stand's pieces placed as they are (the stand is P6: Python's pieces), `repair` (ties and the 1x1 clean-up, the
+  retile box shifted by the stand), `anchor_floating`, `merge_neighbour_plates`, `swap_in_l_pieces`, then
+  `apply_accents` on the model with its front. Robot, frog and bear start from the cells of their golden pack and take
+  the stand's pieces from the tie_repair case `<model>_own`; compared with the recorded `optimize_brick_placement`
+  output (pieces, grid, the whole stock) and the ledger after the stand. The 8 option sets of `run_diff.py` and
+  `run_diff_extra.py` (private notes, step 7) are the new pack `parity_data/packing_chain/` (`packing_chain_fixtures.py`,
+  8 cases, cases.json 305 lines; 453 960 bytes by `du -cb` with the arrays): the cells `optimize_brick_placement` got, only
+  the settings that differ from `BuildOptions()`, the stand's pieces, the stand's layers of the grid where the layered
+  base changed them, and the pieces after the accents (before the base fill, P6) with the ledgers. The writer checks
+  that the figure plus the stand's pieces gives the ledger the passes start from, and that the model grid is exactly
+  the cells of the pieces (so it is not stored; the C++ test checks its grid against its pieces). The option sets
+  cover anchoring 1 and 2, merging, L pieces, an accent, a retile box, the layered and the rounded base with zones,
+  prefer bricks, harmonize, strict hidden cells, no ties, no retile, and builds without a base. `--pdf` and `--debug`
+  change nothing here. A build with a hand-built base (`base_layout.reimpose`, P6) is refused
+  (`RefusesABuildWithAHandBuiltBase`).
+- Result: 47 metric lines, all 0: the pieces as a set and in their order, for all 11 builds.
+- Found: the test helper `write_stock_ledgers` wrote `l_used` empty (written in P2.2, before the C++ stock had L
+  pieces); robot's ledger after the L pass showed it. Fixed (test helper only; no tolerance or test count changed in an
+  existing check). The L ledger helpers of the P5.5 test moved to `packing_checks` (shared, same checks).
+- Planted defects, 21: 14 caught (stand not placed, the layered stand's grid ignored, anchoring, merging, the L pass,
+  the accents skipped, no fill cells, no visible cells, the grid after repair not kept, prefer bricks ignored,
+  harmonize ignored, anchoring never splits bricks, hidden cells not any colour, figure boxes not shifted by the
+  stand). Not caught, because they cannot act on these builds: repair run only with ties (no set has
+  `--cleanup-small` without ties), the L skip box without the margin, hang_min 5 in the passes, retile reach 1, tie drop
+  6 (these four checked in Python: same pieces), the retile box not shifted (its box covers the layers either way),
+  no front (the accent note has no `{front_stud}`). The per-pass fixtures cover them.
+- Evidence (cloud): ctest 687/687 with linux-gcc and linux-clang (Release, `-Werror`); clang-tidy 23 and clang-format
+  23 on the new and changed files (clang compile database, `-DCMAKE_CXX_SCAN_FOR_MODULES=OFF`): 0 findings; Doxygen
+  1.9.8 clean on `Doxyfile`, and with `EXTRACT_ANON_NSPACES = YES` on the new and changed test files (no parameter or
+  return findings); gersemi; ruff, ruff format, mypy and vulture on the whole repo; source rules 0 findings;
+  `make_stage_fixtures.py --check` up to date (every pack, 93 s); `test_cpp_packing_chain_fixtures.py` 5/5;
+  `run_all.py` 96 of 97 (the local model is not in the cloud; the public goldens pass). Not run in the cloud: MSVC,
+  macOS, Android, iOS, sanitizers, coverage (CI on the PR).
+- No deviation, no tolerance change. New traps in CHECK_LESSONS.md ("Gate P5").
+- Next step: P6 (Sonnet; its stability part is Opus), base and analysis.
 
 ## State
 - P0.1-P0.7 merged; Gate P0 passed. Docs PR "Gate P0 follow-ups" = #28.
@@ -1358,10 +1403,12 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - Speed step merged (#77, `main` `96a8a49`, 2026-12-26, Sonnet 5.5): the fixture tool 96 s -> 46 s, the
   tie_repair fixture test 183 s -> about 50 s, the anchor_merge one 32 s -> about 12 s; same fixture bytes, same
   tests (section "Speed step").
-- P5.5 done in the branch `cpp/p5-5-l-pieces-accents` (2026-12-26): `l_pieces`, `accents`, `accent_merge`, the L
-  ledger (section "P5.5 l_pieces, accents and accent_merge"). Every module of P5 is ported.
-- Next: Gate P5 (Opus): piece lists after packing and repair E0 for the three golden cases and the `run_diff` option
-  sets (PLAN.md "P5 Packing"). Every step also updates the module diagram when it adds a module (PLAN 2.5 item 4).
+- P5.5 merged (#78, `main` `941995b`, 2026-12-26): `l_pieces`, `accents`, `accent_merge`, the L ledger (section
+  "P5.5 l_pieces, accents and accent_merge"). Every module of P5 is ported.
+- Gate P5 passed (2026-12-26) in the branch `cpp/gate-p5`: the chained packing test, the packing_chain pack, docs
+  (section "Gate P5 review").
+- Next: P6 (Sonnet; P6 stability is Opus, PLAN 2.6): base and analysis. Every step also updates the module diagram
+  when it adds a module (PLAN 2.5 item 4).
 - Small later cleanup: the case-writing loop of `gap_fix_fixtures.py`, `colour_cleanup_fixtures.py` and
   `hand_edit_fixtures.py` is the same: a shared helper would be refactor-only.
 - For P4 (`denoise_voxel_colors`, if ever ported into the pipeline): float32 `np.hypot` of the uint8 Lab uses the

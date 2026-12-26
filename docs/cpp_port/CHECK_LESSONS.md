@@ -462,3 +462,19 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
   input rather than passing a default `Json::array()` to `read_rows`.
 - **A planted C++ defect that only reorders `PythonSet` insertions changes nothing**: the set iterates in hash order. Plant
   the defect by replacing the set with a plain list instead.
+
+## Gate P5
+
+- **`misc-include-cleaner` does not count a header used only through ADL**: `json.get<std::vector<PlacedBrick>>()`
+  needs `itb/core/model_json.hpp` (its `from_json`) and also fails to compile without it, yet clang-tidy 23 calls the
+  include unused. Call `itb::from_json(json, piece)` directly; that names the header's function.
+- **A designated initializer that names a member must name every later one too** (clang
+  `-Wmissing-designated-field-initializers`, an error under clang-tidy 23): write `.stand_grid = std::nullopt`, not a
+  member initializer `{}` (that is `readability-redundant-member-init`).
+- **Never move out of an object in the same call that changes it**: `f(run_passes(context), std::move(context.grid))`
+  may move the grid before `run_passes` runs (the order of function arguments is unspecified); one statement each.
+- **A test helper can go stale when a later step adds state**: `write_stock_ledgers` wrote `l_used` empty since P2.2;
+  the first golden ledger compared after the L pass (robot owns corner plates) showed it.
+- **An options case stores only the changed fields**: a dict becomes `{"pairs": ...}` in the stage-file form, so the
+  writer wraps them in a tuple with `_asdict` (written as an object) and the C++ test lays them over
+  `write_build_options(BuildOptions{})` with `json::update(changed, true)` (a merge patch would drop `null` values).
