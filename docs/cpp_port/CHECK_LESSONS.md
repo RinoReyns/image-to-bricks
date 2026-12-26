@@ -478,3 +478,19 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
 - **An options case stores only the changed fields**: a dict becomes `{"pairs": ...}` in the stage-file form, so the
   writer wraps them in a tuple with `_asdict` (written as an object) and the C++ test lays them over
   `write_build_options(BuildOptions{})` with `json::update(changed, true)` (a merge patch would drop `null` values).
+
+## P6.1-P6.3
+
+- **A Python set of tuples sorted by part of the tuple keeps the set's order for ties**: `_bought_sizes` in
+  `base_fill.py`. Hash the tuple with `PythonSet` and `python_tuple_hash_of_hashes`; check against `hash((12, 5, (4, 3)))`.
+- **`std::optional<std::optional<int>>` converts surprisingly**: assigning an inner optional collapses it; use a small
+  struct (`CommonColour{agrees, colour}`).
+- **Python's `round(x, 3)` is the decimal nearest the binary value**: print `{:.3f}` and read it back.
+- **clang-tidy nesting counts a loop body inside two loops as level 4**: a double loop with an `if` needs `visit_rect`
+  (a lambda) or a helper. gtest `EXPECT_*` macros count about 3 to 6 each in cognitive complexity: at most about 4 per test.
+- **Two adjacent parameters of one type are flagged** (`bugprone-easily-swappable-parameters`): pass a small struct
+  (`Cell`, `SeamRule`) or reorder so the types differ.
+- **A struct with a method and public data is flagged** (`misc-non-private-member-variables-in-classes`): make it a
+  class or move the method out. Reference members (`cppcoreguidelines-avoid-const-or-ref-data-members`): use pointers.
+- **A Python index built at construction is not updated later**: `Stock._by_size` and `Stock._by_color`; C++ scans the
+  live map, so results differ only where Python's index is stale (documented, no case has it).

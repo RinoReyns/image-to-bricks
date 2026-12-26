@@ -253,6 +253,26 @@ Grid3D<std::int32_t> FigurePacker::owner() const {
     return {grid_.shape(), owner_};
 }
 
+const std::vector<Rect>& FigurePacker::rects() const noexcept {
+    return rects_;
+}
+
+const Grid3D<std::uint8_t>& FigurePacker::grid() const noexcept {
+    return grid_;
+}
+
+const Grid3D<std::uint8_t>& FigurePacker::colours() const noexcept {
+    return colours_;
+}
+
+int FigurePacker::base_layers() const noexcept {
+    return base_layers_;
+}
+
+Stock* FigurePacker::stock() const noexcept {
+    return stock_;
+}
+
 Grid3D<std::int32_t> FigurePacker::owner_layer(std::size_t z) const {
     const std::size_t size = grid_.shape().rows * grid_.shape().columns;
     const auto first = std::next(owner_.begin(), static_cast<std::ptrdiff_t>(z * size));

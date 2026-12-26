@@ -39,6 +39,17 @@ TEST(PythonHash, TuplesUseCPythonsXxHash) {
     EXPECT_EQ(itb::numeric::python_tuple_hash({}), 5740354900026072187);
 }
 
+TEST(PythonHash, ATupleOfTuplesHashesItsItemHashes) {
+    const std::array<std::int64_t, 2> inner{2, 3};
+    const std::array<std::int64_t, 2> hashes{1, itb::numeric::python_tuple_hash(inner)};
+    EXPECT_EQ(itb::numeric::python_tuple_hash(inner), 8409376899596376432);
+    EXPECT_EQ(itb::numeric::python_tuple_hash_of_hashes(hashes), 7267574591690527098);
+    const std::array<std::int64_t, 3> outer{12, 5, itb::numeric::python_tuple_hash(Pair{4, 3})};
+    EXPECT_EQ(itb::numeric::python_tuple_hash_of_hashes(outer), -9177261773721837645);
+    EXPECT_EQ(itb::numeric::python_tuple_hash_of_hashes(std::array<std::int64_t, 2>{1, 2}),
+              itb::numeric::python_tuple_hash(Pair{1, 2}));
+}
+
 TEST(PythonSet, IntsComeInSlotOrderAfterTheTableGrew) {
     const auto set = set_of({40, 8, 16, 1, 33, 2});
     EXPECT_EQ(set.in_order(), (std::vector<std::int64_t>{33, 1, 2, 40, 8, 16}));

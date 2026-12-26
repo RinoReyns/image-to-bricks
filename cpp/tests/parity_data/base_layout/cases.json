@@ -1,0 +1,76 @@
+{
+ "format": "itb-fixture-pack-1",
+ "arrays": {
+  "fits_nowhere.in.grid": {"file": "arrays.0.bin", "offset": 0, "size": 540},
+  "fits_nowhere.in.layout": {"file": "arrays.0.bin", "offset": 544, "size": 48},
+  "fits_nowhere.in.tip_angles": {"file": "arrays.0.bin", "offset": 592, "size": 0},
+  "special_note.after.have": {"file": "arrays.0.bin", "offset": 592, "size": 120},
+  "special_note.in.grid": {"file": "arrays.0.bin", "offset": 712, "size": 756},
+  "special_note.in.layout": {"file": "arrays.0.bin", "offset": 1472, "size": 144},
+  "special_note.in.tip_angles": {"file": "arrays.0.bin", "offset": 1616, "size": 64},
+  "special_note.out.grid": {"file": "arrays.0.bin", "offset": 1680, "size": 756},
+  "special_note.out.plates": {"file": "arrays.0.bin", "offset": 2440, "size": 168},
+  "windows_untied.in.grid": {"file": "arrays.0.bin", "offset": 2608, "size": 648},
+  "windows_untied.in.have": {"file": "arrays.0.bin", "offset": 3256, "size": 40},
+  "windows_untied.in.layout": {"file": "arrays.0.bin", "offset": 3296, "size": 120},
+  "windows_untied.in.tip_angles": {"file": "arrays.0.bin", "offset": 3416, "size": 64},
+  "windows_untied.out.grid": {"file": "arrays.0.bin", "offset": 3480, "size": 648},
+  "windows_untied.out.plates": {"file": "arrays.0.bin", "offset": 4128, "size": 140}
+ },
+ "cases": {
+  "fits_nowhere": {
+   "function": "image_to_bricks.base.base_layout.choose_placement, place_layout, base_grid, untied_seams",
+   "inputs": {
+    "grid": {"array": "fits_nowhere.in.grid", "dtype": "uint8", "shape": [5, 9, 12]},
+    "base_layers": 2,
+    "layout": {"array": "fits_nowhere.in.layout", "dtype": "int32", "shape": [2, 6]},
+    "shapes": [],
+    "tip_angles": {"array": "fits_nowhere.in.tip_angles", "dtype": "int32", "shape": [0]},
+    "specials": [[1, 2, 8, 8, "technic plate 2x8 with 7 holes", 2], [1, 8, 4, 8, "other", 1]],
+    "have": {"array": "windows_untied.in.have", "dtype": "int64", "shape": [1, 5]}
+   },
+   "inputs_after": {},
+   "output": {"placement": [], "untied": [], "counted": 0, "plates": null, "grid": null}
+  },
+  "special_note": {
+   "function": "image_to_bricks.base.base_layout.choose_placement, place_layout, base_grid, untied_seams",
+   "inputs": {
+    "grid": {"array": "special_note.in.grid", "dtype": "uint8", "shape": [7, 9, 12]},
+    "base_layers": 3,
+    "layout": {"array": "special_note.in.layout", "dtype": "int32", "shape": [6, 6]},
+    "shapes": [[0, "technic plate 2x8 with 7 holes"], [2, "technic plate 2x8 with 7 holes"], [5, "technic plate 2x8 with 7 holes"]],
+    "tip_angles": {"array": "special_note.in.tip_angles", "dtype": "int32", "shape": [16]},
+    "specials": [[1, 2, 8, 8, "technic plate 2x8 with 7 holes", 2], [1, 8, 4, 8, "other", 1]],
+    "have": {"array": "windows_untied.in.have", "dtype": "int64", "shape": [1, 5]}
+   },
+   "inputs_after": {"have": {"array": "special_note.after.have", "dtype": "int64", "shape": [3, 5]}},
+   "output": {
+    "placement": [2, 0, 20030],
+    "untied": [],
+    "counted": 1,
+    "plates": {"array": "special_note.out.plates", "dtype": "int32", "shape": [6, 7]},
+    "grid": {"array": "special_note.out.grid", "dtype": "uint8", "shape": [7, 9, 12]}
+   }
+  },
+  "windows_untied": {
+   "function": "image_to_bricks.base.base_layout.choose_placement, place_layout, base_grid, untied_seams",
+   "inputs": {
+    "grid": {"array": "windows_untied.in.grid", "dtype": "uint8", "shape": [6, 9, 12]},
+    "base_layers": 2,
+    "layout": {"array": "windows_untied.in.layout", "dtype": "int32", "shape": [5, 6]},
+    "shapes": [],
+    "tip_angles": {"array": "windows_untied.in.tip_angles", "dtype": "int32", "shape": [16]},
+    "specials": [[1, 2, 8, 8, "technic plate 2x8 with 7 holes", 2], [1, 8, 4, 8, "other", 1]],
+    "have": {"array": "windows_untied.in.have", "dtype": "int64", "shape": [1, 5]}
+   },
+   "inputs_after": {"have": {"array": "windows_untied.in.have", "dtype": "int64", "shape": [1, 5]}},
+   "output": {
+    "placement": [4, 3, 20030],
+    "untied": ["layer 2: seam between the plates at x 3, y 0 and x 4, y 0 (3 studs) has no plate across it in layer 1", "layer 2: seam between the plates at x 4, y 2 and x 4, y 3 (4 studs) has no plate across it in layer 1", "bottom layer: no plate under the corner x 7, y 5"],
+    "counted": 0,
+    "plates": {"array": "windows_untied.out.plates", "dtype": "int32", "shape": [5, 7]},
+    "grid": {"array": "windows_untied.out.grid", "dtype": "uint8", "shape": [6, 9, 12]}
+   }
+  }
+ }
+}

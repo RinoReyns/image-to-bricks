@@ -29,6 +29,12 @@ namespace itb::numeric {
 /// @return the hash.
 [[nodiscard]] std::int64_t python_tuple_hash(std::span<const std::int64_t> items) noexcept;
 
+/// Python's `hash(tuple)` of a tuple whose items' hashes are known: the same xxHash-based `tuplehash`, for a tuple that
+/// holds tuples (the hash of an inner tuple is the item hash of the outer one).
+/// @param item_hashes the hash of each item, in order.
+/// @return the hash of the tuple.
+[[nodiscard]] std::int64_t python_tuple_hash_of_hashes(std::span<const std::int64_t> item_hashes) noexcept;
+
 /// Python's hash of a set item: an int.
 /// @param value the int.
 /// @return python_hash(value).

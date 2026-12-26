@@ -3,6 +3,8 @@ itb_add_test(
     SOURCES
         accents_test.cpp
         assembly_test.cpp
+        base_layout_test.cpp
+        base_packer_test.cpp
         cell_range_test.cpp
         centroid_test.cpp
         closest_point_test.cpp
@@ -64,5 +66,5 @@ itb_add_test(
         unique_test.cpp
         voxel_matrix_test.cpp
         voxelize_test.cpp
-    DEPENDS itb::analysis itb::cli itb::colours itb::core itb::json itb::mesh itb::numeric itb::packing
+    DEPENDS itb::analysis itb::base itb::cli itb::colours itb::core itb::json itb::mesh itb::numeric itb::packing
 )
