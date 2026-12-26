@@ -42,10 +42,6 @@ jobs:
           xcodebuild -version
           cmake --version
           xcrun simctl list runtimes
-      # The phone boots while the build compiles; the test step then finds it ready (bootstatus returns at once).
-      - name: Start booting the simulator
-        if: matrix.run_on_simulator
-        run: python3 cpp/tools/run_ios_simulator_tests.py --boot-only
       - name: Configure
         run: cmake --preset ${{ matrix.preset }} ${{ matrix.configure_args }}
         working-directory: cpp
