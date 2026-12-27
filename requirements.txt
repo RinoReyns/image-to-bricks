@@ -70,7 +70,7 @@ six==1.17.0
     # via pyrender
 tqdm==4.70.2
     # via -r requirements.in
-trimesh==5.2.2
+trimesh==5.2.6
     # via
     #   -r requirements.in
     #   pyrender
