@@ -22,6 +22,7 @@ itb_add_module(
         surface_sampling.cpp
         trim_rings.cpp
         trim_snap.cpp
+        voxel_colours.cpp
     DEPENDS itb::core itb::mesh itb::numeric
 )
 target_link_libraries(itb_colours PRIVATE itb::nanoflann)
