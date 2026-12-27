@@ -31,8 +31,8 @@ steps that improve the shape, one small commit each.
 | Step | What | Model | State | Notes |
 |---|---|---|---|---|
 | 3a | `--shape-view`: choose the photo that drives the TRELLIS shape | Sonnet | done | branch `images-to-model/3a-shape-view`; see below |
-| 3b | `--shape-views` / `--shape-views-mode concat\|blend`: several photos drive the TRELLIS.2 shape together; adopt as default only if fit and bricks improve; affects Part B | Opus | done (code); Ein GPU check pending | branch `images-to-model/3b-multi-view-shape`; one commit over the ~400-line limit, accepted by the user 2026-12-27; see below |
-| 4a | closed, single-body mesh in `images_to_model/clean.py` so the voxeliser's `fill()` makes a solid model; no change in `mesh/voxelize.py` (ported code) | Opus | not started | |
+| 3b | `--shape-views` / `--shape-views-mode concat\|blend`: several photos drive the TRELLIS.2 shape together; adopt as default only if fit and bricks improve; affects Part B | Opus | done, opt-in, not adopted: both modes give an open, torn shell; re-check blend after 4a | branch `images-to-model/3b-multi-view-shape`; one commit over the ~400-line limit, accepted by the user 2026-12-27; see below |
+| 4a | `--shape-fit`: one solid body that matches every given photo's outline: the TRELLIS mesh made solid, then carved and stretched by the side photos' silhouettes (known cameras); no change in `mesh/voxelize.py` (ported code) | Opus | not started | a good front photo gives a closed TRELLIS mesh, but its depth comes from one view; torn shells need the same solid step; see below |
 | 5 | silhouette fit per photo in `report.json` and the log, warning below 0.75 | Sonnet | not started | |
 
 Next step after 3b: **4a (Opus)**.
@@ -93,6 +93,39 @@ they ignore the view names and are not used.
 `shape_views` lists the photos. `PROVENANCE.json` settings get the same two keys. One log line:
 `Shape from the front, right pictures together (concat); colour from: front, back, right`.
 
+Result on a local four-photo test character whose front photo is taken from above (2026-12-27): neither mode is
+adopted. Both build more width than one side photo (depth / length 0.44 concat, 0.32 blend, against 0.19), but the
+mesh is an open, torn shell that the clean step cannot close, so the bricks fall apart (concat 46 of 68 pieces, blend
+37 of 101). Concat's surface is shredded; blend gives the right outline and the best colour cover, and it is
+re-checked after 4a closes the shell. Both meshes lie along x (the painter finds the front at -x), so the per-photo
+predictions did not share the front photo's frame there.
+
 Assumption the GPU run checks: TRELLIS.2 builds every photo's prediction in the same frame (the front photo's). If the
 blend mesh comes out doubled or twisted, the per-photo predictions face their own cameras and blend needs per-photo
 turns of the latents; concat is not affected by this.
+
+## 4a: one solid that fits every photo
+
+What the local real-photo tests showed (2026-12-27):
+
+- A straight-on front photo at eye level, cut out cleanly, gives a closed TRELLIS.2 mesh on the default path: one
+  watertight piece, a solid build, nothing falling off. Side photos then only colour it (a mirrored side photo can
+  colour the unseen flank).
+- A poor front photo (from above, or busy) gives an open, torn shell in every mode, the default path included (14-28
+  pieces, up to 257,000 open edges, 177-191 bricks falling off). Closing gaps and filling adds only 1.1-1.6x the shell
+  volume: the shell does not enclose a body.
+- `--shape-views` (3b) needs photos of the same pose; with a sitting front and a standing side it tears the mesh.
+
+So the side photos must reach the shape without TRELLIS combining them. 4a, behind a new option, after the shape model
+and before the clean step:
+
+1. Solid: voxelise the TRELLIS mesh and fill it; for a torn shell, fall back to the visual hull of all given photos
+   (carve a voxel block by every silhouette).
+2. Fit: for each given side or back photo, compare the solid's outline with the photo's silhouette (known camera);
+   stretch length and depth to the photo's proportions, then carve away what lies outside the silhouette. The photos
+   must show the same pose: a photo whose silhouette still does not match after stretching (IoU below a threshold) is
+   skipped with a WARNING line, so it cannot cut the body apart.
+3. Mesh the fitted solid (one watertight piece) and hand it to the clean step as today.
+
+Success test: one watertight piece, every given photo's silhouette matched (IoU reported per photo; step 5 adds the
+warning), no bricks falling off at 18 studs. The default path stays identical (option-only, as in 3a and 3b).
