@@ -1476,9 +1476,10 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   build_order + owned_layers").
 - Gate P6 passed (2026-12-26) in the branch `cpp/gate-p6`: `itb::pipeline::build_model`, the full build test, the
   stock report in `compare_builds.py`, docs (section "Gate P6 review"). Reel R4 after the gate (user).
-- Reel R4 material ready (2026-12-27, Sonnet 5.5; docs only, section "Reel R4 speed"): the three golden builds take
-  23.47 s in Python and 2.522 s in C++ (medians of 3 runs, user's PC, Release): 9.3 times faster; shot list, caption
-  and cover in `REEL_LOG.md`. The user records and posts it.
+- Reel R4 timing done (2026-12-27, Sonnet 5.5; docs only, section "Reel R4 speed"): the three golden builds take
+  23.47 s in Python and 2.522 s in C++ (medians of 3 runs, user's PC, Release): 9.3 times faster. The user decided to
+  merge the R4 reel into R5 (pictures from both sides are the visible proof); the numbers and the draft stay in
+  `REEL_LOG.md`.
 - Next: FX3 (Sonnet, no cyclic library dependencies), then P7 (the layer-name text of `write_ownership_csv` is P7.1). Every step also updates the module diagram
   when it adds a module (PLAN 2.5 item 4).
 - Small later cleanup: the case-writing loop of `gap_fix_fixtures.py`, `colour_cleanup_fixtures.py` and
@@ -1624,7 +1625,7 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   they compare the stages in between); a later refactor-only step could call the library functions instead.
 - Next step: FX3 (Sonnet), then P7.
 
-## Reel R4 speed (2026-12-27, Sonnet 5.5): material ready, docs only
+## Reel R4 speed (2026-12-27, Sonnet 5.5): timing done, reel merged into R5, docs only
 - Plan agreed with the user ("go"): no code, test, fixture or tolerance change. Timing with what exists: C++ =
   `itb_parity_tests.exe --gtest_filter=FullBuildFixture.*` (Release, preset `windows-msvc`, robot, frog, bear from
   their GLB in one run); Python = `model_to_bricks.py` on the three settings of `golden_cases.json` without `--pdf`,
@@ -1638,6 +1639,8 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   and writes no CSV, PDF or pictures (P7). Python is three processes and writes its files and console report. The
   factor is for "the three golden builds as they run today", not for the whole tool; P7 will lower it. Raw output:
   `private/reel_material/R4/timing_output.log`.
-- Reel: shot list, on-screen texts, caption, alt text and cover frame in `REEL_LOG.md` (entry R4); side-by-side race of
-  two real takes, nothing sped up. The user records and posts; R4 is "material ready" until then.
+- Reel: a shot list, caption and cover were drafted in `REEL_LOG.md` (entry R4: side-by-side race of two real takes).
+  The user found the race with file compares not interesting and not visible proof (a passing test and a byte
+  compare show nothing to a viewer), and chose (2026-12-27) to merge R4 into R5 (Gate P7, first PDF made by C++): the
+  same PDF pages from both sides plus the speed number, re-timed with the outputs on.
 - Next step: FX3 (Sonnet), then P7.

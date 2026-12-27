@@ -14,8 +14,8 @@ what happened, the numbers, and what to record.
 | R1 | Gate P0: five platforms green | skipped | | |
 | R2 | Warnings-as-errors catches something | skipped | | |
 | R3 | Gate P2: Python and C++ print the same hash | ready to record (2026-12-19) | | |
-| R4 | Gate P6: speed, Python vs C++ | material ready, to record (2026-12-27) | | |
-| R5 | Gate P7: first PDF made by C++ | waiting | | |
+| R4 | Gate P6: speed, Python vs C++ | merged into R5 (user, 2026-12-27); numbers and draft below | | |
+| R5 | Gate P7: first PDF made by C++ (+ speed, from R4) | waiting | | |
 | R6 | P9.4: bear built on an Android phone | waiting | | |
 | R7 | Gate P8: same bear, five platforms, identical pieces | waiting | | |
 | R8 | Gate P10: the whole journey | waiting | | |
@@ -79,6 +79,10 @@ material stays here and can be reused in a later reel (R7, R8).
   credited) and that the hash covers every 8-bit RGB colour; follow the skill's caption recipe.
 
 ### 2026-12-27 R4 How much faster is C++? Same three builds: Python 23.5 s, C++ 2.5 s
+- Decision (user, 2026-12-27): no separate R4 reel. A race plus "test passed" and a byte compare is not interesting
+  and proves nothing a viewer can see. Use this entry as material for R5: same PDF pages from Python and C++ side by
+  side, then the speed number measured again with the C++ outputs on (use `time_cpp.ps1` / `time_python.ps1`, then
+  update the table). The shot list below is a draft of the discarded race; reuse only what fits.
 - Step: Gate P6 | Commit: `main` after the Gate P6 PR (the C++ side is the `FullBuildFixture` of that gate)
 - What happened: robot, frog and bear (the golden settings of `tests/fixtures/public/golden_cases.json`) were timed on
   the user's Windows PC, 3 runs per side, no new code. The C++ model file of each build is byte for byte the Python one
