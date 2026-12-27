@@ -1,6 +1,7 @@
 """Pictures -> coloured, cleaned, scaled GLB with its licence package. Every model is passed in through Engines.
 
-Steps: cut out (cutout.py) -> shape (TRELLIS.2, front picture or --shape-view's, shape_view.py) -> clean (clean.py) ->
+Steps: cut out (cutout.py) -> shape (TRELLIS.2: the front picture, --shape-view's (shape_view.py) or --shape-views'
+together (multi_view_shape.py)) -> clean (clean.py) ->
 colour from all pictures (projection.py) -> place and scale (place.py) -> licence package (provenance.py). Intermediate
 files and report.json go to the work folder.
 """
@@ -17,8 +18,13 @@ from PIL import Image
 
 from image_to_bricks.images_to_model.clean import clean_mesh
 from image_to_bricks.images_to_model.cutout import cut_out_image
-from image_to_bricks.images_to_model.engines import ColouredModel, Engines
+from image_to_bricks.images_to_model.engines import ColouredModel, Engines, MultiViewShapeGenerator
 from image_to_bricks.images_to_model.mesh import Mesh, write_ply
+from image_to_bricks.images_to_model.multi_view_shape import (
+    MultiViewShape,
+    check_shape_views_given,
+    describe_multi_view_report,
+)
 from image_to_bricks.images_to_model.place import apply_placement, compute_placement, measure_mesh
 from image_to_bricks.images_to_model.provenance import ENGINE_NAME, list_restricted_modules, package_output
 from image_to_bricks.images_to_model.shape_view import (
@@ -44,12 +50,14 @@ WORK_FOLDER_SUFFIX = "_work"
 @dataclass(frozen=True)
 class ModelSettings:
     """height: of the placed model, in GLB units (metres); max_faces: of the cleaned mesh; seed: of the shape model;
-    shape_view: the picture that drives the shape (None: the front picture; every picture colours the model)."""
+    shape_view: the picture that drives the shape (None: the front picture; every picture colours the model);
+    multi_view: the pictures that drive the shape together and how (None: one picture)."""
 
     height: float
     max_faces: int = DEFAULT_MAX_FACES
     seed: int = DEFAULT_SEED
     shape_view: str | None = None
+    multi_view: MultiViewShape | None = None
 
 
 @dataclass(frozen=True)
@@ -120,8 +128,28 @@ def generate_shape_from_view(
     return turn_mesh_to_front(generated, shape_view)
 
 
+def generate_shape_from_views(
+    cutouts: dict[str, Image.Image], multi_view: MultiViewShape, engines: Engines, seed: int, report: JsonDict
+) -> Mesh:
+    """Raw mesh from the shape model for several pictures at once (it faces the front picture, nothing is turned).
+    The choice goes into report["shape_views"] and the keys of describe_multi_view_report. Raises ValueError when the
+    shape model takes one picture only."""
+    if not isinstance(engines.shape, MultiViewShapeGenerator):
+        raise ValueError(f"--shape-views: the shape model {type(engines.shape).__name__} takes one picture only")
+    report["shape_views"] = list(multi_view.views)
+    report.update(describe_multi_view_report(multi_view))
+    engines.probe.reset()
+    pictures = {name: cutouts[name] for name in multi_view.views}
+    generated = engines.shape.generate_from_views(pictures, seed, multi_view.mode)
+    record_peak_memory(report, "shape", engines)
+    return generated
+
+
 def make_shape(cutouts: dict[str, Image.Image], settings: ModelSettings, engines: Engines, report: JsonDict) -> Mesh:
-    """The shape mesh: from the front picture as always, or from settings.shape_view when it is given."""
+    """The shape mesh: from the front picture as always, from settings.shape_view, or from settings.multi_view's
+    pictures together."""
+    if settings.multi_view is not None:
+        return generate_shape_from_views(cutouts, settings.multi_view, engines, settings.seed, report)
     if settings.shape_view is None:
         return generate_shape(cutouts, engines, settings.seed, report)
     return generate_shape_from_view(cutouts, settings.shape_view, engines, settings.seed, report)
@@ -185,12 +213,22 @@ def start_report(views: ViewPictures, output: ModelOutput, settings: ModelSettin
     }
 
 
+def check_shape_settings(settings: ModelSettings, given_views: dict[str, Path]) -> None:
+    """Raises ValueError for a shape_view or multi_view picture that is unknown or not given, or both options set."""
+    if settings.shape_view is not None and settings.multi_view is not None:
+        raise ValueError("use --shape-view or --shape-views, not both")
+    if settings.shape_view is not None:
+        check_shape_view(settings.shape_view, given_views)
+    if settings.multi_view is not None:
+        check_shape_views_given(settings.multi_view.views, given_views)
+
+
 def run_pipeline(views: ViewPictures, output: ModelOutput, settings: ModelSettings, engines: Engines) -> JsonDict:
     """Make the model from the pictures. Returns the report (also written to <work>/report.json): counts of every
     step, times, peak GPU memory, placement, measurements and the licence package. Raises cutout.CutOutError for a
-    picture whose background cannot be removed, ValueError for a settings.shape_view that is unknown or not given."""
-    if settings.shape_view is not None:
-        check_shape_view(settings.shape_view, views.files)
+    picture whose background cannot be removed, ValueError for shape pictures that are unknown, not given or not
+    usable by the shape model (check_shape_settings, generate_shape_from_views)."""
+    check_shape_settings(settings, views.files)
     output.work.mkdir(parents=True, exist_ok=True)
     report = start_report(views, output, settings)
     started = time.perf_counter()

@@ -24,11 +24,12 @@ for CASE in "${CASES[@]}"; do
   RUN_ARGS+=(--case "$CASE=$CHARACTERS/$CASE")
   COMPARE_ARGS+=(--case "$CASE" --reference "$CASE=$OUT/truth/$CASE.glb")
 done
+# The two long steps print as they go and are also written to reproduce.log (-u: no output buffering through the
+# pipe; with pipefail a failing step still stops the script).
 echo "running the model step on ${CASES[*]} (models load ~60 s)..."
-"$PYTHON" -m tools.images_to_model.run_cases --out "$OUT/runs" "${RUN_ARGS[@]}" > "$OUT/reproduce.log" 2>&1 ||
-  { tail -25 "$OUT/reproduce.log"; exit 1; }
+"$PYTHON" -u -m tools.images_to_model.run_cases --out "$OUT/runs" "${RUN_ARGS[@]}" 2>&1 | tee "$OUT/reproduce.log"
 echo "scoring against the true shapes..."
-"$PYTHON" -m tools.images_to_model.compare_models --runs "$OUT/runs" "${COMPARE_ARGS[@]}" --out "$OUT/compare" \
-  >> "$OUT/reproduce.log" 2>&1 || { tail -25 "$OUT/reproduce.log"; exit 1; }
+"$PYTHON" -u -m tools.images_to_model.compare_models --runs "$OUT/runs" "${COMPARE_ARGS[@]}" --out "$OUT/compare" \
+  2>&1 | tee -a "$OUT/reproduce.log"
 "$PYTHON" -m tools.images_to_model.check_reproduction --runs "$OUT/runs" --compare "$OUT/compare/report.json" "$@" |
   tee "$OUT/check.txt"

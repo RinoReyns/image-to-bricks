@@ -76,6 +76,10 @@ images_to_model_helpers.py / images_to_model_fakes.py)
                                                    Blackwell attention fix, lean package loading, offline model cache
   python tests/test_images_to_model_shape_view.py  --shape-view: chosen picture reaches the shape model, all pictures colour,
                                                    mesh turned to face front, bad names rejected, default path pinned
+  python tests/test_images_to_model_multi_view_shape.py  --shape-views: pictures and mode reach the shape model,
+                                                   all pictures colour, bad lists / option mixes rejected, default pinned
+  python tests/test_images_to_model_multi_view_blending.py  blend weights per voxel, sampler hook (dense / sparse,
+                                                   undone afterwards), TRELLIS.2 stages for concat and blend
   python tests/test_images_to_model_metrics.py     shape / view metrics used by scripts/reproduce_images_to_model.sh
   python tests/test_images_to_model_comparison.py  scoring a model, markdown table, contact sheet
   python tests/test_images_to_model_reproduction.py  saved results: same numbers pass, drift / missing case / licence fail

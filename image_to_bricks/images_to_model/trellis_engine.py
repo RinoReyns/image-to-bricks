@@ -20,7 +20,7 @@ import sys
 import types
 from collections.abc import Sequence
 from pathlib import Path
-from typing import NoReturn, Protocol, Self
+from typing import NoReturn, Protocol, Self, cast
 
 import numpy as np
 from numpy.typing import ArrayLike
@@ -28,6 +28,13 @@ from PIL import Image
 
 from image_to_bricks.images_to_model.engines import Engines
 from image_to_bricks.images_to_model.mesh import Mesh
+from image_to_bricks.images_to_model.multi_view_blending import (
+    BlendSettings,
+    ViewConditions,
+    blend_sampler_predictions,
+    centre_grid_indices,
+)
+from image_to_bricks.images_to_model.multi_view_shape import BLEND_TEMPERATURE, CONCAT_MODE
 from image_to_bricks.images_to_model.type_aliases import AnyArray, FloatArray, IntArray
 from image_to_bricks.images_to_model.views import FRONT_VIEW
 
@@ -46,6 +53,14 @@ HOPPER_MAJOR_CAPABILITY = 9  # sm_90, the only GPUs xformers' FlashAttention-3 k
 UNREACHABLE_CAPABILITY = (99, 0)
 LEAN_PACKAGES = ("trellis2", "o_voxel", "cumesh")
 OPAQUE_ALPHA = 255
+# What Trellis2ImageTo3DPipeline.run() uses for PIPELINE_TYPE "1024_cascade"; --shape-views calls the same stages itself
+SPARSE_STRUCTURE_RESOLUTION = 32
+LOW_RESOLUTION = 512
+HIGH_RESOLUTION = 1024
+LOW_SHAPE_MODEL = "shape_slat_flow_model_512"
+HIGH_SHAPE_MODEL = "shape_slat_flow_model_1024"
+MAX_TOKENS = 49152
+FEATURE_TOKEN_AXIS = 1  # image features: [batch, tokens, channels]
 
 
 class UnusedBackgroundRemover:
@@ -192,12 +207,134 @@ class TrellisMesh(Protocol):
     faces: TensorLike
 
 
+class TrellisShapeMesh(TrellisMesh, Protocol):
+    """A mesh TRELLIS.2's shape decoder returns, before run() fills its holes."""
+
+    def fill_holes(self) -> None:
+        """Close small holes in place."""
+        ...
+
+
 class TrellisImageTo3D(Protocol):
-    """The part of TRELLIS.2's Trellis2ImageTo3DPipeline the adapter uses."""
+    """The part of TRELLIS.2's Trellis2ImageTo3DPipeline the adapter uses: run() for one picture, and the stages run()
+    calls for "1024_cascade", called one by one for several pictures (signatures as in TRELLIS.2)."""
+
+    models: dict[str, object]
+    sparse_structure_sampler: object
+    shape_slat_sampler: object
 
     def run(self, image: Image.Image, *, seed: int, pipeline_type: str) -> Sequence[TrellisMesh]:
         """Meshes for one RGBA picture."""
         ...
+
+    def preprocess_image(self, image: Image.Image, /) -> Image.Image:
+        """The picture cropped to the character, background black."""
+        ...
+
+    def get_cond(self, image: list[Image.Image], resolution: int, /) -> dict[str, object]:
+        """{"cond": image features [pictures, tokens, channels], "neg_cond": zeros like them}."""
+        ...
+
+    def sample_sparse_structure(self, cond: dict[str, object], resolution: int, /) -> object:
+        """Occupied voxel coords [n, 4] of the coarse structure."""
+        ...
+
+    def sample_shape_slat_cascade(
+        self,
+        _low_condition: dict[str, object],
+        _high_condition: dict[str, object],
+        _low_model: object,
+        _high_model: object,
+        _low_resolution: int,
+        _high_resolution: int,
+        _coords: object,
+        _sampler_params: dict[str, object],
+        _max_tokens: int,
+        /,
+    ) -> tuple[object, int]:
+        """(shape latent, the resolution it reached); TRELLIS.2 calls the arguments lr_cond, cond, flow_model_lr,
+        flow_model, lr_resolution, resolution, coords, sampler_params, max_num_tokens."""
+        ...
+
+    def decode_shape_slat(self, slat: object, resolution: int, /) -> tuple[Sequence[TrellisShapeMesh], object]:
+        """(meshes, substructures) of a shape latent."""
+        ...
+
+
+class TensorPlacement(Protocol):
+    """Where a torch tensor lives and its number type."""
+
+    device: object
+    dtype: object
+
+
+class TorchBackend:
+    """multi_view_blending's TensorBackend for torch tensors."""
+
+    def __init__(self, torch: types.ModuleType) -> None:
+        self.torch = torch
+
+    def to_numpy(self, tensor: object) -> AnyArray:
+        """The tensor's values on the CPU."""
+        return cast(TensorLike, tensor).detach().cpu().numpy()
+
+    def to_tensor_like(self, values: FloatArray, tensor: object) -> object:
+        """values on the tensor's device, with its number type."""
+        placement = cast(TensorPlacement, tensor)
+        return self.torch.as_tensor(values, device=placement.device, dtype=placement.dtype)
+
+
+def locate_grid_cells(grid_indices: IntArray) -> FloatArray:
+    """TRELLIS grid indices [n, 3] (x, y, z; z up) -> y-up positions in [-1, 1], for the blend weights."""
+    return convert_z_up_to_y_up(centre_grid_indices(grid_indices))
+
+
+def join_conditions(conditions: Sequence[dict[str, object]], torch: types.ModuleType) -> dict[str, object]:
+    """One condition from several pictures' (--shape-views-mode concat): their image features joined along the
+    tokens, [1, pictures * tokens, channels], and zeros like them as the negative condition."""
+    joined = torch.cat([condition["cond"] for condition in conditions], dim=FEATURE_TOKEN_AXIS)
+    return {"cond": joined, "neg_cond": torch.zeros_like(joined)}
+
+
+def sample_cascade_shape(
+    pipeline: TrellisImageTo3D, low_condition: dict[str, object], high_condition: dict[str, object]
+) -> TrellisShapeMesh:
+    """The shape stages of run() for "1024_cascade" (no texture): sparse structure, shape latent, mesh, holes filled."""
+    coords = pipeline.sample_sparse_structure(low_condition, SPARSE_STRUCTURE_RESOLUTION)
+    latent, resolution = pipeline.sample_shape_slat_cascade(
+        low_condition,
+        high_condition,
+        pipeline.models[LOW_SHAPE_MODEL],
+        pipeline.models[HIGH_SHAPE_MODEL],
+        LOW_RESOLUTION,
+        HIGH_RESOLUTION,
+        coords,
+        {},
+        MAX_TOKENS,
+    )
+    meshes, _substructures = pipeline.decode_shape_slat(latent, resolution)
+    meshes[0].fill_holes()
+    return meshes[0]
+
+
+def sample_blended_shape(
+    pipeline: TrellisImageTo3D,
+    view_names: Sequence[str],
+    view_conditions: tuple[list[dict[str, object]], list[dict[str, object]]],
+    torch: types.ModuleType,
+) -> TrellisShapeMesh:
+    """The shape stages with every sampler mixing the pictures' predictions per voxel (--shape-views-mode blend).
+    view_conditions: (low, high) resolution conditions per picture, front first; the pipeline is handed the front
+    picture's, by which the samplers find the stage."""
+    low, high = view_conditions
+    stages = [
+        ViewConditions(conditions[0]["cond"], [condition["cond"] for condition in conditions])
+        for conditions in (low, high)
+    ]
+    blending = BlendSettings(locate_grid_cells, BLEND_TEMPERATURE, TorchBackend(torch))
+    samplers = [pipeline.sparse_structure_sampler, pipeline.shape_slat_sampler]
+    with blend_sampler_predictions(samplers, stages, view_names, blending):
+        return sample_cascade_shape(pipeline, low[0], high[0])
 
 
 class TrellisShapeGenerator:
@@ -221,10 +358,29 @@ class TrellisShapeGenerator:
     def generate(self, images: dict[str, Image.Image], seed: int) -> Mesh:
         """Raw mesh (y up) from the front cut-out."""
         front = require_transparency(images[FRONT_VIEW])
-        result = self.pipeline.run(front, seed=seed, pipeline_type=self.pipeline_type)[0]
-        vertices = result.vertices.detach().cpu().numpy()
-        faces = result.faces.detach().cpu().numpy().astype(np.int64)
-        return Mesh(convert_z_up_to_y_up(vertices), faces)
+        return convert_trellis_mesh(self.pipeline.run(front, seed=seed, pipeline_type=self.pipeline_type)[0])
+
+    def generate_from_views(self, images: dict[str, Image.Image], seed: int, mode: str) -> Mesh:
+        """Raw mesh (y up) from several cut-outs (front first), joined (CONCAT_MODE) or blended per voxel (BLEND_MODE);
+        always "1024_cascade", seeded like run()."""
+        torch = importlib.import_module("torch")
+        pictures = [self.pipeline.preprocess_image(require_transparency(image)) for image in images.values()]
+        with torch.no_grad():
+            torch.manual_seed(seed)
+            low = [self.pipeline.get_cond([picture], LOW_RESOLUTION) for picture in pictures]
+            high = [self.pipeline.get_cond([picture], HIGH_RESOLUTION) for picture in pictures]
+            if mode == CONCAT_MODE:
+                mesh = sample_cascade_shape(self.pipeline, join_conditions(low, torch), join_conditions(high, torch))
+            else:
+                mesh = sample_blended_shape(self.pipeline, list(images), (low, high), torch)
+        return convert_trellis_mesh(mesh)
+
+
+def convert_trellis_mesh(mesh: TrellisMesh) -> Mesh:
+    """A TRELLIS.2 mesh (torch tensors, z up) as our Mesh (numpy, y up)."""
+    vertices = mesh.vertices.detach().cpu().numpy()
+    faces = mesh.faces.detach().cpu().numpy().astype(np.int64)
+    return Mesh(convert_z_up_to_y_up(vertices), faces)
 
 
 class RembgRemover:
