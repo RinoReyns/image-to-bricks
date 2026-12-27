@@ -2,7 +2,7 @@
 probe. Production engines come from trellis_engine.load_engines; tests pass fakes."""
 
 from dataclasses import dataclass, field
-from typing import Protocol
+from typing import Protocol, runtime_checkable
 
 from PIL import Image
 
@@ -20,6 +20,16 @@ class ShapeGenerator(Protocol):
 
     def generate(self, images: dict[str, Image.Image], seed: int) -> Mesh:
         """Raw mesh (y up) from the RGBA cut-outs by view name."""
+        ...
+
+
+@runtime_checkable
+class MultiViewShapeGenerator(Protocol):
+    """A shape model that can also take several pictures at once (--shape-views)."""
+
+    def generate_from_views(self, images: dict[str, Image.Image], seed: int, mode: str) -> Mesh:
+        """Raw mesh (y up, facing the front picture) from all the RGBA cut-outs given, combined the `mode` way
+        (multi_view_shape.CONCAT_MODE or BLEND_MODE)."""
         ...
 
 

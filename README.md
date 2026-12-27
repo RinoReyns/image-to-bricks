@@ -142,6 +142,12 @@ drives the TRELLIS.2 shape; every picture still colours the model. Use it when t
 the one that shows the whole body, e.g. a side view with all legs visible (one picture gives no width: expect a thin
 model). See `docs/images_to_model/QUALITY_PLAN.md`.
 
+`--shape-views front,NAME[,NAME...]` (2-4 pictures, front included; also in `images_to_model.py`; not with
+`--shape-view`) gives TRELLIS.2 several pictures at once, so it sees the body from the front and the side and can build
+real width. `--shape-views-mode concat` (default) joins their image features; `blend` runs the model once per picture
+and mixes the result per voxel by which camera the voxel faces (about N times slower). Every picture still colours the
+model. Without the option nothing changes.
+
 Put a `SOURCE.json` next to the pictures (`source`, `author`, `licence`, `notes`; see
 `tests/fixtures/public/characters/robot/SOURCE.json`); without it the notice says the rights to the pictures are
 unknown.
