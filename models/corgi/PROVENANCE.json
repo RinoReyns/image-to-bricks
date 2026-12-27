@@ -1,0 +1,232 @@
+{
+  "created": "2026-12-27T18:21:02+00:00",
+  "model_file": "corgi.glb",
+  "engine": "trellis-proj",
+  "settings": {
+    "height": 0.3,
+    "seed": 12345,
+    "max_faces": 40000,
+    "shape_views": [
+      "front"
+    ],
+    "texture_views": [
+      "front",
+      "left",
+      "right"
+    ],
+    "shape_fit_min_iou": 0.75
+  },
+  "inputs": {
+    "folder": "private/corgi",
+    "sha256": {
+      "front": "c62274e0835798d99e154be8986388276db0cac80a063fb33d31fd652ac22130",
+      "left": "a8a932068ef7988bf4e6b5908261f69dc08f27c1544709911ba3e833ce0ea597",
+      "right": "c213eb76ebad15de43611a05de64f0b89dad97421c6cd02bbbd806869508c24b"
+    },
+    "source": {
+      "source": "photos taken by the project owner of his own dog",
+      "author": "RinoReyns (project owner)",
+      "licence": "CC BY-NC 4.0",
+      "notes": "Own photos; the model may be shared under CC BY-NC 4.0 with the credits in NOTICE.md."
+    }
+  },
+  "components": [
+    {
+      "role": "pipeline (cut-out, clean, colour projection, place, packaging)",
+      "licence": "GPL-3.0-or-later",
+      "url": "https://github.com/RinoReyns/image-to-bricks",
+      "restriction": "none",
+      "git_module": "image_to_bricks",
+      "key": "image-to-bricks"
+    },
+    {
+      "role": "background removal library",
+      "licence": "MIT",
+      "url": "https://github.com/danielgatis/rembg",
+      "restriction": "none",
+      "package": "rembg",
+      "key": "rembg"
+    },
+    {
+      "role": "background removal weights (u2net.onnx)",
+      "licence": "Apache-2.0",
+      "url": "https://github.com/xuebinqin/U-2-Net",
+      "restriction": "none",
+      "weights_file": "u2net.onnx",
+      "key": "u2net"
+    },
+    {
+      "role": "runs the u2net weights",
+      "licence": "MIT",
+      "url": "https://github.com/microsoft/onnxruntime",
+      "restriction": "none",
+      "package": [
+        "onnxruntime",
+        "onnxruntime-gpu"
+      ],
+      "key": "onnxruntime"
+    },
+    {
+      "role": "mesh I/O",
+      "licence": "MIT",
+      "url": "https://github.com/mikedh/trimesh",
+      "restriction": "none",
+      "package": "trimesh",
+      "key": "trimesh"
+    },
+    {
+      "role": "mesh reduction",
+      "licence": "MIT",
+      "url": "https://github.com/pyvista/fast-simplification",
+      "restriction": "none",
+      "package": "fast-simplification",
+      "key": "fast-simplification"
+    },
+    {
+      "role": "arrays",
+      "licence": "BSD-3-Clause",
+      "url": "https://github.com/numpy/numpy",
+      "restriction": "none",
+      "package": "numpy",
+      "key": "numpy"
+    },
+    {
+      "role": "distance fields, filters",
+      "licence": "BSD-3-Clause",
+      "url": "https://github.com/scipy/scipy",
+      "restriction": "none",
+      "package": "scipy",
+      "key": "scipy"
+    },
+    {
+      "role": "marching cubes, image regions",
+      "licence": "BSD-3-Clause",
+      "url": "https://github.com/scikit-image/scikit-image",
+      "restriction": "none",
+      "package": "scikit-image",
+      "key": "scikit-image"
+    },
+    {
+      "role": "image I/O",
+      "licence": "MIT-CMU (HPND)",
+      "url": "https://github.com/python-pillow/Pillow",
+      "restriction": "none",
+      "package": "pillow",
+      "key": "pillow"
+    },
+    {
+      "role": "GPU runtime",
+      "licence": "BSD-3-Clause",
+      "url": "https://github.com/pytorch/pytorch",
+      "restriction": "none",
+      "package": "torch",
+      "key": "pytorch"
+    },
+    {
+      "role": "shape model (microsoft/TRELLIS.2-4B) + trellis2 code + O-Voxel",
+      "licence": "MIT",
+      "url": "https://github.com/microsoft/TRELLIS.2",
+      "restriction": "none",
+      "hf_repo": "microsoft/TRELLIS.2-4B",
+      "git_module": "trellis2",
+      "key": "trellis2"
+    },
+    {
+      "role": "sparse-structure decoder used by TRELLIS.2 (microsoft/TRELLIS-image-large)",
+      "licence": "MIT",
+      "url": "https://huggingface.co/microsoft/TRELLIS-image-large",
+      "restriction": "none",
+      "hf_repo": "microsoft/TRELLIS-image-large",
+      "key": "trellis-image-large"
+    },
+    {
+      "role": "image encoder inside TRELLIS.2 (facebook/dinov3-vitl16-pretrain-lvd1689m)",
+      "licence": "DINOv3 License (Meta, custom, worldwide)",
+      "url": "https://ai.meta.com/resources/models-and-libraries/dinov3-license",
+      "restriction": "none",
+      "hf_repo": "facebook/dinov3-vitl16-pretrain-lvd1689m",
+      "condition": "Show \"Built with DINOv3\" wherever results are shown; follow the acceptable use policy.",
+      "attribution": "Built with DINOv3",
+      "key": "dinov3"
+    },
+    {
+      "role": "mesh hole filling (CuMesh core, without its cubvh part)",
+      "licence": "MIT",
+      "url": "https://github.com/JeffreyXiang/CuMesh",
+      "restriction": "none",
+      "package": "cumesh",
+      "key": "cumesh"
+    },
+    {
+      "role": "sparse convolution kernels",
+      "licence": "MIT",
+      "url": "https://github.com/JeffreyXiang/FlexGEMM",
+      "restriction": "none",
+      "package": "flex_gemm",
+      "key": "flexgemm"
+    },
+    {
+      "role": "attention kernels",
+      "licence": "BSD-3-Clause",
+      "url": "https://github.com/facebookresearch/xformers",
+      "restriction": "none",
+      "package": "xformers",
+      "key": "xformers"
+    },
+    {
+      "role": "3D utilities",
+      "licence": "MIT",
+      "url": "https://github.com/EasternJournalist/utils3d",
+      "restriction": "none",
+      "package": "utils3d",
+      "key": "utils3d"
+    },
+    {
+      "role": "colours projected from the input pictures (image-to-bricks, numpy)",
+      "licence": "GPL-3.0-or-later",
+      "url": "https://github.com/RinoReyns/image-to-bricks",
+      "restriction": "none",
+      "key": "projection-colours"
+    }
+  ],
+  "runtime": {
+    "versions": {
+      "image-to-bricks": "git b4f7ef4ef65d",
+      "rembg": "2.0.87",
+      "u2net": "sha256 8d10d2f3bb75ae3b",
+      "onnxruntime": "1.32.0",
+      "trimesh": "5.2.2",
+      "fast-simplification": "0.2.0",
+      "numpy": "2.2.6",
+      "scipy": "1.18.1",
+      "scikit-image": "0.26.0",
+      "pillow": "12.3.0",
+      "pytorch": "2.7.1+cu128",
+      "trellis2": "hf revision af44b45f2e35, git 75fbf0183001",
+      "trellis-image-large": "hf revision 25e0d31ffbeb",
+      "dinov3": "hf revision ea8dc2863c51",
+      "cumesh": "0.0.1",
+      "flexgemm": "1.0.0",
+      "xformers": "0.0.31.post1",
+      "utils3d": "0.0.2",
+      "projection-colours": ""
+    },
+    "restricted_modules_loaded": []
+  },
+  "usage": {
+    "status": "permissive-with-attribution",
+    "input_rights_known": true,
+    "summary": "Permissive licences only. Keep NOTICE.md with the model and show the required credits.",
+    "attributions": [
+      "Built with DINOv3"
+    ],
+    "conditions": [
+      "dinov3: Show \"Built with DINOv3\" wherever results are shown; follow the acceptable use policy."
+    ]
+  },
+  "checks": {
+    "faces": 39998,
+    "watertight": true,
+    "pieces": 1
+  }
+}

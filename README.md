@@ -148,6 +148,17 @@ real width. `--shape-views-mode concat` (default) joins their image features; `b
 and mixes the result per voxel by which camera the voxel faces (about N times slower). Every picture still colours the
 model. Without the option nothing changes.
 
+`--shape-fit` (also in `images_to_model.py`; needs a picture besides front) fits one solid body to the outline of every
+given picture after the clean step. When the TRELLIS.2 mesh is closed, it is filled, stretched to each side picture's
+length and carved by every silhouette; a picture whose outline still matches below `--shape-fit-min-iou` (default 0.75)
+is skipped with a WARNING. When the mesh is an open, torn shell, the body is built from the pictures' outlines (visual
+hull, needs a left or right picture), rounded by the mesh seen from above. The pictures must show the same pose and be
+cut out cleanly (no furniture in a cut-out). `report.json` gets `shape_fit` (source, match per picture) and
+`shape_fit_min_iou`; `fitted.ply` is written to the work folder. Without the option nothing changes.
+
+Ready-made models to try the brick step with: `models/` (e.g. `models/corgi/`, its README has the command and the
+licence).
+
 Put a `SOURCE.json` next to the pictures (`source`, `author`, `licence`, `notes`; see
 `tests/fixtures/public/characters/robot/SOURCE.json`); without it the notice says the rights to the pictures are
 unknown.

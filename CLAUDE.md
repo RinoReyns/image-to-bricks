@@ -12,7 +12,8 @@ Layout:
   - `analysis/` (stability, build order, debug images), `instructions/` (PDF, layer maps, renders).
 - `images_to_model.py` / `image_to_bricks/images_to_model/`: pictures -> GLB (TRELLIS.2 shape, colours projected from
   the pictures, licence package; `shape_view.py` / `multi_view_shape.py` + `multi_view_blending.py` = which pictures
-  drive the shape; `verification/` = metrics and lock-file checks of the GPU setup). GPU only:
+  drive the shape; `shape_fit.py` + `voxel_solid.py` = `--shape-fit`, one solid fitted to every picture's outline;
+  `verification/` = metrics and lock-file checks of the GPU setup). GPU only:
   `scripts/setup_images_to_model.sh` (Linux / WSL2) adds it to the same `.venv`, pinned in `lock/images_to_model/`;
   `scripts/reproduce_images_to_model.sh` checks the results (`tools/images_to_model/`). The GPU libraries are imported
   with importlib inside functions only, so the package and its tests run without them.
