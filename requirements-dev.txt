@@ -10,7 +10,7 @@ build==1.6.1
     # via pip-tools
 cfgv==3.5.0
     # via pre-commit
-clang-format==23.1.5
+clang-format==23.1.8
     # via -r requirements-dev.in
 clang-tidy==23.1.8
     # via -r requirements-dev.in

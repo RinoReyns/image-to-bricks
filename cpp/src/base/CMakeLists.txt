@@ -2,6 +2,7 @@ itb_add_module(
     base
     SOURCES
         base_fill.cpp
+        base_fill_model.cpp
         base_layout.cpp
         base_packer.cpp
         base_pieces.cpp
