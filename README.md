@@ -156,6 +156,9 @@ hull, needs a left or right picture), rounded by the mesh seen from above. The p
 cut out cleanly (no furniture in a cut-out). `report.json` gets `shape_fit` (source, match per picture) and
 `shape_fit_min_iou`; `fitted.ply` is written to the work folder. Without the option nothing changes.
 
+Ready-made models to try the brick step with: `models/` (e.g. `models/corgi/`, its README has the command and the
+licence).
+
 Put a `SOURCE.json` next to the pictures (`source`, `author`, `licence`, `notes`; see
 `tests/fixtures/public/characters/robot/SOURCE.json`); without it the notice says the rights to the pictures are
 unknown.
