@@ -33,12 +33,16 @@ Fixture read_golden_stage(std::string_view case_name, std::string_view stage) {
     return {std::filesystem::path(PARITY_DATA_DIR) / case_name, stage};
 }
 
-LegoModel read_golden_final_model(std::string_view case_name) {
+std::string read_golden_model_text(std::string_view case_name) {
     const std::filesystem::path path = std::filesystem::path(PARITY_DATA_DIR) / case_name / MODEL_FILE_NAME;
     std::ifstream stream(path, std::ios::binary);
     std::string text(std::filesystem::file_size(path), '\0');
     stream.read(text.data(), static_cast<std::streamsize>(text.size()));
-    return parse_model_json_text(text);
+    return text;
+}
+
+LegoModel read_golden_final_model(std::string_view case_name) {
+    return parse_model_json_text(read_golden_model_text(case_name));
 }
 
 GoldenBuild read_golden_build(std::string_view case_name) {
@@ -54,8 +58,12 @@ GoldenBuild read_golden_build(std::string_view case_name) {
     };
 }
 
+std::filesystem::path golden_glb_path(const GoldenBuild& build) {
+    return std::filesystem::path(TEST_DATA_DIR) / build.glb_file_name;
+}
+
 mesh::TriangleMesh load_turned_scaled_mesh(const GoldenBuild& build) {
-    const mesh::TriangleMesh loaded = mesh::load_mesh(std::filesystem::path(TEST_DATA_DIR) / build.glb_file_name);
+    const mesh::TriangleMesh loaded = mesh::load_mesh(golden_glb_path(build));
     return mesh::scale_mesh(mesh::rotate_mesh(loaded, build.rotation), build.target_studs);
 }
 
