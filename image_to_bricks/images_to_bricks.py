@@ -1,6 +1,7 @@
 """Command line of images_to_bricks.py: pictures of a character -> 3D model -> LEGO build with instructions.
 
     python images_to_bricks.py --views DIR --outdir OUT [--height METRES] [--shape-view NAME] [-- brick options]
+    python images_to_bricks.py --views DIR --outdir OUT --shape-fit [--shape-fit-min-iou 0.75] [-- brick options]
     python images_to_bricks.py --views DIR --outdir OUT --shape-views front,right [--shape-views-mode blend] [-- ...]
     python images_to_bricks.py --front F.png [--left L.png --back B.png --right R.png] --outdir OUT [-- options]
 

@@ -1,12 +1,13 @@
 """Pictures -> coloured, cleaned, scaled GLB with its licence package. Every model is passed in through Engines.
 
 Steps: cut out (cutout.py) -> shape (TRELLIS.2: the front picture, --shape-view's (shape_view.py) or --shape-views'
-together (multi_view_shape.py)) -> clean (clean.py) ->
-colour from all pictures (projection.py) -> place and scale (place.py) -> licence package (provenance.py). Intermediate
-files and report.json go to the work folder.
+together (multi_view_shape.py)) -> clean (clean.py) -> with --shape-fit: one solid fitted to every picture's outline,
+cleaned again (shape_fit.py) -> colour from all pictures (projection.py) -> place and scale (place.py) -> licence
+package (provenance.py). Intermediate files and report.json go to the work folder.
 """
 
 import json
+import sys
 import time
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -26,7 +27,9 @@ from image_to_bricks.images_to_model.multi_view_shape import (
     describe_multi_view_report,
 )
 from image_to_bricks.images_to_model.place import apply_placement, compute_placement, measure_mesh
+from image_to_bricks.images_to_model.projection import FRONT_DIRECTION
 from image_to_bricks.images_to_model.provenance import ENGINE_NAME, list_restricted_modules, package_output
+from image_to_bricks.images_to_model.shape_fit import ShapeFitSettings, check_shape_fit_views, run_shape_fit
 from image_to_bricks.images_to_model.shape_view import (
     DEGREES_PER_QUARTER_TURN,
     check_shape_view,
@@ -36,6 +39,7 @@ from image_to_bricks.images_to_model.shape_view import (
     turn_mesh_to_front,
 )
 from image_to_bricks.images_to_model.type_aliases import JsonDict
+from image_to_bricks.images_to_model.view_geometry import split_rgba
 from image_to_bricks.images_to_model.views import TEXTURE_ORDER, ViewPictures, load_view_images
 
 DEFAULT_MAX_FACES = 40000
@@ -51,13 +55,15 @@ WORK_FOLDER_SUFFIX = "_work"
 class ModelSettings:
     """height: of the placed model, in GLB units (metres); max_faces: of the cleaned mesh; seed: of the shape model;
     shape_view: the picture that drives the shape (None: the front picture; every picture colours the model);
-    multi_view: the pictures that drive the shape together and how (None: one picture)."""
+    multi_view: the pictures that drive the shape together and how (None: one picture); shape_fit: fit one solid to
+    every picture's outline after the clean step, and how (None: the cleaned mesh as it is)."""
 
     height: float
     max_faces: int = DEFAULT_MAX_FACES
     seed: int = DEFAULT_SEED
     shape_view: str | None = None
     multi_view: MultiViewShape | None = None
+    shape_fit: ShapeFitSettings | None = None
 
 
 @dataclass(frozen=True)
@@ -155,6 +161,40 @@ def make_shape(cutouts: dict[str, Image.Image], settings: ModelSettings, engines
     return generate_shape_from_view(cutouts, settings.shape_view, engines, settings.seed, report)
 
 
+def fit_shape_to_pictures(
+    cleaned: Mesh, cutouts: dict[str, Image.Image], settings: ModelSettings, engines: Engines, report: JsonDict
+) -> Mesh:
+    """--shape-fit: the cleaned mesh fitted to every picture's outline (shape_fit.py), facing FRONT_DIRECTION, and
+    cleaned again when it changed. Its report goes into report["shape_fit"] (with the second clean's counts under
+    "clean"), its log lines (WARNING lines included) to stderr."""
+    if settings.shape_fit is None:
+        raise ValueError("fit_shape_to_pictures needs settings.shape_fit")
+    masks = {name: split_rgba(cutout)[1] for name, cutout in cutouts.items()}
+    is_closed = bool(report["clean"]["watertight"]) and report["clean"]["pieces_out"] == 1
+    known_front = find_known_front_direction(settings.shape_view)
+    result = run_shape_fit(cleaned, masks, known_front, settings.shape_fit, is_closed=is_closed)
+    for message in result.messages:
+        print(message, file=sys.stderr, flush=True)
+    fitted = result.mesh
+    if result.changed:
+        fitted, result.report["clean"] = clean_mesh(result.mesh, settings.max_faces, engines.simplify)
+    report["shape_fit"] = result.report
+    return fitted
+
+
+def make_model_mesh(
+    cleaned: Mesh, cutouts: dict[str, Image.Image], settings: ModelSettings, engines: Engines, report: JsonDict
+) -> tuple[Mesh, str | None]:
+    """The mesh to colour and its known front direction (None: the painter finds it): the cleaned mesh, or with
+    --shape-fit the fitted one (timed as report["seconds"]["shape_fit"], written as fitted.ply)."""
+    if settings.shape_fit is None:
+        return cleaned, find_known_front_direction(settings.shape_view)
+    with timed_step(report, "shape_fit"):
+        fitted = fit_shape_to_pictures(cleaned, cutouts, settings, engines, report)
+    write_ply(fitted, Path(report["work_dir"]) / "fitted.ply")
+    return fitted, FRONT_DIRECTION
+
+
 def colour_mesh(
     cleaned: Mesh,
     cutouts: dict[str, Image.Image],
@@ -198,8 +238,8 @@ def place_and_export(
 
 
 def start_report(views: ViewPictures, output: ModelOutput, settings: ModelSettings) -> JsonDict:
-    """The report's fixed fields: inputs, outputs, engine and settings."""
-    return {
+    """The report's fixed fields: inputs, outputs, engine and settings (shape_fit_min_iou only with --shape-fit)."""
+    report: JsonDict = {
         "views_dir": str(views.source_folder),
         "views": {name: str(path) for name, path in views.files.items()},
         "output": str(output.glb_path),
@@ -211,16 +251,22 @@ def start_report(views: ViewPictures, output: ModelOutput, settings: ModelSettin
         "seconds": {},
         "peak_vram_gib": {},
     }
+    if settings.shape_fit is not None:
+        report["shape_fit_min_iou"] = settings.shape_fit.min_iou
+    return report
 
 
 def check_shape_settings(settings: ModelSettings, given_views: dict[str, Path]) -> None:
-    """Raises ValueError for a shape_view or multi_view picture that is unknown or not given, or both options set."""
+    """Raises ValueError for a shape_view or multi_view picture that is unknown or not given, both options set, or
+    shape_fit with the front picture alone."""
     if settings.shape_view is not None and settings.multi_view is not None:
         raise ValueError("use --shape-view or --shape-views, not both")
     if settings.shape_view is not None:
         check_shape_view(settings.shape_view, given_views)
     if settings.multi_view is not None:
         check_shape_views_given(settings.multi_view.views, given_views)
+    if settings.shape_fit is not None:
+        check_shape_fit_views(given_views)
 
 
 def run_pipeline(views: ViewPictures, output: ModelOutput, settings: ModelSettings, engines: Engines) -> JsonDict:
@@ -240,10 +286,11 @@ def run_pipeline(views: ViewPictures, output: ModelOutput, settings: ModelSettin
     with timed_step(report, "clean"):
         cleaned, report["clean"] = clean_mesh(generated, settings.max_faces, engines.simplify)
     write_ply(cleaned, output.work / "cleaned.ply")
+    model_mesh, known_front = make_model_mesh(cleaned, cutouts, settings, engines, report)
     with timed_step(report, "texture"):
-        coloured = colour_mesh(cleaned, cutouts, engines, report, find_known_front_direction(settings.shape_view))
+        coloured = colour_mesh(model_mesh, cutouts, engines, report, known_front)
     with timed_step(report, "place_export"):
-        place_and_export(cleaned, coloured, settings.height, output, report)
+        place_and_export(model_mesh, coloured, settings.height, output, report)
     report["package"] = package_output(report, views, list_restricted_modules())
     report["seconds"]["total"] = round(time.perf_counter() - started, TIME_DIGITS)
     report["peak_vram_gib"]["max"] = max(report["peak_vram_gib"].values())

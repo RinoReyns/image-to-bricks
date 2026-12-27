@@ -3,6 +3,7 @@
     python images_to_model.py --views DIR --output X.glb --height METRES
     python images_to_model.py --front F.png [--left L.png --back B.png --right R.png] --output X.glb --height METRES
     python images_to_model.py --views DIR --shape-views front,right [--shape-views-mode blend] --output X.glb ...
+    python images_to_model.py --views DIR --shape-fit [--shape-fit-min-iou 0.75] --output X.glb --height METRES
 
 Needs the GPU setup (scripts/setup_images_to_model.sh). Prints the run report as JSON.
 """
@@ -32,6 +33,12 @@ from image_to_bricks.images_to_model.pipeline import (
     ModelSettings,
     run_pipeline,
 )
+from image_to_bricks.images_to_model.shape_fit import (
+    DEFAULT_SHAPE_FIT_MIN_IOU,
+    ShapeFitSettings,
+    check_shape_fit_views,
+    describe_shape_fit,
+)
 from image_to_bricks.images_to_model.shape_view import check_shape_view, describe_shape_choice
 from image_to_bricks.images_to_model.views import (
     FRONT_VIEW,
@@ -53,6 +60,14 @@ def parse_positive_number(text: str) -> float:
         raise argparse.ArgumentTypeError(f"expected a number, got {text!r}") from error
     if value <= 0:
         raise argparse.ArgumentTypeError(f"must be > 0, got {text}")
+    return value
+
+
+def parse_share(text: str) -> float:
+    """argparse type: a number > 0 and <= 1."""
+    value = parse_positive_number(text)
+    if value > 1:
+        raise argparse.ArgumentTypeError(f"must be <= 1, got {text}")
     return value
 
 
@@ -109,6 +124,21 @@ def add_model_arguments(parser: argparse.ArgumentParser) -> None:
         "features (one pass per step); blend runs the model per picture and mixes per voxel by which camera the voxel "
         "faces (one pass per picture per step)",
     )
+    parser.add_argument(
+        "--shape-fit",
+        action="store_true",
+        help="fit one solid body to the outline of every given picture after the clean step: the shape model's mesh "
+        "filled, stretched and carved by the side pictures when it is closed, else the pictures' outlines (visual "
+        "hull, needs a left or right picture). The pictures must show the same pose; needs a picture besides front",
+    )
+    parser.add_argument(
+        "--shape-fit-min-iou",
+        type=parse_share,
+        default=None,
+        metavar="SHARE",
+        help=f"outline match (0-1) a picture needs after stretching to carve the solid; below it the picture is "
+        f"skipped with a WARNING (default {DEFAULT_SHAPE_FIT_MIN_IOU}; needs --shape-fit)",
+    )
 
 
 def choose_pictures(arguments: argparse.Namespace, parser: argparse.ArgumentParser) -> ViewPictures:
@@ -155,12 +185,27 @@ def check_shape_views_arguments(
         parser.error(str(error))
 
 
+def check_shape_fit_arguments(
+    arguments: argparse.Namespace, pictures: ViewPictures, parser: argparse.ArgumentParser
+) -> None:
+    """parser.error for --shape-fit-min-iou without --shape-fit, or --shape-fit with the front picture alone."""
+    if not arguments.shape_fit:
+        if arguments.shape_fit_min_iou is not None:
+            parser.error("--shape-fit-min-iou needs --shape-fit")
+        return
+    try:
+        check_shape_fit_views(pictures.files)
+    except ValueError as error:
+        parser.error(str(error))
+
+
 def check_shape_arguments(
     arguments: argparse.Namespace, pictures: ViewPictures, parser: argparse.ArgumentParser
 ) -> None:
     """parser.error for shape options that do not fit the given pictures or each other."""
     check_shape_view_is_given(arguments, pictures, parser)
     check_shape_views_arguments(arguments, pictures, parser)
+    check_shape_fit_arguments(arguments, pictures, parser)
 
 
 def choose_multi_view(arguments: argparse.Namespace) -> MultiViewShape | None:
@@ -170,21 +215,43 @@ def choose_multi_view(arguments: argparse.Namespace) -> MultiViewShape | None:
     return MultiViewShape(arguments.shape_views, arguments.shape_views_mode or DEFAULT_SHAPE_VIEWS_MODE)
 
 
+def choose_shape_fit(arguments: argparse.Namespace) -> ShapeFitSettings | None:
+    """--shape-fit and its minimum match (None without the option)."""
+    if not arguments.shape_fit:
+        return None
+    return ShapeFitSettings(arguments.shape_fit_min_iou or DEFAULT_SHAPE_FIT_MIN_IOU)
+
+
 def build_model_settings(arguments: argparse.Namespace) -> ModelSettings:
     """The model step's settings from the parsed options."""
     return ModelSettings(
-        arguments.height, arguments.max_faces, arguments.seed, arguments.shape_view, choose_multi_view(arguments)
+        arguments.height,
+        arguments.max_faces,
+        arguments.seed,
+        arguments.shape_view,
+        choose_multi_view(arguments),
+        choose_shape_fit(arguments),
     )
 
 
-def describe_shape_options(arguments: argparse.Namespace, pictures: ViewPictures) -> str | None:
-    """The log line for --shape-view or --shape-views (None without them: the default path logs nothing)."""
+def describe_shape_source(arguments: argparse.Namespace, pictures: ViewPictures) -> str | None:
+    """The log line for --shape-view or --shape-views (None without them)."""
     multi_view = choose_multi_view(arguments)
     if multi_view is not None:
         return describe_multi_view_shape(multi_view, pictures.files)
     if arguments.shape_view is not None:
         return describe_shape_choice(arguments.shape_view, pictures.files)
     return None
+
+
+def describe_shape_options(arguments: argparse.Namespace, pictures: ViewPictures) -> str | None:
+    """The log lines for --shape-view or --shape-views and for --shape-fit, one per line (None without them: the
+    default path logs nothing)."""
+    lines = [describe_shape_source(arguments, pictures)]
+    if arguments.shape_fit:
+        lines.append(describe_shape_fit(pictures.files))
+    given = [line for line in lines if line is not None]
+    return "\n".join(given) if given else None
 
 
 def build_argument_parser() -> argparse.ArgumentParser:

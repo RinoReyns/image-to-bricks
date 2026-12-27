@@ -33,8 +33,8 @@ UNKNOWN = "unknown"
 EVALUATION_ONLY = "evaluation-only"
 PERMISSIVE = "permissive-with-attribution"
 SETTING_KEYS = ("height", "seed", "max_faces", "shape_views", "texture_views")  # PROVENANCE.json "settings", always
-# only when the run used --shape-view, or --shape-views (its mode; the temperature only with blend)
-OPTIONAL_SETTING_KEYS = ("shape_view", "shape_views_mode", "shape_blend_temperature")
+# only when the run used --shape-view, --shape-views (its mode; the temperature only with blend) or --shape-fit
+OPTIONAL_SETTING_KEYS = ("shape_view", "shape_views_mode", "shape_blend_temperature", "shape_fit_min_iou")
 GIT_TIMEOUT_SECONDS = 10
 SHORT_HASH_LENGTH = 12
 WEIGHTS_HASH_LENGTH = 16
@@ -265,8 +265,9 @@ def describe_settings(report: JsonDict) -> JsonDict:
 
 
 def build_provenance(report: JsonDict, components: Sequence[JsonDict], inputs: JsonDict, runtime: JsonDict) -> JsonDict:
-    """The PROVENANCE.json document of a run (report: run_pipeline's report)."""
-    clean = report.get("clean", {})
+    """The PROVENANCE.json document of a run (report: run_pipeline's report). The checks describe the mesh in the
+    GLB: with --shape-fit the fitted mesh's clean step, when the fit changed the mesh."""
+    clean = report.get("shape_fit", {}).get("clean") or report.get("clean", {})
     return {
         "created": datetime.now(UTC).isoformat(timespec="seconds"),
         "model_file": Path(report["output"]).name,
