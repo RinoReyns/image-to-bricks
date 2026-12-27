@@ -1476,6 +1476,10 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   build_order + owned_layers").
 - Gate P6 passed (2026-12-26) in the branch `cpp/gate-p6`: `itb::pipeline::build_model`, the full build test, the
   stock report in `compare_builds.py`, docs (section "Gate P6 review"). Reel R4 after the gate (user).
+- Reel R4 timing done (2026-12-27, Sonnet 5.5; docs only, section "Reel R4 speed"): the three golden builds take
+  23.47 s in Python and 2.522 s in C++ (medians of 3 runs, user's PC, Release): 9.3 times faster. The user decided to
+  merge the R4 reel into R5 (pictures from both sides are the visible proof); the numbers and the draft stay in
+  `REEL_LOG.md`.
 - Next: FX3 (Sonnet, no cyclic library dependencies), then P7 (the layer-name text of `write_ownership_csv` is P7.1). Every step also updates the module diagram
   when it adds a module (PLAN 2.5 item 4).
 - Small later cleanup: the case-writing loop of `gap_fix_fixtures.py`, `colour_cleanup_fixtures.py` and
@@ -1619,4 +1623,24 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - No deviation, no fixture change, no tolerance or existing test changed. New traps in CHECK_LESSONS.md ("Gate P6").
 - Left for later: the chain tests of Gates P3 to P5 keep their own copies of the colour and packing steps (test code;
   they compare the stages in between); a later refactor-only step could call the library functions instead.
+- Next step: FX3 (Sonnet), then P7.
+
+## Reel R4 speed (2026-12-27, Sonnet 5.5): timing done, reel merged into R5, docs only
+- Plan agreed with the user ("go"): no code, test, fixture or tolerance change. Timing with what exists: C++ =
+  `itb_parity_tests.exe --gtest_filter=FullBuildFixture.*` (Release, preset `windows-msvc`, robot, frog, bear from
+  their GLB in one run); Python = `model_to_bricks.py` on the three settings of `golden_cases.json` without `--pdf`,
+  with `--no-views`, a new `--outdir` per run. The PowerShell scripts that run them are in the user's git-ignored
+  `private/reel_material/R4/` (`time_cpp.ps1`, `time_python.ps1`, `bear_pdf.ps1`): one-line `powershell -Command`
+  versions failed in the user's shell (quoting), files do not.
+- Result (user's PC, 3 runs per side): Python 25.58 s, 23.42 s, 23.47 s (median 23.47 s; per case robot 7.65, frog 8.19,
+  bear 7.58 s); C++ 2.540 s, 2.522 s, 2.506 s wall (median 2.522 s; gtest 2516, 2500, 2489 ms). Factor 23.47 / 2.522 =
+  9.3. The cloud measured 1.7 s for C++ (linux-gcc, Gate P6): another machine, not comparable.
+- Honest scope: C++ is one process and builds up to the finished model plus the compare with the recorded model file,
+  and writes no CSV, PDF or pictures (P7). Python is three processes and writes its files and console report. The
+  factor is for "the three golden builds as they run today", not for the whole tool; P7 will lower it. Raw output:
+  `private/reel_material/R4/timing_output.log`.
+- Reel: a shot list, caption and cover were drafted in `REEL_LOG.md` (entry R4: side-by-side race of two real takes).
+  The user found the race with file compares not interesting and not visible proof (a passing test and a byte
+  compare show nothing to a viewer), and chose (2026-12-27) to merge R4 into R5 (Gate P7, first PDF made by C++): the
+  same PDF pages from both sides plus the speed number, re-timed with the outputs on.
 - Next step: FX3 (Sonnet), then P7.
