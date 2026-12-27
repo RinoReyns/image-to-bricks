@@ -137,6 +137,11 @@ options after `--` win. Use a new `--outdir` every time:
   `report.json`)
 - `out_robot/bricks/`: the build, as with `model_to_bricks.py` (parts list, layer maps, `robot_instructions.pdf`)
 
+`--shape-view NAME` (`front` by default, or `left`, `back`, `right`; also in `images_to_model.py`) picks the picture that
+drives the TRELLIS.2 shape; every picture still colours the model. Use it when the front picture hides the outline: pick
+the one that shows the whole body, e.g. a side view with all legs visible (one picture gives no width: expect a thin
+model). See `docs/images_to_model/QUALITY_PLAN.md`.
+
 Put a `SOURCE.json` next to the pictures (`source`, `author`, `licence`, `notes`; see
 `tests/fixtures/public/characters/robot/SOURCE.json`); without it the notice says the rights to the pictures are
 unknown.

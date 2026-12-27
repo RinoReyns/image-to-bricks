@@ -16,6 +16,7 @@ Layout:
   `scripts/reproduce_images_to_model.sh` checks the results (`tools/images_to_model/`). The GPU libraries are imported
   with importlib inside functions only, so the package and its tests run without them.
 - `images_to_bricks.py` / `image_to_bricks/images_to_bricks.py`: both steps in one command.
+- `docs/images_to_model/QUALITY_PLAN.md`: plan and status of the model-step quality steps (`--shape-view`, ...); read it, and its model rule, before changing `images_to_model/`.
 - `tools/colorize_mesh.py`: colour a plain mesh from photos. `my_bricks_catalog/`: the user's bricks + catalogue scripts.
 - `tests/` (`python tests/run_all.py`, see `tests/README.txt`), `docs/` (plans and the clean-code rules).
 - `cpp/` (planned; one small PR per step, see the plan): the C++ port of the brick step for Windows, Linux, macOS, Android and iOS.

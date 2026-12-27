@@ -14,6 +14,7 @@ DIRECTIONS = ("+z", "+x", "-z", "-x")  # camera positions, 90 degrees apart arou
 DIRECTION_VECTORS = {"+z": (0, 0, 1), "-z": (0, 0, -1), "+x": (1, 0, 0), "-x": (-1, 0, 0)}
 QUARTER_TURNS_TO_BACK = 2  # the back view is two quarter turns from the front
 QUARTER_TURNS_PER_TURN = len(DIRECTIONS)
+LEFT_SIDE_SIGN = 1  # +1: "left" is the next direction after the front in DIRECTIONS (+z front -> +x left)
 OPAQUE_ALPHA = 128  # alpha 0-255: at or above = part of the character
 FULL_BYTE = 255.0
 

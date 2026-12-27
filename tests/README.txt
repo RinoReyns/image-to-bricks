@@ -74,6 +74,8 @@ images_to_model_helpers.py / images_to_model_fakes.py)
                                                    PROVENANCE.json, NOTICE.md, zip
   python tests/test_images_to_model_trellis_engine.py  TRELLIS.2 adapter without a GPU: axis swap, RMBG-2.0 stand-in,
                                                    Blackwell attention fix, lean package loading, offline model cache
+  python tests/test_images_to_model_shape_view.py  --shape-view: chosen picture reaches the shape model, all pictures colour,
+                                                   mesh turned to face front, bad names rejected, default path pinned
   python tests/test_images_to_model_metrics.py     shape / view metrics used by scripts/reproduce_images_to_model.sh
   python tests/test_images_to_model_comparison.py  scoring a model, markdown table, contact sheet
   python tests/test_images_to_model_reproduction.py  saved results: same numbers pass, drift / missing case / licence fail

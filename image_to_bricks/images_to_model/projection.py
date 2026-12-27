@@ -18,6 +18,7 @@ from image_to_bricks.images_to_model.type_aliases import BoolArray, FloatArray, 
 from image_to_bricks.images_to_model.view_geometry import (
     DIRECTION_VECTORS,
     DIRECTIONS,
+    LEFT_SIDE_SIGN,
     assign_view_directions,
     compute_mask_iou,
     project_vertices,
@@ -200,12 +201,18 @@ def fill_unseen(mesh: Mesh, colours: FloatArray, known: BoolArray) -> FloatArray
     return colours
 
 
-def project_colours(mesh: Mesh, views: dict[str, Image.Image]) -> tuple[FloatArray, JsonDict]:
-    """Per-vertex RGB (0-1) [n, 3] from the named RGBA pictures (front required). Returns (colours, info: front
-    direction, views used, share of vertices seen)."""
+def project_colours(
+    mesh: Mesh, views: dict[str, Image.Image], known_front_direction: str | None = None
+) -> tuple[FloatArray, JsonDict]:
+    """Per-vertex RGB (0-1) [n, 3] from the named RGBA pictures (front required). The front direction is
+    known_front_direction when given (the caller knows how the mesh is turned), else found from the front picture's
+    outline. Returns (colours, info: front direction, views used, share of vertices seen). Raises ValueError for a
+    known_front_direction that is not one of DIRECTIONS."""
     pictures = {name: split_rgba(image) for name, image in views.items()}
-    front = choose_front_direction(mesh, pictures[FRONT_VIEW][1])
-    assignment = assign_view_directions(DIRECTIONS.index(front), 1)
+    if known_front_direction is not None and known_front_direction not in DIRECTIONS:
+        raise ValueError(f"unknown front direction {known_front_direction!r}, allowed: {', '.join(DIRECTIONS)}")
+    front = known_front_direction or choose_front_direction(mesh, pictures[FRONT_VIEW][1])
+    assignment = assign_view_directions(DIRECTIONS.index(front), LEFT_SIDE_SIGN)
     normals = compute_vertex_normals(mesh)
     total, weight_sum = np.zeros((len(mesh.vertices), 3)), np.zeros(len(mesh.vertices))
     for name, picture in pictures.items():
@@ -231,7 +238,9 @@ class ProjectionPainter:
     def __init__(self) -> None:
         self.last_info: JsonDict | None = None
 
-    def paint(self, mesh: Mesh, views: dict[str, Image.Image]) -> ColouredMesh:
-        """The mesh with projected vertex colours."""
-        colours, self.last_info = project_colours(mesh, views)
+    def paint(
+        self, mesh: Mesh, views: dict[str, Image.Image], known_front_direction: str | None = None
+    ) -> ColouredMesh:
+        """The mesh with projected vertex colours (front direction: see project_colours)."""
+        colours, self.last_info = project_colours(mesh, views, known_front_direction)
         return ColouredMesh(mesh.vertices, mesh.faces, colours)

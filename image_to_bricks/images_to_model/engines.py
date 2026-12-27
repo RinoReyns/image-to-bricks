@@ -38,8 +38,11 @@ class Painter(Protocol):
 
     last_info: JsonDict | None
 
-    def paint(self, mesh: Mesh, views: dict[str, Image.Image]) -> ColouredModel:
-        """The coloured mesh."""
+    def paint(
+        self, mesh: Mesh, views: dict[str, Image.Image], known_front_direction: str | None = None
+    ) -> ColouredModel:
+        """The coloured mesh; known_front_direction: where the front picture's camera stands when the caller knows it
+        (None: the painter finds it)."""
         ...
 
 

@@ -13,6 +13,10 @@ rules as PLAN.md 2.2: one small PR per step, pushed by the user, merged to `main
 | M0.1 | not started | | Opus | starts after Gate P1 of PLAN.md |
 | M0.4 | not started | | Opus | Hexagon probe, user runs it on the phones |
 
+> Note: steps 3b (several pictures into TRELLIS.2) and 5 (silhouette fit per picture) of
+> `docs/images_to_model/QUALITY_PLAN.md` may change the Part B input from one picture to several. Read that plan
+> before M0 and re-check the model inputs at M1.
+
 ## 1. Goal
 
 Our own C++ implementation of **exactly the model step we use today** (engine `trellis-proj`): background removal ->
