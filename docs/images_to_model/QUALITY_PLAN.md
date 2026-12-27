@@ -32,7 +32,7 @@ steps that improve the shape, one small commit each.
 |---|---|---|---|---|
 | 3a | `--shape-view`: choose the photo that drives the TRELLIS shape | Sonnet | done | branch `images-to-model/3a-shape-view`; see below |
 | 3b | `--shape-views` / `--shape-views-mode concat\|blend`: several photos drive the TRELLIS.2 shape together; adopt as default only if fit and bricks improve; affects Part B | Opus | done, opt-in, not adopted: both modes give an open, torn shell; re-check blend after 4a | branch `images-to-model/3b-multi-view-shape`; one commit over the ~400-line limit, accepted by the user 2026-12-27; see below |
-| 4a | `--shape-fit` / `--shape-fit-min-iou`: one solid body that matches every given photo's outline: the TRELLIS mesh made solid, then carved and stretched by the photos' silhouettes (known cameras); a torn shell becomes the visual hull; no change in `mesh/voxelize.py` (ported code) | Opus | done, opt-in; GPU run on the local test photos pending | branch `images-to-model/4a-shape-fit`; one commit over the ~400-line limit, accepted by the user 2026-12-27 (no split); see below |
+| 4a | `--shape-fit` / `--shape-fit-min-iou`: one solid body that matches every given photo's outline: the TRELLIS mesh made solid, then carved and stretched by the photos' silhouettes (known cameras); a torn shell becomes the visual hull; no change in `mesh/voxelize.py` (ported code) | Opus | done, opt-in; GPU run 2026-12-27: works as designed, no gain on the best photo set (sides skipped) | branch `images-to-model/4a-shape-fit`; one commit over the ~400-line limit, accepted by the user 2026-12-27 (no split); see below |
 | 5 | silhouette fit per photo in `report.json` and the log, warning below 0.75 | Sonnet | not started | |
 
 Next step after 4a: **5 (Sonnet)**.
@@ -177,3 +177,9 @@ mesh: all photos skipped, mesh unchanged (0.6 s); open standing shells: visual h
 Limits: the photos must show the same pose; the hull cannot see that they do not (it always matches its own outlines),
 the closed-mesh path can (skip rule). A cut-out that keeps furniture (a cushion next to the head) becomes part of the
 hull: cut such photos by hand. Two side photos that are mirrors of each other add nothing to the hull.
+
+GPU run (2026-12-27, local standing test set, closed TRELLIS mesh, 18 studs): the front photo carves the solid (match
+0.79), both side photos are skipped (0.50 after x1.43: the side photo shows the head stretched forward and a raised
+tail). The build is structurally sound with no single-stud footing (495 pieces; default path 509 pieces with one
+footing left); the painter gets the front direction (+z) and the brick front comes out right. The published
+`models/corgi/` model was made this way.
