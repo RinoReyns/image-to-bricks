@@ -2,6 +2,7 @@
 
     python images_to_model.py --views DIR --output X.glb --height METRES
     python images_to_model.py --front F.png [--left L.png --back B.png --right R.png] --output X.glb --height METRES
+    python images_to_model.py --views DIR --shape-views front,right [--shape-views-mode blend] --output X.glb ...
 
 Needs the GPU setup (scripts/setup_images_to_model.sh). Prints the run report as JSON.
 """
@@ -15,6 +16,14 @@ from pathlib import Path
 
 from image_to_bricks.images_to_model.cutout import CutOutError
 from image_to_bricks.images_to_model.engines import Engines
+from image_to_bricks.images_to_model.multi_view_shape import (
+    DEFAULT_SHAPE_VIEWS_MODE,
+    SHAPE_VIEWS_MODES,
+    MultiViewShape,
+    check_shape_views_given,
+    describe_multi_view_shape,
+    parse_shape_views,
+)
 from image_to_bricks.images_to_model.pipeline import (
     DEFAULT_MAX_FACES,
     DEFAULT_SEED,
@@ -23,6 +32,7 @@ from image_to_bricks.images_to_model.pipeline import (
     ModelSettings,
     run_pipeline,
 )
+from image_to_bricks.images_to_model.shape_view import check_shape_view, describe_shape_choice
 from image_to_bricks.images_to_model.views import (
     FRONT_VIEW,
     VIEW_NAMES,
@@ -46,6 +56,14 @@ def parse_positive_number(text: str) -> float:
     return value
 
 
+def parse_shape_views_argument(text: str) -> tuple[str, ...]:
+    """argparse type of --shape-views: parse_shape_views with its message kept."""
+    try:
+        return parse_shape_views(text)
+    except ValueError as error:
+        raise argparse.ArgumentTypeError(str(error)) from error
+
+
 def add_picture_arguments(parser: argparse.ArgumentParser) -> None:
     """--views DIR, or the pictures one by one (--front required, --left / --back / --right optional)."""
     group = parser.add_argument_group(
@@ -59,7 +77,7 @@ def add_picture_arguments(parser: argparse.ArgumentParser) -> None:
 
 
 def add_model_arguments(parser: argparse.ArgumentParser) -> None:
-    """Face limit and seed of the model step."""
+    """Face limit, seed and shape picture of the model step."""
     parser.add_argument(
         "--max-faces",
         type=int,
@@ -67,6 +85,30 @@ def add_model_arguments(parser: argparse.ArgumentParser) -> None:
         help="faces of the cleaned model (default %(default)s)",
     )
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED, help="seed of the shape model (default %(default)s)")
+    parser.add_argument(
+        "--shape-view",
+        choices=VIEW_NAMES,
+        default=None,
+        help="the picture that drives the shape (default: front); every picture still colours the model. "
+        "Use it when the front picture hides the outline: pick the one that shows the whole body, e.g. a side view "
+        "with all legs visible",
+    )
+    parser.add_argument(
+        "--shape-views",
+        type=parse_shape_views_argument,
+        default=None,
+        metavar="front,NAME[,NAME...]",
+        help="2-4 pictures, front included, that drive the shape together, so the model sees the body from the front "
+        "and the side (default: the front picture alone); every picture still colours the model. Not with --shape-view",
+    )
+    parser.add_argument(
+        "--shape-views-mode",
+        choices=SHAPE_VIEWS_MODES,
+        default=None,
+        help=f"how --shape-views combines the pictures (default {DEFAULT_SHAPE_VIEWS_MODE}): concat joins their image "
+        "features (one pass per step); blend runs the model per picture and mixes per voxel by which camera the voxel "
+        "faces (one pass per picture per step)",
+    )
 
 
 def choose_pictures(arguments: argparse.Namespace, parser: argparse.ArgumentParser) -> ViewPictures:
@@ -82,6 +124,67 @@ def choose_pictures(arguments: argparse.Namespace, parser: argparse.ArgumentPars
         return collect_view_files(single_files)
     except FileNotFoundError as error:
         parser.error(str(error))
+
+
+def check_shape_view_is_given(
+    arguments: argparse.Namespace, pictures: ViewPictures, parser: argparse.ArgumentParser
+) -> None:
+    """parser.error when --shape-view names a picture that was not given (nothing to check without the option)."""
+    if arguments.shape_view is None:
+        return
+    try:
+        check_shape_view(arguments.shape_view, pictures.files)
+    except ValueError as error:
+        parser.error(str(error))
+
+
+def check_shape_views_arguments(
+    arguments: argparse.Namespace, pictures: ViewPictures, parser: argparse.ArgumentParser
+) -> None:
+    """parser.error for --shape-views with --shape-view, --shape-views-mode without --shape-views, or a --shape-views
+    picture that was not given (nothing to check without the options)."""
+    if arguments.shape_views is None:
+        if arguments.shape_views_mode is not None:
+            parser.error("--shape-views-mode needs --shape-views (e.g. --shape-views front,right)")
+        return
+    if arguments.shape_view is not None:
+        parser.error("use --shape-view or --shape-views, not both")
+    try:
+        check_shape_views_given(arguments.shape_views, pictures.files)
+    except ValueError as error:
+        parser.error(str(error))
+
+
+def check_shape_arguments(
+    arguments: argparse.Namespace, pictures: ViewPictures, parser: argparse.ArgumentParser
+) -> None:
+    """parser.error for shape options that do not fit the given pictures or each other."""
+    check_shape_view_is_given(arguments, pictures, parser)
+    check_shape_views_arguments(arguments, pictures, parser)
+
+
+def choose_multi_view(arguments: argparse.Namespace) -> MultiViewShape | None:
+    """--shape-views and its mode (None without the option)."""
+    if arguments.shape_views is None:
+        return None
+    return MultiViewShape(arguments.shape_views, arguments.shape_views_mode or DEFAULT_SHAPE_VIEWS_MODE)
+
+
+def build_model_settings(arguments: argparse.Namespace) -> ModelSettings:
+    """The model step's settings from the parsed options."""
+    return ModelSettings(
+        arguments.height, arguments.max_faces, arguments.seed, arguments.shape_view, choose_multi_view(arguments)
+    )
+
+
+def describe_shape_options(arguments: argparse.Namespace, pictures: ViewPictures) -> str | None:
+    """The log line for --shape-view or --shape-views (None without them: the default path logs nothing)."""
+    multi_view = choose_multi_view(arguments)
+    if multi_view is not None:
+        return describe_multi_view_shape(multi_view, pictures.files)
+    if arguments.shape_view is not None:
+        return describe_shape_choice(arguments.shape_view, pictures.files)
+    return None
 
 
 def build_argument_parser() -> argparse.ArgumentParser:
@@ -109,11 +212,15 @@ def run_cli(argv: Sequence[str] | None = None, engine_loader: EngineLoader = loa
     parser = build_argument_parser()
     arguments = parser.parse_args(argv)
     pictures = choose_pictures(arguments, parser)
+    check_shape_arguments(arguments, pictures, parser)
+    shape_line = describe_shape_options(arguments, pictures)
+    if shape_line is not None:
+        print(shape_line, file=sys.stderr, flush=True)
     started = time.perf_counter()
     engines = engine_loader()
     load_seconds = round(time.perf_counter() - started, TIME_DIGITS)
     output = ModelOutput(arguments.output, arguments.work)
-    settings = ModelSettings(arguments.height, arguments.max_faces, arguments.seed)
+    settings = build_model_settings(arguments)
     try:
         report = run_pipeline(pictures, output, settings, engines)
     except (CutOutError, ValueError) as error:

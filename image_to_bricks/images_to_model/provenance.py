@@ -32,6 +32,9 @@ SOURCE_FILE = "SOURCE.json"
 UNKNOWN = "unknown"
 EVALUATION_ONLY = "evaluation-only"
 PERMISSIVE = "permissive-with-attribution"
+SETTING_KEYS = ("height", "seed", "max_faces", "shape_views", "texture_views")  # PROVENANCE.json "settings", always
+# only when the run used --shape-view, or --shape-views (its mode; the temperature only with blend)
+OPTIONAL_SETTING_KEYS = ("shape_view", "shape_views_mode", "shape_blend_temperature")
 GIT_TIMEOUT_SECONDS = 10
 SHORT_HASH_LENGTH = 12
 WEIGHTS_HASH_LENGTH = 16
@@ -254,6 +257,13 @@ def decide_usage(components: Sequence[JsonDict], input_source: JsonDict) -> Json
     }
 
 
+def describe_settings(report: JsonDict) -> JsonDict:
+    """The report's settings for PROVENANCE.json: always the same keys, plus the OPTIONAL_SETTING_KEYS the run has."""
+    settings = {key: report.get(key) for key in SETTING_KEYS}
+    settings.update({key: report[key] for key in OPTIONAL_SETTING_KEYS if key in report})
+    return settings
+
+
 def build_provenance(report: JsonDict, components: Sequence[JsonDict], inputs: JsonDict, runtime: JsonDict) -> JsonDict:
     """The PROVENANCE.json document of a run (report: run_pipeline's report)."""
     clean = report.get("clean", {})
@@ -261,7 +271,7 @@ def build_provenance(report: JsonDict, components: Sequence[JsonDict], inputs: J
         "created": datetime.now(UTC).isoformat(timespec="seconds"),
         "model_file": Path(report["output"]).name,
         "engine": report.get("engine"),
-        "settings": {key: report.get(key) for key in ("height", "seed", "max_faces", "shape_views", "texture_views")},
+        "settings": describe_settings(report),
         "inputs": inputs,
         "components": list(components),
         "runtime": runtime,

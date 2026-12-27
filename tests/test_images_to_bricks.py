@@ -7,6 +7,7 @@ upright. Needs the real trimesh. Run: python tests/test_images_to_bricks.py   (u
 import contextlib
 import hashlib
 import io
+import json
 import os
 import re
 from pathlib import Path
@@ -101,6 +102,37 @@ def test_pictures_become_a_model_and_a_brick_build_with_instructions() -> None:
     model = load_model(str(bricks_dir / "hero_model.pkl"))
     layers, depth, width = model.grid.shape
     assert layers > 2 * max(depth, width), "the ellipsoid (2 units tall) stands upright"
+
+
+def test_shape_view_picks_the_shape_picture_and_logs_it_once() -> None:
+    folder = Path(support.make_temp_dir("e2e_shape_view"))
+    views = write_character_pictures(folder)
+    outdir = folder / "out"
+    printed = io.StringIO()
+    with contextlib.redirect_stdout(printed):
+        code = run(
+            ["--views", str(views), "--outdir", str(outdir), "--shape-view", "back", "--", "--target-studs", "6"],
+            load_fake_engines,
+        )
+    assert code == 0
+    shape_lines = [line for line in printed.getvalue().splitlines() if line.startswith("Shape from")]
+    assert shape_lines == ["Shape from the back picture (turned 180 degrees to face front); colour from: front, back"]
+    report = json.loads((outdir / "model" / "hero_work" / "report.json").read_text(encoding="utf-8"))
+    assert report["shape_views"] == ["back"] and report["texture_views"] == ["front", "back"]
+    with contextlib.redirect_stderr(io.StringIO()), assert_raises(SystemExit):
+        run(["--views", str(views), "--outdir", str(folder / "b"), "--shape-view", "left"], load_fake_engines)
+    assert not (folder / "b").exists(), "a view that was not given is rejected before anything is made"
+
+
+def test_without_shape_view_the_log_has_no_shape_line() -> None:
+    folder = Path(support.make_temp_dir("e2e_no_shape_view"))
+    views = write_character_pictures(folder)
+    printed = io.StringIO()
+    with contextlib.redirect_stdout(printed):
+        run(["--views", str(views), "--outdir", str(folder / "out"), "--", "--target-studs", "6"], load_fake_engines)
+    assert "Shape from" not in printed.getvalue()
+    report = json.loads((folder / "out" / "model" / "hero_work" / "report.json").read_text(encoding="utf-8"))
+    assert "shape_view" not in report and "shape_turn_degrees" not in report
 
 
 def test_the_trellis_robot_model_builds_upright() -> None:

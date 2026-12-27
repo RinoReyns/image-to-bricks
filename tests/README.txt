@@ -54,6 +54,8 @@ FUNCTION-STYLE TESTS (need the real trimesh; helpers in tests/support.py)
   python tests/test_cpp_stage_fixtures.py    cpp/tools/parity: fixture format, recording wrappers, stale fixtures
   python tests/test_cpp_model_json.py       cpp/tools/parity: the model file of the C++ port and compare_builds.py (the final
                                             models of the golden fixtures give the golden fingerprints)
+  python tests/test_cpp_compare_builds.py   cpp/tools/parity/compare_builds.py --stock: the committed model files of the golden
+                                            builds with a stock give the golden stock report (Gate P6)
   python tests/test_cpp_option_defaults.py  cpp/tools/parity: the defaults of the build options as a fixture (committed file up to date,
                                             every field present, JSON form)
   python tests/test_cpp_parity_report.py    cpp/tools/parity/report.py: the PARITY metric lines of the C++ tests become one table
@@ -72,6 +74,12 @@ images_to_model_helpers.py / images_to_model_fakes.py)
                                                    PROVENANCE.json, NOTICE.md, zip
   python tests/test_images_to_model_trellis_engine.py  TRELLIS.2 adapter without a GPU: axis swap, RMBG-2.0 stand-in,
                                                    Blackwell attention fix, lean package loading, offline model cache
+  python tests/test_images_to_model_shape_view.py  --shape-view: chosen picture reaches the shape model, all pictures colour,
+                                                   mesh turned to face front, bad names rejected, default path pinned
+  python tests/test_images_to_model_multi_view_shape.py  --shape-views: pictures and mode reach the shape model,
+                                                   all pictures colour, bad lists / option mixes rejected, default pinned
+  python tests/test_images_to_model_multi_view_blending.py  blend weights per voxel, sampler hook (dense / sparse,
+                                                   undone afterwards), TRELLIS.2 stages for concat and blend
   python tests/test_images_to_model_metrics.py     shape / view metrics used by scripts/reproduce_images_to_model.sh
   python tests/test_images_to_model_comparison.py  scoring a model, markdown table, contact sheet
   python tests/test_images_to_model_reproduction.py  saved results: same numbers pass, drift / missing case / licence fail

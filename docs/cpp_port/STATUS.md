@@ -1472,9 +1472,15 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   ties, fill").
 - P6.4 merged (#81, `main` `11202fd`, 2026-12-26): `stability_check`, the qhull 2-D port, the automatic base margin,
   the hand-built base in the chain test (section "P6.4 stability").
-- P6.5 done (2026-12-26) in the branch `cpp/p6-5-build-order`: `build_order`, `hanging_groups`, `owned_layers`
-  (section "P6.5 build_order + owned_layers").
-- Next: Gate P6 (Opus; full model E0 with `compare_builds.py`, and the layer-name text that P7.1 needs). Every step also updates the module diagram
+- P6.5 merged (#82, `main` `89cdd89`, 2026-12-26): `build_order`, `hanging_groups`, `owned_layers` (section "P6.5
+  build_order + owned_layers").
+- Gate P6 passed (2026-12-26) in the branch `cpp/gate-p6`: `itb::pipeline::build_model`, the full build test, the
+  stock report in `compare_builds.py`, docs (section "Gate P6 review"). Reel R4 after the gate (user).
+- Reel R4 timing done (2026-12-27, Sonnet 5.5; docs only, section "Reel R4 speed"): the three golden builds take
+  23.47 s in Python and 2.522 s in C++ (medians of 3 runs, user's PC, Release): 9.3 times faster. The user decided to
+  merge the R4 reel into R5 (pictures from both sides are the visible proof); the numbers and the draft stay in
+  `REEL_LOG.md`.
+- Next: FX3 (Sonnet, no cyclic library dependencies), then P7 (the layer-name text of `write_ownership_csv` is P7.1). Every step also updates the module diagram
   when it adds a module (PLAN 2.5 item 4).
 - Small later cleanup: the case-writing loop of `gap_fix_fixtures.py`, `colour_cleanup_fixtures.py` and
   `hand_edit_fixtures.py` is the same: a shared helper would be refactor-only.
@@ -1552,7 +1558,7 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - Gate P5 merged to `main` (user, 2026-12-26; #79). P6.1-P6.3 done in the branch
   `cpp/p6-1-base-stand` (section "P6.1-P6.3 base, stand, packer, layout, ties, fill").
 
-## P6.5 build_order + owned_layers (2026-12-26, Sonnet 5.5): done, PR open
+## P6.5 build_order + owned_layers (2026-12-26, Sonnet 5.5): done, merged (#82, `main` `89cdd89`)
 - Previous step: P6.4 merged (#81, `main` `11202fd`, the user's word and the clone). Plan agreed with the user: one PR,
   one small pack naming committed inputs, phase "P6 build order" (PLAN 4.2.1), Gate P6 and the layer-name text not here.
 - What was built: see the PLAN.md row P6.5 and ARCHITECTURE.md ("Build order and owned layers (P6.5)"). E0, no
@@ -1569,3 +1575,72 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   fixtures did not change.
 - Not run in the cloud: the local model (no Python pipeline change), MSVC, macOS, iOS, Android, sanitizers, coverage.
 - Left out: `write_ownership_csv` (prints the layers' names; P7.1).
+
+## Gate P6 review (2026-12-26, Opus 5.5): PASSED
+- Model rule PLAN 2.6: every gate review is Opus; the session ran Opus 5.5. P6.5 merged before the gate (#82, `main`
+  `89cdd89`: the user's word and the clone). Plan agreed with the user (2026-12-26, "yes"): one PR, no Python pipeline
+  change (so no run of the local model), the layer-name text of `write_ownership_csv` stays in P7.1 (PLAN does not put it
+  in the gate), Reel R4 after the gate (the user does it then; how is still open).
+- The gate: "full model E0: `compare_builds.py` passes for robot, frog, bear (fingerprint, inventory, stock report)"
+  (PLAN 6, P6). Gates P3 to P5 chained parts of `build_model` in test code; nothing in the library built a whole model
+  yet. Added to the library (PLAN 3.1 already planned the folder `src/pipeline/`):
+  - `itb::pipeline::build_model` (`build_model.hpp`, `BuildInput`): pipeline.py's `build_model` step by step, without
+    the printed lines and the debug and colour images (P7.5). The mesh is turned only when a turn is set, as Python.
+  - `itb::pipeline::optimize_brick_placement` (`placement.hpp`): placement.py's function; it lives above `packing` and
+    `base` because it calls both (in `packing` it would close a new library cycle; FX3 is about the existing one).
+  - `itb::colours::assign_voxel_colours` (`voxel_colours.hpp`): colour_sampling.py's `assign_voxel_colors`, including
+    region growing for `--color-groups 0`, which the Gate P4 chain did not run.
+  - `itb::base::fill_base_from_spare_pieces` (`base_fill.hpp`, `base_fill_model.cpp`): base_pieces.py's function.
+- Test: `FullBuildFixture` (`full_build_fixture_test.cpp`) builds robot, frog and bear from their GLB file with the
+  settings and stock of the recorded build and compares the model file it writes with the committed
+  `parity_data/<case>/build_model.model.json` byte for byte (metric "lines differing"), and the stock ledger after the
+  build with the recorded one (robot, frog). The C++ model file is also written to gtest's temporary folder. Python's
+  `test_cpp_model_json.py` already checks that the committed files give the golden fingerprint and inventory; the new
+  `tests/test_cpp_compare_builds.py` (4 tests) checks the stock report. So the byte-equal C++ file passes
+  `compare_builds.py` as a whole; run directly on the three C++ files in the cloud: fingerprint, inventory and (robot,
+  frog, `--stock`) stock report equal, exit 0.
+- `compare_builds.py`: new `--stock FILE` (the build's `--stock`): the stock report counted from the final pieces as
+  `cli.write_stock_report` does, compared with `<case>.expected_stock_report.csv`; a case without that file is a
+  difference. The first differing line is found by one shared helper (the inventory message is unchanged).
+- Result: 5 metric lines (phase "P6 model"), all 0. The three builds take 1.7 s together in C++ (linux-gcc Release); not
+  the reel.
+- Planted defects, 25: 19 caught (never turning the mesh, no `fix_gaps_and_pinholes`, no fill cells, never hollow, no
+  automatic margin, fill cells not shifted by the margin, no front, no base fill, no stand, no repair, no anchoring, no
+  merging, no L pieces, no fill cells for the repair, no base colour, no stand pieces packed, region growing instead of
+  k-means, no trim rings, no clean-up rules). Not caught, because they cannot act on these builds: always turning (every
+  golden build turns), the shape edits skipped (no golden build thickens or props), visible cells not cut to the shell
+  (the shell keeps every surface cell), no smoothing (it changes 0 cells in all three, checked), no `--missing-rgb` fill
+  (not used), hidden base layers off by one (frog's layered base sets them; robot has no fill colours). The chained
+  tests of Gates P3 to P5 and the per-stage fixtures cover these steps; accents and the hand-built base are in the P5
+  chain's option sets.
+- Evidence (cloud): linux-gcc and linux-clang Release with `-Werror`, ctest 742/742 on both (was 741: 1 parity test);
+  clang-tidy 23.1.7 on every new and changed C++ file (clang compile database, `-DCMAKE_CXX_SCAN_FOR_MODULES=OFF`): 0
+  findings, no NOLINT; clang-format, gersemi; Doxygen 1.9.8 0 warnings on `Doxyfile` and with `EXTRACT_ANON_NSPACES =
+  YES` on the new files; ruff, ruff format, mypy, vulture on the whole repo; `check_source_rules.py` 0 findings;
+  `make_stage_fixtures.py --check` up to date (real recording: the cloud now has the pinned packages, trimesh
+  included); `run_all.py` 98 of 99 (only the local model is missing; no Python pipeline change). Not run in the cloud:
+  MSVC, macOS, Android, iOS, sanitizers, coverage (CI on the PR).
+- No deviation, no fixture change, no tolerance or existing test changed. New traps in CHECK_LESSONS.md ("Gate P6").
+- Left for later: the chain tests of Gates P3 to P5 keep their own copies of the colour and packing steps (test code;
+  they compare the stages in between); a later refactor-only step could call the library functions instead.
+- Next step: FX3 (Sonnet), then P7.
+
+## Reel R4 speed (2026-12-27, Sonnet 5.5): timing done, reel merged into R5, docs only
+- Plan agreed with the user ("go"): no code, test, fixture or tolerance change. Timing with what exists: C++ =
+  `itb_parity_tests.exe --gtest_filter=FullBuildFixture.*` (Release, preset `windows-msvc`, robot, frog, bear from
+  their GLB in one run); Python = `model_to_bricks.py` on the three settings of `golden_cases.json` without `--pdf`,
+  with `--no-views`, a new `--outdir` per run. The PowerShell scripts that run them are in the user's git-ignored
+  `private/reel_material/R4/` (`time_cpp.ps1`, `time_python.ps1`, `bear_pdf.ps1`): one-line `powershell -Command`
+  versions failed in the user's shell (quoting), files do not.
+- Result (user's PC, 3 runs per side): Python 25.58 s, 23.42 s, 23.47 s (median 23.47 s; per case robot 7.65, frog 8.19,
+  bear 7.58 s); C++ 2.540 s, 2.522 s, 2.506 s wall (median 2.522 s; gtest 2516, 2500, 2489 ms). Factor 23.47 / 2.522 =
+  9.3. The cloud measured 1.7 s for C++ (linux-gcc, Gate P6): another machine, not comparable.
+- Honest scope: C++ is one process and builds up to the finished model plus the compare with the recorded model file,
+  and writes no CSV, PDF or pictures (P7). Python is three processes and writes its files and console report. The
+  factor is for "the three golden builds as they run today", not for the whole tool; P7 will lower it. Raw output:
+  `private/reel_material/R4/timing_output.log`.
+- Reel: a shot list, caption and cover were drafted in `REEL_LOG.md` (entry R4: side-by-side race of two real takes).
+  The user found the race with file compares not interesting and not visible proof (a passing test and a byte
+  compare show nothing to a viewer), and chose (2026-12-27) to merge R4 into R5 (Gate P7, first PDF made by C++): the
+  same PDF pages from both sides plus the speed number, re-timed with the outputs on.
+- Next step: FX3 (Sonnet), then P7.

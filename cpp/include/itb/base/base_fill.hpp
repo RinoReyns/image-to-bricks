@@ -70,6 +70,16 @@ using LooseCounter = std::function<std::size_t(const std::vector<PlacedBrick>&)>
                                                             Stock& stock, const BaseFillOptions& options,
                                                             const LooseCounter& count_loose);
 
+/// Python's `fill_base_from_spare_pieces(model, base_layers, base, stock)` of base_pieces.py without its printed lines:
+/// `fill_base_from_spare` on the model's pieces with the fill colours, the hidden layers (the layered base's, else
+/// all but the top base layer), `DEFAULT_BASE_BUY_SIZES`, and the loose base pieces counted on the model's grid.
+/// @param model the model; its pieces change.
+/// @param base the base options.
+/// @param stock the stock with the running ledger, changed.
+/// @return the layers that changed.
+[[nodiscard]] std::vector<LayerRefill> fill_base_from_spare_pieces(LegoModel& model, const BaseOptions& base,
+                                                                   Stock& stock);
+
 }  // namespace itb::base
 
 #endif  // ITB_BASE_BASE_FILL_HPP

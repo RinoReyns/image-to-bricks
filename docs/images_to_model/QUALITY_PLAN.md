@@ -1,0 +1,98 @@
+# images_to_model: quality plan
+
+The model step (`images_to_model.py`, engine `trellis-proj`) turns 1-4 pictures of a character into a GLB. Today the
+shape comes from the **front picture alone** (TRELLIS.2 takes one picture) and every picture only **colours** the
+mesh. When the front picture is a poor view of the outline (for example seen from above, with the legs hidden), the
+mesh misses those parts, and nothing in the run says how well the mesh fits the other pictures. This plan lists the
+steps that improve the shape, one small commit each.
+
+## Rules
+
+- **Backward compatible: existing commands give identical output.** Without a new option the code path is exactly
+  the old one: same `report.json` (timings aside), same meshes, same GLB, same log lines. `report.json` and
+  `PROVENANCE.json` only gain keys, and only when a new option is used; no key is renamed, dropped or changed in
+  meaning. No existing option is renamed, removed or given a new default. Every step has a test that pins the default
+  output.
+- Python-side changes only. The golden builds (`python tests/test_golden_builds.py local`) and
+  `python cpp/tools/parity/make_stage_fixtures.py --check` stay unchanged after every step.
+- Ported brick-step code (`mesh/`, `colours/`, `packing/`, `base/`, `analysis/`) is not touched without the user's yes
+  first and a C++ copy of the change (as P4.3c did).
+- The model rule of `docs/cpp_port/PLAN.md` 2.6 applies: each step has one required model. Before any other action,
+  compare your own model with the table; if it is not the required one, stop, change nothing and answer: "Step <id>
+  needs <model>; this conversation runs <your model>. Start a new conversation with <model>." Only the user can
+  override this in the chat, for one step; record the override in the Notes.
+- One commit per step (branch `images-to-model/<step>-<topic>`), tests green first, no attribution line in the commit
+  message, and the answer names the next step and its model.
+- Every new option is documented in the README and in `--help`, validated at the command line, and tested with
+  synthetic data.
+
+## Status
+
+| Step | What | Model | State | Notes |
+|---|---|---|---|---|
+| 3a | `--shape-view`: choose the photo that drives the TRELLIS shape | Sonnet | done | branch `images-to-model/3a-shape-view`; see below |
+| 3b | `--shape-views` / `--shape-views-mode concat\|blend`: several photos drive the TRELLIS.2 shape together; adopt as default only if fit and bricks improve; affects Part B | Opus | done (code); Ein GPU check pending | branch `images-to-model/3b-multi-view-shape`; one commit over the ~400-line limit, accepted by the user 2026-12-27; see below |
+| 4a | closed, single-body mesh in `images_to_model/clean.py` so the voxeliser's `fill()` makes a solid model; no change in `mesh/voxelize.py` (ported code) | Opus | not started | |
+| 5 | silhouette fit per photo in `report.json` and the log, warning below 0.75 | Sonnet | not started | |
+
+Next step after 3b: **4a (Opus)**.
+
+## 3a: `--shape-view`
+
+```
+python images_to_bricks.py --views DIR --shape-view right --outdir OUT -- --target-studs 18
+python images_to_model.py  --views DIR --shape-view right --output model.glb --height 0.3
+```
+
+`--shape-view NAME` (`front`, `left`, `back` or `right`; the picture must be given) hands the cut-out of that photo to
+TRELLIS.2. All given photos still go to the colour projection. Use it when the front photo does not show the whole
+outline: pick the one that does, for example a side view with all legs visible. One photo gives TRELLIS no width, so a
+mesh made from a side view alone can be thin.
+
+How the orientation is kept: TRELLIS.2 builds a mesh that faces the camera of its picture, and the colour projection,
+the placement and the brick step assume the character faces +z like the front picture. The mesh is therefore turned
+about the up axis by the known whole number of quarter turns between the shape photo's camera and the front camera
+(`left` 90, `back` 180, `right` 270 degrees; exact swaps and sign changes, no rounding), and the colour projection is told
+the front direction (+z) instead of guessing it from the front photo, which is unreliable when that photo is the poor
+view. With `front` (or without the option) nothing is turned and nothing is told: the old path.
+
+`report.json` gets `shape_view` and `shape_turn_degrees` (only with the option), and `shape_views` is the chosen view;
+`PROVENANCE.json` settings get `shape_view` (only with the option). One log line says which photo drives the shape.
+
+## 3b: `--shape-views`
+
+```
+python images_to_bricks.py --views DIR --shape-views front,right --outdir OUT -- --target-studs 18
+python images_to_model.py  --views DIR --shape-views front,left,back,right --shape-views-mode blend --output m.glb --height 0.3
+```
+
+**Backward compatible: existing commands give identical output.** Without `--shape-views` the code path is exactly the
+old one (`TrellisShapeGenerator.generate` -> `run()`); `tests/test_images_to_model_multi_view_shape.py` pins the default
+report (timings aside), meshes and log lines with the hashes recorded before 3a.
+
+`--shape-views` takes 2-4 given photos, front included (the mesh faces the front photo, so nothing is turned and the
+colour projection finds the front as before); it cannot be combined with `--shape-view`. All given photos still colour
+the model. TRELLIS.2's `run()` takes one photo, so for this option the adapter calls the shape stages `run()` calls for
+`1024_cascade` itself (sparse structure, cascaded shape latent, decode, fill holes; no texture latent, it is not used),
+seeded like `run()`:
+
+- `concat` (default): each photo's DINOv3 features at 512 and 1024 are joined along the tokens, `[1, photos * tokens,
+  channels]`, with zeros as the negative condition. One model pass per step; the model was trained on one photo, so the
+  joined condition is outside its training.
+- `blend`: both samplers run the model once per photo and mix the velocities per voxel. Weight = softmax over the
+  photos of 2.0 * (voxel position . direction to that photo's camera), the position centred on the occupied grid and
+  scaled to [-1, 1]; TRELLIS grids are z up with the front camera at -y. One pass per photo per step (about N times
+  slower). The weights sum to 1, so guidance per photo then mixed equals guidance on the mixed prediction.
+
+Both ideas come from the ComfyUI community (visualbruno/ComfyUI-Trellis2, MIT: `get_cond(fusion_mode="concat")` and
+its multi-view samplers with `blend_temperature`; cuzelac's multi-view refiner); the code here is written anew. An
+open TRELLIS.2 pull request (microsoft/TRELLIS.2#104) ports TRELLIS 1's stochastic / multidiffusion modes instead;
+they ignore the view names and are not used.
+
+`report.json` gets `shape_views_mode` and, with `blend`, `shape_blend_temperature` (only with the option);
+`shape_views` lists the photos. `PROVENANCE.json` settings get the same two keys. One log line:
+`Shape from the front, right pictures together (concat); colour from: front, back, right`.
+
+Assumption the GPU run checks: TRELLIS.2 builds every photo's prediction in the same frame (the front photo's). If the
+blend mesh comes out doubled or twisted, the per-photo predictions face their own cameras and blend needs per-photo
+turns of the latents; concat is not affected by this.

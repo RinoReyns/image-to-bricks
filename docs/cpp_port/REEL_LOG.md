@@ -14,8 +14,8 @@ what happened, the numbers, and what to record.
 | R1 | Gate P0: five platforms green | skipped | | |
 | R2 | Warnings-as-errors catches something | skipped | | |
 | R3 | Gate P2: Python and C++ print the same hash | ready to record (2026-12-19) | | |
-| R4 | Gate P6: speed, Python vs C++ | waiting | | |
-| R5 | Gate P7: first PDF made by C++ | waiting | | |
+| R4 | Gate P6: speed, Python vs C++ | merged into R5 (user, 2026-12-27); numbers and draft below | | |
+| R5 | Gate P7: first PDF made by C++ (+ speed, from R4) | waiting | | |
 | R6 | P9.4: bear built on an Android phone | waiting | | |
 | R7 | Gate P8: same bear, five platforms, identical pieces | waiting | | |
 | R8 | Gate P10: the whole journey | waiting | | |
@@ -77,6 +77,88 @@ material stays here and can be reused in a later reel (R7, R8).
 - On-screen text idea: "16,777,216 colours. Python vs my C++ port. Same hash."
 - Caption draft: say that C++ reproduces OpenCV's colour conversion of the package (ported OpenCV code, Apache-2.0,
   credited) and that the hash covers every 8-bit RGB colour; follow the skill's caption recipe.
+
+### 2026-12-27 R4 How much faster is C++? Same three builds: Python 23.5 s, C++ 2.5 s
+- Decision (user, 2026-12-27): no separate R4 reel. A race plus "test passed" and a byte compare is not interesting
+  and proves nothing a viewer can see. Use this entry as material for R5: same PDF pages from Python and C++ side by
+  side, then the speed number measured again with the C++ outputs on (use `time_cpp.ps1` / `time_python.ps1`, then
+  update the table). The shot list below is a draft of the discarded race; reuse only what fits.
+- Step: Gate P6 | Commit: `main` after the Gate P6 PR (the C++ side is the `FullBuildFixture` of that gate)
+- What happened: robot, frog and bear (the golden settings of `tests/fixtures/public/golden_cases.json`) were timed on
+  the user's Windows PC, 3 runs per side, no new code. The C++ model file of each build is byte for byte the Python one
+  (Gate P6), so both sides build the same pieces.
+- Real numbers (user's PC, Release build of preset `windows-msvc`; raw output `private/reel_material/R4/timing_output.log`):
+
+  | Run | Python robot | Python frog | Python bear | Python total | C++ all three (wall) | C++ (gtest "ms total") |
+  |---|---|---|---|---|---|---|
+  | 1 | 9.90 s | 8.16 s | 7.52 s | 25.58 s | 2.540 s | 2516 ms |
+  | 2 | 7.65 s | 8.19 s | 7.58 s | 23.42 s | 2.522 s | 2500 ms |
+  | 3 | 7.60 s | 8.22 s | 7.65 s | 23.47 s | 2.506 s | 2489 ms |
+  | **median** | 7.65 s | 8.19 s | 7.58 s | **23.47 s** | **2.522 s** | 2500 ms |
+
+  Median Python 23.47 s / median C++ 2.522 s = **9.3 times faster** (rounded down to "9x" in short texts). Run 1 of
+  Python is the cold one (robot 9.9 s); the median ignores it. C++ is one test that builds all three, so there are no
+  per-case C++ times and no per-case factor (do not state one).
+- What each side includes (say this in the caption or the pinned comment, the comparison must be honest):
+  - Python: three separate processes (interpreter start and imports three times); load the GLB, voxelise, colour,
+    pack, base, the later analysis, and the output files of `model_to_bricks.py` (`--save-model` model file, CSVs, the
+    console output with its progress bar). Without `--pdf`, without pictures (`--no-views`).
+  - C++: one process, one start-up; the same build up to the finished model (`itb::pipeline::build_model`), then the
+    model file text, which the test compares with the recorded one, and the stock ledger; reading the recorded data
+    for that compare is part of the 2.5 s too. No CSV, no PDF, no pictures, no console report yet (P7).
+  - So it is not a perfect like-for-like: C++ does less output, Python does the output work and starts three times. I
+    did not profile Python, so I cannot say how much of its time is start-up or writing files. P7 adds the C++
+    outputs and the factor will drop; R5 or a later reel can re-time it. Never call 9.3x "the speed of the whole
+    tool".
+- Raw material: `private/reel_material/R4/timing_output.log`, the scripts `time_cpp.ps1`, `time_python.ps1`,
+  `bear_pdf.ps1` (same folder).
+- To record (user): two takes on the same PC, nothing else running, back to back, then put them side by side in the
+  editor, both starting at the frame where Enter is pressed. Say so in the caption ("two takes, same PC").
+  - Windows Terminal, dark scheme (One Half Dark), font Cascadia Mono 20 pt, window about 56 columns x 38 rows (portrait),
+    one window per take. Hide your user name: `function prompt { '$ ' }` then `cls`. Do not show a GPU name.
+  - Screen recording: OBS Studio (window capture of the terminal) or Win+G, 1080 p, 30 fps, MP4, no cursor, no
+    notifications (Focus assist on). Start recording, wait 1 s, type the command (typing may be cut or sped up), press
+    Enter, let it end, keep 2 s after the last line.
+  - Warm-up once without recording (`-Runs 1`), then take 1 (right pane, C++):
+    `powershell -NoProfile -ExecutionPolicy Bypass -File private\reel_material\R4\time_cpp.ps1 -Runs 1`
+  - Take 2 (left pane, Python; a NEW prefix for every try, folders must not exist):
+    `powershell -NoProfile -ExecutionPolicy Bypass -File private\reel_material\R4\time_python.ps1 -Runs 1 -Prefix out_r4_rec1_`
+  - Payoff picture: the finished bear from a normal Python build with the PDF (new folder each time):
+    `powershell -NoProfile -ExecutionPolicy Bypass -File private\reel_material\R4\bear_pdf.ps1 -Outdir out_r4_bear_pdf1`
+    and take the PDF's cover page from `out_r4_bear_pdf1\bricks\`. The picture is Python's PDF; C++ writes none yet,
+    so the text says "same pieces", not "C++ made this PDF".
+- Reel (9:16, 1080x1920, 30 fps, about 28 s, one message: "C++ builds the same LEGO bear 9x faster"). Text above y =
+  1650. Nothing is sped up after Enter; the clocks are real (stopwatch started at Enter in the editor, checked
+  against the printed times). Panes: Python left, C++ right, each about 510 px wide, y 330 to 1450; clock pill under
+  each pane.
+
+  | Time | Shot | On-screen text |
+  |---|---|---|
+  | 0.0-2.0 s | Hook: the race is already running (both Enter frames at 0:00), huge number on top | "9x faster" (big), under it "Python vs my C++ port. Same 3 LEGO builds." |
+  | 2.0-2.6 s | Race, clocks running | top: "Same PC. Same pieces. Real clock." |
+  | about 2.5 s | C++ pane prints PASSED, its clock stops | right pill: "C++: all 3 done 2.5 s" (green) |
+  | 2.6-24 s | Python keeps going: robot, frog, bear lines appear; the C++ pane stays still | left pill: running clock; small lines "robot done", "frog done", "bear done" at the real moments (about 7.7 s, 15.8 s, 23.5 s) |
+  | about 23.5 s | Python prints "total" | left pill: "Python: 23.5 s" (red) |
+  | 24-28 s | Payoff: the finished bear (PDF cover) with a small card | "Same bear. Same pieces." and "Median of 3 runs: 23.5 s vs 2.5 s" and "C++ has no PDF or pictures yet" |
+- Cover frame: the finished bear on the left third, the big "9x" (white on dark, tight crop) and under it
+  "Python 23.5 s | C++ 2.5 s". The same frame as the first 2 s of the reel.
+- Alt text: "Two terminals side by side building the same three LEGO models from 3D files: the C++ one finishes in 2.5
+  seconds, the Python one in 23.5 seconds, then a finished LEGO bear."
+- Caption draft (skill recipe; edit the numbers only if the recorded takes show others):
+  > I created a tool that turns a photo into LEGO build instructions (photo to LEGO, custom LEGO MOC, a building guide
+  > with every layer drawn and a parts list), and I am porting its brick step from Python to C++. Same three builds
+  > (robot, frog, bear), same pieces, same PC: Python 23.5 s, C++ 2.5 s, about 9x faster (median of 3 runs, two takes
+  > side by side, nothing sped up). Fair warning: the C++ side does not write the PDF or the pictures yet, so the gap
+  > will shrink when it does. Which part should I race next?
+  >
+  > Built with DINOv3.
+  > 3D shape from TRELLIS.2 (Microsoft, MIT licence).
+  > Not affiliated with the LEGO Group. LEGO is a trademark of the LEGO Group.
+  >
+  > #lego #moc #legoinstructions
+  The two model credits are the skill's "always" lines; this reel uses the committed test GLB figures, so drop them
+  only if you decide so.
+- On-screen text idea (short): "9x faster" / "Same pieces. Same PC." / "Nothing sped up."
 
 ## Potential reel subjects
 

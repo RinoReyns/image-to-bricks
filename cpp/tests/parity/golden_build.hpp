@@ -2,9 +2,10 @@
 #define ITB_TESTS_PARITY_GOLDEN_BUILD_HPP
 
 /// @file
-/// What the chained parity tests (Gate P3 voxels, Gate P4 colours) share: the settings a golden build was called with,
-/// its recorded stages, and its mesh loaded, turned and scaled in C++ as build_model does it.
+/// What the chained parity tests (Gate P3 voxels, Gate P4 colours, Gate P6 full build) share: the settings a golden
+/// build was called with, its recorded stages, and its mesh loaded, turned and scaled in C++ as build_model does it.
 
+#include <filesystem>
 #include <string>
 #include <string_view>
 
@@ -32,6 +33,12 @@ struct GoldenBuild {
 /// @throws itb::Error when the case has no such stage.
 [[nodiscard]] Fixture read_golden_stage(std::string_view case_name, std::string_view stage);
 
+/// The text of the model file of a golden build (build_model.model.json next to its pack), byte for byte.
+/// @param case_name the golden case.
+/// @return the file's text.
+/// @throws std::filesystem::filesystem_error when the file is missing.
+[[nodiscard]] std::string read_golden_model_text(std::string_view case_name);
+
 /// The final model of a golden build, from the model file next to its pack (build_model.model.json).
 /// @param case_name the golden case.
 /// @return the model.
@@ -43,6 +50,11 @@ struct GoldenBuild {
 /// @return the GLB file, rotation, width, hollow flag and options.
 /// @throws itb::Error when the stage or an option cannot be read.
 [[nodiscard]] GoldenBuild read_golden_build(std::string_view case_name);
+
+/// The GLB file of a golden build in the test data folder.
+/// @param build the golden build.
+/// @return its path.
+[[nodiscard]] std::filesystem::path golden_glb_path(const GoldenBuild& build);
 
 /// The mesh of a golden build as build_model voxelises it: loaded from the GLB file, turned, then scaled.
 /// @param build the golden build.

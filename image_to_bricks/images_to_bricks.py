@@ -1,6 +1,7 @@
 """Command line of images_to_bricks.py: pictures of a character -> 3D model -> LEGO build with instructions.
 
-    python images_to_bricks.py --views DIR --outdir OUT [--height METRES] [-- model_to_bricks options]
+    python images_to_bricks.py --views DIR --outdir OUT [--height METRES] [--shape-view NAME] [-- brick options]
+    python images_to_bricks.py --views DIR --outdir OUT --shape-views front,right [--shape-views-mode blend] [-- ...]
     python images_to_bricks.py --front F.png [--left L.png --back B.png --right R.png] --outdir OUT [-- options]
 
 Step 1, images_to_model (GPU): OUT/model/NAME.glb with its licence package (NAME_package/, NOTICE.md).
@@ -21,12 +22,15 @@ from image_to_bricks.images_to_model.cli import (
     EngineLoader,
     add_model_arguments,
     add_picture_arguments,
+    build_model_settings,
+    check_shape_arguments,
     choose_pictures,
+    describe_shape_options,
     load_production_engines,
     parse_positive_number,
 )
 from image_to_bricks.images_to_model.cutout import CutOutError
-from image_to_bricks.images_to_model.pipeline import ModelOutput, ModelSettings, run_pipeline
+from image_to_bricks.images_to_model.pipeline import ModelOutput, run_pipeline
 from image_to_bricks.images_to_model.trellis_engine import release_gpu_memory
 from image_to_bricks.images_to_model.type_aliases import JsonDict
 
@@ -103,12 +107,16 @@ def run(argv: Sequence[str] | None = None, engine_loader: EngineLoader = load_pr
     parser = build_argument_parser()
     arguments = parser.parse_args(own_arguments)
     pictures = choose_pictures(arguments, parser)
+    check_shape_arguments(arguments, pictures, parser)
     check_brick_options(brick_options, parser)
     check_new_outdir(arguments.outdir, parser)
     name = pictures.character_name
     glb_path = arguments.outdir / MODEL_FOLDER / f"{name}.glb"
     print(f"Step 1/2: 3D model from {len(pictures.files)} picture(s) -> {glb_path}", flush=True)
-    settings = ModelSettings(arguments.height, arguments.max_faces, arguments.seed)
+    shape_line = describe_shape_options(arguments, pictures)
+    if shape_line is not None:
+        print(shape_line, flush=True)
+    settings = build_model_settings(arguments)
     try:
         report = run_pipeline(pictures, ModelOutput(glb_path), settings, engine_loader())
     except (CutOutError, ValueError) as error:
