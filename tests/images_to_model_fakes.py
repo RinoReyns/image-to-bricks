@@ -77,11 +77,15 @@ class FakePainter:
 
     def __init__(self) -> None:
         self.image_sizes: list[tuple[int, int]] = []
+        self.known_front_directions: list[str | None] = []
         self.result: FakeColouredModel | None = None
         self.last_info: JsonDict | None = {"front_direction": "+z"}
 
-    def paint(self, mesh: Mesh, views: dict[str, Image.Image]) -> FakeColouredModel:
+    def paint(
+        self, mesh: Mesh, views: dict[str, Image.Image], known_front_direction: str | None = None
+    ) -> FakeColouredModel:
         """The mesh, uncoloured."""
+        self.known_front_directions.append(known_front_direction)
         self.image_sizes = [image.size for image in views.values()]
         self.result = FakeColouredModel(mesh)
         return self.result
@@ -90,8 +94,11 @@ class FakePainter:
 class FakeRescalingPainter(FakePainter):
     """Returns the mesh re-centred into a unit box (a painter that moves the mesh)."""
 
-    def paint(self, mesh: Mesh, views: dict[str, Image.Image]) -> FakeColouredModel:
+    def paint(
+        self, mesh: Mesh, views: dict[str, Image.Image], known_front_direction: str | None = None
+    ) -> FakeColouredModel:
         """The mesh moved and scaled."""
+        self.known_front_directions.append(known_front_direction)
         self.image_sizes = [image.size for image in views.values()]
         low, high = mesh.vertices.min(axis=0), mesh.vertices.max(axis=0)
         moved = Mesh((mesh.vertices - (low + high) / 2) / (high - low).max(), mesh.faces.copy())

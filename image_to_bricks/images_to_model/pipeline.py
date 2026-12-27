@@ -1,8 +1,8 @@
 """Pictures -> coloured, cleaned, scaled GLB with its licence package. Every model is passed in through Engines.
 
-Steps: cut out (cutout.py) -> shape (TRELLIS.2, front picture) -> clean (clean.py) -> colour from all pictures
-(projection.py) -> place and scale (place.py) -> licence package (provenance.py). Intermediate files and report.json go
-to the work folder.
+Steps: cut out (cutout.py) -> shape (TRELLIS.2, front picture or --shape-view's, shape_view.py) -> clean (clean.py) ->
+colour from all pictures (projection.py) -> place and scale (place.py) -> licence package (provenance.py). Intermediate
+files and report.json go to the work folder.
 """
 
 import json
@@ -21,6 +21,14 @@ from image_to_bricks.images_to_model.engines import ColouredModel, Engines
 from image_to_bricks.images_to_model.mesh import Mesh, write_ply
 from image_to_bricks.images_to_model.place import apply_placement, compute_placement, measure_mesh
 from image_to_bricks.images_to_model.provenance import ENGINE_NAME, list_restricted_modules, package_output
+from image_to_bricks.images_to_model.shape_view import (
+    DEGREES_PER_QUARTER_TURN,
+    check_shape_view,
+    count_quarter_turns_to_front,
+    find_known_front_direction,
+    pick_shape_picture,
+    turn_mesh_to_front,
+)
 from image_to_bricks.images_to_model.type_aliases import JsonDict
 from image_to_bricks.images_to_model.views import TEXTURE_ORDER, ViewPictures, load_view_images
 
@@ -35,11 +43,13 @@ WORK_FOLDER_SUFFIX = "_work"
 
 @dataclass(frozen=True)
 class ModelSettings:
-    """height: of the placed model, in GLB units (metres); max_faces: of the cleaned mesh; seed: of the shape model."""
+    """height: of the placed model, in GLB units (metres); max_faces: of the cleaned mesh; seed: of the shape model;
+    shape_view: the picture that drives the shape (None: the front picture; every picture colours the model)."""
 
     height: float
     max_faces: int = DEFAULT_MAX_FACES
     seed: int = DEFAULT_SEED
+    shape_view: str | None = None
 
 
 @dataclass(frozen=True)
@@ -84,21 +94,54 @@ def cut_out_views(
     return cutouts
 
 
-def generate_shape(cutouts: dict[str, Image.Image], engines: Engines, seed: int, report: JsonDict) -> Mesh:
-    """Raw mesh from the shape model; the pictures it used go into report["shape_views"]."""
+def run_shape_model(pictures: dict[str, Image.Image], engines: Engines, seed: int, report: JsonDict) -> Mesh:
+    """Raw mesh from the shape model for these pictures; its peak GPU memory goes into report["peak_vram_gib"]."""
     engines.probe.reset()
-    report["shape_views"] = [name for name in cutouts if name in engines.shape.view_names]
-    generated = engines.shape.generate(cutouts, seed)
+    generated = engines.shape.generate(pictures, seed)
     record_peak_memory(report, "shape", engines)
     return generated
 
 
-def colour_mesh(cleaned: Mesh, cutouts: dict[str, Image.Image], engines: Engines, report: JsonDict) -> ColouredModel:
+def generate_shape(cutouts: dict[str, Image.Image], engines: Engines, seed: int, report: JsonDict) -> Mesh:
+    """Raw mesh from the shape model; the pictures it used go into report["shape_views"]."""
+    report["shape_views"] = [name for name in cutouts if name in engines.shape.view_names]
+    return run_shape_model(cutouts, engines, seed, report)
+
+
+def generate_shape_from_view(
+    cutouts: dict[str, Image.Image], shape_view: str, engines: Engines, seed: int, report: JsonDict
+) -> Mesh:
+    """Raw mesh from the shape model for the shape_view picture alone, turned to face front like a mesh made from the
+    front picture. The choice goes into report["shape_views"], report["shape_view"] and report["shape_turn_degrees"]."""
+    report["shape_views"] = [shape_view]
+    report["shape_view"] = shape_view
+    report["shape_turn_degrees"] = count_quarter_turns_to_front(shape_view) * DEGREES_PER_QUARTER_TURN
+    generated = run_shape_model(pick_shape_picture(cutouts, shape_view), engines, seed, report)
+    return turn_mesh_to_front(generated, shape_view)
+
+
+def make_shape(cutouts: dict[str, Image.Image], settings: ModelSettings, engines: Engines, report: JsonDict) -> Mesh:
+    """The shape mesh: from the front picture as always, or from settings.shape_view when it is given."""
+    if settings.shape_view is None:
+        return generate_shape(cutouts, engines, settings.seed, report)
+    return generate_shape_from_view(cutouts, settings.shape_view, engines, settings.seed, report)
+
+
+def colour_mesh(
+    cleaned: Mesh,
+    cutouts: dict[str, Image.Image],
+    engines: Engines,
+    report: JsonDict,
+    known_front_direction: str | None = None,
+) -> ColouredModel:
     """The cleaned mesh coloured from all pictures (summed in TEXTURE_ORDER); the painter's info goes into
-    report["painter"]."""
+    report["painter"]. known_front_direction is handed to the painter only when it is given."""
     engines.probe.reset()
     texture_views = {name: cutouts[name] for name in TEXTURE_ORDER if name in cutouts}
-    coloured = engines.painter.paint(cleaned, texture_views)
+    if known_front_direction is None:
+        coloured = engines.painter.paint(cleaned, texture_views)
+    else:
+        coloured = engines.painter.paint(cleaned, texture_views, known_front_direction)
     if engines.painter.last_info:
         report["painter"] = engines.painter.last_info
     record_peak_memory(report, "texture", engines)
@@ -145,20 +188,22 @@ def start_report(views: ViewPictures, output: ModelOutput, settings: ModelSettin
 def run_pipeline(views: ViewPictures, output: ModelOutput, settings: ModelSettings, engines: Engines) -> JsonDict:
     """Make the model from the pictures. Returns the report (also written to <work>/report.json): counts of every
     step, times, peak GPU memory, placement, measurements and the licence package. Raises cutout.CutOutError for a
-    picture whose background cannot be removed."""
+    picture whose background cannot be removed, ValueError for a settings.shape_view that is unknown or not given."""
+    if settings.shape_view is not None:
+        check_shape_view(settings.shape_view, views.files)
     output.work.mkdir(parents=True, exist_ok=True)
     report = start_report(views, output, settings)
     started = time.perf_counter()
     with timed_step(report, "cutout"):
         cutouts = cut_out_views(load_view_images(views), engines, output.work, report)
     with timed_step(report, "shape"):
-        generated = generate_shape(cutouts, engines, settings.seed, report)
+        generated = make_shape(cutouts, settings, engines, report)
     write_ply(generated, output.work / "generated.ply")
     with timed_step(report, "clean"):
         cleaned, report["clean"] = clean_mesh(generated, settings.max_faces, engines.simplify)
     write_ply(cleaned, output.work / "cleaned.ply")
     with timed_step(report, "texture"):
-        coloured = colour_mesh(cleaned, cutouts, engines, report)
+        coloured = colour_mesh(cleaned, cutouts, engines, report, find_known_front_direction(settings.shape_view))
     with timed_step(report, "place_export"):
         place_and_export(cleaned, coloured, settings.height, output, report)
     report["package"] = package_output(report, views, list_restricted_modules())

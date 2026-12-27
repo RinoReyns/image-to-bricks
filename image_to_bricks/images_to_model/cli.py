@@ -23,6 +23,7 @@ from image_to_bricks.images_to_model.pipeline import (
     ModelSettings,
     run_pipeline,
 )
+from image_to_bricks.images_to_model.shape_view import check_shape_view, describe_shape_choice
 from image_to_bricks.images_to_model.views import (
     FRONT_VIEW,
     VIEW_NAMES,
@@ -59,7 +60,7 @@ def add_picture_arguments(parser: argparse.ArgumentParser) -> None:
 
 
 def add_model_arguments(parser: argparse.ArgumentParser) -> None:
-    """Face limit and seed of the model step."""
+    """Face limit, seed and shape picture of the model step."""
     parser.add_argument(
         "--max-faces",
         type=int,
@@ -67,6 +68,14 @@ def add_model_arguments(parser: argparse.ArgumentParser) -> None:
         help="faces of the cleaned model (default %(default)s)",
     )
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED, help="seed of the shape model (default %(default)s)")
+    parser.add_argument(
+        "--shape-view",
+        choices=VIEW_NAMES,
+        default=None,
+        help="the picture that drives the shape (default: front); every picture still colours the model. "
+        "Use it when the front picture hides the outline: pick the one that shows the whole body, e.g. a side view "
+        "with all legs visible",
+    )
 
 
 def choose_pictures(arguments: argparse.Namespace, parser: argparse.ArgumentParser) -> ViewPictures:
@@ -81,6 +90,18 @@ def choose_pictures(arguments: argparse.Namespace, parser: argparse.ArgumentPars
             return find_views_in_folder(arguments.views)
         return collect_view_files(single_files)
     except FileNotFoundError as error:
+        parser.error(str(error))
+
+
+def check_shape_view_is_given(
+    arguments: argparse.Namespace, pictures: ViewPictures, parser: argparse.ArgumentParser
+) -> None:
+    """parser.error when --shape-view names a picture that was not given (nothing to check without the option)."""
+    if arguments.shape_view is None:
+        return
+    try:
+        check_shape_view(arguments.shape_view, pictures.files)
+    except ValueError as error:
         parser.error(str(error))
 
 
@@ -109,11 +130,14 @@ def run_cli(argv: Sequence[str] | None = None, engine_loader: EngineLoader = loa
     parser = build_argument_parser()
     arguments = parser.parse_args(argv)
     pictures = choose_pictures(arguments, parser)
+    check_shape_view_is_given(arguments, pictures, parser)
+    if arguments.shape_view is not None:
+        print(describe_shape_choice(arguments.shape_view, pictures.files), file=sys.stderr, flush=True)
     started = time.perf_counter()
     engines = engine_loader()
     load_seconds = round(time.perf_counter() - started, TIME_DIGITS)
     output = ModelOutput(arguments.output, arguments.work)
-    settings = ModelSettings(arguments.height, arguments.max_faces, arguments.seed)
+    settings = ModelSettings(arguments.height, arguments.max_faces, arguments.seed, arguments.shape_view)
     try:
         report = run_pipeline(pictures, output, settings, engines)
     except (CutOutError, ValueError) as error:
