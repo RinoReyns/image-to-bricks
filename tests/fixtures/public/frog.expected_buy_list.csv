@@ -1,0 +1,15 @@
+piece_type,width_studs,depth_studs,height_plates,color_name,quantity,status
+Brick,1,1,3,Green,13,not owned
+Plate,4,4,1,Green,6,not owned
+Plate,6,1,1,Green,3,not owned
+Plate,3,2,1,Green,1,not owned
+Plate,4,1,1,Green,23,short
+Plate,2,2,1,Green,3,short
+Plate,3,1,1,Green,86,not owned
+Plate,2,1,1,Green,161,short
+Plate,1,1,1,Green,148,short
+Plate,1,1,1,Red,1,short
+Brick,1,1,3,Tan,3,not owned
+Plate,1,1,1,Tan,1,short
+
+TOTAL PIECES,,,,,449,

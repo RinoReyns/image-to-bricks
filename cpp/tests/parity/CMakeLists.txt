@@ -11,6 +11,7 @@ itb_add_test(
         colour_fixture_test.cpp
         colour_grids.cpp
         colour_sampling_fixture_test.cpp
+        csv_writers_fixture_test.cpp
         fixture.cpp
         fixture_test.cpp
         full_build_fixture_test.cpp
@@ -51,6 +52,7 @@ itb_add_test(
         itb::base
         itb::colours
         itb::core
+        itb::instructions
         itb::json
         itb::mesh
         itb::numeric

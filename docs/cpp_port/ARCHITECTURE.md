@@ -47,6 +47,7 @@ flowchart TB
 | `itb::analysis` | `cpp/src/analysis`, `cpp/include/itb/analysis` | `analysis/stability.py` (`analyse_graph` P5.2, the rest P6.4); scipy's `ConvexHull` in 2-D (qhull 2020.2); `analysis/build_order.py` and `instructions/owned_layers.py` (P6.5) | `Contact`, `ContactList` (Python dict order), `Contacts`, `Bridge`, `ComponentSize`, `GraphAnalysis`, `analyse_graph` (`contact_graph.hpp`); `PlanePoint`, `HullEdge`, `qhull_2d_edges` (`qhull_2d.hpp`); `centre_of_mass`, `footprint_corners`, `support_hull`, `edge_direction`, `TipCheck`, `StabilityCheck`, `stability_check` (`stability.hpp`); `single_stud_footings`, `StabilityRow`, `StabilityRows`, `stability_rows`, `WEAK_STUDS` (`stability_rows.hpp`); `HangingGroup`, `UnsupportedPiece`, `find_hanging_groups`, `find_unsupported_pieces`, `every_piece`, `in_build_order` (`hanging_groups.hpp`); `Build`, `SubAssembly`, `plan_build`, `empty_build`, `is_blocked_from_above` and the queries `lowest_layer`, `top_layer`, `pieces_placed_directly`, `step_layers`, `is_waiting_for_attachment`, `subassembly_placed_on`, `is_in_place_before_layer`, `all_subassemblies`, `is_compact` (`build_order.hpp`); `LayerOwnership`, `ToBuyKey`, `to_buy_key`, `allocate_owned_pieces`, `ownership_by_layer`, `count_complete_layers_from_bottom` (`owned_layers.hpp`); private: `qhull_builder.hpp`, `qhull_facet_list.hpp` |
 | `itb::packing` | `cpp/src/packing`, `cpp/include/itb/packing` | `packing/layer_packer.py` (P5.1); `packing/assembly.py`, `packing/retile_setting.py`, `packing/placement.py` (figure packing only) (P5.2); `packing/joint_retile.py`, `packing/tie_repair.py` (P5.3, `cleanup_small` P5.4); `packing/anchor_floating.py`, `packing/merge_plates.py`, `packing/cleanup.py`, the two passes of `packing/placement.py` (P5.4); `packing/l_pieces.py`, `packing/accents.py`, `packing/accent_merge.py`, the pass `_swap_in_l_pieces` of `packing/placement.py` (P5.5) | `pack_layer_staggered` (without and with a stock), `brick_band`, `harmonize_bands`, `Rect`, `PackedRect`, `ColouredCells`, `LayerBelow`, `PackStyle`, `BondPhase`, `StockUse`, `BuyRule`, `FallbackColour` (`layer_packer.hpp`); `Assembly`, `AssemblyCells`, `GrowRect`, `AssemblyAnalysis`, `LooseGroup` (`assembly.hpp`), `score`, `score_drop`, `find_issues`, `to_plates` (`structural_score.hpp`), `RetileSetting`, `is_not_worse` (`retile_setting.hpp`), `FigurePacker`, `pack_figure`, `packing_colours` (`placement.hpp`), `standard_sizes`; `sample_tilings`, `colour_tiling`, `RetileJob` (`joint_retile.hpp`), `repair`, `RepairTarget`, `RepairResult` (`tie_repair.hpp`); `anchor_floating_pieces`, `enumerate_tilings`, `anchor_sizes` (`anchor_floating.hpp`), `merge_plates` (`merge_plates.hpp`), `cleanup` (`cleanup.hpp`), `anchor_floating`, `merge_neighbour_plates`, `stability_score` (`repair_passes.hpp`); `find_l_candidates`, `l_demand`, `use_l_pieces`, `LSkipBox` (`l_pieces.hpp`), `swap_in_l_pieces`, `figure_box_to_grid` (`repair_passes.hpp`), `apply_accents` (`accents.hpp`), `find_mergeable_footprint`, `apply_merge` (`accent_merge.hpp`); private: `tie_candidates.hpp` (the tie and growth candidates of one issue), `cleanup_tiling.hpp` (the clean-up's tilings) |
 | `itb::base` | `cpp/src/base`, `cpp/include/itb/base` | `base/stand.py`, `base_pieces.py`, `base_packer.py`, `base_layout.py` (no CSV reader), `base_ties.py`, `base_fill.py` (P6.1-P6.3) | `Plane<T>`, `add_base`, `base_visibility`, `base_zone_map`, `pack_base_with_plates`, `pack_layered_base`, `place_hand_built_base`, `place_stand`, `choose_placement`, `refill_base_layer`, `fill_base_from_spare_pieces` (Gate P6) (see "Base (P6.1-P6.3)") |
+| `itb::instructions` | `cpp/src/instructions`, `cpp/include/itb/instructions` | `model.py` (`export_inventory_csv`), `stock.py` (`Stock.rows`, `write_report`), `instructions/owned_layers.py` (`write_ownership_csv`) (P7.1) | `CsvText`, `inventory_csv_text`, `report_rows` / `stock_report_csv_text` / `buy_list_csv_text`, `ownership_csv_text`, `write_text_file`; see "CSV writers (P7.1)" |
 | `itb::pipeline` | `cpp/src/pipeline`, `cpp/include/itb/pipeline` | `pipeline.py` (`build_model`), `optimize_brick_placement` of `packing/placement.py` (Gate P6) | `BuildInput`, `build_model` (`build_model.hpp`), `optimize_brick_placement` (`placement.hpp`; above `packing` and `base`, which it calls both); see "The whole build (Gate P6)" |
 | `itb::cli` | `cpp/apps/itb`, `cpp/include/itb/cli` | `cli.py` (part) | the code of the program `itb` |
 
@@ -657,7 +658,7 @@ exactly. `PackingChainFixture` runs a hand-built base (`hand_built_base`, a 2-la
   to-buy pieces per layer and keeps the kinds to buy in the order Python's `Counter` lists them (`OrderedCounter`), so
   the caller says in which order the pieces come (all pieces in list order, or `pieces_placed_directly` in build order).
   `ToBuyKey` is a `std::variant<PieceKey, LKey>`; `l_key` (`stock_ledger.hpp`) is public now.
-- **Left to P7.1:** `write_ownership_csv` (it prints the layers' names and Python's `csv.writer` line ends).
+- **Done in P7.1:** `write_ownership_csv` (see "CSV writers (P7.1)").
 
 Parity cases: `parity_data/build_order/` (`build_order_fixtures.py`, `build_order_scenes.py`, 21 cases, 467 lines, 67 kB).
 Robot, frog and bear are named (the final model of the golden pack, counted against the public `stock.csv`), the nine
@@ -667,6 +668,36 @@ one layer, a floating plate, a blocked unit, neighbouring units, three parts und
 stock). The output is in columns of numbers, each on one line (names, heads, joining, pieces, steps, floating; owned,
 layers, counts, kinds, complete); the kinds to buy and the layers of the pieces placed directly are stored for the golden
 builds and the scenes only, because they follow from the pieces and the owned flags.
+
+## CSV writers (P7.1)
+
+`itb::instructions` (`cpp/src/instructions`) writes the CSV files of a build as text. Every function returns the whole
+text and the caller writes it with `write_text_file`, which opens the file in binary mode, so no line end is changed on
+any platform (Python opens its CSV files with `newline=""`).
+
+- **`CsvText`** is Python's `csv.writer` in its default dialect: cells separated by commas, a cell quoted only when it
+  holds a comma, a double quote or a line break (its quotes doubled), every row ended by CR LF, a row of one empty cell
+  written as `""`, `add_empty_row` = `writerow([])` = a bare CR LF. The files of `tests/fixtures/public` are stored by
+  Git with LF, so the parity test compares after CR LF is turned into LF and checks separately that the file it wrote
+  has only CR LF line ends.
+- **`inventory_csv_text`** (`export_inventory_csv`): rows by (section, long side, short side, height, colour id, L
+  piece), the base before the figure (`base` < `figure`), `Brick` for height 3 else `Plate`, ` (special)` and the shape
+  text `corner 2x2 (L, 3 studs)` for an L piece, a blank row, `TOTAL PIECES`.
+- **`report_rows`**, **`stock_report_csv_text`**, **`buy_list_csv_text`** (`Stock.rows`, `Stock.write_report`): the
+  ledger is counted from the final pieces with `itb::recount_stock` (`Stock.recount`: the owned pieces stay, the used
+  ones are exactly the given pieces in their order), as `cli.write_stock_report` does. Rows are sorted by colour name,
+  then tallest, largest footprint, longest and shortest side first. Python builds the rectangles first and the L pieces
+  after them and sorts stably, so a rectangle comes before an L piece of the same size and colour; the C++ code does
+  the same (no set order is involved, because two different rectangles never have the same sort key). Status:
+  `not owned` (need and nothing owned), `short`, `ok`, `unused`.
+- **`ownership_csv_text`** (`write_ownership_csv`): the name of a layer comes in as a function of the plate layer. The
+  PDF's layer names come with P7.4; until then the tests use their own names.
+
+Tests: `CsvWritersFixture.*` (`csv_writers_fixture_test.cpp`) writes the inventory of robot, frog and bear and the stock
+report and buy list of robot and frog from their committed model files and the public `stock.csv`; the unit tests use
+one scene (`report_scene.hpp`) whose expected texts the Python package wrote. The two expected buy lists are new files
+of `tests/fixtures/public` (they join `TEST_DATA_FILE_NAMES` of the Android runner, with the other expected CSV files
+the test reads); `tests/test_cpp_csv_writers_fixtures.py` checks that they are what Python writes.
 
 ## Test data
 
@@ -680,7 +711,8 @@ the Python tests) and `ITB_PARITY_DATA_DIR` (the parity fixtures).
 | iOS simulator | the folders of the checkout | nothing to copy: the simulator shares the Mac's file system |
 
 A test that reads a new file of `tests/fixtures/public` needs its name in `TEST_DATA_FILE_NAMES` (now `robot.glb`,
-`frog.glb`, `bear.glb`, `model_json_example.json` and `stock.csv`).
+`frog.glb`, `bear.glb`, `model_json_example.json`, `stock.csv` and the expected CSV files `robot` / `frog` (inventory,
+stock report, buy list) and `bear` (inventory)).
 
 ## Model file
 
@@ -804,7 +836,7 @@ field list in `options_json.cpp`.
 `load_stock_text(text, source_name)` return a `StockLoading` with the `Stock` (`have`, `specials`, `l_have`) and `notes`,
 the console lines Python prints while loading (the special pieces kept aside, the colours not in the palette); the
 caller logs them. `Stock::used` and `stock_ledger.hpp` (P5.1) hold the ledger of used rectangular pieces and the queries
-of the packers; `give`, the L-piece ledger and the report come with the steps that first need them (P5, P7).
+of the packers; `give`, the L-piece ledger and `recount` come with the steps that first need them (P5, P7.1); the report is in `itb::instructions`.
 
 - The counts are `OrderedCounter<Key>` (`ordered_counter.hpp`): a counter that lists its keys in the order of first
   addition, as Python's `Counter` does (the notes and later the report depend on it). Like `counter[key] += 0`, adding 0

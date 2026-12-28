@@ -3,7 +3,8 @@
 
 /// @file
 /// The ledger half of `Stock` in `image_to_bricks/stock.py`: which owned pieces are still unused, the sizes a packer
-/// tries, and counting a placed piece (a rectangle or an L piece) as used or no longer used. The report comes with P7.
+/// tries, and counting a placed piece (a rectangle or an L piece) as used or no longer used. The report is in
+/// instructions/stock_report.hpp.
 
 #include <cstdint>
 #include <optional>
@@ -85,6 +86,13 @@ void take_brick(Stock& stock, const PlacedBrick& brick);
 /// @param stock the stock to change.
 /// @param brick the piece.
 void give_brick(Stock& stock, const PlacedBrick& brick);
+
+/// Python's `Stock.recount`: a fresh ledger for exactly these pieces. The owned pieces stay as they are; the used ones
+/// are the pieces given, in the order of the list (an L piece in `l_used`).
+/// @param stock the stock whose owned pieces are kept.
+/// @param bricks the pieces to count.
+/// @return the new stock; `stock` is not changed.
+[[nodiscard]] Stock recount_stock(const Stock& stock, const std::vector<PlacedBrick>& bricks);
 
 /// Python's `Stock.l_free`: owned minus used L pieces of a height and colour.
 /// @param stock the stock.

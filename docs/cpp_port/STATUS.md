@@ -1644,3 +1644,36 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   compare show nothing to a viewer), and chose (2026-12-27) to merge R4 into R5 (Gate P7, first PDF made by C++): the
   same PDF pages from both sides plus the speed number, re-timed with the outputs on.
 - Next step: FX3 (Sonnet), then P7.
+
+## P7.1 CSV writers (2026-12-28, Sonnet 5.5): done in the cloud, PR not opened yet
+- Plan agreed with the user ("go"): one PR, E0, no Python pipeline change (so no run of the local model), no new fixture
+  pack (FX2). Only change to the plan: instead of a small pack of edge cases, the unit tests carry the expected text of
+  one scene as literals, written by the Python package (`export_inventory_csv`, `Stock.recount`, `Stock.write_report`,
+  `write_ownership_csv`); smaller than any pack and every value comes from Python, not from the C++ output.
+- What was built: PLAN.md row P7.1 and ARCHITECTURE.md "CSV writers (P7.1)": `itb::instructions` (`CsvText`,
+  `inventory_csv_text`, `report_rows`, `stock_report_csv_text`, `buy_list_csv_text`, `ownership_csv_text`,
+  `write_text_file`) and `itb::recount_stock` in `stock_ledger.hpp`. E0, no deviation.
+- Fixtures: no new pack. Two new committed files in `tests/fixtures/public`, `robot.expected_buy_list.csv` (875 B) and
+  `frog.expected_buy_list.csv` (436 B), made by Python's `Stock.write_report` from the committed model files (LF, as the
+  other expected files); `tests/test_cpp_csv_writers_fixtures.py` (2 tests) keeps them equal to what Python writes. The
+  seven expected files the C++ test reads join `TEST_DATA_FILE_NAMES` of `run_android_tests.py`.
+- Checks in the cloud (a reduced build: core, the two analysis files the owned-layers CSV needs, `instructions`, the new
+  tests, gcc 13 with the project's warnings as errors, Release; gtest 1.14 and nlohmann json 3.11 from the
+  distribution): 16 unit tests pass; `CsvWritersFixture.*` 2 tests, phase "P7 CSV" 7 metric lines, all 0 (inventory of
+  robot, frog, bear; stock report and buy list of robot, frog). Python: the 2 new tests, ruff. Reference
+  check: the expected inventory and stock report files of robot, frog and bear are what the Python package writes now
+  (CR LF removed).
+- Planted defects, 27, all caught: line end LF, no quoting, quotes not doubled, one empty cell not quoted, base after
+  figure, orientation not normalised, short side wrong, L piece not special, total off by one, no blank row, L rows
+  before rectangles, sort reversed, height out of the sort key, "not owned" and "short" swapped, "unused" lost, spare
+  and need negative, buy list with every row, bricks named plates, L footprint 1, wrong total, recount keeps the old
+  ledger, recount drops the owned L pieces, buildable off by one, complete flipped, pieces without the ones to buy.
+  Six are caught by the unit tests only (quoting, the single empty cell, recount keeping the ledger and the three
+  owned-layers defects): no golden build quotes a cell or writes an owned-layers file. The first run found that the
+  parity test could not see LF instead of CR LF (it compares after normalising); a byte check of the written file was
+  added.
+- Not run in the cloud: the whole ctest suite and the pinned tools (clang-tidy 23, clang-format 23, gersemi, Doxygen),
+  MSVC, macOS, Android, iOS. clang-tidy 18 and clang-format 18 are clean on the new files. The user runs the checks on
+  the PC (commands in the step's reply).
+- Left out: the console lines of the report (`print(final.summary())`, `Exporting inventory CSV...`, P8.1); the layer
+  names of the PDF (P7.4); `full_build_fixture_test.cpp` keeps its own line-diff helper (the new test compares bytes).
