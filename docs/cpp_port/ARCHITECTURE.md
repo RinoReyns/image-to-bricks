@@ -48,7 +48,7 @@ flowchart TB
 | `itb::analysis` | `cpp/src/analysis`, `cpp/include/itb/analysis` | `analysis/stability.py` (`analyse_graph` P5.2, the rest P6.4); scipy's `ConvexHull` in 2-D (qhull 2020.2); `analysis/build_order.py` and `instructions/owned_layers.py` (P6.5) | `Contact`, `ContactList` (Python dict order), `Contacts`, `Bridge`, `ComponentSize`, `GraphAnalysis`, `analyse_graph` (`contact_graph.hpp`); `PlanePoint`, `HullEdge`, `qhull_2d_edges` (`qhull_2d.hpp`); `centre_of_mass`, `footprint_corners`, `support_hull`, `edge_direction`, `TipCheck`, `StabilityCheck`, `stability_check` (`stability.hpp`); `single_stud_footings`, `StabilityRow`, `StabilityRows`, `stability_rows`, `WEAK_STUDS` (`stability_rows.hpp`); `HangingGroup`, `UnsupportedPiece`, `find_hanging_groups`, `find_unsupported_pieces`, `every_piece`, `in_build_order` (`hanging_groups.hpp`); `Build`, `SubAssembly`, `plan_build`, `empty_build`, `is_blocked_from_above` and the queries `lowest_layer`, `top_layer`, `pieces_placed_directly`, `step_layers`, `is_waiting_for_attachment`, `subassembly_placed_on`, `is_in_place_before_layer`, `all_subassemblies`, `is_compact` (`build_order.hpp`); `LayerOwnership`, `ToBuyKey`, `to_buy_key`, `allocate_owned_pieces`, `ownership_by_layer`, `count_complete_layers_from_bottom` (`owned_layers.hpp`); private: `qhull_builder.hpp`, `qhull_facet_list.hpp` |
 | `itb::packing` | `cpp/src/packing`, `cpp/include/itb/packing` | `packing/layer_packer.py` (P5.1); `packing/assembly.py`, `packing/retile_setting.py`, `packing/placement.py` (figure packing only) (P5.2); `packing/joint_retile.py`, `packing/tie_repair.py` (P5.3, `cleanup_small` P5.4); `packing/anchor_floating.py`, `packing/merge_plates.py`, `packing/cleanup.py`, the two passes of `packing/placement.py` (P5.4); `packing/l_pieces.py`, `packing/accents.py`, `packing/accent_merge.py`, the pass `_swap_in_l_pieces` of `packing/placement.py` (P5.5) | `pack_layer_staggered` (without and with a stock), `brick_band`, `harmonize_bands`, `Rect`, `PackedRect`, `ColouredCells`, `LayerBelow`, `PackStyle`, `BondPhase`, `StockUse`, `BuyRule`, `FallbackColour` (`layer_packer.hpp`); `Assembly`, `AssemblyCells`, `GrowRect`, `AssemblyAnalysis`, `LooseGroup` (`assembly.hpp`), `score`, `score_drop`, `find_issues`, `to_plates` (`structural_score.hpp`), `RetileSetting`, `is_not_worse` (`retile_setting.hpp`), `FigurePacker`, `pack_figure`, `packing_colours` (`placement.hpp`), `standard_sizes`; `sample_tilings`, `colour_tiling`, `RetileJob` (`joint_retile.hpp`), `repair`, `RepairTarget`, `RepairResult` (`tie_repair.hpp`); `anchor_floating_pieces`, `enumerate_tilings`, `anchor_sizes` (`anchor_floating.hpp`), `merge_plates` (`merge_plates.hpp`), `cleanup` (`cleanup.hpp`), `anchor_floating`, `merge_neighbour_plates`, `stability_score` (`repair_passes.hpp`); `find_l_candidates`, `l_demand`, `use_l_pieces`, `LSkipBox` (`l_pieces.hpp`), `swap_in_l_pieces`, `figure_box_to_grid` (`repair_passes.hpp`), `apply_accents` (`accents.hpp`), `find_mergeable_footprint`, `apply_merge` (`accent_merge.hpp`); private: `tie_candidates.hpp` (the tie and growth candidates of one issue), `cleanup_tiling.hpp` (the clean-up's tilings) |
 | `itb::base` | `cpp/src/base`, `cpp/include/itb/base` | `base/stand.py`, `base_pieces.py`, `base_packer.py`, `base_layout.py` (no CSV reader), `base_ties.py`, `base_fill.py` (P6.1-P6.3) | `Plane<T>`, `add_base`, `base_visibility`, `base_zone_map`, `pack_base_with_plates`, `pack_layered_base`, `place_hand_built_base`, `place_stand`, `choose_placement`, `refill_base_layer`, `fill_base_from_spare_pieces` (Gate P6) (see "Base (P6.1-P6.3)") |
-| `itb::instructions` | `cpp/src/instructions`, `cpp/include/itb/instructions` | `model.py` (`export_inventory_csv`), `stock.py` (`Stock.rows`, `write_report`), `instructions/owned_layers.py` (`write_ownership_csv`) (P7.1), the `PIL` calls of `fast_render.py` / `elevation.py` (P7.2) | `CsvText`, `inventory_csv_text`, `report_rows` / `stock_report_csv_text` / `buy_list_csv_text`, `ownership_csv_text`, `write_text_file`; see "CSV writers (P7.1)"; `RgbImage`, `draw_rectangle`, `draw_line`, `draw_polyline`, `fill_polygon`, `Font`, `encode_png` / `write_png`, `write_binary_file`; see "Raster (P7.2)" |
+| `itb::instructions` | `cpp/src/instructions`, `cpp/include/itb/instructions` | `model.py` (`export_inventory_csv`), `stock.py` (`Stock.rows`, `write_report`), `instructions/owned_layers.py` (`write_ownership_csv`) (P7.1), the `PIL` calls of `fast_render.py` / `elevation.py` (P7.2), `view_sides.py`, `elevation.py`, `fast_render.py`, `build_maps.py` (P7.3) | `CsvText`, `inventory_csv_text`, `report_rows` / `stock_report_csv_text` / `buy_list_csv_text`, `ownership_csv_text`, `write_text_file`; see "CSV writers (P7.1)"; `RgbImage`, `draw_rectangle`, `draw_line`, `draw_polyline`, `fill_polygon`, `Font`, `encode_png` / `write_png`, `write_binary_file`; see "Raster (P7.2)"; `view_sides`, `colour_rgb`, `render_view` / `save_elevations`, `iso_render`, `layer_map`, `draw_layer_below`, `draw_map_legend`, `draw_build_layer_map`; see "Views and maps (P7.3)" |
 | `itb::pipeline` | `cpp/src/pipeline`, `cpp/include/itb/pipeline` | `pipeline.py` (`build_model`), `optimize_brick_placement` of `packing/placement.py` (Gate P6) | `BuildInput`, `build_model` (`build_model.hpp`), `optimize_brick_placement` (`placement.hpp`; above `packing` and `base`, which it calls both); see "The whole build (Gate P6)" |
 | `itb::cli` | `cpp/apps/itb`, `cpp/include/itb/cli` | `cli.py` (part) | the code of the program `itb` |
 
@@ -1311,3 +1311,58 @@ Tests: `drawing_test.cpp` holds 13 small pictures drawn by Pillow 13.0 (12 x 9 p
 of Pillow's `textbbox` for nine texts (tolerance 1 pixel: stb and FreeType draw the letters differently), the others test
 the image, the blend, the cut-off, the errors and the PNG round trip (decoded by `decode_png_texture`). A throw-away
 fuzz against Pillow (random lines, polygons, rectangles, polylines) gave the figures above; it is not committed.
+
+## Views and maps (P7.3)
+
+The pictures of the instructions, drawn with the raster module: `view_sides.hpp`, `piece_colours.hpp`, `elevation.hpp`,
+`iso_render.hpp`, `layer_map.hpp`, `layer_below.hpp`, `map_legend.hpp`, `build_maps.hpp`. E2 (same content as Python's
+Pillow pictures, not the same text pixels), the shapes and lines land on the same pixels (fuzz in STATUS.md). A piece is
+named by its index in the caller's `std::vector<PlacedBrick>` (Python's `id(piece)`): `MapMarks::floating`, the
+sub-assembly marks and the lists of a map are sets and lists of indices, and `brick_at` is the one place that checks an
+index. Every function takes the `Font` it draws with (the font file is the program's own, `cpp/assets/fonts`).
+
+- **`view_sides`**: the four sides of the figure from `--front` ("-y", "+y", "-x", "+x"; an unknown value is an error,
+  `front_or_default` falls back to "-y"): `side_vector` (where the camera stands), `figure_left_vector`,
+  `screen_right_vector`, `diagonal_view_name` ("front-left"). `GroundVector` is a pair of -1, 0, 1.
+- **`piece_colours`**: `colour_rgb(id)` is the colour of a piece on a map and in an isometric view (the palette's display
+  hex, royal blue `#4169e1` for an id that is not in the palette). The elevation views use the palette's own RGB
+  instead (magenta for an unknown id), as Python does: two functions, two defaults.
+- **`elevation`**: `colour_cube` (colour id per cell of the model grid), `project_nearest` (the nearest filled cell on each
+  line of sight, the camera on one of four sides; the base plates and the margin are cut off), `render_view` (22 pixels
+  per stud, 9 per plate, the z numbers every 5 layers, the stud numbers on top, cropped to the figure with one empty
+  cell around it) and `save_elevations` (`<name>_view_front|back|left|right.png`). Deviation: the title and the numbers
+  are DejaVu Sans 10 px, Python's are Pillow's default bitmap-like font.
+- **`iso_render`**: a `VoxelScene` (filled cells, a colour per cell, optional piece ids) turned by the view number (0 .. 3)
+  and drawn as the three visible faces of every cell, far to near (`stable_sort` by depth, like Python's), shaded 0.80 /
+  0.62 / 1.0, lines only from 6 pixels per stud and, with piece ids, only on the edges between different pieces;
+  `IsoView` holds pixels per stud, camera elevation, title, the frame size (the full model when steps are drawn, so that
+  the steps line up), outline and background; `side_by_side` and `grid_2x2` combine pictures. The projection uses the
+  same formulas as Python's numpy code in `double`; numpy's `matmul` (BLAS) is not bit-reproducible, so about 10 % of
+  random small scenes differ in a few edge pixels (a corner on a pixel border, two faces with the same depth): the E2
+  limit. Without an outline colour no line is drawn, also with piece ids (Python would draw white lines).
+- **`layer_map`**: the top-down map of some pieces (`LayerMapRequest`: the piece list, the drawn pieces, the region in
+  studs and the pixels per stud, the title, `MapMarks`, the colour function): title row, FRONT arrow, stud grid with
+  the axis numbers counted from the base plate corner (a darker line every 5 studs), rectangles with their label ("2x4",
+  "B" for a brick, only the length in a 1-wide piece), L pieces (the outline of the box without the notch quadrant, the
+  label "L" moved a quarter stud away from the notch), hold marks for pieces that float (red outline, "!"), pieces of
+  the layer below faded, and pieces that come with a sub-assembly (faded, outlined in the sub-assembly's colour, its name
+  in the middle). `MapMarks` and `MapFrame` are plain structs; their helpers (`is_continuing`, `cell_box`,
+  `piece_outline`) are free functions.
+- **`layer_below` / `map_legend`**: the layer below drawn hatched (a diagonal line every 9 pixels, 2 wide, dashed
+  outlines, light colours darkened; Python composites an alpha layer that only has the values 0 and 255, so two
+  pictures, the ink and the opaque mask, replace it) with the studs of the current layer cleared; the legend under the
+  map (place now, brick from below continues, layer below, hold, sub-assembly) wraps to new rows by the text width
+  (`Font::advance_width`, cut to whole pixels like `int(getlength)`) and adds 30 pixels per row.
+- **`build_maps`**: `BuildMapContext` (the model, the `analysis::Build`, the pieces by covered layer, the options),
+  `pieces_drawn_on_layer` (what is on the model while the layer is built: not the pieces of a sub-assembly that is placed
+  later), `pieces_hatched_below`, `subassembly_marks_on_layer`, `shown_region` (the studs of the drawn and the hatched
+  pieces plus a margin, clipped to the grid) and `draw_build_layer_map`.
+- **Changes in the raster module**: `fill_polygon` counts the crossing at the end of an edge twice when the next edge is
+  horizontal (the rule of Pillow's scan converter that an L piece needs); `Font::advance_width` returns the unrounded
+  advance.
+
+Tests: a small Pillow picture per kind of piece, mark and view in the unit tests (`picture_compare.hpp` compares a
+cut-out of the picture with a text; `?` ignores a pixel next to a text, where stb and FreeType differ), the frame, size
+and colour rules as numbers, `build_maps_test.cpp` on a small build with a sub-assembly, and the parity test
+`view_fixture_test.cpp`: the width and height of the four views and the 45 layer maps of the golden robot against
+`parity_data/views/robot_picture_sizes.txt` (`cpp/tools/parity/view_fixtures.py`, drawn with the repository font).

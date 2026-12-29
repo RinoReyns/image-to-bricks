@@ -182,17 +182,33 @@ bool continues_through_end(const PolygonEdge& edge, const PolygonEdge& next_edge
     return (edge.from.y - edge.to.y > 0) != (next_edge.to.y - edge.to.y > 0);
 }
 
+/// How many times an edge crosses a pixel row: not at all when it does not cover the row or the next edge carries the
+/// corner on, twice at the end of an edge that is followed by a horizontal edge (so that a concave corner next to a
+/// horizontal edge, as in an L piece, fills the row on both sides of it), once otherwise.
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters): an edge index and a pixel row, named at every call
+std::size_t crossing_count(const std::vector<PolygonEdge>& edges, std::size_t index, int row) {
+    const PolygonEdge& edge = edges.at(index);
+    if (is_horizontal(edge) || !covers_row(edge, row)) {
+        return 0;
+    }
+    if (row != edge.to.y) {
+        return 1;
+    }
+    const PolygonEdge& next_edge = edges.at((index + 1) % edges.size());
+    if (continues_through_end(edge, next_edge)) {
+        return 0;
+    }
+    return is_horizontal(next_edge) ? 2 : 1;
+}
+
 /// The columns where the outline crosses one pixel row, from left to right.
 std::vector<float> sorted_crossings(const std::vector<PolygonEdge>& edges, int row) {
     std::vector<float> columns;
     columns.reserve(edges.size());
     for (std::size_t index = 0; index < edges.size(); ++index) {
-        const PolygonEdge& edge = edges.at(index);
-        const bool is_end_of_edge = row == edge.to.y;
-        const bool counted_by_next =
-            is_end_of_edge && continues_through_end(edge, edges.at((index + 1) % edges.size()));
-        if (!is_horizontal(edge) && covers_row(edge, row) && !counted_by_next) {
-            columns.push_back(crossing_column(edge, row));
+        const std::size_t count = crossing_count(edges, index, row);
+        if (count > 0) {
+            columns.insert(columns.end(), count, crossing_column(edges.at(index), row));
         }
     }
     std::ranges::sort(columns);

@@ -377,6 +377,20 @@ TEST(Polyline, OnePointPaintsThatPixel) {
     EXPECT_EQ(image.pixel({4, 4}), BLACK);
 }
 
+// Pillow: draw.polygon([(1, 1), (9, 1), (9, 7), (5, 7), (5, 4), (1, 4)], fill=K): the row of the inward corner is
+// filled on both sides of the horizontal edge (an L piece on the layer maps)
+constexpr std::string_view L_SHAPE_WITH_THE_EDGE_ON_THE_LEFT = R"(
+............
+.#########..
+.#########..
+.#########..
+.#########..
+.....#####..
+.....#####..
+.....#####..
+............
+)";
+
 TEST(Polygon, ADiamondHasPillowsEdges) {
     RgbImage image = blank_picture();
     const std::array corners = {
@@ -421,6 +435,16 @@ TEST(Polygon, APartOutsideThePictureIsCutOff) {
     };
     fill_polygon(image, corners, BLACK);
     EXPECT_EQ(picture_text(image), CUT_OFF_POLYGON);
+}
+
+TEST(Polygon, TheRowOfAnInwardCornerIsFilledOnBothSidesOfItsHorizontalEdge) {
+    RgbImage image = blank_picture();
+    const std::array corners = {
+        PixelPosition{.x = 1, .y = 1}, PixelPosition{.x = 9, .y = 1}, PixelPosition{.x = 9, .y = 7},
+        PixelPosition{.x = 5, .y = 7}, PixelPosition{.x = 5, .y = 4}, PixelPosition{.x = 1, .y = 4},
+    };
+    fill_polygon(image, corners, BLACK);
+    EXPECT_EQ(picture_text(image), L_SHAPE_WITH_THE_EDGE_ON_THE_LEFT);
 }
 
 TEST(Polygon, FewerThanThreeCornersAreRejected) {

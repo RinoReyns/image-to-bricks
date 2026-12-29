@@ -57,6 +57,14 @@ public:
     /// @throws itb::Error when the size is below 1 or the text is not valid UTF-8
     [[nodiscard]] TextBox measure(std::string_view utf8_text, int size_pixels) const;
 
+    /// The advance of a text, as `ImageFont.getlength(text)` (the pen's way before the last letter's side bearing is
+    /// cut off): the sum of the glyph advances and the kerning, not rounded.
+    /// @param utf8_text the text, one line
+    /// @param size_pixels the size of the em square in pixels, at least 1
+    /// @return the advance in pixels
+    /// @throws itb::Error when the size is below 1 or the text is not valid UTF-8
+    [[nodiscard]] double advance_width(std::string_view utf8_text, int size_pixels) const;
+
     /// Draws a text; its pixels are mixed over the picture by their coverage, and what falls outside is cut off.
     /// @param image the picture to draw in
     /// @param anchor the left end of the ascender line

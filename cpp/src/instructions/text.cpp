@@ -276,6 +276,11 @@ TextBox Font::measure(std::string_view utf8_text, int size_pixels) const {
     return box;
 }
 
+double Font::advance_width(std::string_view utf8_text, int size_pixels) const {
+    const SizedFont font = sized_font(impl_->info, size_pixels);
+    return static_cast<double>(lay_out(font, decode_utf8(utf8_text)).end_column);
+}
+
 void Font::draw(RgbImage& image, PixelPosition anchor, std::string_view utf8_text, Rgb colour, int size_pixels) const {
     const SizedFont font = sized_font(impl_->info, size_pixels);
     for (const PlacedGlyph& glyph : lay_out(font, decode_utf8(utf8_text)).glyphs) {
