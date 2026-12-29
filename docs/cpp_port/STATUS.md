@@ -1677,3 +1677,47 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   the PC (commands in the step's reply).
 - Left out: the console lines of the report (`print(final.summary())`, `Exporting inventory CSV...`, P8.1); the layer
   names of the PDF (P7.4); `full_build_fixture_test.cpp` keeps its own line-diff helper (the new test compares bytes).
+
+## P7.2 raster (2026-12-29, Sonnet 5.5): done in the cloud, PR not opened yet
+- Plan agreed with the user ("yes"): one PR, E2, no Python pipeline change (so no run of the local model), no fixture
+  pack (FX2). Two choices of the plan, both accepted: the font goes into git as one plain binary file, and only the simple
+  primitives are compared pixel for pixel with Pillow (text and the round joints of wide lines have a tolerance).
+- What was built: PLAN.md row P7.2 and ARCHITECTURE.md "Raster (P7.2)": `itb::instructions` `RgbImage`, `draw_rectangle`
+  (`BoxStyle`), `draw_line`, `draw_polyline`, `fill_polygon`, `Font` (`measure` = `textbbox`, `draw`), `encode_png` /
+  `write_png`, `write_binary_file`; the font `cpp/assets/fonts/DejaVuSans.ttf` (759 720 bytes, DejaVu 2.37 from the Debian
+  package) with its licence file; `third_party/stb_drawing_implementation.cpp` = target `itb::stb_drawing` (stb_truetype
+  and the memory-only PNG writer). Tests find the font through `ITB_FONT_DIR`; the Android presets name the device folder,
+  `run_android_tests.py` pushes `cpp/assets/fonts` (new `find_font_dir`, 11 runner tests including the new one for a missing
+  folder); the iOS simulator reads the Mac's own folder.
+- How the rules were found: the rules of Pillow were fitted by trying the candidate rule against Pillow 13.0 on random
+  cases until nothing differed (a throw-away script, not committed). Thin lines: Bresenham from the first end to the
+  second, a tie steps the minor axis (0 of 520 random lines differ, ends swapped included). Wide lines: Pillow's
+  four-corner polygon (0 of 980). Polygons: even-odd, corner counted once when the outline passes through the row, edges
+  rounded half away from zero on the left and toward zero on the right, single precision (0 of 1500 isometric faces,
+  diamonds, parallelograms and boxes; 88 % of 800 random polygons, 1.8 pixels per differing case). Rectangles: 0 of 653
+  differ except a border wider than half the box (147 cases), where Pillow draws outside the box; the box is covered here.
+  Closed wide polylines: width 3 identical (106), width 4 about 2.5 pixels per corner (the disc against Pillow's pie
+  slice), width 2 five of 89 differ by one pixel. Text: the box (`textbbox`) is within 1 pixel for 60 text / size pairs
+  (DejaVuSans, sizes 11 to 40, ASCII and accents, kerning "AV" included); Pillow's box ends at the advance rounded to
+  the nearest pixel or at the ink, whichever is wider; the total coverage of "FRONT" at 22 pixels is within 10 % of
+  Pillow's (a test; stb has no hinting, so single pixels differ).
+- Checks in the cloud (a reduced build: the five new sources, the mesh texture decoder, gcc 13 and clang 18 with the
+  project's warnings as errors, Release; gtest 1.14 from the distribution): 52 unit tests pass (`Rectangle` 5, `ThinLine`
+  4, `WideLine` 3, `Polyline` 5, `Polygon` 5, `RgbImage` 7, `PixelPositionOf` 1, `Text` 14, `Font` 2, `PngWriter` 6). The
+  expected pictures of the drawing tests are 13 texts of 12 x 9 pixels written by Pillow.
+- Planted defects, 28, 27 caught: blend rounds down, blend swaps the colours, `contains` off by one, paste skips a row, line
+  tie to the major axis, box one column short, box one row short at the picture edge, border one pixel too thick, fill lost
+  when outlined, polygon edge rounding swapped (left and right), horizontal edges not painted, corner counted wrongly, last
+  polygon row missing, wide line too thin on one side, joint disc too big, corners not rounded, upside-down box accepted,
+  two corners accepted, baseline rounded down, no kerning, advance truncated, invalid UTF-8 accepted, box top starting at
+  the baseline, coverage ignored, pen position off by one, PNG row stride wrong. One cannot act: the x step of a line with
+  equal x ends is never used (the line is vertical). A text-mode file in `write_binary_file` changes nothing on Linux (the
+  Windows build checks it).
+- Other checks in the cloud: clang-tidy 23.1.7 and clang-format 23.1.5 (the pinned versions, from pip) clean on the new
+  files (library and tests), Doxygen 1.9.8 with warnings as errors, gersemi 0.30.1 on the four CMake files, source rules,
+  ruff 0.16.9 on the two Python files, the Android runner tests (11), the 52 unit tests also under ASan + UBSan (Debug).
+- Not run in the cloud: the whole ctest suite and the whole tree's tidy / format / Doxygen runs (only the new and changed
+  files), MSVC, macOS, Android, iOS. The user runs the checks on the PC (commands in the step's reply).
+- Left out: Pillow's pie-slice joints and the apex pixel of thin polygons (documented differences), a rectangle border
+  wider than half the box, text anchors other than "la", `ImageDraw.text` with a stroke or a multi-line text. The
+  layer maps and views (P7.3) and the PDF (P7.4) use these functions; the font file is read there by path.

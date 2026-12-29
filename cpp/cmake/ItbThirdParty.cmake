@@ -27,6 +27,15 @@ add_library(itb::stb ALIAS itb_stb)
 target_include_directories(itb_stb SYSTEM PUBLIC "${ITB_THIRD_PARTY_DIR}/stb")
 target_compile_features(itb_stb PRIVATE cxx_std_20)
 
+# stb_truetype and stb_image_write are header-only too: the letters of the instruction pictures and their PNG files
+# (P7.2). One source of ours compiles both, into its own target, so that only the instructions module links them.
+itb_require_submodule(stb/stb_truetype.h)
+itb_require_submodule(stb/stb_image_write.h)
+add_library(itb_stb_drawing STATIC "${ITB_THIRD_PARTY_DIR}/stb_drawing_implementation.cpp")
+add_library(itb::stb_drawing ALIAS itb_stb_drawing)
+target_include_directories(itb_stb_drawing SYSTEM PUBLIC "${ITB_THIRD_PARTY_DIR}/stb")
+target_compile_features(itb_stb_drawing PRIVATE cxx_std_20)
+
 # nlohmann/json is header-only: the single header, without its CMake files.
 itb_require_submodule(json/single_include/nlohmann/json.hpp)
 add_library(itb_json INTERFACE)

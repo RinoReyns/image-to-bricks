@@ -18,6 +18,7 @@ itb_add_test(
         csv_text_test.cpp
         distance_transform_test.cpp
         downsample_test.cpp
+        drawing_test.cpp
         drop_cells_test.cpp
         gap_fixes_test.cpp
         gaussian_filter_test.cpp
@@ -49,6 +50,7 @@ itb_add_test(
         pairwise_sum_test.cpp
         palette_matching_test.cpp
         placement_test.cpp
+        png_writer_test.cpp
         power_three_halves_test.cpp
         prop_test.cpp
         python_random_test.cpp
@@ -57,6 +59,7 @@ itb_add_test(
         reconnect_test.cpp
         repair_passes_test.cpp
         retile_setting_test.cpp
+        rgb_image_test.cpp
         rotation_matrix_test.cpp
         stability_test.cpp
         stock_ledger_test.cpp
@@ -66,6 +69,7 @@ itb_add_test(
         structure_test.cpp
         subdivide_test.cpp
         surface_sampling_test.cpp
+        text_test.cpp
         texture_test.cpp
         thin_parts_test.cpp
         tie_repair_test.cpp

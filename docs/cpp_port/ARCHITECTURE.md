@@ -20,6 +20,7 @@ flowchart TB
         analysis["analysis<br/>contact graph: parts, bridges<br/>2-D hull (qhull port)<br/>stability check, report rows<br/>build order, owned layers"]
         packing["packing<br/>layer packer, brick bands<br/>assembly, scores, issues<br/>retile setting, figure packing"]
         base["base<br/>stand, base pieces, layered base<br/>ties, layout, base fill"]
+        instructions["instructions<br/>CSV writers: inventory,<br/>stock report, buy list, owned layers<br/>raster: RGB image, lines, polygons,<br/>text (stb_truetype), PNG"]
         pipeline["pipeline<br/>build_model: GLB to model<br/>optimize_brick_placement"]
     end
     lib --> cli["itb command<br/>loads a GLB"]
@@ -47,7 +48,7 @@ flowchart TB
 | `itb::analysis` | `cpp/src/analysis`, `cpp/include/itb/analysis` | `analysis/stability.py` (`analyse_graph` P5.2, the rest P6.4); scipy's `ConvexHull` in 2-D (qhull 2020.2); `analysis/build_order.py` and `instructions/owned_layers.py` (P6.5) | `Contact`, `ContactList` (Python dict order), `Contacts`, `Bridge`, `ComponentSize`, `GraphAnalysis`, `analyse_graph` (`contact_graph.hpp`); `PlanePoint`, `HullEdge`, `qhull_2d_edges` (`qhull_2d.hpp`); `centre_of_mass`, `footprint_corners`, `support_hull`, `edge_direction`, `TipCheck`, `StabilityCheck`, `stability_check` (`stability.hpp`); `single_stud_footings`, `StabilityRow`, `StabilityRows`, `stability_rows`, `WEAK_STUDS` (`stability_rows.hpp`); `HangingGroup`, `UnsupportedPiece`, `find_hanging_groups`, `find_unsupported_pieces`, `every_piece`, `in_build_order` (`hanging_groups.hpp`); `Build`, `SubAssembly`, `plan_build`, `empty_build`, `is_blocked_from_above` and the queries `lowest_layer`, `top_layer`, `pieces_placed_directly`, `step_layers`, `is_waiting_for_attachment`, `subassembly_placed_on`, `is_in_place_before_layer`, `all_subassemblies`, `is_compact` (`build_order.hpp`); `LayerOwnership`, `ToBuyKey`, `to_buy_key`, `allocate_owned_pieces`, `ownership_by_layer`, `count_complete_layers_from_bottom` (`owned_layers.hpp`); private: `qhull_builder.hpp`, `qhull_facet_list.hpp` |
 | `itb::packing` | `cpp/src/packing`, `cpp/include/itb/packing` | `packing/layer_packer.py` (P5.1); `packing/assembly.py`, `packing/retile_setting.py`, `packing/placement.py` (figure packing only) (P5.2); `packing/joint_retile.py`, `packing/tie_repair.py` (P5.3, `cleanup_small` P5.4); `packing/anchor_floating.py`, `packing/merge_plates.py`, `packing/cleanup.py`, the two passes of `packing/placement.py` (P5.4); `packing/l_pieces.py`, `packing/accents.py`, `packing/accent_merge.py`, the pass `_swap_in_l_pieces` of `packing/placement.py` (P5.5) | `pack_layer_staggered` (without and with a stock), `brick_band`, `harmonize_bands`, `Rect`, `PackedRect`, `ColouredCells`, `LayerBelow`, `PackStyle`, `BondPhase`, `StockUse`, `BuyRule`, `FallbackColour` (`layer_packer.hpp`); `Assembly`, `AssemblyCells`, `GrowRect`, `AssemblyAnalysis`, `LooseGroup` (`assembly.hpp`), `score`, `score_drop`, `find_issues`, `to_plates` (`structural_score.hpp`), `RetileSetting`, `is_not_worse` (`retile_setting.hpp`), `FigurePacker`, `pack_figure`, `packing_colours` (`placement.hpp`), `standard_sizes`; `sample_tilings`, `colour_tiling`, `RetileJob` (`joint_retile.hpp`), `repair`, `RepairTarget`, `RepairResult` (`tie_repair.hpp`); `anchor_floating_pieces`, `enumerate_tilings`, `anchor_sizes` (`anchor_floating.hpp`), `merge_plates` (`merge_plates.hpp`), `cleanup` (`cleanup.hpp`), `anchor_floating`, `merge_neighbour_plates`, `stability_score` (`repair_passes.hpp`); `find_l_candidates`, `l_demand`, `use_l_pieces`, `LSkipBox` (`l_pieces.hpp`), `swap_in_l_pieces`, `figure_box_to_grid` (`repair_passes.hpp`), `apply_accents` (`accents.hpp`), `find_mergeable_footprint`, `apply_merge` (`accent_merge.hpp`); private: `tie_candidates.hpp` (the tie and growth candidates of one issue), `cleanup_tiling.hpp` (the clean-up's tilings) |
 | `itb::base` | `cpp/src/base`, `cpp/include/itb/base` | `base/stand.py`, `base_pieces.py`, `base_packer.py`, `base_layout.py` (no CSV reader), `base_ties.py`, `base_fill.py` (P6.1-P6.3) | `Plane<T>`, `add_base`, `base_visibility`, `base_zone_map`, `pack_base_with_plates`, `pack_layered_base`, `place_hand_built_base`, `place_stand`, `choose_placement`, `refill_base_layer`, `fill_base_from_spare_pieces` (Gate P6) (see "Base (P6.1-P6.3)") |
-| `itb::instructions` | `cpp/src/instructions`, `cpp/include/itb/instructions` | `model.py` (`export_inventory_csv`), `stock.py` (`Stock.rows`, `write_report`), `instructions/owned_layers.py` (`write_ownership_csv`) (P7.1) | `CsvText`, `inventory_csv_text`, `report_rows` / `stock_report_csv_text` / `buy_list_csv_text`, `ownership_csv_text`, `write_text_file`; see "CSV writers (P7.1)" |
+| `itb::instructions` | `cpp/src/instructions`, `cpp/include/itb/instructions` | `model.py` (`export_inventory_csv`), `stock.py` (`Stock.rows`, `write_report`), `instructions/owned_layers.py` (`write_ownership_csv`) (P7.1), the `PIL` calls of `fast_render.py` / `elevation.py` (P7.2) | `CsvText`, `inventory_csv_text`, `report_rows` / `stock_report_csv_text` / `buy_list_csv_text`, `ownership_csv_text`, `write_text_file`; see "CSV writers (P7.1)"; `RgbImage`, `draw_rectangle`, `draw_line`, `draw_polyline`, `fill_polygon`, `Font`, `encode_png` / `write_png`, `write_binary_file`; see "Raster (P7.2)" |
 | `itb::pipeline` | `cpp/src/pipeline`, `cpp/include/itb/pipeline` | `pipeline.py` (`build_model`), `optimize_brick_placement` of `packing/placement.py` (Gate P6) | `BuildInput`, `build_model` (`build_model.hpp`), `optimize_brick_placement` (`placement.hpp`; above `packing` and `base`, which it calls both); see "The whole build (Gate P6)" |
 | `itb::cli` | `cpp/apps/itb`, `cpp/include/itb/cli` | `cli.py` (part) | the code of the program `itb` |
 
@@ -1265,3 +1266,48 @@ The tools come from `requirements-dev.txt`. `requirements-dev.txt` is compiled o
 | macOS (arm64, x86_64) | in CI; arm64 is compiled only (universal build), tests run on x86_64; arm64 tests come back with `macos-latest` (at the latest gate P8) |
 | Android (arm64-v8a, x86_64) | in CI; tests run on the x86_64 emulator only, no real phone yet (P9.4) |
 | iOS (device arm64, simulator) | in CI; tests run on the x86_64 simulator only; no real iOS device (PLAN.md section 1) |
+
+## Raster (P7.2)
+
+The software renderer of the instruction pictures (`rgb_image.hpp`, `drawing.hpp`, `text.hpp`, `png_writer.hpp`). Python
+draws with Pillow (`Image.new("RGB")`, `ImageDraw.line`, `.polygon`, `.rectangle`, `.text`); the pictures are E2 (same
+content, not same pixels), but the drawing rules follow Pillow's for integer coordinates, so that a cell outline or an
+isometric face lands on the same pixels. Everything is integer or single-precision arithmetic with no library call
+whose result depends on the platform, so a picture is the same on every platform (the font is a file of the program,
+`cpp/assets/fonts/DejaVuSans.ttf`, its licence next to it; Python takes the first of DejaVuSans / Arial / Pillow's own
+font that it finds).
+
+- **`RgbImage`**: 8-bit RGB, row by row, at least 1 x 1. Drawing outside the picture is cut off, as in Pillow; reading a
+  pixel outside is an error. `blend_pixel` mixes by coverage 0..255, rounded to nearest. `pixel_position_of(x, y)` is the
+  pixel Pillow draws at a floating-point coordinate (the fraction is cut toward zero, not rounded).
+- **Lines**: `draw_line` width 1 is Bresenham from the first end to the second with Pillow's rule (a tie steps the minor
+  axis; the pixels differ when the ends are swapped, as in Pillow). Width 2 and more is Pillow's `ImagingDrawWideLine`: a
+  polygon of four corners, the line moved sideways by half its width, the offsets rounded with Pillow's two roundings
+  (half away from zero for the far side, toward zero for the near side). `draw_polyline` joins lines and rounds the
+  corners of a wide one with a disc of radius (width - 2) / 2 (Pillow's `joint="curve"` is a pie slice: width 3 gives the
+  same pixels, width 4 differs by about 2.5 pixels in the corners).
+- **`fill_polygon`**: even-odd, edges included. Each row takes the crossings of the non-horizontal edges (single precision,
+  `(row - y0) * dx + x0` with `dx = (x1 - x0) / (y1 - y0)` like Pillow's `Edge`), counts a corner once when the outline
+  goes through the row there and twice when it turns back, and fills from the left crossing rounded half away from zero
+  to the right crossing rounded half toward zero; horizontal edges are painted as they are. Exact for the faces of the
+  isometric views and the outlines of cells (vertical and horizontal edges, 2:1 slopes); a random polygon matches in
+  88 % of the cases, and a miss is an edge pixel or two (Pillow adds a pixel at the top and bottom corners of a thin
+  sliver; not ported).
+- **`draw_rectangle`**: `BoxStyle` (fill, outline, outline width). The border grows inward; Pillow's result for a border
+  wider than half the box is a shape outside the box that no picture asks for, so here such a border covers the box.
+- **`Font`**: stb_truetype, `size_pixels` = the em square in pixels (`ImageFont.truetype(name, size)`), the anchor is
+  Pillow's "la" (`y` = the ascender line, rounded up like FreeType's metrics). The pen advances by the glyph's advance
+  and the `kern` table (DejaVuSans has one; Pillow with Raqm uses GPOS, and the widths agree on every text we tried),
+  each glyph sits at the rounded pen position, and its anti-aliased coverage is mixed over the picture. `measure` is
+  `ImageDraw.textbbox((0, 0), text)`: left 0 (or the glyph's left side when it reaches left, as for "To"), top and
+  bottom of the ink, right at the end of the advance. UTF-8 input; bytes that are not UTF-8 are an error. stb does not
+  check a font file: only the program's own file is meant for `Font::from_file`.
+- **PNG**: `encode_png` (stb_image_write, its own compressor, so the same bytes on every platform; Pillow's PNG has other
+  bytes and the same pixels) and `write_png`, which uses `write_binary_file`.
+- **stb**: `third_party/stb_drawing_implementation.cpp` compiles stb_truetype and the PNG writer (memory only) into
+  `itb::stb_drawing`, linked by `itb::instructions` only; stb_image's decoder stays in `itb::stb`.
+
+Tests: `drawing_test.cpp` holds 13 small pictures drawn by Pillow 13.0 (12 x 9 pixels, as text), `text_test.cpp` the boxes
+of Pillow's `textbbox` for nine texts (tolerance 1 pixel: stb and FreeType draw the letters differently), the others test
+the image, the blend, the cut-off, the errors and the PNG round trip (decoded by `decode_png_texture`). A throw-away
+fuzz against Pillow (random lines, polygons, rectangles, polylines) gave the figures above; it is not committed.
