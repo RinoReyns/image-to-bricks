@@ -20,7 +20,7 @@ flowchart TB
         analysis["analysis<br/>contact graph: parts, bridges<br/>2-D hull (qhull port)<br/>stability check, report rows<br/>build order, owned layers"]
         packing["packing<br/>layer packer, brick bands<br/>assembly, scores, issues<br/>retile setting, figure packing"]
         base["base<br/>stand, base pieces, layered base<br/>ties, layout, base fill"]
-        instructions["instructions<br/>CSV writers: inventory,<br/>stock report, buy list, owned layers<br/>raster: RGB image, lines, polygons,<br/>text (stb_truetype), PNG"]
+        instructions["instructions<br/>CSV writers: inventory,<br/>stock report, buy list, owned layers<br/>raster: RGB image, lines, polygons,<br/>text (stb_truetype), PNG<br/>views, layer maps, step pictures"]
         pipeline["pipeline<br/>build_model: GLB to model<br/>optimize_brick_placement"]
     end
     lib --> cli["itb command<br/>loads a GLB"]
@@ -48,7 +48,7 @@ flowchart TB
 | `itb::analysis` | `cpp/src/analysis`, `cpp/include/itb/analysis` | `analysis/stability.py` (`analyse_graph` P5.2, the rest P6.4); scipy's `ConvexHull` in 2-D (qhull 2020.2); `analysis/build_order.py` and `instructions/owned_layers.py` (P6.5) | `Contact`, `ContactList` (Python dict order), `Contacts`, `Bridge`, `ComponentSize`, `GraphAnalysis`, `analyse_graph` (`contact_graph.hpp`); `PlanePoint`, `HullEdge`, `qhull_2d_edges` (`qhull_2d.hpp`); `centre_of_mass`, `footprint_corners`, `support_hull`, `edge_direction`, `TipCheck`, `StabilityCheck`, `stability_check` (`stability.hpp`); `single_stud_footings`, `StabilityRow`, `StabilityRows`, `stability_rows`, `WEAK_STUDS` (`stability_rows.hpp`); `HangingGroup`, `UnsupportedPiece`, `find_hanging_groups`, `find_unsupported_pieces`, `every_piece`, `in_build_order` (`hanging_groups.hpp`); `Build`, `SubAssembly`, `plan_build`, `empty_build`, `is_blocked_from_above` and the queries `lowest_layer`, `top_layer`, `pieces_placed_directly`, `step_layers`, `is_waiting_for_attachment`, `subassembly_placed_on`, `is_in_place_before_layer`, `all_subassemblies`, `is_compact` (`build_order.hpp`); `LayerOwnership`, `ToBuyKey`, `to_buy_key`, `allocate_owned_pieces`, `ownership_by_layer`, `count_complete_layers_from_bottom` (`owned_layers.hpp`); private: `qhull_builder.hpp`, `qhull_facet_list.hpp` |
 | `itb::packing` | `cpp/src/packing`, `cpp/include/itb/packing` | `packing/layer_packer.py` (P5.1); `packing/assembly.py`, `packing/retile_setting.py`, `packing/placement.py` (figure packing only) (P5.2); `packing/joint_retile.py`, `packing/tie_repair.py` (P5.3, `cleanup_small` P5.4); `packing/anchor_floating.py`, `packing/merge_plates.py`, `packing/cleanup.py`, the two passes of `packing/placement.py` (P5.4); `packing/l_pieces.py`, `packing/accents.py`, `packing/accent_merge.py`, the pass `_swap_in_l_pieces` of `packing/placement.py` (P5.5) | `pack_layer_staggered` (without and with a stock), `brick_band`, `harmonize_bands`, `Rect`, `PackedRect`, `ColouredCells`, `LayerBelow`, `PackStyle`, `BondPhase`, `StockUse`, `BuyRule`, `FallbackColour` (`layer_packer.hpp`); `Assembly`, `AssemblyCells`, `GrowRect`, `AssemblyAnalysis`, `LooseGroup` (`assembly.hpp`), `score`, `score_drop`, `find_issues`, `to_plates` (`structural_score.hpp`), `RetileSetting`, `is_not_worse` (`retile_setting.hpp`), `FigurePacker`, `pack_figure`, `packing_colours` (`placement.hpp`), `standard_sizes`; `sample_tilings`, `colour_tiling`, `RetileJob` (`joint_retile.hpp`), `repair`, `RepairTarget`, `RepairResult` (`tie_repair.hpp`); `anchor_floating_pieces`, `enumerate_tilings`, `anchor_sizes` (`anchor_floating.hpp`), `merge_plates` (`merge_plates.hpp`), `cleanup` (`cleanup.hpp`), `anchor_floating`, `merge_neighbour_plates`, `stability_score` (`repair_passes.hpp`); `find_l_candidates`, `l_demand`, `use_l_pieces`, `LSkipBox` (`l_pieces.hpp`), `swap_in_l_pieces`, `figure_box_to_grid` (`repair_passes.hpp`), `apply_accents` (`accents.hpp`), `find_mergeable_footprint`, `apply_merge` (`accent_merge.hpp`); private: `tie_candidates.hpp` (the tie and growth candidates of one issue), `cleanup_tiling.hpp` (the clean-up's tilings) |
 | `itb::base` | `cpp/src/base`, `cpp/include/itb/base` | `base/stand.py`, `base_pieces.py`, `base_packer.py`, `base_layout.py` (no CSV reader), `base_ties.py`, `base_fill.py` (P6.1-P6.3) | `Plane<T>`, `add_base`, `base_visibility`, `base_zone_map`, `pack_base_with_plates`, `pack_layered_base`, `place_hand_built_base`, `place_stand`, `choose_placement`, `refill_base_layer`, `fill_base_from_spare_pieces` (Gate P6) (see "Base (P6.1-P6.3)") |
-| `itb::instructions` | `cpp/src/instructions`, `cpp/include/itb/instructions` | `model.py` (`export_inventory_csv`), `stock.py` (`Stock.rows`, `write_report`), `instructions/owned_layers.py` (`write_ownership_csv`) (P7.1), the `PIL` calls of `fast_render.py` / `elevation.py` (P7.2), `view_sides.py`, `elevation.py`, `fast_render.py`, `build_maps.py` (P7.3) | `CsvText`, `inventory_csv_text`, `report_rows` / `stock_report_csv_text` / `buy_list_csv_text`, `ownership_csv_text`, `write_text_file`; see "CSV writers (P7.1)"; `RgbImage`, `draw_rectangle`, `draw_line`, `draw_polyline`, `fill_polygon`, `Font`, `encode_png` / `write_png`, `write_binary_file`; see "Raster (P7.2)"; `view_sides`, `colour_rgb`, `render_view` / `save_elevations`, `iso_render`, `layer_map`, `draw_layer_below`, `draw_map_legend`, `draw_build_layer_map`; see "Views and maps (P7.3)" |
+| `itb::instructions` | `cpp/src/instructions`, `cpp/include/itb/instructions` | `model.py` (`export_inventory_csv`), `stock.py` (`Stock.rows`, `write_report`), `instructions/owned_layers.py` (`write_ownership_csv`) (P7.1), the `PIL` calls of `fast_render.py` / `elevation.py` (P7.2), `view_sides.py`, `elevation.py`, `fast_render.py`, `build_maps.py` (P7.3), the picture functions of `outputs_handler.py`, `subassembly_pages.py` and `instruction_parts.py` (P7.4) | `CsvText`, `inventory_csv_text`, `report_rows` / `stock_report_csv_text` / `buy_list_csv_text`, `ownership_csv_text`, `write_text_file`; see "CSV writers (P7.1)"; `RgbImage`, `draw_rectangle`, `draw_line`, `draw_polyline`, `fill_polygon`, `Font`, `encode_png` / `write_png`, `write_binary_file`; see "Raster (P7.2)"; `view_sides`, `colour_rgb`, `render_view` / `save_elevations`, `iso_render`, `layer_map`, `draw_layer_below`, `draw_map_legend`, `draw_build_layer_map`; see "Views and maps (P7.3)"; `cells_coloured_by_pieces`, `layer_label`, `build_layer_pictures`, `isometric_view_pictures`, `cumulative_layer_pictures`, `subassembly_pictures`, `write_pictures`; see "Step pictures (P7.4)" |
 | `itb::pipeline` | `cpp/src/pipeline`, `cpp/include/itb/pipeline` | `pipeline.py` (`build_model`), `optimize_brick_placement` of `packing/placement.py` (Gate P6) | `BuildInput`, `build_model` (`build_model.hpp`), `optimize_brick_placement` (`placement.hpp`; above `packing` and `base`, which it calls both); see "The whole build (Gate P6)" |
 | `itb::cli` | `cpp/apps/itb`, `cpp/include/itb/cli` | `cli.py` (part) | the code of the program `itb` |
 
@@ -231,7 +231,7 @@ P6) fails the test; the base fill from spare pieces (P6) comes after the compare
 prop's colour, `carve_cape_gap`, `fix_gaps_and_pinholes`, `surface_mask` and `hollow_to_shell` (visible cells taken
 before hollowing, fill cells = what hollowing removed), with a base `choose_base_margin` and `add_base` (the fill cells
 shifted up and in), `optimize_brick_placement`, then the front, `apply_accents` and, with `--base-fill-colors` and a
-stock, `fill_base_from_spare_pieces`. Printed lines come with P8.1, the debug and colour images with P7.5.
+stock, `fill_base_from_spare_pieces`. Printed lines come with P8.1; the debug and colour images are not ported (PLAN.md P7, user 2026-12-29).
 `FullBuildFixture` (`cpp/tests/parity/full_build_fixture_test.cpp`) builds robot, frog and bear with the settings and
 stock of their recorded build and compares the model file with the committed `build_model.model.json` byte for byte
 and the stock ledger after the build with the recorded one; it writes the C++ model file to gtest's temporary folder
@@ -692,7 +692,7 @@ any platform (Python opens its CSV files with `newline=""`).
   the same (no set order is involved, because two different rectangles never have the same sort key). Status:
   `not owned` (need and nothing owned), `short`, `ok`, `unused`.
 - **`ownership_csv_text`** (`write_ownership_csv`): the name of a layer comes in as a function of the plate layer. The
-  PDF's layer names come with P7.4; until then the tests use their own names.
+  PDF's layer names are `layer_name` (P7.4, `layer_names.hpp`); the PDF (P7.5) passes it.
 
 Tests: `CsvWritersFixture.*` (`csv_writers_fixture_test.cpp`) writes the inventory of robot, frog and bear and the stock
 report and buy list of robot and frog from their committed model files and the public `stock.csv`; the unit tests use
@@ -1253,8 +1253,8 @@ The tools come from `requirements-dev.txt`. `requirements-dev.txt` is compiled o
 | Item | Newest found | Step |
 |---|---|---|
 | CLI11 | v2.7.2 | P8.1 |
-| libharu | v2.4.6 | P7.4 |
-| zlib | v1.3.2 or v1.4 (check which is stable) | P7.4 |
+| libharu | v2.4.6 | P7.5 |
+| zlib | v1.3.2 or v1.4 (check which is stable) | P7.5 |
 | Android Gradle plugin / Gradle / Kotlin | 9.5.0 / 9.9.3 / check at P9.2 | P9.2 |
 
 ## Platforms
@@ -1366,3 +1366,45 @@ cut-out of the picture with a text; `?` ignores a pixel next to a text, where st
 and colour rules as numbers, `build_maps_test.cpp` on a small build with a sub-assembly, and the parity test
 `view_fixture_test.cpp`: the width and height of the four views and the 45 layer maps of the golden robot against
 `parity_data/views/robot_picture_sizes.txt` (`cpp/tools/parity/view_fixtures.py`, drawn with the repository font).
+
+## Step pictures (P7.4)
+
+The pictures `save_outputs` writes before the PDF, drawn with the views and maps of P7.3: `scene_cells.hpp`,
+`layer_names.hpp`, `step_pictures.hpp`, `subassembly_pictures.hpp`. E0 for the file names, the picture sizes and the
+scenes handed to `iso_render`; E2 for the pixels (text is stb_truetype; iso corners as in P7.3). Pieces are named by their
+index in the caller's `std::vector<PlacedBrick>`; a piece list (`build.pieces`, `all_pieces(n)`) is a list of indices.
+
+- **`scene_cells`**: `cells_covered_by_pieces`, `cells_coloured_by_pieces` (`colour_rgb`, black where no piece is),
+  `piece_numbers_by_cell` (the number is the position in the given list + 1, so a sub-assembly's view numbers its own
+  pieces as Python does) and the step-picture helpers: `faded_in_single_precision` (Python's
+  `(c.astype(np.float32) * 0.45 + 255 * 0.55).astype(np.uint8)`: single precision, cut toward zero; for these constants
+  `double` gives the same 256 values), `faded_except_layer` (every layer faded but the step's; the layers above it are
+  cut off anyway), `cells_without_later_subassemblies` (the direct sub-assemblies with `join_layer > layer` taken away,
+  Python's `z < join_layer`), and `SceneCut` / `cut_scene` (Python's `[z0:z1, y0:y1, x0:x1]` of the cells, colours and
+  numbers).
+- **`layer_names`**: `layer_label` ("Base layer 1 / 2", "Layer 3 / 40") and `layer_name` (the label without " / n",
+  the page heading of the PDF and the owned-layers CSV).
+- **`step_pictures`**: `NamedPicture` (a path relative to the folder of the group, as Python's `outdir`, and the
+  picture). `build_layer_pictures` (`layer_001.png`; the region is `shown_region` with 2 studs of margin, else
+  `map_region` without a plan, else the layer's cells), `isometric_view_pictures` (`<name>_isometric_<view>.png` for
+  `isometric_view_names` = the four cameras named from the figure, then `<name>_isometric_overview.png`, `grid_2x2`),
+  `cumulative_layer_pictures` (`step_001.png`: `cumulative_layer_scene` = the model through the layer, the earlier
+  layers faded, the sub-assemblies only from their join layer, cut to the columns and rows the model fills; 14 pixels
+  per stud, titled with `layer_label`). Every isometric picture uses `outlined_iso_view` (Python's `IsoView` defaults,
+  outline (30, 30, 30)). A layer without a cell gets no picture. `write_pictures` writes a group into a folder (the
+  caller gives Python's folders: `layers`, `layers/subassemblies`, `layers/cumulative`).
+- **`subassembly_pictures`**: `footprint_region` (the studs plus 2, widened evenly to at least 9 and moved back into the
+  grid, `_span_with_minimum`), `is_inline`, `inline_step_labels` ("3a"), `step_title` ("S1 step 3/14"),
+  `subassembly_step_scene` (the sub-assembly's own build from its lowest layer through the step, earlier steps faded,
+  its own sub-assemblies only once placed; the frame is the whole sub-assembly) and `subassembly_pictures`
+  (`<S>_step_NN.png` for every step of every sub-assembly in `all_subassemblies` order, `<S>_view_NN.png` after it for
+  a big one; the maps of a small one have no legend, an inline one is titled "3a: 1/2").
+
+Tests: unit tests on small models (`tail_model.hpp` is `tail_model(with_inner_nub=True)` of
+`tests/test_subassemblies.py`: a big sub-assembly with an inline one), all expected values printed by the Python package;
+the parity test `step_picture_fixture_test.cpp` against `parity_data/views/robot_step_pictures.txt`
+(`cpp/tools/parity/step_picture_fixtures.py`): the path, width and height of every picture of the golden robot in
+Python's order, and for every isometric picture the first 16 hex digits of the sha256 of its scene (shape as three
+little-endian `uint32`, the cells, then colour and little-endian `int32` piece number of each filled cell; empty cells
+are never drawn, so their colours are left out). The tool records Python's real calls: `fast_render.iso_render` and
+`Image.save` are wrapped while the four `generate_*` functions run, so the file follows the package, not a copy of it.

@@ -7,10 +7,7 @@
 
 #include <cstddef>
 #include <filesystem>
-#include <fstream>
-#include <ios>
 #include <optional>
-#include <sstream>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -22,6 +19,7 @@
 #include "itb/instructions/elevation.hpp"
 #include "itb/instructions/rgb_image.hpp"
 #include "itb/instructions/view_sides.hpp"
+#include "picture_fixture.hpp"
 #include "unit/test_font.hpp"
 
 namespace {
@@ -29,34 +27,12 @@ namespace {
 using itb::LegoModel;
 using itb::instructions::RgbImage;
 using itb::tests::dejavu_sans;
+using itb::tests::fixture_lines;
+using itb::tests::read_text;
+using itb::tests::size_line;
 
 constexpr std::string_view PARITY_DATA_DIR = ITB_PARITY_DATA_DIR;
 constexpr int MAP_MARGIN_STUDS = 1;
-
-std::string read_text(const std::filesystem::path& path) {
-    std::ifstream file(path, std::ios::binary);
-    EXPECT_TRUE(file.is_open()) << path;
-    std::string text(std::filesystem::file_size(path), '\0');
-    file.read(text.data(), static_cast<std::streamsize>(text.size()));
-    return text;
-}
-
-/// "<name> <width> <height>" for one picture.
-std::string size_line(std::string_view name, const RgbImage& image) {
-    return std::string(name) + " " + std::to_string(image.width()) + " " + std::to_string(image.height());
-}
-
-/// The lines of the fixture, without its comment line.
-std::vector<std::string> fixture_lines(const std::filesystem::path& path) {
-    std::istringstream text(read_text(path));
-    std::vector<std::string> lines;
-    for (std::string line; std::getline(text, line);) {
-        if (!line.empty() && line.front() != '#') {
-            lines.push_back(line);
-        }
-    }
-    return lines;
-}
 
 std::vector<std::string> view_lines(const LegoModel& model) {
     std::vector<std::string> lines;

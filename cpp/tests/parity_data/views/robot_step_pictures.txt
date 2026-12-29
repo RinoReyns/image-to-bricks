@@ -1,0 +1,155 @@
+# Step pictures Python draws for the golden robot (path, width, height, scene sha256 prefix): cpp/tools/parity/step_picture_fixtures.py
+layers/layer_001.png 578 546
+layers/layer_002.png 578 546
+layers/layer_003.png 578 546
+layers/layer_004.png 442 474
+layers/layer_005.png 442 474
+layers/layer_006.png 442 474
+layers/layer_007.png 442 474
+layers/layer_008.png 442 372
+layers/layer_009.png 442 372
+layers/layer_010.png 442 372
+layers/layer_011.png 442 372
+layers/layer_012.png 442 372
+layers/layer_013.png 544 440
+layers/layer_014.png 646 508
+layers/layer_015.png 646 478
+layers/layer_016.png 646 508
+layers/layer_017.png 578 478
+layers/layer_018.png 578 508
+layers/layer_019.png 578 478
+layers/layer_020.png 578 478
+layers/layer_021.png 578 508
+layers/layer_022.png 578 508
+layers/layer_023.png 578 478
+layers/layer_024.png 578 478
+layers/layer_025.png 578 478
+layers/layer_026.png 510 478
+layers/layer_027.png 442 508
+layers/layer_028.png 442 508
+layers/layer_029.png 510 478
+layers/layer_030.png 510 508
+layers/layer_031.png 510 512
+layers/layer_032.png 510 542
+layers/layer_033.png 510 512
+layers/layer_034.png 510 512
+layers/layer_035.png 510 512
+layers/layer_036.png 510 512
+layers/layer_037.png 510 512
+layers/layer_038.png 510 512
+layers/layer_039.png 510 512
+layers/layer_040.png 510 512
+layers/layer_041.png 510 478
+layers/layer_042.png 510 478
+layers/layer_043.png 442 508
+layers/layer_044.png 238 402
+layers/layer_045.png 238 402
+layers/layer_046.png 238 402
+layers/layer_047.png 238 402
+layers/subassemblies/S1_step_01.png 374 414
+layers/subassemblies/S1_step_02.png 374 414
+layers/subassemblies/S2_step_01.png 374 474
+layers/subassemblies/S2_view_01.png 198 123 3f79cb63427d1d19
+layers/subassemblies/S2_step_02.png 374 474
+layers/subassemblies/S2_view_02.png 198 123 f0306fa7253e67ad
+layers/subassemblies/S2_step_03.png 374 504
+layers/subassemblies/S2_view_03.png 198 123 371a3bc49864c1fd
+layers/subassemblies/S2.1_step_01.png 374 414
+layers/subassemblies/S2.1_step_02.png 374 414
+layers/subassemblies/S2.2_step_01.png 374 414
+layers/subassemblies/S2.2_step_02.png 374 414
+layers/subassemblies/S3_step_01.png 374 414
+layers/subassemblies/S3_step_02.png 374 414
+layers/subassemblies/S4_step_01.png 374 414
+layers/subassemblies/S4_step_02.png 374 414
+layers/subassemblies/S5_step_01.png 374 414
+layers/subassemblies/S5_step_02.png 374 414
+layers/subassemblies/S6_step_01.png 544 444
+layers/subassemblies/S6_view_01.png 247 177 816415679bd16c90
+layers/subassemblies/S6_step_02.png 544 444
+layers/subassemblies/S6_view_02.png 247 177 58f93d0eee5b40d4
+layers/subassemblies/S6_step_03.png 544 474
+layers/subassemblies/S6_view_03.png 247 177 f6494f5cf26491bc
+layers/subassemblies/S6_step_04.png 544 444
+layers/subassemblies/S6_view_04.png 247 177 84c0365cec16e748
+layers/subassemblies/S6_step_05.png 544 474
+layers/subassemblies/S6_view_05.png 247 177 8458b35b5551272b
+layers/subassemblies/S6.1_step_01.png 374 414
+layers/subassemblies/S6.1_step_02.png 374 414
+layers/subassemblies/S6.2_step_01.png 374 414
+layers/subassemblies/S6.2_step_02.png 374 414
+layers/subassemblies/S6.2_step_03.png 374 414
+layers/subassemblies/S6.2_step_04.png 374 414
+layers/subassemblies/S7_step_01.png 408 474
+layers/subassemblies/S7_view_01.png 208 172 469a04418cd16e49
+layers/subassemblies/S7_step_02.png 408 474
+layers/subassemblies/S7_view_02.png 208 172 2779d653b6075d5a
+layers/subassemblies/S7_step_03.png 408 474
+layers/subassemblies/S7_view_03.png 208 172 e8a6f53753d0e02a
+layers/subassemblies/S7_step_04.png 408 504
+layers/subassemblies/S7_view_04.png 208 172 cb696cc78a93c28b
+layers/subassemblies/S7_step_05.png 408 474
+layers/subassemblies/S7_view_05.png 208 172 cb038672149ab3b0
+layers/subassemblies/S7_step_06.png 408 474
+layers/subassemblies/S7_view_06.png 208 172 a83ad45ad715ba70
+layers/subassemblies/S7.1_step_01.png 374 414
+layers/subassemblies/S7.1_step_02.png 374 414
+layers/subassemblies/S7.1_step_03.png 374 414
+layers/subassemblies/S8_step_01.png 374 414
+layers/subassemblies/S8_step_02.png 374 414
+layers/subassemblies/S9_step_01.png 374 414
+layers/subassemblies/S9_step_02.png 374 414
+layers/subassemblies/S10_step_01.png 374 414
+layers/subassemblies/S10_step_02.png 374 414
+layers/robot_isometric_front_left.png 266 376 047f074714591be1
+layers/robot_isometric_rear_left.png 266 376 047f074714591be1
+layers/robot_isometric_rear_right.png 266 376 047f074714591be1
+layers/robot_isometric_front_right.png 266 376 047f074714591be1
+layers/robot_isometric_overview.png 532 752
+layers/cumulative/step_001.png 237 167 f073f726ed093d18
+layers/cumulative/step_002.png 237 172 a58057fda5890ca6
+layers/cumulative/step_003.png 237 177 6185398ce7c2f9b0
+layers/cumulative/step_004.png 237 182 38fd0a7108d6e1dd
+layers/cumulative/step_005.png 237 187 780feaf1dfabcedd
+layers/cumulative/step_006.png 237 191 1a503eb23f1c6955
+layers/cumulative/step_007.png 237 196 1c7315f87e1cadb2
+layers/cumulative/step_008.png 237 201 4f3e63d02f7e70a1
+layers/cumulative/step_009.png 237 206 c796f524dadfc8fb
+layers/cumulative/step_010.png 237 211 a2334963346eded5
+layers/cumulative/step_011.png 237 216 09f70ba5443991c7
+layers/cumulative/step_012.png 237 221 22ed2488f01216d9
+layers/cumulative/step_013.png 237 225 d9de7e6f5b0d79ae
+layers/cumulative/step_014.png 237 230 2d1792df8c61751b
+layers/cumulative/step_015.png 237 235 0208c2fee3db2563
+layers/cumulative/step_016.png 237 240 aeefdb38027c1882
+layers/cumulative/step_017.png 237 245 cfed8d16a6362a19
+layers/cumulative/step_018.png 237 250 6c5a46e56c78365c
+layers/cumulative/step_019.png 237 255 49ab61aaa7256b72
+layers/cumulative/step_020.png 237 259 a53def671b349564
+layers/cumulative/step_021.png 237 264 70820e14029a5bb0
+layers/cumulative/step_022.png 237 269 a6ae225f5550e849
+layers/cumulative/step_023.png 237 274 da4738c7d930ed87
+layers/cumulative/step_024.png 237 279 0aabd8ae54aab506
+layers/cumulative/step_025.png 237 284 1d1ba0dc142c211e
+layers/cumulative/step_026.png 237 288 c7f188fece38d5b3
+layers/cumulative/step_027.png 237 293 0f54f49cf7d423b1
+layers/cumulative/step_028.png 237 298 f851b52d11cb9b29
+layers/cumulative/step_029.png 237 303 7502ebc1523e9333
+layers/cumulative/step_030.png 237 308 a78a4bbb7f49edd3
+layers/cumulative/step_031.png 237 313 9fbcc38002738272
+layers/cumulative/step_032.png 237 318 c10f005c30297370
+layers/cumulative/step_033.png 237 322 142320f138594537
+layers/cumulative/step_034.png 237 327 ee77dccd4d47afe1
+layers/cumulative/step_035.png 237 332 3e201add0cbf7903
+layers/cumulative/step_036.png 237 337 67dc412890b4f032
+layers/cumulative/step_037.png 237 342 11f8b1de7a3be2a0
+layers/cumulative/step_038.png 237 347 dfdbab0a54606a15
+layers/cumulative/step_039.png 237 352 411caba1e567e6bf
+layers/cumulative/step_040.png 237 356 f2789889b7e165a0
+layers/cumulative/step_041.png 237 361 4e408fc426e9da64
+layers/cumulative/step_042.png 237 366 1c4affe74c96696c
+layers/cumulative/step_043.png 237 371 9ef0377d8b9938a3
+layers/cumulative/step_044.png 237 376 52f13a39b3b9942c
+layers/cumulative/step_045.png 237 381 c39dde92027bd646
+layers/cumulative/step_046.png 237 385 57f0ad7841ef6b73
+layers/cumulative/step_047.png 237 390 ea6f46f02f537f3c

@@ -626,3 +626,21 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
 - **CI tidies the test files too** (only the magic-number checks are off for them). A gtest `EXPECT_*` adds about 4 to 6
   cognitive complexity, more inside a loop: keep three or fewer per test and none in loops. Move the loop into a helper
   that compares one value (a string, a pair, a vector) or gets one small `expect_*` function per case.
+
+## Step pictures (P7.4)
+- **A test file of the `support` style runs nothing without `support.run_tests(globals())` at its end**: under
+  `tests/run_all.py` it imports, defines its tests and exits 0. `test_cpp_view_fixtures.py` (P7.3) had no runner and ran
+  none of its 5 tests; found when the new fixture test was written next to it. Run a new test file on its own once and
+  read its "N passed" line.
+- **Record Python's own scenes instead of rebuilding them in the fixture tool**: `step_picture_fixtures.py` wraps
+  `fast_render.iso_render` and `Image.save` while the real `generate_*` functions run, so the fixture follows the package.
+  `id(image)` is reused after a picture is freed: pop the recorded digest when the picture is saved.
+- **Hash only what is drawn**: numpy fades the empty cells too (0 becomes 140), and the C++ scene need not; the digest
+  takes the cells, then colour and number of the filled cells only.
+- **A branch the golden builds never reach needs its own test**: the fallback of `map_region` (a layer whose map shows
+  nothing) is hit by none of robot, frog and bear; a planted margin defect there passed until a synthetic grid with cells
+  and no piece was added. Likewise the iso outline colour: sizes and scene digests cannot see it.
+- **Check that a planted defect can act**: numpy's float32 fade and the same formula in `double` agree on all 256 channel
+  values, so "fade in double" is not a gap (checked in numpy before counting it).
+- **`layer < static_cast<int>(shape.layers)` still trips `modernize-use-integer-sign-comparison`**: `std::cmp_less(layer,
+  shape.layers)`. `std::optional::value_or(f())` runs `f()` every time: an `if` when `f` is costly or can throw.

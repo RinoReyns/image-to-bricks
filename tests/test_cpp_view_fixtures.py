@@ -50,3 +50,7 @@ def test_every_map_is_a_whole_number_of_stud_cells_wide() -> None:
     for name, (width, _) in _sizes().items():
         if name.startswith("map_"):
             assert (width - 2 * margin_pixels) % cell_pixels == 0
+
+
+if __name__ == "__main__":
+    support.run_tests(globals())
