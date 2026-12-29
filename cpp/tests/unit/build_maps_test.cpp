@@ -209,7 +209,9 @@ TEST(DrawBuildLayerMap, TheMapOfLayerTwoShowsTheSubassemblyHatchedLayerBelowAndT
     const Build build = itb::analysis::plan_build(model.bricks);
     const BuildMapContext context = itb::instructions::build_map_context(model, build, options_with_layer_below());
     const std::optional<GridRegion> region = itb::instructions::shown_region(context, 2, 1);
-    ASSERT_TRUE(region.has_value());
+    if (!region) {
+        FAIL() << "layer 2 shows nothing";
+    }
     const RgbImage image = itb::instructions::draw_build_layer_map(context, 2, *region, "Layer 3", dejavu_sans());
     EXPECT_EQ(image.width(), 204);
     EXPECT_EQ(image.height(), 262);
