@@ -552,3 +552,18 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
 - **A step that changes nothing on the goldens hides a missed call**: smoothing (majority 4, 2 passes) changes 0 cells
   in robot, frog and bear, so the full build passes without it. Count what a step changes before calling a defect
   "cannot act".
+
+## P7.1
+
+- **A test that normalises line ends cannot see a missing CR.** The expected CSV files are stored with LF (Git), Python
+  writes CR LF, so the parity test turns CR LF into LF first. A planted defect "LF instead of CR LF" passed it; the
+  unit test caught it. The test now also checks that every LF of the written file follows a CR.
+- **Sort ties between a rectangle and an L piece are settled by the order of the list, not by a set.** Python builds the
+  rectangle rows first, the L rows after them and sorts stably; check what really decides a tie before replicating a
+  hash order (two different rectangles never tie: the key holds every field).
+- **`istreambuf_iterator` over an `ifstream` trips GCC's `-Wnull-dereference` at -O3**: read a file with
+  `file_size` + `read` (as `golden_build.cpp` does).
+- **A defaulted `operator<=>` with `bool` members trips clang-tidy `readability-implicit-bool-conversion`**: use a small
+  `enum class` (`Section`, `Shape`), which also names the values.
+- **Aggregates with default member initialisers still need every field in a designated initialiser** under
+  `-Wmissing-field-initializers`: the tests build a `LegoModel` with one helper (`model_of`).

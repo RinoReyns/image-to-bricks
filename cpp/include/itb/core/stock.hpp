@@ -4,7 +4,8 @@
 /// @file
 /// The stock of owned pieces (`--stock`): the loading rules of `Stock.from_csv` in `image_to_bricks/stock.py`. A stock
 /// file has the columns of the inventory CSV: piece_type, width_studs, depth_studs, height_plates, color_name,
-/// quantity, and optionally shape. The ledger of used pieces is in stock_ledger.hpp; the report comes with P7.
+/// quantity, and optionally shape. The ledger of used pieces is in stock_ledger.hpp; the report is in
+/// instructions/stock_report.hpp.
 
 #include <compare>
 #include <filesystem>

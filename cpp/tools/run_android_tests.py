@@ -28,6 +28,13 @@ TEST_DATA_FILE_NAMES = (
     "bear.glb",
     "textured_robot.glb",
     "model_json_example.json",
+    "robot.expected_inventory.csv",
+    "robot.expected_stock_report.csv",
+    "robot.expected_buy_list.csv",
+    "frog.expected_inventory.csv",
+    "frog.expected_stock_report.csv",
+    "frog.expected_buy_list.csv",
+    "bear.expected_inventory.csv",
     "stock.csv",
 )
 TEST_PROGRAM_FOLDER = "test_programs"  # ITB_TEST_PROGRAM_DIR of cpp/tests/CMakeLists.txt

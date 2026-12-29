@@ -185,6 +185,39 @@ Ideas that are not scheduled yet. Pick one up on its own or as part of a planned
   Afterwards: `cd ~/Repos/image-to-bricks && git worktree remove --force /tmp/p02_before`
 - On-screen text idea: "I upgraded the checker. It disagreed with my own rule."
 
+### 2026-12-27 "Can I turn my dog into LEGO?" (Ein, the user's corgi)
+- State: idea, on hold. The first test output is not good enough to film (user, 2026-12-27). Uses the Python tool, so it
+  does not wait for the C++ port.
+- Why: a dog reel of Ein (Christmas 2026, closed shops) got about 2.5k views against a usual 0.5k. That is one result, a
+  hint and not proof. The idea is clear without sound and without knowing any code, and it has a character.
+- Message: one photo of a real dog becomes a LEGO model, and she meets it. Ein is a she.
+- Reel (9:16, about 20 s):
+
+  | Time | Shot | On-screen text |
+  |---|---|---|
+  | 0-2 s | Hook: Ein looks into the camera | "Can I turn my dog into LEGO?" |
+  | 2-5 s | Her photo goes into the tool | "One corgi. Zero LEGO skills." |
+  | 5-9 s | Bricks appear layer by layer | the real piece count from the PDF |
+  | 9-15 s | Fast cuts of building the model by hand | none |
+  | 15-20 s | Payoff: Ein meets LEGO Ein (film her real first reaction, there is only one) | "She's not impressed." (change it to fit what she does) |
+
+- Fallbacks: no bricks for it: end on the PDF cover next to the real Ein. Funny but bad output: "I asked my tool for a
+  corgi. I got this.", then the better version as the payoff.
+- Input pictures of the first test: `front.png`, `left.png`, `back.png`, `right.png` (512x512, transparent), cut out of
+  holiday photos and videos, leash removed, fur colours matched. On the user's PC, outside the repo:
+  `Desktop/Ein_swieta/Ein_lego_views/`.
+- Likely causes of the bad output (not checked): the shape comes from the front picture only, and that one is turned to
+  the side and hides the body length; her pose differs in all four pictures, so projected colours can land in the wrong
+  place; the back picture is small and one paw is cut off.
+- Next try: new photos in one session, Ein standing still in the same pose, camera at her height, plain background, no
+  leash, front picture straight on. Compare all four pictures with the front picture alone, a new `--outdir` each run:
+  `time python images_to_bricks.py --views <folder> --outdir out_ein_4views_2 -- --target-studs 14 --base 2`
+- Ready to film when: people who know Ein recognise a corgi in the model (ears, white chest, short legs, tail) without
+  being told.
+- To record (user): the terminal during the good run; Ein looking into the camera for 3 s; the build by hand; the first
+  meeting.
+- Caption: follow the skill, with the model credits (this reel uses the picture-to-3D step).
+
 ## Errors and surprises
 
 Short entries (3 lines + the raw log path) for anything worth telling: a parity mismatch and its cause, a

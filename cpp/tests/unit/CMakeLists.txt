@@ -15,6 +15,7 @@ itb_add_test(
         contact_graph_test.cpp
         convolve_test.cpp
         csv_reader_test.cpp
+        csv_text_test.cpp
         distance_transform_test.cpp
         downsample_test.cpp
         drop_cells_test.cpp
@@ -25,6 +26,7 @@ itb_add_test(
         ground_overhangs_test.cpp
         hand_edits_test.cpp
         integer_division_test.cpp
+        inventory_csv_test.cpp
         joint_retile_test.cpp
         l_pieces_test.cpp
         label_test.cpp
@@ -43,6 +45,7 @@ itb_add_test(
         opencv_spline_test.cpp
         ordered_counter_test.cpp
         owned_layers_test.cpp
+        ownership_csv_test.cpp
         pairwise_sum_test.cpp
         palette_matching_test.cpp
         placement_test.cpp
@@ -57,6 +60,7 @@ itb_add_test(
         rotation_matrix_test.cpp
         stability_test.cpp
         stock_ledger_test.cpp
+        stock_report_test.cpp
         stock_test.cpp
         structural_score_test.cpp
         structure_test.cpp
@@ -69,5 +73,15 @@ itb_add_test(
         unique_test.cpp
         voxel_matrix_test.cpp
         voxelize_test.cpp
-    DEPENDS itb::analysis itb::base itb::cli itb::colours itb::core itb::json itb::mesh itb::numeric itb::packing
+    DEPENDS
+        itb::analysis
+        itb::base
+        itb::cli
+        itb::colours
+        itb::core
+        itb::instructions
+        itb::json
+        itb::mesh
+        itb::numeric
+        itb::packing
 )

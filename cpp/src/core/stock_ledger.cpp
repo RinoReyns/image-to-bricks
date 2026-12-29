@@ -164,6 +164,14 @@ void give_brick(Stock& stock, const PlacedBrick& brick) {
     }
 }
 
+Stock recount_stock(const Stock& stock, const std::vector<PlacedBrick>& bricks) {
+    Stock fresh{.have = stock.have, .specials = stock.specials, .l_have = stock.l_have, .used = {}, .l_used = {}};
+    for (const PlacedBrick& brick : bricks) {
+        take_brick(fresh, brick);
+    }
+    return fresh;
+}
+
 std::int64_t l_free(const Stock& stock, const LKey& key) {
     return stock.l_have.count(key) - stock.l_used.count(key);
 }
