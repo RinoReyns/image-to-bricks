@@ -14,6 +14,7 @@
 #include "itb/analysis/build_order.hpp"
 #include "itb/core/grid.hpp"
 #include "itb/core/model.hpp"
+#include "itb/instructions/layer_map.hpp"
 #include "itb/instructions/rgb_image.hpp"
 #include "picture_compare.hpp"
 #include "test_font.hpp"
@@ -27,6 +28,7 @@ using itb::instructions::BuildMapContext;
 using itb::instructions::BuildMapOptions;
 using itb::instructions::GridRegion;
 using itb::instructions::RgbImage;
+using itb::instructions::SubassemblyMark;
 using itb::tests::dejavu_sans;
 using itb::tests::LegendColour;
 using itb::tests::picture_matches;
@@ -75,6 +77,38 @@ struct LayerCase {
     std::map<std::size_t, std::string> marks;
 };
 
+std::optional<std::array<int, 4>> numbers_of(const std::optional<GridRegion>& region) {
+    if (!region) {
+        return std::nullopt;
+    }
+    return std::array{region->x0, region->x1, region->y0, region->y1};
+}
+
+std::map<std::size_t, std::string> labels_of(const std::map<std::size_t, SubassemblyMark>& marks) {
+    std::map<std::size_t, std::string> labels;
+    for (const auto& [piece, mark] : marks) {
+        labels[piece] = mark.label;
+    }
+    return labels;
+}
+
+void expect_pieces(const BuildMapContext& context, const LayerCase& layer_case) {
+    EXPECT_EQ(itb::instructions::pieces_drawn_on_layer(context, layer_case.layer), layer_case.drawn)
+        << layer_case.layer;
+    EXPECT_EQ(itb::instructions::pieces_hatched_below(context, layer_case.layer), layer_case.hatched)
+        << layer_case.layer;
+}
+
+void expect_layer(const BuildMapContext& context, const Build& build, const LayerCase& layer_case) {
+    expect_pieces(context, layer_case);
+    EXPECT_EQ(numbers_of(itb::instructions::shown_region(context, layer_case.layer, 1)), numbers_of(layer_case.region))
+        << layer_case.layer;
+    EXPECT_EQ(labels_of(itb::instructions::subassembly_marks_on_layer(build, layer_case.drawn, layer_case.layer,
+                                                                      context.options.labels)),
+              layer_case.marks)
+        << layer_case.layer;
+}
+
 // Python: pieces_drawn_on_layer, pieces_hatched_below, shown_region(margin 1) and subassembly_marks_on_layer of the
 // build of plan_build(bricks) with labels {"S1": "1a"}: the plate in the air waits for layer 2.
 TEST(BuildMapContext, WhatIsOnTheModelWhileEachLayerIsBuilt) {
@@ -83,41 +117,30 @@ TEST(BuildMapContext, WhatIsOnTheModelWhileEachLayerIsBuilt) {
     const BuildMapContext context = itb::instructions::build_map_context(model, build, options_with_layer_below());
     EXPECT_EQ(context.covering, (std::map<int, std::vector<std::size_t>>{{0, {0}}, {1, {1, 2}}, {2, {3}}}));
     const std::vector<LayerCase> cases{
-        {.layer = 0,
-         .drawn = {0},
-         .hatched = std::vector<std::size_t>{},
-         .region = GridRegion{.x0 = 0, .x1 = 3, .y0 = 0, .y1 = 1},
-         .marks = {}},
-        {.layer = 1,
-         .drawn = {1},
-         .hatched = std::vector<std::size_t>{0},
-         .region = GridRegion{.x0 = 0, .x1 = 3, .y0 = 0, .y1 = 1},
-         .marks = {}},
-        {.layer = 2,
-         .drawn = {3},
-         .hatched = std::vector<std::size_t>{1, 2},
-         .region = GridRegion{.x0 = 0, .x1 = 4, .y0 = 0, .y1 = 1},
-         .marks = {{3, "1a"}}},
+        {
+            .layer = 0,
+            .drawn = {0},
+            .hatched = std::vector<std::size_t>{},
+            .region = GridRegion{.x0 = 0, .x1 = 3, .y0 = 0, .y1 = 1},
+            .marks = {},
+        },
+        {
+            .layer = 1,
+            .drawn = {1},
+            .hatched = std::vector<std::size_t>{0},
+            .region = GridRegion{.x0 = 0, .x1 = 3, .y0 = 0, .y1 = 1},
+            .marks = {},
+        },
+        {
+            .layer = 2,
+            .drawn = {3},
+            .hatched = std::vector<std::size_t>{1, 2},
+            .region = GridRegion{.x0 = 0, .x1 = 4, .y0 = 0, .y1 = 1},
+            .marks = {{3, "1a"}},
+        },
     };
     for (const LayerCase& layer_case : cases) {
-        EXPECT_EQ(itb::instructions::pieces_drawn_on_layer(context, layer_case.layer), layer_case.drawn)
-            << layer_case.layer;
-        EXPECT_EQ(itb::instructions::pieces_hatched_below(context, layer_case.layer), layer_case.hatched)
-            << layer_case.layer;
-        const std::optional<GridRegion> region = itb::instructions::shown_region(context, layer_case.layer, 1);
-        ASSERT_EQ(region.has_value(), layer_case.region.has_value()) << layer_case.layer;
-        if (region) {
-            EXPECT_EQ(region->x0, layer_case.region->x0);
-            EXPECT_EQ(region->x1, layer_case.region->x1);
-            EXPECT_EQ(region->y0, layer_case.region->y0);
-            EXPECT_EQ(region->y1, layer_case.region->y1);
-        }
-        const auto marks = itb::instructions::subassembly_marks_on_layer(build, layer_case.drawn, layer_case.layer,
-                                                                         context.options.labels);
-        ASSERT_EQ(marks.size(), layer_case.marks.size()) << layer_case.layer;
-        for (const auto& [piece, label] : layer_case.marks) {
-            EXPECT_EQ(marks.at(piece).label, label);
-        }
+        expect_layer(context, build, layer_case);
     }
 }
 
@@ -135,8 +158,12 @@ TEST(BuildMapContext, ALayerWithNothingToShowHasNoRegion) {
     EXPECT_EQ(itb::instructions::shown_region(context, 7, 1), std::nullopt);
 }
 
-constexpr std::array<LegendColour, 2> LEGEND{{{.symbol = 'a', .colour = {.red = 128, .green = 0, .blue = 170}},
-                                              {.symbol = 'b', .colour = {.red = 189, .green = 214, .blue = 198}}}};
+constexpr std::array<LegendColour, 2> LEGEND{
+    {
+        {.symbol = 'a', .colour = {.red = 128, .green = 0, .blue = 170}},
+        {.symbol = 'b', .colour = {.red = 189, .green = 214, .blue = 198}},
+    },
+};
 // Pillow: the left two studs of fast_render.layer_map for layer 2 of this build (the unit S1 comes with its plate:
 // faded with the label "1a", the layer below hatched), cut to the stud grid.
 constexpr std::string_view LAYER_THREE_LEFT = R"(

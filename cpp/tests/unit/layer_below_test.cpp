@@ -78,17 +78,24 @@ struct DashCase {
 
 TEST(DashedClosedLine, DashesOfSixPixelsAndGapsOfFourLikePillows) {
     const std::vector<DashCase> cases{
-        {.expected = DASHED_RECTANGLE,
-         .corners = {{.x = 2.0, .y = 2.0}, {.x = 37.0, .y = 2.0}, {.x = 37.0, .y = 17.0}, {.x = 2.0, .y = 17.0}},
-         .width = 1},
-        {.expected = DASHED_L_SHAPE_WIDE,
-         .corners = {{.x = 2.0, .y = 2.0},
-                     {.x = 20.0, .y = 2.0},
-                     {.x = 20.0, .y = 9.5},
-                     {.x = 37.0, .y = 9.5},
-                     {.x = 37.0, .y = 17.0},
-                     {.x = 2.0, .y = 17.0}},
-         .width = 2},
+        {
+            .expected = DASHED_RECTANGLE,
+            .corners = {{.x = 2.0, .y = 2.0}, {.x = 37.0, .y = 2.0}, {.x = 37.0, .y = 17.0}, {.x = 2.0, .y = 17.0}},
+            .width = 1,
+        },
+        {
+            .expected = DASHED_L_SHAPE_WIDE,
+            .corners =
+                {
+                    {.x = 2.0, .y = 2.0},
+                    {.x = 20.0, .y = 2.0},
+                    {.x = 20.0, .y = 9.5},
+                    {.x = 37.0, .y = 9.5},
+                    {.x = 37.0, .y = 17.0},
+                    {.x = 2.0, .y = 17.0},
+                },
+            .width = 2,
+        },
     };
     for (const DashCase& dash : cases) {
         RgbImage image(DASH_PICTURE_WIDTH, DASH_PICTURE_HEIGHT, WHITE_BACKGROUND);

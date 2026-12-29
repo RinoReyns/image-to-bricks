@@ -622,3 +622,7 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
   Python in the last bit, so a picture rule must not depend on a corner sitting on a pixel border.
 - **A picture-size fixture must pin the font**: the legend wraps by text width, and Python's `fast_render.font` takes the
   first of DejaVuSans / Arial it finds, so the fixture tool draws with `cpp/assets/fonts/DejaVuSans.ttf`.
+
+- **CI tidies the test files too** (only the magic-number checks are off for them). A gtest `EXPECT_*` adds about 4 to 6
+  cognitive complexity, more inside a loop: keep three or fewer per test and none in loops. Move the loop into a helper
+  that compares one value (a string, a pair, a vector) or gets one small `expect_*` function per case.

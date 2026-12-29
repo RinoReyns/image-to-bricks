@@ -82,10 +82,8 @@ struct ProjectionCase {
     std::string_view description;
 };
 
-// Python: project_nearest(cube[base_layers:, margin:, margin:], side_vector(side, "-y")) and describe_view.
-TEST(ProjectNearest, TheNearestFilledCellOnEveryLineOfSightForEverySide) {
-    const itb::Grid3D<std::int32_t> cube = itb::instructions::colour_cube(three_pieces());
-    const std::vector<ProjectionCase> cases{
+std::vector<ProjectionCase> front_cases() {
+    return {
         {
             .side = FigureSide::FRONT,
             .crop = {.base_layers = 0, .margin = 0},
@@ -97,13 +95,20 @@ TEST(ProjectNearest, TheNearestFilledCellOnEveryLineOfSightForEverySide) {
                            "right), vertical "
                            "= z",
         },
-        {.side = FigureSide::FRONT,
-         .crop = {.base_layers = 1, .margin = 1},
-         .camera_side = {.x = 0, .y = -1},
-         .face_ids = {{0, 0}, {0, 0}, {0, 0}},
-         .column_coordinates = {0, 1},
-         .horizontal_axis = 'x',
-         .description = ""},
+        {
+            .side = FigureSide::FRONT,
+            .crop = {.base_layers = 1, .margin = 1},
+            .camera_side = {.x = 0, .y = -1},
+            .face_ids = {{0, 0}, {0, 0}, {0, 0}},
+            .column_coordinates = {0, 1},
+            .horizontal_axis = 'x',
+            .description = "",
+        },
+    };
+}
+
+std::vector<ProjectionCase> back_cases() {
+    return {
         {
             .side = FigureSide::BACK,
             .crop = {.base_layers = 0, .margin = 0},
@@ -114,13 +119,20 @@ TEST(ProjectNearest, TheNearestFilledCellOnEveryLineOfSightForEverySide) {
             .description = "back view = the figure's back, camera at high y; horizontal = x (decreasing to the right), "
                            "vertical = z",
         },
-        {.side = FigureSide::BACK,
-         .crop = {.base_layers = 1, .margin = 1},
-         .camera_side = {.x = 0, .y = 1},
-         .face_ids = {{0, 0}, {0, 0}, {0, 0}},
-         .column_coordinates = {1, 0},
-         .horizontal_axis = 'x',
-         .description = ""},
+        {
+            .side = FigureSide::BACK,
+            .crop = {.base_layers = 1, .margin = 1},
+            .camera_side = {.x = 0, .y = 1},
+            .face_ids = {{0, 0}, {0, 0}, {0, 0}},
+            .column_coordinates = {1, 0},
+            .horizontal_axis = 'x',
+            .description = "",
+        },
+    };
+}
+
+std::vector<ProjectionCase> left_cases() {
+    return {
         {
             .side = FigureSide::LEFT,
             .crop = {.base_layers = 0, .margin = 0},
@@ -132,13 +144,20 @@ TEST(ProjectNearest, TheNearestFilledCellOnEveryLineOfSightForEverySide) {
                            "right), vertical = "
                            "z",
         },
-        {.side = FigureSide::LEFT,
-         .crop = {.base_layers = 1, .margin = 1},
-         .camera_side = {.x = 1, .y = 0},
-         .face_ids = {{0, 0}, {0, 0}, {0, 0}},
-         .column_coordinates = {0, 1},
-         .horizontal_axis = 'y',
-         .description = ""},
+        {
+            .side = FigureSide::LEFT,
+            .crop = {.base_layers = 1, .margin = 1},
+            .camera_side = {.x = 1, .y = 0},
+            .face_ids = {{0, 0}, {0, 0}, {0, 0}},
+            .column_coordinates = {0, 1},
+            .horizontal_axis = 'y',
+            .description = "",
+        },
+    };
+}
+
+std::vector<ProjectionCase> right_cases() {
+    return {
         {
             .side = FigureSide::RIGHT,
             .crop = {.base_layers = 0, .margin = 0},
@@ -150,40 +169,79 @@ TEST(ProjectNearest, TheNearestFilledCellOnEveryLineOfSightForEverySide) {
                            "right), vertical = "
                            "z",
         },
-        {.side = FigureSide::RIGHT,
-         .crop = {.base_layers = 1, .margin = 1},
-         .camera_side = {.x = -1, .y = 0},
-         .face_ids = {{0, 0}, {0, 0}, {0, 0}},
-         .column_coordinates = {1, 0},
-         .horizontal_axis = 'y',
-         .description = ""},
+        {
+            .side = FigureSide::RIGHT,
+            .crop = {.base_layers = 1, .margin = 1},
+            .camera_side = {.x = -1, .y = 0},
+            .face_ids = {{0, 0}, {0, 0}, {0, 0}},
+            .column_coordinates = {1, 0},
+            .horizontal_axis = 'y',
+            .description = "",
+        },
     };
-    for (const ProjectionCase& expected : cases) {
-        const Projection projection = itb::instructions::project_nearest(cube, expected.crop, expected.camera_side);
-        ASSERT_EQ(projection.rows, expected.face_ids.size());
-        ASSERT_EQ(projection.columns, expected.face_ids.front().size());
-        for (std::size_t row = 0; row < projection.rows; ++row) {
-            for (std::size_t column = 0; column < projection.columns; ++column) {
-                EXPECT_EQ(face_at(projection, row, column), expected.face_ids.at(row).at(column))
-                    << static_cast<int>(expected.side) << " row " << row << " column " << column;
-            }
-        }
-        EXPECT_EQ(projection.column_coordinates, expected.column_coordinates);
-        EXPECT_EQ(projection.horizontal_axis, expected.horizontal_axis);
-        if (!expected.description.empty()) {
-            EXPECT_EQ(itb::instructions::describe_view(expected.side, expected.camera_side, projection),
-                      expected.description);
+}
+
+/// The face ids of a projection, row by row.
+std::vector<std::vector<int>> face_rows(const Projection& projection) {
+    std::vector<std::vector<int>> rows;
+    for (std::size_t row = 0; row < projection.rows; ++row) {
+        std::vector<int>& faces = rows.emplace_back();
+        for (std::size_t column = 0; column < projection.columns; ++column) {
+            faces.push_back(face_at(projection, row, column));
         }
     }
+    return rows;
+}
+
+void expect_projection(const itb::Grid3D<std::int32_t>& cube, const ProjectionCase& expected) {
+    const Projection projection = itb::instructions::project_nearest(cube, expected.crop, expected.camera_side);
+    EXPECT_EQ(face_rows(projection), expected.face_ids) << static_cast<int>(expected.side);
+    EXPECT_EQ(projection.column_coordinates, expected.column_coordinates);
+    EXPECT_EQ(projection.horizontal_axis, expected.horizontal_axis);
+}
+
+void expect_description(const itb::Grid3D<std::int32_t>& cube, const ProjectionCase& expected) {
+    const Projection projection = itb::instructions::project_nearest(cube, expected.crop, expected.camera_side);
+    if (!expected.description.empty()) {
+        EXPECT_EQ(itb::instructions::describe_view(expected.side, expected.camera_side, projection),
+                  expected.description);
+    }
+}
+
+void expect_cases(const std::vector<ProjectionCase>& cases) {
+    const itb::Grid3D<std::int32_t> cube = itb::instructions::colour_cube(three_pieces());
+    for (const ProjectionCase& expected : cases) {
+        expect_projection(cube, expected);
+        expect_description(cube, expected);
+    }
+}
+
+// Python: project_nearest(cube[base_layers:, margin:, margin:], side_vector(side, "-y")) and describe_view.
+TEST(ProjectNearest, TheNearestFilledCellOnEveryLineOfSightForTheFrontView) {
+    expect_cases(front_cases());
+}
+
+TEST(ProjectNearest, TheNearestFilledCellOnEveryLineOfSightForTheBackView) {
+    expect_cases(back_cases());
+}
+
+TEST(ProjectNearest, TheNearestFilledCellOnEveryLineOfSightForTheLeftView) {
+    expect_cases(left_cases());
+}
+
+TEST(ProjectNearest, TheNearestFilledCellOnEveryLineOfSightForTheRightView) {
+    expect_cases(right_cases());
 }
 
 // The cell area of Pillow's front view of the three pieces (the title and the numbers around it differ in single
 // pixels).
 constexpr std::array<LegendColour, 4> LEGEND{
-    {{.symbol = 'a', .colour = {.red = 80, .green = 80, .blue = 80}},
-     {.symbol = 'b', .colour = {.red = 242, .green = 205, .blue = 55}},
-     {.symbol = 'c', .colour = {.red = 0, .green = 85, .blue = 191}},
-     {.symbol = 'd', .colour = {.red = 201, .green = 26, .blue = 9}}},
+    {
+        {.symbol = 'a', .colour = {.red = 80, .green = 80, .blue = 80}},
+        {.symbol = 'b', .colour = {.red = 242, .green = 205, .blue = 55}},
+        {.symbol = 'c', .colour = {.red = 0, .green = 85, .blue = 191}},
+        {.symbol = 'd', .colour = {.red = 201, .green = 26, .blue = 9}},
+    },
 };
 constexpr std::string_view FRONT_VIEW_CELLS = R"(
 aaaaaaaaaaaaaaaaaaaaaa............................................
@@ -293,14 +351,15 @@ TEST(SaveElevations, WritesOnePngPerSideNamedAfterTheModel) {
     std::filesystem::create_directories(folder);
     const std::vector<std::filesystem::path> paths =
         itb::instructions::save_elevations(model, folder, "bear", 0, dejavu_sans());
-    ASSERT_EQ(paths.size(), 4U);
-    EXPECT_EQ(paths.at(0).filename().string(), "bear_view_front.png");
-    EXPECT_EQ(paths.at(1).filename().string(), "bear_view_back.png");
-    EXPECT_EQ(paths.at(2).filename().string(), "bear_view_left.png");
-    EXPECT_EQ(paths.at(3).filename().string(), "bear_view_right.png");
+    std::vector<std::string> names;
+    bool all_written = true;
     for (const std::filesystem::path& path : paths) {
-        EXPECT_GT(std::filesystem::file_size(path), 0U) << path;
+        names.push_back(path.filename().string());
+        all_written = all_written && std::filesystem::file_size(path) > 0;
     }
+    EXPECT_EQ(names, (std::vector<std::string>{"bear_view_front.png", "bear_view_back.png", "bear_view_left.png",
+                                               "bear_view_right.png"}));
+    EXPECT_TRUE(all_written);
     std::filesystem::remove_all(folder);
 }
 

@@ -9,12 +9,12 @@
 #include <set>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "itb/core/error.hpp"
 #include "itb/core/model.hpp"
 #include "itb/core/piece_cells.hpp"
-#include "itb/instructions/drawing.hpp"
 #include "itb/instructions/piece_colours.hpp"
 #include "itb/instructions/rgb_image.hpp"
 #include "layer_map_pictures.hpp"
@@ -340,6 +340,37 @@ struct SizeCase {
     int height;
 };
 
+MapMarks marks_of(const SizeCase& size) {
+    MapMarks marks;
+    marks.new_z = 1;
+    if (size.below) {
+        marks.below_pieces = std::vector<std::size_t>{};
+    }
+    if (size.hold) {
+        marks.floating = {0};
+    }
+    if (size.sub) {
+        marks.subassembly_marks[1] = {.label = "S1", .outline = subassembly_outline_colour(0)};
+    }
+    marks.show_legend = size.legend;
+    return marks;
+}
+
+void expect_size(const std::vector<PlacedBrick>& bricks, const std::vector<std::size_t>& drawn, const SizeCase& size) {
+    const RgbImage image = layer_map(
+        {
+            .bricks = bricks,
+            .drawn = drawn,
+            .region = {.width_studs = size.width_studs, .depth_studs = size.depth_studs, .cell = size.cell},
+            .title = "t",
+            .marks = marks_of(size),
+            .colour_of = colour_rgb,
+        },
+        dejavu_sans());
+    EXPECT_EQ(std::make_pair(image.width(), image.height()), std::make_pair(size.width, size.height))
+        << size.width_studs << " x " << size.depth_studs << " cell " << size.cell;
+}
+
 // Pillow: the size of fast_render.layer_map for two 1 x 1 pieces on layer 1 (title "t"): the legend adds rows, one for
 // each wrapped line of entries.
 TEST(LayerMap, ThePictureHasThePillowSizeWithItsLegendRows) {
@@ -349,87 +380,75 @@ TEST(LayerMap, ThePictureHasThePillowSizeWithItsLegendRows) {
     };
     const std::vector<std::size_t> drawn{0, 1};
     const std::vector<SizeCase> size_cases{
-        {.width_studs = 3,
-         .depth_studs = 2,
-         .cell = 34,
-         .below = false,
-         .hold = false,
-         .sub = false,
-         .legend = true,
-         .width = 170,
-         .height = 176},
-        {.width_studs = 3,
-         .depth_studs = 2,
-         .cell = 34,
-         .below = true,
-         .hold = false,
-         .sub = false,
-         .legend = true,
-         .width = 170,
-         .height = 266},
-        {.width_studs = 3,
-         .depth_studs = 2,
-         .cell = 34,
-         .below = true,
-         .hold = false,
-         .sub = false,
-         .legend = false,
-         .width = 170,
-         .height = 176},
-        {.width_studs = 3,
-         .depth_studs = 2,
-         .cell = 12,
-         .below = true,
-         .hold = true,
-         .sub = true,
-         .legend = true,
-         .width = 104,
-         .height = 282},
-        {.width_studs = 12,
-         .depth_studs = 5,
-         .cell = 34,
-         .below = true,
-         .hold = true,
-         .sub = true,
-         .legend = true,
-         .width = 476,
-         .height = 368},
-        {.width_studs = 6,
-         .depth_studs = 2,
-         .cell = 20,
-         .below = true,
-         .hold = true,
-         .sub = false,
-         .legend = true,
-         .width = 188,
-         .height = 268},
+        {
+            .width_studs = 3,
+            .depth_studs = 2,
+            .cell = 34,
+            .below = false,
+            .hold = false,
+            .sub = false,
+            .legend = true,
+            .width = 170,
+            .height = 176,
+        },
+        {
+            .width_studs = 3,
+            .depth_studs = 2,
+            .cell = 34,
+            .below = true,
+            .hold = false,
+            .sub = false,
+            .legend = true,
+            .width = 170,
+            .height = 266,
+        },
+        {
+            .width_studs = 3,
+            .depth_studs = 2,
+            .cell = 34,
+            .below = true,
+            .hold = false,
+            .sub = false,
+            .legend = false,
+            .width = 170,
+            .height = 176,
+        },
+        {
+            .width_studs = 3,
+            .depth_studs = 2,
+            .cell = 12,
+            .below = true,
+            .hold = true,
+            .sub = true,
+            .legend = true,
+            .width = 104,
+            .height = 282,
+        },
+        {
+            .width_studs = 12,
+            .depth_studs = 5,
+            .cell = 34,
+            .below = true,
+            .hold = true,
+            .sub = true,
+            .legend = true,
+            .width = 476,
+            .height = 368,
+        },
+        {
+            .width_studs = 6,
+            .depth_studs = 2,
+            .cell = 20,
+            .below = true,
+            .hold = true,
+            .sub = false,
+            .legend = true,
+            .width = 188,
+            .height = 268,
+        },
     };
     for (const SizeCase& size : size_cases) {
-        MapMarks marks;
-        marks.new_z = 1;
-        if (size.below) {
-            marks.below_pieces = std::vector<std::size_t>{};
-        }
-        if (size.hold) {
-            marks.floating = {0};
-        }
-        if (size.sub) {
-            marks.subassembly_marks[1] = {.label = "S1", .outline = subassembly_outline_colour(0)};
-        }
-        marks.show_legend = size.legend;
-        const RgbImage image = layer_map(
-            {
-                .bricks = bricks,
-                .drawn = drawn,
-                .region = {.width_studs = size.width_studs, .depth_studs = size.depth_studs, .cell = size.cell},
-                .title = "t",
-                .marks = marks,
-                .colour_of = colour_rgb,
-            },
-            dejavu_sans());
-        EXPECT_EQ(image.width(), size.width) << size.width_studs << " x " << size.depth_studs << " cell " << size.cell;
-        EXPECT_EQ(image.height(), size.height)
-            << size.width_studs << " x " << size.depth_studs << " cell " << size.cell;
+        expect_size(bricks, drawn, size);
     }
 }
 

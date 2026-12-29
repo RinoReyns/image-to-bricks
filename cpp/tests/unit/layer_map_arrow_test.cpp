@@ -149,10 +149,12 @@ struct ArrowCase {
 
 TEST(LayerMap, TheFrontArrowPointsTowardTheSideTheFigureFaces) {
     const std::vector<PlacedBrick> bricks;
-    const std::vector<ArrowCase> arrows{{.front = "-y", .expected = ARROW_DOWN},
-                                        {.front = "+y", .expected = ARROW_UP},
-                                        {.front = "-x", .expected = ARROW_LEFT},
-                                        {.front = "+x", .expected = ARROW_RIGHT}};
+    const std::vector<ArrowCase> arrows{
+        {.front = "-y", .expected = ARROW_DOWN},
+        {.front = "+y", .expected = ARROW_UP},
+        {.front = "-x", .expected = ARROW_LEFT},
+        {.front = "+x", .expected = ARROW_RIGHT},
+    };
     for (const ArrowCase& arrow : arrows) {
         MapMarks marks;
         marks.front = std::string(arrow.front);

@@ -1769,8 +1769,8 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   a full rebuild, caught.
 - Not run in the cloud: the whole ctest suite and the whole tree's tidy / format / Doxygen runs (only the new and changed
   files), MSVC (the code uses no `std::array` iterator as a pointer and no `std::span::at`), macOS, Android, iOS, the
-  Windows run of the fixture tool (`--check`), and clang-tidy on the test files: the P7.2 tests (merged) already show
-  magic numbers and macro-expanded braces under the pinned config, so the tests are not part of that check.
+  Windows run of the fixture tool (`--check`). clang-tidy on the test files was run (CI tidies them too; only the magic
+  number checks are off there) and is clean.
 - Left out: the `fast_render` functions that need the whole pipeline (the step pictures and the scene builders of the
   PDF, P7.4), the `--debug` images (P7.5), the isometric views in the picture-size fixture (they need the model-to-scene
   builder, which comes with P7.4).

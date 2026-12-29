@@ -201,14 +201,32 @@ VoxelScene scene_of(const IsoCase& iso_case) {
     return scene;
 }
 
+void expect_iso_picture(const IsoCase& iso_case) {
+    IsoView iso;
+    iso.view = iso_case.view;
+    iso.pixels_per_stud = iso_case.pixels_per_stud;
+    iso.outline = iso_case.outline;
+    iso.frame_shape = iso_case.frame;
+    const RgbImage image = itb::instructions::iso_render(scene_of(iso_case), iso, dejavu_sans());
+    ASSERT_EQ(image.width(), iso_case.width) << iso_case.view;
+    ASSERT_EQ(image.height(), iso_case.height) << iso_case.view;
+    EXPECT_TRUE(picture_matches(image,
+                                {.left = 0, .top = 0, .right = iso_case.width - 1, .bottom = iso_case.height - 1},
+                                LEGEND, iso_case.expected))
+        << iso_case.view;
+}
+
 TEST(IsoRender, ThePicturesAreThePixelsOfPillow) {
     const std::vector<IsoCase> cases{
         {
             .layers = 1,
             .rows = 1,
             .columns = 2,
-            .voxels = {{.filled = 1, .colour = {.red = 201, .green = 26, .blue = 9}, .piece_id = 0},
-                       {.filled = 1, .colour = {.red = 35, .green = 120, .blue = 65}, .piece_id = 0}},
+            .voxels =
+                {
+                    {.filled = 1, .colour = {.red = 201, .green = 26, .blue = 9}, .piece_id = 0},
+                    {.filled = 1, .colour = {.red = 35, .green = 120, .blue = 65}, .piece_id = 0},
+                },
             .has_piece_ids = false,
             .view = 0,
             .pixels_per_stud = 6,
@@ -222,9 +240,12 @@ TEST(IsoRender, ThePicturesAreThePixelsOfPillow) {
             .layers = 1,
             .rows = 1,
             .columns = 3,
-            .voxels = {{.filled = 1, .colour = {.red = 0, .green = 85, .blue = 191}, .piece_id = 1},
-                       {.filled = 1, .colour = {.red = 0, .green = 85, .blue = 191}, .piece_id = 1},
-                       {.filled = 1, .colour = {.red = 242, .green = 205, .blue = 55}, .piece_id = 2}},
+            .voxels =
+                {
+                    {.filled = 1, .colour = {.red = 0, .green = 85, .blue = 191}, .piece_id = 1},
+                    {.filled = 1, .colour = {.red = 0, .green = 85, .blue = 191}, .piece_id = 1},
+                    {.filled = 1, .colour = {.red = 242, .green = 205, .blue = 55}, .piece_id = 2},
+                },
             .has_piece_ids = true,
             .view = 1,
             .pixels_per_stud = 6,
@@ -238,10 +259,13 @@ TEST(IsoRender, ThePicturesAreThePixelsOfPillow) {
             .layers = 2,
             .rows = 1,
             .columns = 2,
-            .voxels = {{.filled = 1, .colour = {.red = 35, .green = 120, .blue = 65}, .piece_id = 0},
-                       {.filled = 1, .colour = {.red = 0, .green = 85, .blue = 191}, .piece_id = 0},
-                       {.filled = 1, .colour = {.red = 242, .green = 205, .blue = 55}, .piece_id = 0},
-                       {.filled = 0, .colour = {.red = 0, .green = 0, .blue = 0}, .piece_id = 0}},
+            .voxels =
+                {
+                    {.filled = 1, .colour = {.red = 35, .green = 120, .blue = 65}, .piece_id = 0},
+                    {.filled = 1, .colour = {.red = 0, .green = 85, .blue = 191}, .piece_id = 0},
+                    {.filled = 1, .colour = {.red = 242, .green = 205, .blue = 55}, .piece_id = 0},
+                    {.filled = 0, .colour = {.red = 0, .green = 0, .blue = 0}, .piece_id = 0},
+                },
             .has_piece_ids = false,
             .view = 2,
             .pixels_per_stud = 8,
@@ -253,18 +277,7 @@ TEST(IsoRender, ThePicturesAreThePixelsOfPillow) {
         },
     };
     for (const IsoCase& iso_case : cases) {
-        IsoView iso;
-        iso.view = iso_case.view;
-        iso.pixels_per_stud = iso_case.pixels_per_stud;
-        iso.outline = iso_case.outline;
-        iso.frame_shape = iso_case.frame;
-        const RgbImage image = itb::instructions::iso_render(scene_of(iso_case), iso, dejavu_sans());
-        ASSERT_EQ(image.width(), iso_case.width) << iso_case.view;
-        ASSERT_EQ(image.height(), iso_case.height) << iso_case.view;
-        EXPECT_TRUE(picture_matches(image,
-                                    {.left = 0, .top = 0, .right = iso_case.width - 1, .bottom = iso_case.height - 1},
-                                    LEGEND, iso_case.expected))
-            << iso_case.view;
+        expect_iso_picture(iso_case);
     }
 }
 
@@ -281,7 +294,8 @@ TEST(IsoRender, ATitleAddsARowAndIsDrawnInBlack) {
         .frame = std::nullopt,
         .expected = "",
         .width = 0,
-        .height = 0};
+        .height = 0,
+    };
     IsoView iso;
     iso.pixels_per_stud = 6;
     const int plain_height = itb::instructions::iso_render(scene_of(one_voxel_case), iso, dejavu_sans()).height();
@@ -306,18 +320,20 @@ TEST(IsoCameraSide, TheCameraOfEachViewStandsInOneCornerOfTheGround) {
 }
 
 TEST(IsoRender, AViewOrAMismatchedSceneIsAnError) {
-    const IsoCase one_voxel{.layers = 1,
-                            .rows = 1,
-                            .columns = 1,
-                            .voxels = {{.filled = 1, .colour = {.red = 1, .green = 2, .blue = 3}, .piece_id = 0}},
-                            .has_piece_ids = false,
-                            .view = 0,
-                            .pixels_per_stud = 6,
-                            .outline = std::nullopt,
-                            .frame = std::nullopt,
-                            .expected = "",
-                            .width = 0,
-                            .height = 0};
+    const IsoCase one_voxel{
+        .layers = 1,
+        .rows = 1,
+        .columns = 1,
+        .voxels = {{.filled = 1, .colour = {.red = 1, .green = 2, .blue = 3}, .piece_id = 0}},
+        .has_piece_ids = false,
+        .view = 0,
+        .pixels_per_stud = 6,
+        .outline = std::nullopt,
+        .frame = std::nullopt,
+        .expected = "",
+        .width = 0,
+        .height = 0,
+    };
     IsoView iso;
     iso.view = 4;
     EXPECT_THROW(static_cast<void>(itb::instructions::iso_render(scene_of(one_voxel), iso, dejavu_sans())), itb::Error);
