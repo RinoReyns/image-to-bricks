@@ -732,6 +732,8 @@ inclusion tests), `build_order`, `owned_layers`.
   front arrow, stud grid), `view_sides`.
 - **P7.4** PDF with libharu: cover, parts tables per layer, layer pages, sub-assembly pages, add-later notes,
   Own / Buy. Structural dump + `pdftotext` comparison (E2).
+  The cover or last page also credits DejaVu Sans (Bitstream Vera licence, text in `cpp/assets/fonts/DejaVuSans.LICENSE.txt`),
+  because the PDF embeds the font.
 - **P7.5** (only if time allows) `--debug` images.
 - **Gate P7:** CSVs E0; pictures and PDF E2; the user reviews side-by-side pictures (Python left, C++ right) for the
   bear case and says yes. **Reel R5** (first LEGO PDF made by C++).
