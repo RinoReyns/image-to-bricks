@@ -8,6 +8,7 @@
 #include <filesystem>
 #include <format>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -209,6 +210,41 @@ TEST(Font, AMissingFileOrBytesThatAreNotAFontAreRejected) {
     EXPECT_THROW(static_cast<void>(Font::from_file("no_such_font.ttf")), itb::Error);
     EXPECT_THROW(static_cast<void>(Font::from_bytes({})), itb::Error);
     EXPECT_THROW(static_cast<void>(Font::from_bytes(std::vector<std::uint8_t>(64, 7))), itb::Error);
+}
+
+struct AdvanceCase {
+    std::string_view text;
+    int size_pixels;
+    double length;
+};
+
+// Pillow 13.0: ImageFont.truetype("DejaVuSans.ttf", size).getlength(text); FreeType and stb round the glyph advances
+// differently, so they agree within a fraction of a pixel (the legend of a layer map cuts them to whole pixels).
+void expect_advance_near(const AdvanceCase& advance) {
+    constexpr double TOLERANCE_PIXELS = 0.3;
+    EXPECT_NEAR(dejavu_sans().advance_width(advance.text, advance.size_pixels), advance.length, TOLERANCE_PIXELS)
+        << advance.text;
+}
+
+TEST(Font, TheAdvanceWidthIsPillowsLengthWithinAFractionOfAPixel) {
+    const std::vector<AdvanceCase> cases{
+        {.text = "place now", .size_pixels = 11, .length = 55.796875},
+        {.text = "layer below", .size_pixels = 12, .length = 69.4375},
+        {.text = "brick from below continues", .size_pixels = 13, .length = 176.203125},
+        {.text = "nothing under it: hold it", .size_pixels = 14, .length = 165.953125},
+        {.text = "FRONT", .size_pixels = 22, .length = 75.140625},
+        {.text = "AV To", .size_pixels = 20, .length = 53.515625},
+        {.text = "2x4B", .size_pixels = 17, .length = 43.34375},
+        {.text = "comes with a sub-assembly (built before)", .size_pixels = 11, .length = 227.875},
+    };
+    for (const AdvanceCase& advance : cases) {
+        expect_advance_near(advance);
+    }
+}
+
+TEST(Font, NoTextHasNoAdvanceAndSizeZeroIsAnError) {
+    EXPECT_EQ(dejavu_sans().advance_width("", 12), 0.0);
+    EXPECT_THROW(static_cast<void>(dejavu_sans().advance_width("a", 0)), itb::Error);
 }
 
 TEST(Font, AMovedFontStillMeasures) {

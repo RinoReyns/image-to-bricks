@@ -598,3 +598,31 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
   not tune the rule for the cases of the unit tests.
 - **`std::istreambuf_iterator` over an `ifstream` is avoided** (see "clang-tidy (both versions)"): the font is read with
   `file_size` + `read`.
+
+## Views and maps (P7.3)
+- **A header finding shows only when tidy sees the header under a path with `/cpp/include/`**: `-Iinclude` (relative) hides
+  every finding in the headers (public data in a struct with a method, magic numbers in a default member, an enum that
+  could be `std::uint8_t`); give tidy absolute include paths.
+- **A struct with public data and a member function trips `misc-non-private-member-variables-in-classes` again**
+  (`Projection::face_at`, `MapMarks::is_continuing`, `MapFrame::cell_box`): the function becomes a free function. A class
+  with a constructor and private members (`CubeView`, `ViewLayout`, `ScreenBounds`) is the other way.
+- **Nesting counts the function body**: `for`, `for`, `if` is level 4. A row or a column goes into a helper
+  (`hatch_row`, `add_opaque_pixels_of_row`, `grown_over_row`); a box of eight corners is one loop over a bit mask.
+- **A 6th parameter fails `readability-function-size`**: a small struct of the arguments (`LegendArea`, `SubassemblyPiece`)
+  beats a NOLINT; two `int`s that are named at every call take `// NOLINTNEXTLINE(bugprone-easily-swappable-parameters): reason`.
+- **`std::span` has no `.at()`** (again): one `brick_at` helper that checks the index and returns `subspan(index).front()`.
+  `std::from_chars` over a `string_view` is pointer arithmetic for tidy: parse the hex digits with a small function.
+- **The 600-line rule applies to tests too**: `layer_map_test.cpp` was 719 lines; the shared legend and helper went into
+  `layer_map_pictures.hpp` and the arrow pictures into their own file.
+- **A reduced build script without header dependencies reads a mutated header constant as "not caught"**: rebuild fully
+  (`FORCE=1`) for every planted defect in a header, and run a neutral change as a control.
+- **A concave polygon is the test of a polygon filler**: boxes, parallelograms and diamonds passed 1500 random cases, the
+  first L piece failed. Fuzz one concave rectilinear shape (U, L) before trusting a filler.
+- **numpy's `matmul` is not bit-reproducible** (BLAS blocking): a projection that is exact in C++ can still differ from
+  Python in the last bit, so a picture rule must not depend on a corner sitting on a pixel border.
+- **A picture-size fixture must pin the font**: the legend wraps by text width, and Python's `fast_render.font` takes the
+  first of DejaVuSans / Arial it finds, so the fixture tool draws with `cpp/assets/fonts/DejaVuSans.ttf`.
+
+- **CI tidies the test files too** (only the magic-number checks are off for them). A gtest `EXPECT_*` adds about 4 to 6
+  cognitive complexity, more inside a loop: keep three or fewer per test and none in loops. Move the loop into a helper
+  that compares one value (a string, a pair, a vector) or gets one small `expect_*` function per case.

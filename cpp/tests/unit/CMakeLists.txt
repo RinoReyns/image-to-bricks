@@ -5,6 +5,7 @@ itb_add_test(
         assembly_test.cpp
         base_layout_test.cpp
         base_packer_test.cpp
+        build_maps_test.cpp
         build_order_test.cpp
         cell_range_test.cpp
         centroid_test.cpp
@@ -20,6 +21,7 @@ itb_add_test(
         downsample_test.cpp
         drawing_test.cpp
         drop_cells_test.cpp
+        elevation_test.cpp
         gap_fixes_test.cpp
         gaussian_filter_test.cpp
         glb_loading_test.cpp
@@ -28,11 +30,16 @@ itb_add_test(
         hand_edits_test.cpp
         integer_division_test.cpp
         inventory_csv_test.cpp
+        iso_render_test.cpp
         joint_retile_test.cpp
         l_pieces_test.cpp
         label_test.cpp
+        layer_below_test.cpp
+        layer_map_arrow_test.cpp
+        layer_map_test.cpp
         layer_packer_test.cpp
         legacy_random_state_test.cpp
+        map_legend_test.cpp
         mesh_colours_test.cpp
         mesh_edits_test.cpp
         model_json_test.cpp
@@ -49,6 +56,7 @@ itb_add_test(
         ownership_csv_test.cpp
         pairwise_sum_test.cpp
         palette_matching_test.cpp
+        piece_colours_test.cpp
         placement_test.cpp
         png_writer_test.cpp
         power_three_halves_test.cpp
@@ -75,6 +83,7 @@ itb_add_test(
         tie_repair_test.cpp
         transform_test.cpp
         unique_test.cpp
+        view_sides_test.cpp
         voxel_matrix_test.cpp
         voxelize_test.cpp
     DEPENDS

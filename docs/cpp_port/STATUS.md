@@ -1721,3 +1721,56 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - Left out: Pillow's pie-slice joints and the apex pixel of thin polygons (documented differences), a rectangle border
   wider than half the box, text anchors other than "la", `ImageDraw.text` with a stroke or a multi-line text. The
   layer maps and views (P7.3) and the PDF (P7.4) use these functions; the font file is read there by path.
+
+## P7.3 views and maps (2026-12-29, Sonnet 5.5): done in the cloud, PR not opened yet
+- Plan agreed with the user ("yes"): one PR, E2, no Python pipeline change (so no run of the local model), FX2 (no fixture
+  pack). Pieces are named by their index in the caller's `std::vector<PlacedBrick>` (Python uses `id(piece)`).
+- What was built: PLAN.md row P7.3 and ARCHITECTURE.md "Views and maps (P7.3)": `view_sides`, `piece_colours`, `elevation`,
+  `iso_render`, `layer_map`, `layer_below`, `map_legend`, `build_maps` in `itb::instructions` (about 1800 lines of library
+  code without comments), 49 new unit tests, one parity test and a picture-size fixture.
+- Changes to P7.2 (found while drawing the maps, both reported in the PR): (1) `fill_polygon` left rows of a concave
+  rectilinear shape unpainted: at the end of an edge that is followed by a horizontal edge Pillow counts the crossing
+  twice, the old code once, so an L piece lost the row of its inward corner (rectilinear U shapes: 300 of 300 random cases
+  wrong, now 0; L shapes 0 of 300; boxes, isometric parallelograms and diamonds stay 0 of 300; random polygons are the
+  known 61 of 300 differing, unchanged: 64 before). Regression test `Polygon.TheRowOfAnInwardCornerIsFilledOnBothSidesOfItsHorizontalEdge`.
+  (2) `Font::advance_width`: the unrounded advance of a text (Pillow's `getlength`); the legend wraps by `int(getlength)`,
+  and `measure().right` is rounded differently. Test `Font.TheAdvanceWidthIsPillowsLengthWithinAFractionOfAPixel`
+  (tolerance 0.3 pixel). 4 of 133 text / size pairs still differ by one pixel after the cut to whole pixels (3 %).
+- How it was checked against Python: a throw-away driver drew the same random scenes with the C++ library and with
+  Pillow 13.0 and compared pixels outside the text (not committed): elevation views 0 of ~700 differ, layer maps (hold
+  marks, sub-assembly pieces, ghost layer, legend, front arrow) 0 of ~2200, polygons 0 of 1500. Isometric views: about 10 %
+  of random small scenes differ in 1 to 30 edge pixels (4 % of them a corner one pixel off): `iso_render` projects the
+  corners with the same formulas, but numpy's float64 `matmul` (BLAS) is not reproducible to the last bit, so a corner on a
+  pixel border or two faces with the same depth can fall the other way. This is the E2 limit, not a bug (demonstrated by
+  computing the corners with two summation orders in numpy).
+- Expected pictures: small texts written by Pillow (DejaVu Sans) inside the unit tests (`picture_compare.hpp`: `.` white,
+  `?` an ignored pixel next to text); no fixture file. The only committed fixture: `parity_data/views/robot_picture_sizes.txt`
+  (51 lines, about 1.2 KB: the width and height of the four elevation views and the 45 layer maps of the golden robot,
+  layer below hatched, legend on, one stud of margin), written by `cpp/tools/parity/view_fixtures.py` from the model file of
+  the robot with the repository font (so every platform writes the same file); `tests/test_cpp_view_fixtures.py` 5/5;
+  parity `ViewFixture.EveryPictureOfTheGoldenRobotHasTheSizePythonDrew`: all 51 sizes equal on the first run. The tool is
+  not called by `make_stage_fixtures.py` (it needs no Python recording, only the committed model), so the check is
+  `python cpp/tools/parity/view_fixtures.py --check`.
+- Deviations, all documented in ARCHITECTURE.md: the title and the numbers of an elevation view are DejaVu Sans 10 px (Python
+  draws them with Pillow's default font); an isometric view with piece ids but no outline colour draws no lines (Python
+  would draw white ones); the isometric numbers above.
+- Checks in the cloud (a reduced build of the library and the tests, `-Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion
+  -Wshadow -Werror`): 90 tests (89 unit + 1 parity) pass with gcc 13, clang 18 and gcc with ASan + UBSan; clang-tidy 23.1.7
+  (pip) on all twelve library sources and their headers with absolute include paths (the header filter needs
+  `/cpp/include/` in the path): clean; clang-format 23.1.5 on all files; Doxygen 1.9.8 with warnings as errors on
+  `include src`: clean; source rules (69 files, none over 600 lines); ruff 0.16.9 on the two Python files; the tool and
+  `test_cpp_view_fixtures.py` run with the staged Python modules.
+- Planted defects, 18 tried, 18 caught: legend row 30 -> 31, map title row 40 -> 41, plate height 9 -> 8, iso left face
+  shade, iso turn of the views, L label on the wrong side, hold outline width, new-piece outline width, grid line every 4
+  studs, ghost dash length, ghost clear pad, hatch width, the polygon fix removed, figure left vector mirrored, ghost layer
+  taken from the same layer, map region not clipped at 0, unknown colour off by one, and the ghost luminance threshold 200
+  -> 210: that one passed at first (no colour between 200 and 210) and led to a new test row. Three header constants were
+  first run without a rebuild and read as "not caught" (the reduced build script has no header dependencies): rerun with
+  a full rebuild, caught.
+- Not run in the cloud: the whole ctest suite and the whole tree's tidy / format / Doxygen runs (only the new and changed
+  files), MSVC (the code uses no `std::array` iterator as a pointer and no `std::span::at`), macOS, Android, iOS, the
+  Windows run of the fixture tool (`--check`). clang-tidy on the test files was run (CI tidies them too; only the magic
+  number checks are off there) and is clean.
+- Left out: the `fast_render` functions that need the whole pipeline (the step pictures and the scene builders of the
+  PDF, P7.4), the `--debug` images (P7.5), the isometric views in the picture-size fixture (they need the model-to-scene
+  builder, which comes with P7.4).
