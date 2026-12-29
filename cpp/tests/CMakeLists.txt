@@ -15,6 +15,10 @@ set(ITB_TEST_DATA_DIR "${ITB_REPOSITORY_DIR}/tests/fixtures/public" CACHE PATH "
 # The stage fixtures of the parity tests, found the same way (ARCHITECTURE.md "Test data").
 set(ITB_PARITY_DATA_DIR "${CMAKE_CURRENT_SOURCE_DIR}/parity_data" CACHE PATH "Folder of the parity fixtures")
 
+# The font of the pictures. Android builds name the folder on the device instead (CMakePresets.json), where
+# cpp/tools/run_android_tests.py copies it.
+set(ITB_FONT_DIR "${PROJECT_SOURCE_DIR}/assets/fonts" CACHE PATH "Folder of the font file the tests draw text with")
+
 # itb_add_test(name SOURCES ... DEPENDS ...): one GoogleTest program, with assertions on even in Release builds.
 function(itb_add_test name)
     cmake_parse_arguments(PARSE_ARGV 1 ARG "" "" "SOURCES;DEPENDS")
@@ -23,7 +27,10 @@ function(itb_add_test name)
     target_link_libraries(${name} PRIVATE ${ARG_DEPENDS} GTest::gtest_main)
     target_compile_definitions(
         ${name}
-        PRIVATE "ITB_TEST_DATA_DIR=\"${ITB_TEST_DATA_DIR}\"" "ITB_PARITY_DATA_DIR=\"${ITB_PARITY_DATA_DIR}\""
+        PRIVATE
+            "ITB_TEST_DATA_DIR=\"${ITB_TEST_DATA_DIR}\""
+            "ITB_PARITY_DATA_DIR=\"${ITB_PARITY_DATA_DIR}\""
+            "ITB_FONT_DIR=\"${ITB_FONT_DIR}\""
     )
     itb_apply_target_rules(${name})
     gtest_discover_tests(${name})

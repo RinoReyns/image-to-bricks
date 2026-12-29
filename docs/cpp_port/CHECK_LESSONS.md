@@ -567,3 +567,34 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
   `enum class` (`Section`, `Shape`), which also names the values.
 - **Aggregates with default member initialisers still need every field in a designated initialiser** under
   `-Wmissing-field-initializers`: the tests build a `LegoModel` with one helper (`model_of`).
+
+## Raster (P7.2)
+- **A struct with public data and member functions trips `misc-non-private-member-variables-in-classes`**: a settings
+  struct stays a pure aggregate (`BoxStyle`), its helpers are free functions (`filled_box_style`, `with_outline`). Same
+  for a small box type that wants `width()`: use free functions.
+- **Designated initialisers that leave a member out fail `-Wmissing-field-initializers`** (also with default member
+  initialisers); the helper functions above avoid the problem.
+- **A C callback with two `void *` parameters trips `bugprone-easily-swappable-parameters`** (stb_image_write's output
+  function): `// NOLINT(bugprone-easily-swappable-parameters): stb's signature`; the data is read through
+  `std::span`, not pointer arithmetic.
+- **Reading bytes into `char` needs one `reinterpret_cast`**: `// NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): reason`
+  on the line above (the NOLINT must be on the line of the cast, or `NEXTLINE`).
+- **A function with `for`, `for`, `if` is already at nesting 3 for clang-tidy**: a disc is one loop over `side * side`
+  with `index % side` and `index / side`, a drawing loop moves its inner part into a helper.
+- **Pillow facts (13.0) that the pixels depend on**: floating-point coordinates are cut toward zero; a thin line is
+  drawn from the first end to the second (swapping the ends changes pixels); `ROUND_UP` / `ROUND_DOWN` of its drawing code
+  round halves away from zero / toward zero; the fill of a polygon is not "outline + inside" (a horizontal sliver at a
+  corner has only the corner pixel); a rectangle border wider than half the box is drawn outside the box;
+  `textbbox` ends at the advance rounded to the nearest pixel (not up) or at the ink; `ImageFont.truetype(name, size)` sizes
+  the em square, and the ascender line is the ascent rounded up; `joint="curve"` is a pie slice.
+- **`clang-tidy --fix --checks='-*,modernize-use-designated-initializers,readability-trailing-comma'` rewrites the
+  hundreds of braced initialisers of a new module** (library and tests), then `clang-format -i`; do it before the first
+  tidy run. `pip install clang-tidy==23.1.7 clang-format==23.1.5` gives the pinned tools on a machine without them; give
+  tidy a compile database made with clang and `-DCMAKE_CXX_SCAN_FOR_MODULES=OFF`.
+- **`std::span` has no `.at()`**: `span.subspan(index, 1).front()` in one helper (`corner_at`); a `std::string_view` and a
+  vector have `.at()`. `1U << 28` trips `bugprone-signed-bitwise` (the shift count is an `int`): write the number.
+- **To fit a rule to a reference, test the candidate against it on thousands of random cases first** (a throw-away script:
+  draw with Pillow, draw with the C++ program through a dump tool, compare), and name the cases where it still differs; do
+  not tune the rule for the cases of the unit tests.
+- **`std::istreambuf_iterator` over an `ifstream` is avoided** (see "clang-tidy (both versions)"): the font is read with
+  `file_size` + `read`.
