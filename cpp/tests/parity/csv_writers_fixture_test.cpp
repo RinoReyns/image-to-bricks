@@ -84,12 +84,14 @@ void expect_file_equals_python(const std::string& written, std::string_view case
     const std::string file_text = read_bytes(written_path);
     const std::string expected = read_bytes(std::filesystem::path(TEST_DATA_DIR) / file_name);
     const std::size_t differing = count_differing_bytes(expected, with_lf_line_ends(file_text));
-    itb::parity::print_metric_line({.phase = PHASE,
-                                    .case_name = case_name,
-                                    .what = file_kind,
-                                    .metric = "bytes differing (after LF normalising)",
-                                    .value = static_cast<double>(differing),
-                                    .tolerance = 0.0});
+    itb::parity::print_metric_line({
+        .phase = PHASE,
+        .case_name = case_name,
+        .what = file_kind,
+        .metric = "bytes differing (after LF normalising)",
+        .value = static_cast<double>(differing),
+        .tolerance = 0.0,
+    });
     EXPECT_EQ(differing, 0U) << file_name << ": the C++ file is " << written_path.string();
     EXPECT_EQ(file_text, written) << file_name << ": the file is not the text that was written";
     EXPECT_EQ(file_text.size() - with_lf_line_ends(file_text).size(), std::ranges::count(file_text, '\n'))

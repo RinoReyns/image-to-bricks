@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <set>
 #include <string>
+#include <string_view>
 #include <tuple>
 #include <vector>
 
@@ -34,7 +35,7 @@ std::int64_t pieces_to_buy(const PieceCounts& counts) {
 /// The status text of a row.
 /// @param counts the owned and used pieces.
 /// @return "not owned", "short", "ok" or "unused".
-std::string status_of(const PieceCounts& counts) {
+std::string_view status_of(const PieceCounts& counts) {
     if (pieces_to_buy(counts) > 0 && counts.have == 0) {
         return "not owned";
     }
@@ -63,7 +64,7 @@ ReportRow make_row(const std::string& piece_type, const Footprint& footprint, in
         .used = counts.used,
         .still_need = pieces_to_buy(counts),
         .spare = std::max<std::int64_t>(0, counts.have - counts.used),
-        .status = status_of(counts),
+        .status = std::string(status_of(counts)),
     };
 }
 
@@ -123,8 +124,13 @@ auto reading_order(const ReportRow& row) {
 /// @param row the row.
 /// @return five cells.
 std::vector<std::string> kind_cells(const ReportRow& row) {
-    return {row.piece_type, std::to_string(row.width_studs), std::to_string(row.depth_studs),
-            std::to_string(row.height_plates), row.colour_name};
+    return {
+        row.piece_type,
+        std::to_string(row.width_studs),
+        std::to_string(row.depth_studs),
+        std::to_string(row.height_plates),
+        row.colour_name,
+    };
 }
 
 /// The sum of one count over all rows.
@@ -139,6 +145,24 @@ std::int64_t total_of(const std::vector<ReportRow>& rows, std::int64_t ReportRow
     return total;
 }
 
+/// The last row of the stock report: the totals of have, used, still need and spare.
+/// @param rows the rows.
+/// @return the cells.
+std::vector<std::string> report_total_cells(const std::vector<ReportRow>& rows) {
+    return {
+        TOTAL_LABEL,
+        "",
+        "",
+        "",
+        "",
+        std::to_string(total_of(rows, &ReportRow::have)),
+        std::to_string(total_of(rows, &ReportRow::used)),
+        std::to_string(total_of(rows, &ReportRow::still_need)),
+        std::to_string(total_of(rows, &ReportRow::spare)),
+        "",
+    };
+}
+
 }  // namespace
 
 std::vector<ReportRow> report_rows(const Stock& stock) {
@@ -151,8 +175,18 @@ std::vector<ReportRow> report_rows(const Stock& stock) {
 
 std::string stock_report_csv_text(const std::vector<ReportRow>& rows) {
     CsvText csv;
-    csv.add_row({"piece_type", "width_studs", "depth_studs", "height_plates", "color_name", "have", "used",
-                 "still_need", "spare", "status"});
+    csv.add_row({
+        "piece_type",
+        "width_studs",
+        "depth_studs",
+        "height_plates",
+        "color_name",
+        "have",
+        "used",
+        "still_need",
+        "spare",
+        "status",
+    });
     for (const ReportRow& row : rows) {
         std::vector<std::string> cells = kind_cells(row);
         for (const std::int64_t count : {row.have, row.used, row.still_need, row.spare}) {
@@ -162,10 +196,7 @@ std::string stock_report_csv_text(const std::vector<ReportRow>& rows) {
         csv.add_row(cells);
     }
     csv.add_empty_row();
-    csv.add_row({TOTAL_LABEL, "", "", "", "", std::to_string(total_of(rows, &ReportRow::have)),
-                 std::to_string(total_of(rows, &ReportRow::used)),
-                 std::to_string(total_of(rows, &ReportRow::still_need)),
-                 std::to_string(total_of(rows, &ReportRow::spare)), ""});
+    csv.add_row(report_total_cells(rows));
     return csv.text();
 }
 

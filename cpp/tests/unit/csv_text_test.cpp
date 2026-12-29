@@ -15,6 +15,16 @@ namespace {
 
 using itb::instructions::CsvText;
 
+/// The bytes of a file; the file is closed again when this returns, so that it can be removed on Windows.
+/// @param path the file.
+/// @return its content.
+std::string read_bytes(const std::filesystem::path& path) {
+    std::ifstream stream(path, std::ios::binary);
+    std::string bytes(std::filesystem::file_size(path), '\0');
+    stream.read(bytes.data(), static_cast<std::streamsize>(bytes.size()));
+    return bytes;
+}
+
 TEST(CsvText, PlainCellsAreSeparatedByCommasAndEveryRowEndsWithCrLf) {
     CsvText csv;
     csv.add_row({"a", "b c", "1"});
@@ -40,10 +50,7 @@ TEST(WriteTextFile, WritesTheBytesAsTheyAreWithoutChangingLineEnds) {
     const std::filesystem::path path = std::filesystem::temp_directory_path() / "itb_csv_text_test.csv";
     const std::string_view text = "a,b\r\nc,d\n";
     itb::instructions::write_text_file(path, text);
-    std::ifstream stream(path, std::ios::binary);
-    std::string read_back(std::filesystem::file_size(path), '\0');
-    stream.read(read_back.data(), static_cast<std::streamsize>(read_back.size()));
-    EXPECT_EQ(read_back, text);
+    EXPECT_EQ(read_bytes(path), text);
     std::filesystem::remove(path);
 }
 

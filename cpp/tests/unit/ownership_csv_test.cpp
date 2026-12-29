@@ -36,7 +36,8 @@ TEST(OwnershipCsv, TheSceneGivesTheTextPythonWrote) {
 TEST(OwnershipCsv, AFullyOwnedBuildIsCompleteFromTheBottom) {
     const std::vector<itb::analysis::LayerOwnership> layers{
         {.layer = 0, .owned_pieces = 2, .pieces_to_buy = 0, .to_buy_by_piece = {}},
-        {.layer = 1, .owned_pieces = 1, .pieces_to_buy = 0, .to_buy_by_piece = {}}};
+        {.layer = 1, .owned_pieces = 1, .pieces_to_buy = 0, .to_buy_by_piece = {}},
+    };
     const std::string_view expected =
         "layer,pieces,owned,to_buy,complete,buildable_from_bottom\r\n"
         "\"Base, studs\",2,2,0,yes,yes\r\n"
