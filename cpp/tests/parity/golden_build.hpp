@@ -6,11 +6,13 @@
 /// build was called with, its recorded stages, and its mesh loaded, turned and scaled in C++ as build_model does it.
 
 #include <filesystem>
+#include <optional>
 #include <string>
 #include <string_view>
 
 #include "itb/core/model.hpp"
 #include "itb/core/options.hpp"
+#include "itb/core/stock.hpp"
 #include "itb/mesh/mesh_edits.hpp"
 #include "itb/mesh/triangle_mesh.hpp"
 #include "parity/fixture.hpp"
@@ -50,6 +52,12 @@ struct GoldenBuild {
 /// @return the GLB file, rotation, width, hollow flag and options.
 /// @throws itb::Error when the stage or an option cannot be read.
 [[nodiscard]] GoldenBuild read_golden_build(std::string_view case_name);
+
+/// The stock of a golden build: the public stock, unused, when its recorded build had --stock.
+/// @param case_name the golden case.
+/// @return the stock, or nothing.
+/// @throws itb::Error when the stage or the stock file cannot be read.
+[[nodiscard]] std::optional<Stock> golden_stock(std::string_view case_name);
 
 /// The GLB file of a golden build in the test data folder.
 /// @param build the golden build.

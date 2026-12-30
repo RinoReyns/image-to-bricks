@@ -20,6 +20,8 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
+from console_command import run_in_console
+
 DEFAULT_CPP_DIR = Path(__file__).resolve().parent.parent
 # The preset's build tree, ITB_TEST_PROGRAM_DIR of cpp/tests/CMakeLists.txt and Xcode's folder of the configuration.
 TEST_PROGRAM_DIR = Path("build/ios-simulator/test_programs/Release")
@@ -122,11 +124,7 @@ def run_command_captured(command: Sequence[str]) -> tuple[int, str]:
 
 def run_command_in_console(command: Sequence[str]) -> int:
     """Run a command with its output on the console; returns its exit code."""
-    sys.stdout.flush()  # keeps our lines and the command's lines in order in a CI log
-    try:
-        return subprocess.run(command, check=False).returncode
-    except FileNotFoundError as error:
-        raise SimulatorTestError(f"'{command[0]}' not found: run this on a Mac with Xcode") from error
+    return run_in_console(command, lambda message: SimulatorTestError(f"{message}: run this on a Mac with Xcode"))
 
 
 def read_command_output(command: Sequence[str]) -> str:

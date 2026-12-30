@@ -13,8 +13,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
-#include <fstream>
-#include <ios>
 #include <limits>
 #include <nlohmann/json.hpp>
 #include <optional>
@@ -25,8 +23,8 @@
 #include "itb/analysis/stability.hpp"
 #include "itb/analysis/stability_rows.hpp"
 #include "itb/core/model.hpp"
-#include "itb/core/model_json.hpp"
 #include "parity/fixture.hpp"
+#include "parity/golden_build.hpp"
 #include "parity/grid_checks.hpp"
 #include "parity/metric.hpp"
 #include "parity/packing_checks.hpp"
@@ -42,7 +40,6 @@ using Json = nlohmann::json;
 constexpr std::string_view PARITY_DATA_DIR = ITB_PARITY_DATA_DIR;
 constexpr std::string_view STABILITY_PHASE = "P6 stability";
 constexpr std::string_view STABILITY_FOLDER = "stability";
-constexpr std::string_view MODEL_FILE_NAME = "build_model.model.json";
 constexpr std::size_t STABILITY_CASES = 8;                             // robot, frog, bear and five synthetic models
 constexpr double NO_VALUE = std::numeric_limits<double>::quiet_NaN();  // a missing centre
 constexpr double DEFAULT_MIN_TIP_ANGLE = 15.0;                         // Python's MIN_TIP_ANGLE
@@ -55,12 +52,7 @@ constexpr auto ROW_KINDS = std::to_array<std::string_view>({"disconnected", "wea
 itb::LegoModel read_case_model(const Fixture& fixture) {
     const Json& inputs = fixture.inputs();
     if (inputs.contains("golden")) {
-        const std::filesystem::path path =
-            std::filesystem::path(PARITY_DATA_DIR) / inputs.at("golden").get<std::string>() / MODEL_FILE_NAME;
-        std::ifstream stream(path, std::ios::binary);
-        std::string text(std::filesystem::file_size(path), '\0');
-        stream.read(text.data(), static_cast<std::streamsize>(text.size()));
-        return itb::parse_model_json_text(text);
+        return itb::parity::read_golden_final_model(inputs.at("golden").get<std::string>());
     }
     return {
         .grid = fixture.read_grid<std::uint8_t>(inputs.at("grid")),

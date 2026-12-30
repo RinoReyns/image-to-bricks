@@ -81,7 +81,7 @@ and cosines to the matrix builder and compares bit for bit.
 1e-9 (`fixture_compare.py`), every other file byte for byte.
 
 **Evidence:** `notes/cpp_port/rotate_check_windows.py` on the PC, results in
-`notes/cpp_port/rotate_check_windows_result.txt`; STATUS.md, section "P3.1b".
+`notes/cpp_port/rotate_check_windows_result.txt`; archive/STATUS_P0-P7.md, section "P3.1b".
 
 ## D3 (accepted by the user 2026-12-24, P4.1a): equal distances in the k-d tree of the colour sampling
 

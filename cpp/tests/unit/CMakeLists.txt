@@ -93,14 +93,14 @@ itb_add_test(
         voxel_matrix_test.cpp
         voxelize_test.cpp
     DEPENDS
-        itb::analysis
         itb::base
-        itb::cli
-        itb::colours
-        itb::core
         itb::instructions
-        itb::json
+        itb::colours
+        itb::packing
+        itb::analysis
+        itb::cli
         itb::mesh
         itb::numeric
-        itb::packing
+        itb::core
+        itb::json
 )

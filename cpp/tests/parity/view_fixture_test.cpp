@@ -14,11 +14,11 @@
 
 #include "itb/analysis/build_order.hpp"
 #include "itb/core/model.hpp"
-#include "itb/core/model_json.hpp"
 #include "itb/instructions/build_maps.hpp"
 #include "itb/instructions/elevation.hpp"
 #include "itb/instructions/rgb_image.hpp"
 #include "itb/instructions/view_sides.hpp"
+#include "parity/golden_build.hpp"
 #include "picture_fixture.hpp"
 #include "unit/test_font.hpp"
 
@@ -28,7 +28,6 @@ using itb::LegoModel;
 using itb::instructions::RgbImage;
 using itb::tests::dejavu_sans;
 using itb::tests::fixture_lines;
-using itb::tests::read_text;
 using itb::tests::size_line;
 
 constexpr std::string_view PARITY_DATA_DIR = ITB_PARITY_DATA_DIR;
@@ -66,7 +65,7 @@ std::vector<std::string> map_lines(const LegoModel& model) {
 
 TEST(ViewFixture, EveryPictureOfTheGoldenRobotHasTheSizePythonDrew) {
     const std::filesystem::path data(PARITY_DATA_DIR);
-    const LegoModel model = itb::parse_model_json_text(read_text(data / "robot" / "build_model.model.json"));
+    const LegoModel model = itb::parity::read_golden_final_model("robot");
     std::vector<std::string> actual = view_lines(model);
     const std::vector<std::string> maps = map_lines(model);
     actual.insert(actual.end(), maps.begin(), maps.end());

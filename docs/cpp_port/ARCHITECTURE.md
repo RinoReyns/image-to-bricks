@@ -22,6 +22,15 @@ flowchart TB
         base["base<br/>stand, base pieces, layered base<br/>ties, layout, base fill"]
         instructions["instructions<br/>CSV writers: inventory,<br/>stock report, buy list, owned layers<br/>raster: RGB image, lines, polygons,<br/>text (stb_truetype), PNG<br/>views, layer maps, step pictures"]
         pipeline["pipeline<br/>build_model: GLB to model<br/>optimize_brick_placement"]
+        numeric --> core
+        mesh --> numeric
+        colours --> mesh
+        analysis --> numeric
+        packing --> analysis
+        base --> packing
+        instructions --> analysis
+        pipeline --> base
+        pipeline --> colours
     end
     lib --> cli["itb command<br/>loads a GLB"]
     lib --> unit["Unit tests<br/>synthetic data"]
@@ -51,6 +60,36 @@ flowchart TB
 | `itb::instructions` | `cpp/src/instructions`, `cpp/include/itb/instructions` | `model.py` (`export_inventory_csv`), `stock.py` (`Stock.rows`, `write_report`), `instructions/owned_layers.py` (`write_ownership_csv`) (P7.1), the `PIL` calls of `fast_render.py` / `elevation.py` (P7.2), `view_sides.py`, `elevation.py`, `fast_render.py`, `build_maps.py` (P7.3), the picture functions of `outputs_handler.py`, `subassembly_pages.py` and `instruction_parts.py` (P7.4) | `CsvText`, `inventory_csv_text`, `report_rows` / `stock_report_csv_text` / `buy_list_csv_text`, `ownership_csv_text`, `write_text_file`; see "CSV writers (P7.1)"; `RgbImage`, `draw_rectangle`, `draw_line`, `draw_polyline`, `fill_polygon`, `Font`, `encode_png` / `write_png`, `write_binary_file`; see "Raster (P7.2)"; `view_sides`, `colour_rgb`, `render_view` / `save_elevations`, `iso_render`, `layer_map`, `draw_layer_below`, `draw_map_legend`, `draw_build_layer_map`; see "Views and maps (P7.3)"; `cells_coloured_by_pieces`, `layer_label`, `build_layer_pictures`, `isometric_view_pictures`, `cumulative_layer_pictures`, `subassembly_pictures`, `write_pictures`; see "Step pictures (P7.4)"; `Paragraph`, `Table`, `BlockRow`, `KeepTogether`, `lay_out_pages`, `parts_table`, `describe_build_plan`, `layer_page_flowables`, `pages_before_layer`, `instruction_story`, `write_instruction_pdf`, `write_pdf`; see "Instruction PDF (P7.5)" |
 | `itb::pipeline` | `cpp/src/pipeline`, `cpp/include/itb/pipeline` | `pipeline.py` (`build_model`), `optimize_brick_placement` of `packing/placement.py` (Gate P6) | `BuildInput`, `build_model` (`build_model.hpp`), `optimize_brick_placement` (`placement.hpp`; above `packing` and `base`, which it calls both); see "The whole build (Gate P6)" |
 | `itb::cli` | `cpp/apps/itb`, `cpp/include/itb/cli` | `cli.py` (part) | the code of the program `itb` |
+
+### Library dependencies (FX3, CL1)
+
+An arrow of the diagram is a dependency kept only once: what a module reaches through another one (`packing` also uses
+`numeric` and `core`, which `analysis` brings along; `pipeline` also uses `packing` and `mesh`) is not drawn. The
+graph has no cycle: every header and source file of a module includes only its own module and the ones below it, and
+`cmake --graphviz` shows the same edges. The `DEPENDS` of each module, written the way `itb_add_module` wants them
+(a library before the libraries it depends on):
+
+| Module | `DEPENDS` | Also links (third party) |
+|---|---|---|
+| `core` | `json` | |
+| `numeric` | `core` | |
+| `mesh` | `numeric` (private) | `cgltf`, `json`, `stb` |
+| `colours` | `mesh numeric core` | `nanoflann` |
+| `analysis` | `numeric core` | |
+| `packing` | `analysis numeric core` | |
+| `base` | `packing analysis numeric core` | |
+| `instructions` | `analysis` | `stb_drawing`, `haru` |
+| `pipeline` | `base colours packing mesh` | |
+| `cli` | `mesh` | |
+
+Why CL1 touched this: the macOS linker printed `ignoring duplicate libraries: libitb_analysis.a, libitb_core.a,
+libitb_numeric.a` for the unit and parity tests. There was no include cycle. CMake keeps the order of a link list and
+puts what the listed libraries bring along after it, so a list written alphabetically (`itb::core itb::numeric`, while
+`numeric` depends on `core`) makes it repeat the library. `itb_check_link_order` (`cpp/cmake/ItbModule.cmake`, called by
+`itb_add_module`, `itb_add_test` and the test libraries) now fails the configure step when a listed library depends on one
+listed before it, or when a listed library is needed by a library that is only brought along (list that one too, or
+leave the first one out). `add_subdirectory` goes from the lowest module up, so the check sees the dependencies of
+every library it checks.
 
 `core` is a folder, not a namespace: its content mirrors modules at the top of the Python package, so it lives in
 `itb`. Sub-packages of Python get their own namespace (`itb::mesh`, `itb::colours`, ...).
@@ -1315,7 +1354,7 @@ fuzz against Pillow (random lines, polygons, rectangles, polylines) gave the fig
 
 The pictures of the instructions, drawn with the raster module: `view_sides.hpp`, `piece_colours.hpp`, `elevation.hpp`,
 `iso_render.hpp`, `layer_map.hpp`, `layer_below.hpp`, `map_legend.hpp`, `build_maps.hpp`. E2 (same content as Python's
-Pillow pictures, not the same text pixels), the shapes and lines land on the same pixels (fuzz in STATUS.md). A piece is
+Pillow pictures, not the same text pixels), the shapes and lines land on the same pixels (fuzz in archive/STATUS_P0-P7.md). A piece is
 named by its index in the caller's `std::vector<PlacedBrick>` (Python's `id(piece)`): `MapMarks::floating`, the
 sub-assembly marks and the lists of a map are sets and lists of indices, and `brick_at` is the one place that checks an
 index. Every function takes the `Font` it draws with (the font file is the program's own, `assets/fonts`).
@@ -1413,7 +1452,7 @@ are never drawn, so their colours are left out). The tool records Python's real 
 The PDF `save_outputs` writes after the pictures (`<name>_instructions.pdf`), made with libharu. Python makes it with
 reportlab's platypus (`SimpleDocTemplate`, `Paragraph`, `Table`, `Image`, `KeepTogether`); the C++ port runs the same
 layout arithmetic, so every text, line, box and picture lands where reportlab puts it (checked to 0.01 pt on the three
-golden builds, see STATUS.md P7.5). E2: the PDF bytes differ (other writer, other compression).
+golden builds, see archive/STATUS_P0-P7.md, P7.5). E2: the PDF bytes differ (other writer, other compression).
 
 - **Blocks** (`flowables.hpp`): `Paragraph` (spans of text with a weight and a colour; `ParagraphStyle` = the
   reportlab styles the instructions use), `ParagraphLayout` (a paragraph broken into lines; the part of a split

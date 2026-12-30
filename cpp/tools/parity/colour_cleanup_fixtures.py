@@ -18,9 +18,9 @@ import contextlib
 import os
 from collections.abc import Callable
 from pathlib import Path
-from typing import NamedTuple
 
 import numpy as np
+from parity.case_pack import CaseRecord, write_cases
 from parity.colour_cleanup_scenes import (
     SEEDS,
     TRIM_ID,
@@ -33,8 +33,6 @@ from parity.colour_cleanup_scenes import (
     seeded_scene,
     text_scene,
 )
-from parity.fixture_pack import FixturePackWriter
-from parity.stage_encoding import FixtureEncoder
 
 from image_to_bricks.colours import color_cleanup, surface_cleanup, trim_snap
 from image_to_bricks.options import Accent, Box, ColourOptions, Paint
@@ -48,19 +46,13 @@ RIGHT_BOOT_COLUMN = 5  # the right boot's first column; the left boot starts at 
 BOOTS_WIDTH = RIGHT_BOOT_COLUMN + BOOT_CELLS
 
 
-class _Record(NamedTuple):
-    function: str
-    inputs: dict[str, object]
-    output: object
-
-
 # smooth_lego_colors ------------------------------------------------------------------------------------------------
 
 
-def _smooth_record(scene: Scene, iters: int, majority: int) -> _Record:
+def _smooth_record(scene: Scene, iters: int, majority: int) -> CaseRecord:
     output = surface_cleanup.smooth_lego_colors(scene.lego, scene.surface, iters, majority)
     inputs = {"lego": scene.lego, "grid": scene.surface, "iters": iters, "majority": majority}
-    return _Record("image_to_bricks.colours.surface_cleanup.smooth_lego_colors", inputs, output)
+    return CaseRecord("image_to_bricks.colours.surface_cleanup.smooth_lego_colors", inputs, output)
 
 
 SURROUNDED = (".G.", "GRG", ".G.")  # four of four face neighbours are Green
@@ -72,7 +64,7 @@ TIED_NEIGHBOURS = (
 OUTSIDE_GRID_NEIGHBOURS = (".+.", "+R+", ".G.")  # hidden cells do not vote
 
 
-def _smooth_cases() -> dict[str, _Record]:
+def _smooth_cases() -> dict[str, CaseRecord]:
     cases = {
         "majority_reached": _smooth_record(text_scene(SURROUNDED), 1, 4),
         "majority_one_short": _smooth_record(text_scene(SURROUNDED), 1, 5),
@@ -94,7 +86,7 @@ def _smooth_cases() -> dict[str, _Record]:
 # absorb_small_color_regions_3d -----------------------------------------------------------------------------------
 
 
-def _absorb_record(scene: Scene, min_region_size: int, connectivity: int = 1) -> _Record:
+def _absorb_record(scene: Scene, min_region_size: int, connectivity: int = 1) -> CaseRecord:
     output = surface_cleanup.absorb_small_color_regions_3d(scene.lego, scene.surface, min_region_size, connectivity)
     inputs = {
         "lego": scene.lego,
@@ -102,7 +94,7 @@ def _absorb_record(scene: Scene, min_region_size: int, connectivity: int = 1) ->
         "min_region_size": min_region_size,
         "connectivity": connectivity,
     }
-    return _Record("image_to_bricks.colours.surface_cleanup.absorb_small_color_regions_3d", inputs, output)
+    return CaseRecord("image_to_bricks.colours.surface_cleanup.absorb_small_color_regions_3d", inputs, output)
 
 
 TWO_RED_IN_GREEN = ("GGGG", "GRRG", "GGGG")
@@ -111,7 +103,7 @@ LONE_REGION = ("....", ".RR.", "....")
 DIAGONAL_TWIN = ("RG.", "GRG", ".G.")  # face-connected: two regions; 26-connected: one
 
 
-def _absorb_cases() -> dict[str, _Record]:
+def _absorb_cases() -> dict[str, CaseRecord]:
     cases = {
         "region_of_the_limit_stays": _absorb_record(text_scene(TWO_RED_IN_GREEN), 2),
         "region_one_under_the_limit": _absorb_record(text_scene(TWO_RED_IN_GREEN), 3),
@@ -131,10 +123,10 @@ def _absorb_cases() -> dict[str, _Record]:
 # recolour_from_neighbours ----------------------------------------------------------------------------------------
 
 
-def _recolour_record(scene: Scene, mask: BoolGrid, avoid: set[int]) -> _Record:
+def _recolour_record(scene: Scene, mask: BoolGrid, avoid: set[int]) -> CaseRecord:
     output = surface_cleanup.recolour_from_neighbours(scene.lego, scene.surface, mask, avoid)
     inputs = {"lego": scene.lego, "valid": scene.surface, "mask": mask, "avoid": avoid}
-    return _Record("image_to_bricks.colours.surface_cleanup.recolour_from_neighbours", inputs, output)
+    return CaseRecord("image_to_bricks.colours.surface_cleanup.recolour_from_neighbours", inputs, output)
 
 
 def _centre_mask(scene: Scene) -> BoolGrid:
@@ -143,7 +135,7 @@ def _centre_mask(scene: Scene) -> BoolGrid:
     return mask
 
 
-def _recolour_cases() -> dict[str, _Record]:
+def _recolour_cases() -> dict[str, CaseRecord]:
     tied = text_scene(TIED_NEIGHBOURS)
     avoided = text_scene((".B.", "GAG", ".A."))
     masked_neighbours = text_scene((".G.", "BRB", ".A."))
@@ -167,13 +159,13 @@ def _recolour_cases() -> dict[str, _Record]:
 # apply_color_overrides -------------------------------------------------------------------------------------------
 
 
-def _overrides_record(scene: Scene, aliases: dict[int, int]) -> _Record:
+def _overrides_record(scene: Scene, aliases: dict[int, int]) -> CaseRecord:
     output = surface_cleanup.apply_color_overrides(scene.lego, scene.grid, aliases)
     inputs = {"lego": scene.lego, "grid": scene.grid, "global_overrides": aliases}
-    return _Record("image_to_bricks.colours.surface_cleanup.apply_color_overrides", inputs, output)
+    return CaseRecord("image_to_bricks.colours.surface_cleanup.apply_color_overrides", inputs, output)
 
 
-def _overrides_cases() -> dict[str, _Record]:
+def _overrides_cases() -> dict[str, CaseRecord]:
     scene = text_scene(("RGB", "WKA", "+.R"))
     outside = scene.lego.copy()
     outside[0, 2, 1] = 2  # a colour on an empty cell stays
@@ -189,7 +181,7 @@ def _overrides_cases() -> dict[str, _Record]:
 # trim_ring_mask ----------------------------------------------------------------------------------------------------
 
 
-def _trim_ring_record(scene: Scene, trim_ids: list[int], min_fraction: float, min_cells: int) -> _Record:
+def _trim_ring_record(scene: Scene, trim_ids: list[int], min_fraction: float, min_cells: int) -> CaseRecord:
     output = surface_cleanup.trim_ring_mask(scene.lego, scene.grid, trim_ids, min_fraction, min_cells)
     inputs = {
         "lego": scene.lego,
@@ -198,7 +190,7 @@ def _trim_ring_record(scene: Scene, trim_ids: list[int], min_fraction: float, mi
         "min_fraction": min_fraction,
         "min_cells": min_cells,
     }
-    return _Record("image_to_bricks.colours.surface_cleanup.trim_ring_mask", inputs, output)
+    return CaseRecord("image_to_bricks.colours.surface_cleanup.trim_ring_mask", inputs, output)
 
 
 SQUARE = ("RRRR", "R++R", "R++R", "RRRR")  # outline of 12 cells around a hidden core
@@ -212,7 +204,7 @@ def _padded(layer: tuple[str, ...], rows: int, columns: int) -> tuple[str, ...]:
     return tuple(row.ljust(columns, ".") for row in layer) + ("." * columns,) * (rows - len(layer))
 
 
-def _trim_ring_cases() -> dict[str, _Record]:
+def _trim_ring_cases() -> dict[str, CaseRecord]:
     brim = text_scene(WIDE_WITH_FOUR_TRIM, _padded(TRIM_OF_THREE, 6, 6))  # 4 of 20 fail, 3 of 12 pass one layer up
     two_parts = text_scene(("AARRR.RRRA", "RR++R.R++A", "RRRRR.RRRA"))  # a trim cluster on each part
     cases = {
@@ -237,10 +229,10 @@ def _trim_ring_cases() -> dict[str, _Record]:
 # despeckle -------------------------------------------------------------------------------------------------------
 
 
-def _despeckle_record(scene: Scene, locked: BoolGrid, max_cells: int) -> _Record:
+def _despeckle_record(scene: Scene, locked: BoolGrid, max_cells: int) -> CaseRecord:
     output = color_cleanup.despeckle(scene.lego, scene.surface, locked, max_cells)
     inputs = {"lego": scene.lego, "surface": scene.surface, "locked": locked, "max_cells": max_cells}
-    return _Record("image_to_bricks.colours.color_cleanup.despeckle", inputs, output)
+    return CaseRecord("image_to_bricks.colours.color_cleanup.despeckle", inputs, output)
 
 
 LONE_CELL = ("GGG", "GRG", "GGG")
@@ -254,7 +246,7 @@ READ_AS_CHANGED = ("GGGBB", "GBBRB", "GGGBB")
 SECOND_PASS = ("BGBB", "BRGB", "BBBB")
 
 
-def _despeckle_cases() -> dict[str, _Record]:
+def _despeckle_cases() -> dict[str, CaseRecord]:
     lone = text_scene(LONE_CELL)
     locked = empty(lone.lego.shape)
     locked[0, 1, 1] = True
@@ -279,11 +271,11 @@ def _despeckle_cases() -> dict[str, _Record]:
 # neutral_enclaves ------------------------------------------------------------------------------------------------
 
 
-def _neutral_record(scene: Scene, locked: BoolGrid) -> _Record:
+def _neutral_record(scene: Scene, locked: BoolGrid) -> CaseRecord:
     lab = palette_lab()
     output = color_cleanup.neutral_enclaves(scene.lego, scene.surface, locked, lab)
     inputs = {"lego": scene.lego, "surface": scene.surface, "locked": locked, "palette_lab": lab}
-    return _Record("image_to_bricks.colours.color_cleanup.neutral_enclaves", inputs, output)
+    return CaseRecord("image_to_bricks.colours.color_cleanup.neutral_enclaves", inputs, output)
 
 
 NINE_OF_TEN_COLOURFUL = ("RRRR", "RWWR", "RRRK")  # border of 10 cells, 9 colourful: share exactly 0.9
@@ -292,7 +284,7 @@ BLACK_ENCLAVE = ("RRR", "RKR", "RRR")  # Black is not a neutral enclave
 GREY_IN_TWO_COLOURS = ("RRGG", "RLLG", "RRGG")  # each cell takes the nearest colourful cell
 
 
-def _neutral_cases() -> dict[str, _Record]:
+def _neutral_cases() -> dict[str, CaseRecord]:
     exact = text_scene(NINE_OF_TEN_COLOURFUL)
     locked = empty(exact.lego.shape)
     locked[0, 1, 2] = True
@@ -318,7 +310,7 @@ def _neutral_cases() -> dict[str, _Record]:
 # dark_enclaves ---------------------------------------------------------------------------------------------------
 
 
-def _dark_record(scene: Scene, locked: BoolGrid, max_cells: int, hand_painted: BoolGrid | None) -> _Record:
+def _dark_record(scene: Scene, locked: BoolGrid, max_cells: int, hand_painted: BoolGrid | None) -> CaseRecord:
     output = color_cleanup.dark_enclaves(scene.lego, scene.surface, locked, max_cells, hand_painted)
     inputs = {
         "lego": scene.lego,
@@ -327,14 +319,14 @@ def _dark_record(scene: Scene, locked: BoolGrid, max_cells: int, hand_painted: B
         "max_cells": max_cells,
         "hand_painted": hand_painted,
     }
-    return _Record("image_to_bricks.colours.color_cleanup.dark_enclaves", inputs, output)
+    return CaseRecord("image_to_bricks.colours.color_cleanup.dark_enclaves", inputs, output)
 
 
 SEVEN_OF_TEN_BLACK = (".KKKG.", "KRRRRK", ".KKGG.")  # border of 10 face neighbours, 7 Black: exactly 0.7
 SIX_OF_TEN_BLACK = (".KKGG.", "KRRRRK", ".KKGG.")
 
 
-def _dark_cases() -> dict[str, _Record]:
+def _dark_cases() -> dict[str, CaseRecord]:
     exact = text_scene(SEVEN_OF_TEN_BLACK)
     nothing = empty(exact.lego.shape)
     painted_around = nothing.copy()
@@ -402,18 +394,18 @@ def _trim_of(scene: Scene) -> surface_cleanup.TrimRings:
     return surface_cleanup.trim_ring_mask(scene.lego, scene.grid, [TRIM_ID], 0.15, surface_cleanup.TRIM_MIN_CELLS)
 
 
-def _snap_all_record(scene: Scene, options: trim_snap.SnapOptions) -> _Record:
+def _snap_all_record(scene: Scene, options: trim_snap.SnapOptions) -> CaseRecord:
     trim = _trim_of(scene)
     output = trim_snap.snap_all(scene.lego, scene.grid, scene.surface, trim, options)
     inputs = {"lego": scene.lego, "valid": scene.grid, "surface": scene.surface, "trim": trim, "options": options}
-    return _Record("image_to_bricks.colours.trim_snap.snap_all", inputs, output)
+    return CaseRecord("image_to_bricks.colours.trim_snap.snap_all", inputs, output)
 
 
 def _snap_options(max_layers: int, min_area_ratio: float = 0.65) -> trim_snap.SnapOptions:
     return trim_snap.SnapOptions(max_layers=max_layers, min_area_ratio=min_area_ratio)
 
 
-def _snap_all_cases() -> dict[str, _Record]:
+def _snap_all_cases() -> dict[str, CaseRecord]:
     two_rings = _boots(2, 6)
     _ring_left_boot(two_rings, 10)  # rings in layers 2 and 10, both 4 layers from the trim
     return {
@@ -436,26 +428,26 @@ def _without_ring(scene: Scene) -> Scene:
     return Scene(lego, scene.grid, scene.surface)
 
 
-def _clear_strays_record(scene: Scene, trim: surface_cleanup.TrimRings) -> _Record:
+def _clear_strays_record(scene: Scene, trim: surface_cleanup.TrimRings) -> CaseRecord:
     output = trim_snap.clear_strays(scene.lego, scene.surface, trim)
     inputs = {"lego": scene.lego, "surface": scene.surface, "trim": trim}
-    return _Record("image_to_bricks.colours.trim_snap.clear_strays", inputs, output)
+    return CaseRecord("image_to_bricks.colours.trim_snap.clear_strays", inputs, output)
 
 
-def _clear_strays_cases() -> dict[str, _Record]:
+def _clear_strays_cases() -> dict[str, CaseRecord]:
     boots = _boots(2, 6)
     seeded = {f"seed_{seed}": _clear_strays_record(seeded_scene(seed), _trim_of(seeded_scene(seed))) for seed in SEEDS}
     return {"boots": _clear_strays_record(boots, _trim_of(boots)), "no_trim": _clear_strays_record(boots, {})} | seeded
 
 
-def _snap_trim_record(scene: Scene, colour: ColourOptions) -> _Record:
+def _snap_trim_record(scene: Scene, colour: ColourOptions) -> CaseRecord:
     trim = _trim_of(scene)
     output = surface_cleanup.snap_trim_to_rings(scene.lego, scene.grid, scene.surface, trim, colour)
     inputs = {"lego": scene.lego, "grid": scene.grid, "surface": scene.surface, "trim": trim, "colour": colour}
-    return _Record("image_to_bricks.colours.surface_cleanup.snap_trim_to_rings", inputs, output)
+    return CaseRecord("image_to_bricks.colours.surface_cleanup.snap_trim_to_rings", inputs, output)
 
 
-def _snap_trim_cases() -> dict[str, _Record]:
+def _snap_trim_cases() -> dict[str, CaseRecord]:
     colour = ColourOptions(trim_colour_ids=[TRIM_ID], trim_snap_layers=4)
     return {
         "boots": _snap_trim_record(_boots(2, 6), colour),
@@ -467,10 +459,10 @@ def _snap_trim_cases() -> dict[str, _Record]:
 # apply_automatic_colour_cleanup ----------------------------------------------------------------------------------
 
 
-def _automatic_record(scene: Scene, trim_ids: list[int], colour: ColourOptions) -> _Record:
+def _automatic_record(scene: Scene, trim_ids: list[int], colour: ColourOptions) -> CaseRecord:
     output = surface_cleanup.apply_automatic_colour_cleanup(scene.lego, scene.surface, trim_ids, colour)
     inputs = {"lego": scene.lego, "surface": scene.surface, "trim_ids": trim_ids, "colour": colour}
-    return _Record("image_to_bricks.colours.surface_cleanup.apply_automatic_colour_cleanup", inputs, output)
+    return CaseRecord("image_to_bricks.colours.surface_cleanup.apply_automatic_colour_cleanup", inputs, output)
 
 
 def _automatic_settings() -> dict[str, ColourOptions]:
@@ -496,8 +488,8 @@ def _automatic_settings() -> dict[str, ColourOptions]:
     }
 
 
-def _automatic_cases() -> dict[str, _Record]:
-    cases: dict[str, _Record] = {}
+def _automatic_cases() -> dict[str, CaseRecord]:
+    cases: dict[str, CaseRecord] = {}
     for seed in SEEDS:
         for name, settings in _automatic_settings().items():
             cases[f"seed_{seed}_{name}"] = _automatic_record(seeded_scene(seed), [TRIM_ID], settings)
@@ -505,9 +497,9 @@ def _automatic_cases() -> dict[str, _Record]:
     return cases
 
 
-def cases() -> dict[str, _Record]:
+def cases() -> dict[str, CaseRecord]:
     """Every case by name; the name starts with the ported function."""
-    cases_by_function: dict[str, Callable[[], dict[str, _Record]]] = {
+    cases_by_function: dict[str, Callable[[], dict[str, CaseRecord]]] = {
         "smooth_lego_colors": _smooth_cases,
         "absorb_small_color_regions_3d": _absorb_cases,
         "recolour_from_neighbours": _recolour_cases,
@@ -531,18 +523,6 @@ def cases() -> dict[str, _Record]:
 def write_colour_cleanup_fixtures(parity_data_dir: Path) -> Path:
     """Write parity_data_dir/colour_cleanup/ (which must not exist yet); returns that folder."""
     folder = parity_data_dir / COLOUR_CLEANUP_FOLDER_NAME
-    folder.mkdir(parents=True)
-    pack = FixturePackWriter(folder)
-    encoder = FixtureEncoder(pack, {})
     with open(os.devnull, "w", encoding="utf-8") as devnull, contextlib.redirect_stdout(devnull):
         recorded = cases()  # apply_automatic_colour_cleanup and snap_trim_to_rings print a line per rule
-    for name, case in recorded.items():
-        record = {
-            "function": case.function,
-            "inputs": {key: encoder.encode(value, f"{name}.in.{key}") for key, value in case.inputs.items()},
-            "inputs_after": {},
-            "output": encoder.encode(case.output, f"{name}.out"),
-        }
-        encoder.write_stage(name, record)
-    pack.finish()
-    return folder
+    return write_cases(folder, recorded)

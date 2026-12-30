@@ -8,8 +8,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
-#include <fstream>
-#include <ios>
 #include <nlohmann/json.hpp>
 #include <nlohmann/json_fwd.hpp>
 #include <optional>
@@ -22,6 +20,7 @@
 #include "itb/core/model.hpp"
 #include "itb/core/model_json.hpp"
 #include "parity/fixture.hpp"
+#include "parity/golden_build.hpp"
 
 namespace {
 
@@ -47,7 +46,6 @@ constexpr auto GOLDEN_CASES = std::to_array<GoldenCase>({
 });
 
 constexpr std::size_t GOLDEN_COLUMNS = 17;
-constexpr std::string_view MODEL_FILE_NAME = "build_model.model.json";
 
 std::optional<int> read_optional_int(const nlohmann::json& value) {
     return value.is_null() ? std::nullopt : std::optional<int>(value.get<int>());
@@ -141,15 +139,6 @@ void expect_model_file_round_trip(const GoldenCase& golden) {
     EXPECT_EQ(itb::parse_model_json_text(itb::model_to_json_text(model)), model) << golden.name;
 }
 
-/// The bytes of a file as text. It is read in binary mode, so that no platform changes the line ends: the model file
-/// is compared byte for byte.
-std::string read_file_bytes(const std::filesystem::path& path) {
-    std::ifstream stream(path, std::ios::binary);
-    std::string bytes(std::filesystem::file_size(path), '\0');
-    stream.read(bytes.data(), static_cast<std::streamsize>(bytes.size()));
-    return bytes;
-}
-
 /// Position of the first byte in which two texts differ (the length of the shorter one when one is a prefix).
 std::size_t find_first_difference(const std::string& left, const std::string& right) {
     const auto [left_difference, right_difference] = std::ranges::mismatch(left, right);
@@ -157,8 +146,7 @@ std::size_t find_first_difference(const std::string& left, const std::string& ri
 }
 
 void expect_model_file_equals_recorded_file(const GoldenCase& golden) {
-    const std::string recorded =
-        read_file_bytes(std::filesystem::path(PARITY_DATA_DIR) / golden.name / MODEL_FILE_NAME);
+    const std::string recorded = itb::parity::read_golden_model_text(golden.name);
     const std::string written = itb::model_to_json_text(read_final_model(golden.name));
     ASSERT_FALSE(recorded.empty()) << golden.name << ": no model file recorded";
     EXPECT_TRUE(written == recorded) << golden.name << ": the model file differs from the recorded one at byte "

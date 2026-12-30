@@ -14,13 +14,11 @@ import contextlib
 import io
 from collections.abc import Callable
 from pathlib import Path
-from typing import NamedTuple
 
 import cv2
 import numpy as np
 from numpy.typing import NDArray
-from parity.fixture_pack import FixturePackWriter
-from parity.stage_encoding import FixtureEncoder
+from parity.case_pack import CaseRecord, write_cases
 
 from image_to_bricks.colours import palette_matching
 from image_to_bricks.consts import BLACK_ID, LEGO_RGB
@@ -55,15 +53,9 @@ type ColourGrid = NDArray[np.uint8]
 type BoolGrid = NDArray[np.bool_]
 
 
-class _Record(NamedTuple):
-    function: str
-    inputs: dict[str, object]
-    output: object
-
-
 def _kmeans_record(
     points: NDArray[np.float32], k: int, criteria: tuple[int, float], attempts: int, seed: int
-) -> _Record:
+) -> CaseRecord:
     """cv2.setRNGSeed(seed), then cv2.kmeans(points, k, None, (EPS + MAX_ITER, iterations, epsilon), attempts,
     KMEANS_PP_CENTERS)."""
     iterations, epsilon = criteria
@@ -78,7 +70,7 @@ def _kmeans_record(
         "attempts": attempts,
         "seed": seed,
     }
-    return _Record(KMEANS_FUNCTION, inputs, (labels.ravel().astype(np.int32), compactness))  # (labels, compactness)
+    return CaseRecord(KMEANS_FUNCTION, inputs, (labels.ravel().astype(np.int32), compactness))  # (labels, compactness)
 
 
 def _seeded_points(random: np.random.RandomState, count: int, spread: int) -> NDArray[np.float32]:
@@ -87,7 +79,7 @@ def _seeded_points(random: np.random.RandomState, count: int, spread: int) -> ND
     return np.ldexp(draws, -KMEANS_FRACTION_BITS).astype(np.float32)
 
 
-def _kmeans_cases(random: np.random.RandomState) -> dict[str, _Record]:
+def _kmeans_cases(random: np.random.RandomState) -> dict[str, CaseRecord]:
     lab_like = _seeded_points(random, 900, 6400)
     return {
         "kmeans_package_call": _kmeans_record(lab_like, 16, (50, 0.2), 5, 0),
@@ -113,25 +105,25 @@ def _seeded_lab(random: np.random.RandomState, count: int) -> NDArray[np.float32
     return np.ldexp(np.column_stack([lightness, chroma]).astype(np.float64), -LAB_FRACTION_BITS).astype(np.float32)
 
 
-def _ciede_cases(random: np.random.RandomState) -> dict[str, _Record]:
+def _ciede_cases(random: np.random.RandomState) -> dict[str, CaseRecord]:
     palette_lab = palette_matching._PAL_LAB
     grey = _seeded_lab(random, 40)
     grey[:, 1:] = 0.0  # zero chroma: the hue terms take their C'1 * C'2 == 0 branches
     near_half_turn = np.array([[50, 40, 1], [50, -40, 1], [50, -40, -1], [60, 1, 40], [60, 1, -40]], np.float32)
     return {
-        "ciede2000_seeded_against_palette": _Record(
+        "ciede2000_seeded_against_palette": CaseRecord(
             f"{MODULE}.ciede2000", {"lab1": _seeded_lab(random, CIEDE_ROW_COUNT), "lab2": palette_lab}, None
         ),
-        "ciede2000_seeded_pairs": _Record(
+        "ciede2000_seeded_pairs": CaseRecord(
             f"{MODULE}.ciede2000", {"lab1": _seeded_lab(random, 60), "lab2": _seeded_lab(random, 50)}, None
         ),
-        "ciede2000_grey_and_half_turns": _Record(
+        "ciede2000_grey_and_half_turns": CaseRecord(
             f"{MODULE}.ciede2000", {"lab1": np.vstack([grey, near_half_turn]), "lab2": palette_lab}, None
         ),
     }
 
 
-def _with_ciede_outputs(records: dict[str, _Record]) -> dict[str, _Record]:
+def _with_ciede_outputs(records: dict[str, CaseRecord]) -> dict[str, CaseRecord]:
     return {
         name: record._replace(
             output=palette_matching.ciede2000(
@@ -142,7 +134,7 @@ def _with_ciede_outputs(records: dict[str, _Record]) -> dict[str, _Record]:
     }
 
 
-def _nearest_cases(random: np.random.RandomState) -> dict[str, _Record]:
+def _nearest_cases(random: np.random.RandomState) -> dict[str, CaseRecord]:
     palette_rgb = np.array(list(LEGO_RGB.values()), np.uint8)
     seeded = random.randint(0, 256, (NEAREST_COLOUR_COUNT, 3)).astype(np.uint8)
     medians = np.ldexp(random.randint(0, 511, (400, 3)).astype(np.float64), -1)  # numpy medians: whole or .5
@@ -150,7 +142,7 @@ def _nearest_cases(random: np.random.RandomState) -> dict[str, _Record]:
     for name, colours in (("seeded", seeded), ("palette", palette_rgb), ("medians", medians)):
         for allowed_name, allowed in (("all", None), ("subset", [1, 3, 6, 9, 20, 27])):
             ids = np.array([palette_matching.nearest_lego_color(rgb, allowed) for rgb in colours], np.int32)
-            cases[f"nearest_{name}_{allowed_name}"] = _Record(
+            cases[f"nearest_{name}_{allowed_name}"] = CaseRecord(
                 f"{MODULE}.nearest_lego_color", {"rgb": colours, "allowed": allowed}, ids
             )
     return cases
@@ -175,32 +167,32 @@ def _quiet(function: Callable[..., object], *arguments: object) -> object:
         return function(*arguments)
 
 
-def _grid_cases(random: np.random.RandomState) -> dict[str, _Record]:
+def _grid_cases(random: np.random.RandomState) -> dict[str, CaseRecord]:
     mask = _seeded_mask(random, SURFACE_PER_MILLE)
     noisy = random.randint(0, 256, (*GRID_SHAPE, 3)).astype(np.uint8)
     patchy = _patchy_colours(random, 6, 18)
     dark = _patchy_colours(random, 3, 6) // 6  # dark, nearly neutral groups: Black when allowed
     cases = {
-        f"enhance_{name}": _Record(f"{MODULE}.enhance_colors", {"colors": grid, "mask": mask}, None)
+        f"enhance_{name}": CaseRecord(f"{MODULE}.enhance_colors", {"colors": grid, "mask": mask}, None)
         for name, grid in (("noisy", noisy), ("patchy", patchy), ("dark", dark))
     }
     for grid_name, grid in (("noisy", noisy), ("patchy", patchy), ("dark", dark)):
         for name, k, allowed, max_colours in CLUSTER_SETTINGS:
             inputs = {"colors": grid, "mask": mask, "k": k, "allowed_ids": allowed, "max_colours": max_colours}
-            cases[f"cluster_{grid_name}_{name}"] = _Record(f"{MODULE}.cluster_to_lego", inputs, None)
+            cases[f"cluster_{grid_name}_{name}"] = CaseRecord(f"{MODULE}.cluster_to_lego", inputs, None)
     palette_rgb = np.array(list(LEGO_RGB.values()), np.uint8)[: len(EQUAL_GROUP_SIZES)]
     equal = np.repeat(palette_rgb, EQUAL_GROUP_SIZES, axis=0).reshape((*EQUAL_GROUP_SHAPE, 3))
     inputs = {"colors": equal, "mask": np.ones(EQUAL_GROUP_SHAPE, bool), "k": 16}
-    cases["cluster_equal_sizes_cut_by_the_limit"] = _Record(
+    cases["cluster_equal_sizes_cut_by_the_limit"] = CaseRecord(
         f"{MODULE}.cluster_to_lego", {**inputs, "allowed_ids": None, "max_colours": 7}, None
     )
     for name, threshold, min_size, allowed in (("default", 35, 6, None), ("tight", 12, 3, [1, 2, 4, BLACK_ID])):
         inputs = {"rgb_colors": patchy, "grid": mask, "color_threshold": threshold, "min_region_size": min_size}
-        cases[f"regions_{name}"] = _Record(f"{MODULE}.map_regions_to_lego", {**inputs, "allowed": allowed}, None)
+        cases[f"regions_{name}"] = CaseRecord(f"{MODULE}.map_regions_to_lego", {**inputs, "allowed": allowed}, None)
     return cases
 
 
-def _with_grid_outputs(records: dict[str, _Record]) -> dict[str, _Record]:
+def _with_grid_outputs(records: dict[str, CaseRecord]) -> dict[str, CaseRecord]:
     functions: dict[str, Callable[..., object]] = {
         f"{MODULE}.enhance_colors": palette_matching.enhance_colors,
         f"{MODULE}.cluster_to_lego": palette_matching.cluster_to_lego,
@@ -212,7 +204,7 @@ def _with_grid_outputs(records: dict[str, _Record]) -> dict[str, _Record]:
     }
 
 
-def cases() -> dict[str, _Record]:
+def cases() -> dict[str, CaseRecord]:
     """Every case, by name."""
     random = np.random.RandomState(SEED)
     return {
@@ -226,16 +218,4 @@ def cases() -> dict[str, _Record]:
 def write_palette_fixtures(parity_data_dir: Path) -> Path:
     """Write parity_data_dir/palette_matching/ (which must not exist yet); returns that folder."""
     folder = parity_data_dir / PALETTE_FOLDER_NAME
-    folder.mkdir(parents=True)
-    pack = FixturePackWriter(folder)
-    encoder = FixtureEncoder(pack, {})
-    for name, case in cases().items():
-        record = {
-            "function": case.function,
-            "inputs": {key: encoder.encode(value, f"{name}.in.{key}") for key, value in case.inputs.items()},
-            "inputs_after": {},
-            "output": encoder.encode(case.output, f"{name}.out"),
-        }
-        encoder.write_stage(name, record)
-    pack.finish()
-    return folder
+    return write_cases(folder, cases())

@@ -1,9 +1,11 @@
 # The parity tests: the C++ code against the stage fixtures recorded from the Python pipeline (PLAN.md 4.1).
 
 # The recorded stages and settings of the golden builds, shared with the Gate P7 output writer (tests/gate).
-add_library(itb_golden_builds STATIC fixture.cpp golden_build.cpp options_json.cpp)
+add_library(itb_golden_builds STATIC file_text.cpp fixture.cpp golden_build.cpp options_json.cpp)
 target_include_directories(itb_golden_builds PUBLIC "${PROJECT_SOURCE_DIR}/tests")
-target_link_libraries(itb_golden_builds PUBLIC itb::core itb::json itb::mesh)
+set(ITB_GOLDEN_BUILD_DEPENDS itb::mesh itb::numeric itb::core itb::json)
+itb_check_link_order(itb_golden_builds ${ITB_GOLDEN_BUILD_DEPENDS})
+target_link_libraries(itb_golden_builds PUBLIC ${ITB_GOLDEN_BUILD_DEPENDS})
 itb_add_test_data_folders(itb_golden_builds)
 itb_apply_target_rules(itb_golden_builds)
 
@@ -58,16 +60,16 @@ itb_add_test(
         voxel_grid_fixture_test.cpp
     DEPENDS
         itb_golden_builds
-        itb::analysis
+        itb::pipeline
         itb::base
-        itb::colours
-        itb::core
         itb::instructions
-        itb::json
+        itb::colours
+        itb::packing
+        itb::analysis
         itb::mesh
         itb::numeric
-        itb::packing
+        itb::core
+        itb::json
         itb::picosha2
-        itb::pipeline
 )
 target_include_directories(itb_parity_tests PRIVATE "${PROJECT_SOURCE_DIR}/tests")

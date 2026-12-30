@@ -15,12 +15,10 @@ writes them, so `--check` finds stale ones."""
 import contextlib
 import os
 from pathlib import Path
-from typing import NamedTuple
 
 import numpy as np
 from numpy.typing import NDArray
-from parity.fixture_pack import FixturePackWriter
-from parity.stage_encoding import FixtureEncoder
+from parity.case_pack import CaseRecord, write_cases
 
 from image_to_bricks.colours import cape_carve, colour_sampling, fur_ovals, hand_edits
 from image_to_bricks.colours.fur_ovals import FrontOval
@@ -45,12 +43,6 @@ type BoolGrid = NDArray[np.bool_]
 type Colours = NDArray[np.uint8]
 
 
-class _Record(NamedTuple):
-    function: str
-    inputs: dict[str, object]
-    output: object
-
-
 def _seeded_figure(seed: int, colour_ids: tuple[int, ...]) -> tuple[BoolGrid, Colours]:
     """A seeded figure: filled cells and their colours from integer draws."""
     random_state = np.random.RandomState(seed)
@@ -72,7 +64,7 @@ def _fur_block() -> tuple[BoolGrid, Colours]:
     return grid, colours
 
 
-def _band_table() -> _Record:
+def _band_table() -> CaseRecord:
     """The band of every cell of every box of BAND_TABLE_SIDES x BAND_TABLE_SIDES cells (z from BAND_TABLE_Z0, h from
     BAND_TABLE_H0) with BAND_TABLE_COUNTS bands, and the cells one around it, in the loop order side z, side h,
     band count, z, h, as band + 1 (0 outside the oval: uint8 for the fixture reader)."""
@@ -93,18 +85,18 @@ def _band_table() -> _Record:
         "z0": BAND_TABLE_Z0,
         "h0": BAND_TABLE_H0,
     }
-    return _Record("image_to_bricks.colours.fur_ovals.band_index", inputs, np.asarray(bands, np.uint8))
+    return CaseRecord("image_to_bricks.colours.fur_ovals.band_index", inputs, np.asarray(bands, np.uint8))
 
 
 def _front_ovals_record(
     grid: BoolGrid, colours: Colours, ovals: list[FrontOval], front: str | None, wall_cells: int
-) -> _Record:
+) -> CaseRecord:
     output = fur_ovals.apply_front_ovals(colours, grid, ovals, front, wall_cells)
     inputs = {"lego": colours, "grid": grid, "ovals": ovals, "front": front, "wall_cells": wall_cells}
-    return _Record("image_to_bricks.colours.fur_ovals.apply_front_ovals", inputs, output)
+    return CaseRecord("image_to_bricks.colours.fur_ovals.apply_front_ovals", inputs, output)
 
 
-def _front_oval_cases() -> dict[str, _Record]:
+def _front_oval_cases() -> dict[str, CaseRecord]:
     grid, colours = _fur_block()
     whole = FrontOval(0, 9, 0, 9, FUR_IDS)
     cases = {
@@ -129,25 +121,25 @@ def _front_oval_cases() -> dict[str, _Record]:
 
 def _paint_front_ovals_record(
     grid: BoolGrid, colours: Colours, ovals: list[FrontOval], front: str | None, shell: int
-) -> _Record:
+) -> CaseRecord:
     output = hand_edits.paint_front_ovals(colours, grid, ovals, front, shell)
     inputs = {"lego": colours, "grid": grid, "ovals": ovals, "front": front, "shell_thickness_studs": shell}
-    return _Record("image_to_bricks.colours.hand_edits.paint_front_ovals", inputs, output)
+    return CaseRecord("image_to_bricks.colours.hand_edits.paint_front_ovals", inputs, output)
 
 
-def _paint_front_oval_cases() -> dict[str, _Record]:
+def _paint_front_oval_cases() -> dict[str, CaseRecord]:
     grid, colours = _fur_block()
     ovals = [FrontOval(0, 9, 0, 9, FUR_IDS), FrontOval(1, 8, 1, 6, (FUR_IDS[0], RED))]
     return {f"shell_{shell}": _paint_front_ovals_record(grid, colours, ovals, "+y", shell) for shell in (0, 1, 3)}
 
 
-def _paints_record(colours: Colours, surface: BoolGrid, grid: BoolGrid, paints: list[Paint]) -> _Record:
+def _paints_record(colours: Colours, surface: BoolGrid, grid: BoolGrid, paints: list[Paint]) -> CaseRecord:
     output = hand_edits.apply_paints(colours, surface, grid, paints)
     inputs = {"lego": colours, "surface": surface, "grid": grid, "paints": paints}
-    return _Record("image_to_bricks.colours.hand_edits.apply_paints", inputs, output)
+    return CaseRecord("image_to_bricks.colours.hand_edits.apply_paints", inputs, output)
 
 
-def _paint_cases() -> dict[str, _Record]:
+def _paint_cases() -> dict[str, CaseRecord]:
     middle: Box = (slice(2, 5), slice(1, 6), slice(2, 7))
     negative: Box = (slice(-3, -1), slice(-20, 3), slice(-4, 99))
     reversed_box: Box = (slice(4, 2), slice(0, 9), slice(0, 9))
@@ -163,7 +155,7 @@ def _paint_cases() -> dict[str, _Record]:
         "reversed_box": [Paint(reversed_box, BLUE, is_deep=True)],
         "none": [],
     }
-    cases: dict[str, _Record] = {}
+    cases: dict[str, CaseRecord] = {}
     for seed in SEEDS:
         grid, colours = _seeded_figure(seed, FUR_IDS + OTHER_IDS)
         surface = surface_mask(grid)
@@ -192,20 +184,20 @@ def _caped_body(back_axis: int, back_sign: int) -> tuple[BoolGrid, Colours]:
     return grid, colours
 
 
-def _carve_record(grid: BoolGrid, colours: Colours, colour: ColourOptions) -> _Record:
+def _carve_record(grid: BoolGrid, colours: Colours, colour: ColourOptions) -> CaseRecord:
     output = cape_carve.carve_cape_gap(grid, colours, colour=colour)
     inputs = {"grid": grid, "lego": colours, "colour": colour}
-    return _Record("image_to_bricks.colours.cape_carve.carve_cape_gap", inputs, output)
+    return CaseRecord("image_to_bricks.colours.cape_carve.carve_cape_gap", inputs, output)
 
 
-def _back_direction_record(grid: BoolGrid, colours: Colours, z0: int, z1: int, carve_colour_id: int) -> _Record:
+def _back_direction_record(grid: BoolGrid, colours: Colours, z0: int, z1: int, carve_colour_id: int) -> CaseRecord:
     output = cape_carve._back_direction(grid, colours, z0, z1, carve_colour_id)
     inputs = {"grid": grid, "lego": colours, "z0": z0, "z1": z1, "carve_colour_id": carve_colour_id}
-    return _Record("image_to_bricks.colours.cape_carve._back_direction", inputs, output)
+    return CaseRecord("image_to_bricks.colours.cape_carve._back_direction", inputs, output)
 
 
-def _carve_cases() -> dict[str, _Record]:
-    cases: dict[str, _Record] = {}
+def _carve_cases() -> dict[str, CaseRecord]:
+    cases: dict[str, CaseRecord] = {}
     heights = {"default": (0.22, 0.48), "whole": (0.0, 1.0), "upper": (0.5, 0.9)}
     for axis, axis_name in ((cape_carve.Y_AXIS, "y"), (cape_carve.X_AXIS, "x")):
         for sign in (-1, 1):
@@ -229,13 +221,13 @@ def _carve_cases() -> dict[str, _Record]:
     return cases
 
 
-def _finish_record(colours: Colours, grid: BoolGrid, surface: BoolGrid, options: BuildOptions) -> _Record:
+def _finish_record(colours: Colours, grid: BoolGrid, surface: BoolGrid, options: BuildOptions) -> CaseRecord:
     output = colour_sampling._finish_colours(colours, grid, surface, options)
     inputs = {"lego": colours, "grid": grid, "surface": surface, "options": options}
-    return _Record("image_to_bricks.colours.colour_sampling._finish_colours", inputs, output)
+    return CaseRecord("image_to_bricks.colours.colour_sampling._finish_colours", inputs, output)
 
 
-def _finish_cases() -> dict[str, _Record]:
+def _finish_cases() -> dict[str, CaseRecord]:
     every_edit = BuildOptions(
         colour=ColourOptions(
             colour_alias={RED: BLUE, BLUE: WHITE},
@@ -247,7 +239,7 @@ def _finish_cases() -> dict[str, _Record]:
         ),
         shape=ShapeOptions(front="+x", shell_thickness_studs=2),
     )
-    cases: dict[str, _Record] = {}
+    cases: dict[str, CaseRecord] = {}
     for seed in SEEDS:
         grid, colours = _seeded_figure(seed, FUR_IDS + OTHER_IDS)
         surface = surface_mask(grid)
@@ -257,7 +249,7 @@ def _finish_cases() -> dict[str, _Record]:
     return cases
 
 
-def cases() -> dict[str, _Record]:
+def cases() -> dict[str, CaseRecord]:
     """Every case by name; the name starts with the ported function."""
     cases_by_function = {
         "front_ovals": _front_oval_cases(),
@@ -275,18 +267,6 @@ def cases() -> dict[str, _Record]:
 def write_hand_edit_fixtures(parity_data_dir: Path) -> Path:
     """Write parity_data_dir/hand_edits/ (which must not exist yet); returns that folder."""
     folder = parity_data_dir / HAND_EDITS_FOLDER_NAME
-    folder.mkdir(parents=True)
-    pack = FixturePackWriter(folder)
-    encoder = FixtureEncoder(pack, {})
     with open(os.devnull, "w", encoding="utf-8") as devnull, contextlib.redirect_stdout(devnull):
         recorded = cases()  # the hand edits print a line per paint, oval and carve
-    for name, case in recorded.items():
-        record = {
-            "function": case.function,
-            "inputs": {key: encoder.encode(value, f"{name}.in.{key}") for key, value in case.inputs.items()},
-            "inputs_after": {},
-            "output": encoder.encode(case.output, f"{name}.out"),
-        }
-        encoder.write_stage(name, record)
-    pack.finish()
-    return folder
+    return write_cases(folder, recorded)

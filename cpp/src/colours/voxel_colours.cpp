@@ -58,33 +58,6 @@ CellGrid with_rings_set(const CellGrid& lego, const TrimRings& trim) {
     return painted;
 }
 
-/// `_map_to_palette` of colour_sampling.py: the colour boost, then the k-means palette groups (--color-groups) or,
-/// with --color-groups 0, region growing.
-/// @param colours the sampled colour of each cell.
-/// @param surface 1 for a surface cell.
-/// @param colour the colour options.
-/// @param matcher the Lab converter and the palette.
-/// @return the palette id of each surface cell.
-CellGrid map_to_palette(const Grid3D<SampledRgb>& colours, const CellGrid& surface, const ColourOptions& colour,
-                        const PaletteMatcher& matcher) {
-    const Grid3D<SampledRgb> enhanced = enhance_colours(colours, surface, matcher);
-    std::vector<int> allowed = colour.allowed_colour_ids.value_or(std::vector<int>{});
-    if (colour.colour_groups > 0) {
-        const ClusterSettings settings{
-            .colour_groups = static_cast<std::size_t>(colour.colour_groups),
-            .allowed_colour_ids = std::move(allowed),
-            .max_colours = static_cast<std::size_t>(colour.max_colours),
-        };
-        return cluster_to_lego(enhanced, surface, settings, matcher);
-    }
-    const RegionSettings settings{
-        .colour_threshold = REGION_COLOUR_THRESHOLD,
-        .min_region_size = REGION_MIN_CELLS,
-        .allowed_colour_ids = std::move(allowed),
-    };
-    return map_regions_to_lego(enhanced, surface, settings, matcher);
-}
-
 /// `_trim_rings` of colour_sampling.py: with --trim-colors one ring per trim feature (snapped with --trim-snap), its
 /// strays recoloured from their neighbours.
 /// @param lego palette id per cell.
@@ -133,6 +106,26 @@ CellGrid smooth_and_clean(const TrimmedColours& trimmed, const CellGrid& surface
 }
 
 }  // namespace
+
+Grid3D<std::uint8_t> map_to_palette(const Grid3D<SampledRgb>& colours, const Grid3D<std::uint8_t>& surface,
+                                    const ColourOptions& colour, const PaletteMatcher& matcher) {
+    const Grid3D<SampledRgb> enhanced = enhance_colours(colours, surface, matcher);
+    std::vector<int> allowed = colour.allowed_colour_ids.value_or(std::vector<int>{});
+    if (colour.colour_groups > 0) {
+        const ClusterSettings settings{
+            .colour_groups = static_cast<std::size_t>(colour.colour_groups),
+            .allowed_colour_ids = std::move(allowed),
+            .max_colours = static_cast<std::size_t>(colour.max_colours),
+        };
+        return cluster_to_lego(enhanced, surface, settings, matcher);
+    }
+    const RegionSettings settings{
+        .colour_threshold = REGION_COLOUR_THRESHOLD,
+        .min_region_size = REGION_MIN_CELLS,
+        .allowed_colour_ids = std::move(allowed),
+    };
+    return map_regions_to_lego(enhanced, surface, settings, matcher);
+}
 
 Grid3D<std::uint8_t> assign_voxel_colours(const Grid3D<std::uint8_t>& grid, const mesh::TriangleMesh& mesh,
                                           const VoxelFrame& frame, const BuildOptions& options) {

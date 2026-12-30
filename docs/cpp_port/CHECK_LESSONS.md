@@ -133,6 +133,23 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
   `cpp/tools/run_android_tests.py` (the device has only the listed files): the golden `frog.glb` and `bear.glb` were
   missing on Android. `tests/test_cpp_android_tests.py` builds the expected push order from that list.
 
+## CMake link order (FX3, CL1)
+
+- A repeated library on a link line (macOS: `ld: warning: ignoring duplicate libraries`) is not always an include cycle.
+  CMake keeps the order of a `target_link_libraries` / `DEPENDS` list and puts what the listed libraries bring along
+  after it, so `itb::core itb::numeric` (alphabetical, while `numeric` depends on `core`) gives `core numeric core`.
+  Write each list with the library that depends on the others first; `itb_check_link_order` fails the configure step
+  otherwise, and also when a listed library is needed by an unlisted one that only comes along (`cpp/cmake/ItbModule.cmake`).
+- To look for it without a Mac: `ninja -t commands <target>` or the `LINK_LIBRARIES` line of `build.ninja` shows the
+  link line; any `libitb_*.a` twice is the warning.
+- `add_subdirectory` goes from the lowest module up: the check reads the `LINK_LIBRARIES` of libraries that exist
+  already.
+- Run clang-tidy by hand on every changed file with a build folder configured as
+  `cmake --preset linux-tidy -DCMAKE_CXX_SCAN_FOR_MODULES=OFF -DITB_ENABLE_CLANG_TIDY=OFF`, then
+  `clang-tidy -p build/linux-tidy <file>`; the cached tidy build misses findings. `misc-include-cleaner` wants the header
+  that declares each used name (`SampledRgb` is in `mesh_colours.hpp`, `PaletteMatcher` in `palette_lab.hpp`) and no
+  header that is not used directly.
+
 ## Docs
 
 - **Docs do not repeat pinned versions.** Name the file that holds the pin (`requirements-dev.in`, the submodule in

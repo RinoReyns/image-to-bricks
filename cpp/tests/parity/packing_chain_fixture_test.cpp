@@ -23,7 +23,6 @@
 #include <vector>
 
 #include "itb/base/base_fill.hpp"
-#include "itb/base/base_layout.hpp"
 #include "itb/base/base_pieces.hpp"
 #include "itb/core/grid.hpp"
 #include "itb/core/model.hpp"
@@ -33,15 +32,13 @@
 #include "itb/core/piece_cells.hpp"
 #include "itb/core/stock.hpp"
 #include "itb/packing/accents.hpp"
-#include "itb/packing/l_pieces.hpp"
 #include "itb/packing/placement.hpp"
-#include "itb/packing/repair_passes.hpp"
-#include "itb/packing/tie_repair.hpp"
+#include "itb/pipeline/placement.hpp"
 #include "parity/fixture.hpp"
+#include "parity/golden_build.hpp"
 #include "parity/grid_checks.hpp"
 #include "parity/options_json.hpp"
 #include "parity/packing_checks.hpp"
-#include "parity/pass_input.hpp"
 #include "parity/piece_rows.hpp"
 #include "parity/stock_json.hpp"
 
@@ -78,104 +75,6 @@ struct ChainResult {
     std::optional<itb::OrderedCounter<itb::PieceKey>> stand_used;  ///< used pieces after the stand (with a stock)
 };
 
-/// A figure box (--retile-box) as a box of the model grid, as Python's `_repair_ties` shifts it.
-/// @param box the box in the figure grid.
-/// @param base_layers the stand's layers.
-/// @param margin the base margin.
-/// @return the box in the model grid.
-itb::Box retile_box_in_grid(const itb::Box& box, int base_layers, int margin) {
-    const itb::packing::LSkipBox shifted = itb::packing::figure_box_to_grid(box, base_layers, margin);
-    return {
-        .z = {.start = shifted.z0, .stop = shifted.z1},
-        .y = {.start = shifted.y0, .stop = shifted.y1},
-        .x = {.start = shifted.x0, .stop = shifted.x1},
-    };
-}
-
-/// Python's `_repair_ties`: tie repair and the 1x1 clean-up on the context's cells.
-/// @param bricks the pieces.
-/// @param context the context; its grid becomes the grid after repair.
-/// @param input the chain's input (fill cells, settings).
-/// @return the pieces after repair.
-std::vector<itb::PlacedBrick> repair_ties(const std::vector<itb::PlacedBrick>& bricks,
-                                          itb::packing::PassContext& context, const ChainInput& input) {
-    const itb::RepairOptions& repair = input.options.repair;
-    const int margin = itb::parity::base_margin(input.options);
-    const itb::packing::RepairTarget target{
-        .grid = context.grid,
-        .visible = context.visible,
-        .fill = input.cells.fill,
-        .base_layers = context.base_layers,
-        .retile_box = repair.retile_box.has_value()
-                          ? std::optional{retile_box_in_grid(*repair.retile_box, context.base_layers, margin)}
-                          : std::nullopt,
-    };
-    itb::packing::RepairResult result = itb::packing::repair(target, bricks, repair, context.stock);
-    context.grid = std::move(result.grid);
-    return std::move(result.bricks);
-}
-
-/// The passes after packing as `optimize_brick_placement` runs them: repair, anchoring, merging, L pieces.
-/// @param bricks the figure's and the stand's pieces.
-/// @param context the context after the stand; its grid becomes the model's grid.
-/// @param input the chain's input.
-/// @return the pieces.
-std::vector<itb::PlacedBrick> run_passes(std::vector<itb::PlacedBrick> bricks, itb::packing::PassContext& context,
-                                         const ChainInput& input) {
-    const itb::BuildOptions& options = input.options;
-    if (options.repair.tie_repair || options.repair.cleanup_small) {
-        bricks = repair_ties(bricks, context, input);
-    }
-    if (options.packing.anchor_floating != 0) {
-        bricks = itb::packing::anchor_floating(bricks, context, options.packing.anchor_floating).bricks;
-    }
-    if (options.packing.merge_plates) {
-        bricks = itb::packing::merge_neighbour_plates(bricks, context).bricks;
-    }
-    if (options.repair.use_l_pieces) {
-        bricks = itb::packing::swap_in_l_pieces(bricks, context, itb::parity::base_margin(options),
-                                                options.repair.l_skip_boxes)
-                     .bricks;
-    }
-    return bricks;
-}
-
-/// The model `optimize_brick_placement` returns, with the front build_model gives it before the accents.
-/// @param bricks the pieces after the passes.
-/// @param grid the grid after the passes.
-/// @param input the chain's input (stand layers, settings).
-/// @return the model.
-itb::LegoModel finished_model(std::vector<itb::PlacedBrick> bricks, itb::Grid3D<std::uint8_t> grid,
-                              const ChainInput& input) {
-    const itb::BuildOptions& options = input.options;
-    const int base_layers = input.cells.base_layers;
-    return {
-        .grid = std::move(grid),
-        .bricks = std::move(bricks),
-        .base_layers = base_layers,
-        .base_colour = base_layers > 0 ? std::optional{options.base.colour_id} : std::nullopt,
-        .base_margin = base_layers > 0 ? itb::parity::base_margin(options) : 0,
-        .accents = {},
-        .front = options.shape.front,
-    };
-}
-
-/// The context of the passes after the stand.
-/// @param input the chain's input.
-/// @param grid the grid with the stand.
-/// @param stock the ledger, or null.
-/// @return the context.
-itb::packing::PassContext pass_context(const ChainInput& input, const itb::Grid3D<std::uint8_t>& grid,
-                                       itb::Stock* stock) {
-    return {
-        .grid = grid,
-        .visible = input.cells.visible,
-        .base_layers = input.cells.base_layers,
-        .hang_min = static_cast<std::size_t>(input.options.repair.tie_min_hanging_pieces),
-        .stock = stock,
-    };
-}
-
 /// The pieces from an index on.
 /// @param bricks all pieces.
 /// @param first the index of the first piece wanted.
@@ -184,34 +83,28 @@ std::vector<itb::PlacedBrick> pieces_from(const std::vector<itb::PlacedBrick>& b
     return {bricks.begin() + static_cast<std::ptrdiff_t>(first), bricks.end()};
 }
 
-/// The chain: figure, stand (packed in C++; a hand-built base placed where the figure tips least), passes, the
-/// hand-built base put back, then the accents.
+/// The chain: figure and stand (packed in C++; a hand-built base placed where the figure tips least), the stand's
+/// ledger, then the passes with the hand-built base put back, and the accents.
 /// @param input the cells, settings and stand.
 /// @param stock the ledger every step follows (the public stock, unused); nullptr without --stock.
 /// @return the model and the ledger after the stand.
 ChainResult run_chain(const ChainInput& input, itb::Stock* stock) {
     const itb::BuildOptions& options = input.options;
-    itb::packing::FigurePacking figure = itb::packing::pack_figure(input.cells, options, stock);
-    const std::size_t figure_count = figure.packer.bricks().size();
-    itb::base::PlacedStand placed = itb::base::place_stand(figure.packer, options.base);
-    std::vector<itb::PlacedBrick> stand = pieces_from(figure.packer.bricks(), figure_count);
+    itb::pipeline::StandedFigure packed = itb::pipeline::pack_figure_with_stand(input.cells, options, stock);
+    const std::vector<itb::PlacedBrick>& packed_bricks = packed.figure.packer.bricks();
+    std::vector<itb::PlacedBrick> stand = pieces_from(packed_bricks, packed_bricks.size() - packed.stand.piece_count);
+    itb::Grid3D<std::uint8_t> stand_grid = packed.stand.grid;
     std::optional<itb::OrderedCounter<itb::PieceKey>> stand_used;
     if (stock != nullptr) {
         stand_used = stock->used;
     }
-    itb::packing::PassContext context = pass_context(input, placed.grid, stock);
-    std::vector<itb::PlacedBrick> bricks = run_passes(figure.packer.bricks(), context, input);
-    if (!placed.layout_plates.empty()) {  // the passes may have re-tiled the base: Python puts the layout back
-        const int base_layers = input.cells.base_layers;
-        bricks = itb::base::reimpose(bricks, base_layers, placed.layout_plates, stock);
-        context.grid = itb::base::base_grid(context.grid, placed.layout_plates, static_cast<std::size_t>(base_layers));
-    }
     ChainResult result{
-        .model = finished_model(std::move(bricks), std::move(context.grid), input),
+        .model = itb::pipeline::finish_placement(std::move(packed), input.cells, options, stock),
         .stand = std::move(stand),
-        .stand_grid = std::move(placed.grid),
+        .stand_grid = std::move(stand_grid),
         .stand_used = std::move(stand_used),
     };
+    result.model.front = options.shape.front;  // build_model gives the model its front before the accents
     if (!options.colour.accents.empty()) {
         itb::packing::apply_accents(result.model, options.colour.accents, stock);
     }
@@ -290,9 +183,7 @@ void check_golden_build(std::string_view model_name) {
     itb::parity::GoldenPlacement golden = itb::parity::read_golden_placement(model_name);
     const Fixture own_repair(std::filesystem::path(PARITY_DATA_DIR) / TIE_REPAIR_FOLDER,
                              std::string(model_name) + "_own");
-    const Json& stage_inputs = golden.stage.inputs();
-    std::optional<itb::Stock> stock =
-        build_stock(stage_inputs.contains("stock") && !stage_inputs.at("stock").is_null());
+    std::optional<itb::Stock> stock = itb::parity::golden_stock(model_name);
     const ChainInput input{
         .cells = std::move(golden.cells),
         .options = std::move(golden.options),

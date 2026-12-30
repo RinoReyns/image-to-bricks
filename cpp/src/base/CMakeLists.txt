@@ -11,5 +11,5 @@ itb_add_module(
         base_ties.cpp
         stand.cpp
         stand_zones.cpp
-    DEPENDS itb::analysis itb::core itb::numeric itb::packing
+    DEPENDS itb::packing itb::analysis itb::numeric itb::core
 )

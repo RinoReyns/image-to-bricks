@@ -13,5 +13,5 @@ itb_add_module(
         stability.cpp
         stability_rows.cpp
         support_hull.cpp
-    DEPENDS itb::core itb::numeric
+    DEPENDS itb::numeric itb::core
 )

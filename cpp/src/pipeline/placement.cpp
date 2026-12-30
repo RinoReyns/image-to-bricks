@@ -90,21 +90,26 @@ std::vector<PlacedBrick> run_passes(std::vector<PlacedBrick> bricks, packing::Pa
 
 }  // namespace
 
-LegoModel optimize_brick_placement(const packing::PackingCells& cells, const BuildOptions& options, Stock* stock) {
+StandedFigure pack_figure_with_stand(const packing::PackingCells& cells, const BuildOptions& options, Stock* stock) {
     packing::FigurePacking figure = packing::pack_figure(cells, options, stock);
     base::PlacedStand placed = base::place_stand(figure.packer, options.base);
+    return {.figure = std::move(figure), .stand = std::move(placed)};
+}
+
+LegoModel finish_placement(StandedFigure packed, const packing::PackingCells& cells, const BuildOptions& options,
+                           Stock* stock) {
     packing::PassContext context{
-        .grid = std::move(placed.grid),
+        .grid = std::move(packed.stand.grid),
         .visible = cells.visible,
         .base_layers = cells.base_layers,
         .hang_min = static_cast<std::size_t>(options.repair.tie_min_hanging_pieces),
         .stock = stock,
     };
-    std::vector<PlacedBrick> bricks = run_passes(figure.packer.bricks(), context, cells, options);
+    std::vector<PlacedBrick> bricks = run_passes(packed.figure.packer.bricks(), context, cells, options);
     const int base_layers = cells.base_layers;
-    if (!placed.layout_plates.empty()) {  // the passes may have re-tiled the base: Python puts the layout back
-        bricks = base::reimpose(bricks, base_layers, placed.layout_plates, stock);
-        context.grid = base::base_grid(context.grid, placed.layout_plates, static_cast<std::size_t>(base_layers));
+    if (!packed.stand.layout_plates.empty()) {  // the passes may have re-tiled the base: Python puts the layout back
+        bricks = base::reimpose(bricks, base_layers, packed.stand.layout_plates, stock);
+        context.grid = base::base_grid(context.grid, packed.stand.layout_plates, static_cast<std::size_t>(base_layers));
     }
     return {
         .grid = std::move(context.grid),
@@ -115,6 +120,10 @@ LegoModel optimize_brick_placement(const packing::PackingCells& cells, const Bui
         .accents = {},
         .front = std::nullopt,
     };
+}
+
+LegoModel optimize_brick_placement(const packing::PackingCells& cells, const BuildOptions& options, Stock* stock) {
+    return finish_placement(pack_figure_with_stand(cells, options, stock), cells, options, stock);
 }
 
 }  // namespace itb::pipeline
