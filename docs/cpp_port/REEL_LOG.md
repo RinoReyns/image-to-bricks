@@ -15,7 +15,7 @@ what happened, the numbers, and what to record.
 | R2 | Warnings-as-errors catches something | skipped | | |
 | R3 | Gate P2: Python and C++ print the same hash | ready to record (2026-12-19) | | |
 | R4 | Gate P6: speed, Python vs C++ | merged into R5 (user, 2026-12-27); numbers and draft below | | |
-| R5 | Gate P7: first PDF made by C++ (+ speed, from R4) | material ready (2026-12-30), after the user's yes at Gate P7 | | |
+| R5 | Gate P7: first PDF made by C++ (+ speed, from R4) | material ready (2026-12-30, Gate P7 passed) | | |
 | R6 | P9.4: bear built on an Android phone | waiting | | |
 | R7 | Gate P8: same bear, five platforms, identical pieces | waiting | | |
 | R8 | Gate P10: the whole journey | waiting | | |
@@ -167,7 +167,8 @@ material stays here and can be reused in a later reel (R7, R8).
   PDFium. Same 64 pages, the same text on every page, the same 145 pictures in the same sizes; the inventory CSV is
   byte for byte the same. The pixels differ only in the letters (another font rasteriser) and the soft edges of the
   table lines.
-- Real numbers: cloud only so far (one run, wall clock with process start, Linux): bear Python 8.7 s, C++ 2.8 s;
+- Real numbers: user's PC, one run (`summary.txt`, MSVC Release, wall clock with process start): bear Python 9.0 s,
+  C++ 3.7 s. Cloud, one run (Linux): bear Python 8.7 s, C++ 2.8 s;
   robot 7.1 s / 1.7 s; frog 8.4 s / 3.9 s (robot and frog without `--pdf`). Not for the reel: re-time on the PC with
   `time_cpp.ps1` / `time_python.ps1` (R4) changed to run `itb_golden_outputs` (the C++ side now writes the CSVs, all
   pictures and the PDF, so the like-for-like note of R4 changes: both sides now write the outputs; Python still does

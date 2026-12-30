@@ -1482,9 +1482,10 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   `REEL_LOG.md`.
 - P7.1 to P7.5 merged (#94 to #98, last `main` `3822cbd`, 2026-12-30): CSV writers, raster, views and maps, step
   pictures, instruction PDF (sections "P7.1" to "P7.5").
-- Gate P7 in the branch `cpp/gate-p7` (2026-12-30): the side-by-side review tool; waiting for the user's visual yes on
-  the bear (section "Gate P7 review").
-- Next: the user's yes at Gate P7, Reel R5, then P8.1 (Sonnet). Every step also updates the module diagram
+- Gate P7 passed (2026-12-30) in the branch `cpp/gate-p7`: the side-by-side review tool, the user's visual yes on the
+  bear (section "Gate P7 review").
+- Next: Reel R5 (user), then CL1 (Sonnet: FX3 and the clean-up list of PLAN.md "Clean-up before P8 (CL1)"),
+  then P8.1 (Sonnet). Every step also updates the module diagram
   when it adds a module (PLAN 2.5 item 4).
 - Small later cleanup: the case-writing loop of `gap_fix_fixtures.py`, `colour_cleanup_fixtures.py` and
   `hand_edit_fixtures.py` is the same: a shared helper would be refactor-only.
@@ -1868,7 +1869,7 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - Left out: writing the PDF from the command line and the console lines (P8.1).
 - Next step: Gate P7 (Opus): the user reviews the pictures and the PDF side by side; Reel R5.
 
-## Gate P7 review (2026-12-30, Opus 5.5): waiting for the user's visual yes
+## Gate P7 review (2026-12-30, Opus 5.5): PASSED
 - Model rule PLAN 2.6: every gate review is Opus; the session ran Opus 5.5. P7.5 merged before the gate (#98, `main`
   `3822cbd`, read from the clone and the user's `.git`). Plan agreed with the user ("go"): one PR, FX2 (nothing
   generated is committed), the review on the user's PC.
@@ -1913,7 +1914,11 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   ruff, ruff format, mypy, vulture, `check_source_rules.py`: clean. Built with clang 18 too. MSVC read through: no
   `std::span` index or `.at()`, no array iterator as a pointer, `string_view` to `path` only through `path(...)` /
   `operator/`.
-- Not run in the cloud: MSVC, macOS, Android, iOS; the user's Windows run (`cmake --preset windows-msvc --fresh`, the
-  whole ctest, `run_all.py`, the review itself).
-- Next: the user's yes on the bear closes the gate (then this section and the PLAN row say "passed" / "done"); Reel R5;
-  then P8.1 (Sonnet).
+- The user's Windows run (2026-12-30): `cmake --preset windows-msvc --fresh`, build, ctest, `run_all.py`,
+  `make_stage_fixtures.py --check` and `side_by_side.py bear` finished ("finished"); the bear: CSV identical, 145
+  pictures in both (5 identical to the pixel), 64 PDF pages, "equal at E0 / E2", Python 9.0 s, C++ 3.7 s (one run,
+  MSVC Release). The user looked at `index.html` and said yes ("looks good"): Gate P7 passed.
+- Not run in the cloud: MSVC, macOS, Android, iOS (CI on the PR).
+- Clean-up scan (user's question, 2026-12-30): nothing dead in the library, but duplicates and the open FX3; the
+  list (must / should / can) is PLAN.md "Clean-up before P8 (CL1)", one refactor-only step before P8.1 (user).
+- Next: Reel R5 (user), then CL1 (Sonnet), then P8.1 (Sonnet).
