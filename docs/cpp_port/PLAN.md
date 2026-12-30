@@ -675,7 +675,7 @@ Each step below is one PR. Platforms join CI one at a time, so every PR is green
   `opencv_cube_root`, `opencv_power` (ARCHITECTURE.md, "Numeric replicas"). **P2.5b** float Lab->RGB and uint8
   RGB->Lab. Done: `OpenCvLabConverter::lab_to_rgb`, `OpenCvByteLabConverter` (ARCHITECTURE.md, "Numeric replicas").
 - **Gate P2:** every replica E0 against its fixtures on all five platforms (CI); `gaussian_filter` within 1e-12 (deviation
-  D1, `DEVIATIONS.md`). **Reel R3** (first identical hash). Passed 2026-12-19 (archive/STATUS_P0-P7.md, "Gate P2 review").
+  D1, `DEVIATIONS.md`). **Reel R3** (first identical hash). Passed 2026-12-19 (archive/STATUS_history.md, "Gate P2 review").
 
 ### P3 Mesh (3 days)
 - **P3.1a** (done) GLB loading with node transforms, vertex colours, UV + base colour texture (stb_image).
@@ -686,7 +686,7 @@ Each step below is one PR. Platforms join CI one at a time, so every PR is green
 - **P3.3** (done) `shape_edits` (`thicken_thin`, `widen_joints`, `thicken_sheets`,
   `add_prop`), `drop_cells`, `ground_overhangs`. `fix_gaps_and_pinholes` of `shape_edits` moved to P4.3 (user,
   2026-12-21): it calls the clean-up rules of P4.3 and `fill_from_nearest` of P4.1.
-- **Gate P3:** the voxel grids of all three golden cases E0. Passed 2026-12-23 (archive/STATUS_P0-P7.md, "Gate P3 review").
+- **Gate P3:** the voxel grids of all three golden cases E0. Passed 2026-12-23 (archive/STATUS_history.md, "Gate P3 review").
 
 ### P4 Colours (4–5 days)
 - **P4.1** `colour_sampling`, in two PRs (user, 2026-12-24):
@@ -704,7 +704,7 @@ Each step below is one PR. Platforms join CI one at a time, so every PR is green
     `unify_layer_regions`, which module constants keep off in the pipeline).
   - **P4.3c** (done) `fur_ovals`, `hand_edits`, `cape_carve` and `_finish_colours`; first the Python fix of
     `fur_ovals.band_index` (float64 `np.hypot` used the platform's libm; now exact integers, the same bands).
-- **Gate P4** (passed 2026-12-25, archive/STATUS_P0-P7.md "Gate P4 review"): colour grids of all three golden cases E0.
+- **Gate P4** (passed 2026-12-25, archive/STATUS_history.md "Gate P4 review"): colour grids of all three golden cases E0.
 
 ### P5 Packing (6–8 days, the largest phase)
 Port in dependency order, each with parity tests: `layer_packer`, `assembly`, `retile_setting`, `placement`,
@@ -712,14 +712,14 @@ Port in dependency order, each with parity tests: `layer_packer`, `assembly`, `r
 P5.1 is `layer_packer`. The rest is grouped into four steps (user's choice, 2026-12-25), in order: P5.2 `assembly`,
 `retile_setting`, `placement`; P5.3 `joint_retile`, `tie_repair` (650 lines in Python: split into files <= 600 lines);
 P5.4 `anchor_floating`, `merge_plates`, `cleanup`; P5.5 `l_pieces`, `accents`, `accent_merge`.
-P5.1 `layer_packer` done (2026-12-25, archive/STATUS_P0-P7.md "P5.1 layer packer"). P5.2 done (2026-12-25, archive/STATUS_P0-P7.md "P5.2
+P5.1 `layer_packer` done (2026-12-25, archive/STATUS_history.md "P5.1 layer packer"). P5.2 done (2026-12-25, archive/STATUS_history.md "P5.2
 assembly, retile_setting and placement"): `placement` there is the figure packing only; the stand waits for P6.
-P5.3 done (2026-12-25, archive/STATUS_P0-P7.md "P5.3 joint_retile and tie_repair"): `repair` without the 1x1 clean-up
+P5.3 done (2026-12-25, archive/STATUS_history.md "P5.3 joint_retile and tie_repair"): `repair` without the 1x1 clean-up
 (`cleanup_small`, P5.4); the C++ copies CPython's set order where tie_repair.py walks a set. P5.4 done (2026-12-25,
-archive/STATUS_P0-P7.md "P5.4 anchor_floating, merge_plates and cleanup"): with it `repair` runs `cleanup_small`. P5.5 done
-(2026-12-26, archive/STATUS_P0-P7.md "P5.5 l_pieces, accents and accent_merge"): every module of P5 is ported.
+archive/STATUS_history.md "P5.4 anchor_floating, merge_plates and cleanup"): with it `repair` runs `cleanup_small`. P5.5 done
+(2026-12-26, archive/STATUS_history.md "P5.5 l_pieces, accents and accent_merge"): every module of P5 is ported.
 - **Gate P5:** piece lists after packing and repair E0 for the three golden cases and the `run_diff` option sets.
-  Passed (2026-12-26, archive/STATUS_P0-P7.md "Gate P5 review"): `PackingChainFixture` chains the whole packing in C++.
+  Passed (2026-12-26, archive/STATUS_history.md "Gate P5 review"): `PackingChainFixture` chains the whole packing in C++.
 
 ### P6 Base and analysis (4 days)
 Split (user, 2026-12-26): P6.1-P6.3 one PR (`stand`, `base_pieces`, `base_packer`, `base_layout`, `base_ties`, `base_fill`; done), P6.4 `stability` (Opus; done), P6.5 `build_order` + `owned_layers` (done), then Gate P6 (done).
@@ -728,7 +728,7 @@ Split (user, 2026-12-26): P6.1-P6.3 one PR (`stand`, `base_pieces`, `base_packer
 inclusion tests), `build_order`, `owned_layers`.
 - **Gate P6:** full model E0: `compare_builds.py` passes for robot, frog, bear (fingerprint, inventory, stock report).
   **Reel R4** (Python vs C++ time on the same bear build, real `time` output).
-  Passed (2026-12-26, archive/STATUS_P0-P7.md "Gate P6 review"): `itb::pipeline::build_model` writes the golden model files byte
+  Passed (2026-12-26, archive/STATUS_history.md "Gate P6 review"): `itb::pipeline::build_model` writes the golden model files byte
   for byte. Reel R4 is done after the gate; how is decided with the user (user, 2026-12-26).
 
 ### P7 Outputs (5–6 days)
@@ -788,7 +788,7 @@ inclusion tests), `build_order`, `owned_layers`.
   Android phone.
 
 ### Fixture packing (FX1, after Gate P3, before P4)
-Done 2026-12-23 (archive/STATUS_P0-P7.md, "FX1 fixture packing"): 46 files; the text below is the task as planned.
+Done 2026-12-23 (archive/STATUS_history.md, "FX1 fixture packing"): 46 files; the text below is the task as planned.
 `cpp/tests/parity_data` holds 937 files (9.7 MB) after P3.3, because every case has its own JSON file and every array its
 own `.bin` file: `numeric` 237, `voxel_grids` 195, `shape_edits` 171, `voxels` 105, robot + frog + bear 103, the others
 126. The three golden cases are about 70 % of the bytes, so this step is about the number of files, not the size.
@@ -804,7 +804,7 @@ own `.bin` file: `numeric` 237, `voxel_grids` 195, `shape_edits` 171, `voxels` 1
   STATUS.md.
 
 ### Compact fixture JSON (FX2, Sonnet, any time after P4.2, about half a day)
-Done 2026-12-25 (archive/STATUS_P0-P7.md, "FX2 compact fixture JSON"); the text below is the task as planned. FX2 was missing from the
+Done 2026-12-25 (archive/STATUS_history.md, "FX2 compact fixture JSON"); the text below is the task as planned. FX2 was missing from the
 table of 2.6; the heading said Sonnet and the user named Sonnet, so it was added to the Sonnet row.
 User, 2026-12-24: the packs' `cases.json` files are pretty-printed (a shape takes 5 lines, a brick 10), so a golden
 pack has 12 000 to 32 000 lines. Write them compactly instead: shapes and number lists on one line, one brick per line.

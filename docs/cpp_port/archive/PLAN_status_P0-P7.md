@@ -1,7 +1,7 @@
 # C++ port: PLAN.md Status table, full notes of P0 to Gate P7 (archive)
 
 _Moved out of the Status table of `PLAN.md` by CL1 (2026-12-30): the rows as they were, unchanged. `PLAN.md` keeps one
-line per step. The longer story of a step is in `STATUS_P0-P7.md` (next to this file) and in git history._
+line per step. The longer story of a step is in `STATUS_history.md` (next to this file) and in git history._
 
 | Step | State | Commit | Model | Notes |
 |---|---|---|---|---|

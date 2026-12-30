@@ -7,7 +7,7 @@ step sections below only say which step found what). Private notes of the port (
 git-ignored `private/project_docs/cpp_port_status_private.md` on the user's PC. Until 2026-12-12 this file was the
 claude.ai Project doc `claude/cpp-port-status.md`; it lives here now (CLAUDE.md: no Project docs)._
 
-_CL1 (2026-12-30) moved the per-step logs of P0 to Gate P7 to `docs/cpp_port/archive/STATUS_P0-P7.md`; this file keeps
+_CL1 (2026-12-30) moved the per-step logs of P0 to Gate P7 to `docs/cpp_port/archive/STATUS_history.md`; this file keeps
 the decisions that still bind, the open items and the latest gate review. A step adds its own section at the end and
 the next gate or clean-up step archives it._
 
@@ -257,4 +257,4 @@ numeric, packing) and `itb_golden_outputs` (analysis, core) repeated a library (
   parity library), `carve_and_fix` in the colour chain test (4 lines; `colour_figure` in `build_model.cpp` also handles
   the prop and is private), and `voxel_grid_fixtures.py` (a new encoder per case, so its pack differs).
 - Docs: STATUS.md 192 KB -> 18 KB and PLAN.md 157 KB -> 91 KB; the cut text is in `docs/cpp_port/archive/`
-  (`STATUS_P0-P7.md`, `PLAN_status_P0-P7.md`), PLAN's Status table has one line per step.
+  (`STATUS_history.md`, `PLAN_status_P0-P7.md`), PLAN's Status table has one line per step.

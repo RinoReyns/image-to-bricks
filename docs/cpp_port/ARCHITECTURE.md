@@ -1354,7 +1354,7 @@ fuzz against Pillow (random lines, polygons, rectangles, polylines) gave the fig
 
 The pictures of the instructions, drawn with the raster module: `view_sides.hpp`, `piece_colours.hpp`, `elevation.hpp`,
 `iso_render.hpp`, `layer_map.hpp`, `layer_below.hpp`, `map_legend.hpp`, `build_maps.hpp`. E2 (same content as Python's
-Pillow pictures, not the same text pixels), the shapes and lines land on the same pixels (fuzz in archive/STATUS_P0-P7.md). A piece is
+Pillow pictures, not the same text pixels), the shapes and lines land on the same pixels (fuzz in archive/STATUS_history.md). A piece is
 named by its index in the caller's `std::vector<PlacedBrick>` (Python's `id(piece)`): `MapMarks::floating`, the
 sub-assembly marks and the lists of a map are sets and lists of indices, and `brick_at` is the one place that checks an
 index. Every function takes the `Font` it draws with (the font file is the program's own, `assets/fonts`).
@@ -1452,7 +1452,7 @@ are never drawn, so their colours are left out). The tool records Python's real 
 The PDF `save_outputs` writes after the pictures (`<name>_instructions.pdf`), made with libharu. Python makes it with
 reportlab's platypus (`SimpleDocTemplate`, `Paragraph`, `Table`, `Image`, `KeepTogether`); the C++ port runs the same
 layout arithmetic, so every text, line, box and picture lands where reportlab puts it (checked to 0.01 pt on the three
-golden builds, see archive/STATUS_P0-P7.md, P7.5). E2: the PDF bytes differ (other writer, other compression).
+golden builds, see archive/STATUS_history.md, P7.5). E2: the PDF bytes differ (other writer, other compression).
 
 - **Blocks** (`flowables.hpp`): `Paragraph` (spans of text with a weight and a colour; `ParagraphStyle` = the
   reportlab styles the instructions use), `ParagraphLayout` (a paragraph broken into lines; the part of a split

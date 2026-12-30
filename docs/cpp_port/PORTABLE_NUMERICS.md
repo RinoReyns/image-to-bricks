@@ -3,7 +3,7 @@
 _Written 2026-12-24 (P4.2) at the user's request: a list of the Python, numpy, SciPy, OpenCV and OpenBLAS operations
 that the C++ port found to give other bits on another CPU or OS, and what to write instead so that every platform (and
 the C++ port) gets the same result. Versions are the pins of `requirements.in`. Add a line whenever a step finds a new
-one. Details of each finding: the step's section in `archive/STATUS_P0-P7.md` and `CHECK_LESSONS.md`._
+one. Details of each finding: the step's section in `archive/STATUS_history.md` and `CHECK_LESSONS.md`._
 
 ## How to use this list
 
