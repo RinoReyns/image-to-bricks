@@ -69,12 +69,14 @@ itb::instructions::Table three_row_table() {
     for (const char* text : {"x", "y", "z"}) {
         table.rows.push_back({{.text = std::string{}, .style = {}}, {.text = std::string{text}, .style = {}}});
     }
-    table.line_commands.push_back({.kind = itb::instructions::LineCommandKind::GRID,
-                                   .first_column = 0,
-                                   .first_row = 0,
-                                   .last_column = 1,
-                                   .last_row = 2,
-                                   .width = 0.5});
+    table.line_commands.push_back({
+        .kind = itb::instructions::LineCommandKind::GRID,
+        .first_column = 0,
+        .first_row = 0,
+        .last_column = 1,
+        .last_row = 2,
+        .width = 0.5,
+    });
     return table;
 }
 
@@ -117,10 +119,15 @@ TEST(BreakLines, ALineMayBeFivePercentOfItsSpacesTooLong) {
 // "<b>First place sub-assembly</b> <font color='#cc0000'><b>S1</b></font> (built ...)" wrapped to 200 points
 TEST(BreakLines, SpansOfOtherFontsBreakAsReportlabsFragments) {
     const itb::instructions::Paragraph paragraph{
-        .spans = {itb::instructions::bold_span("First place sub-assembly"), itb::instructions::plain_span(" "),
-                  itb::instructions::coloured_bold_span("S1", {.red = 0.8, .green = 0.0, .blue = 0.0}),
-                  itb::instructions::plain_span(" (built on the page(s) before): lower it into place.")},
-        .style = itb::instructions::NORMAL_STYLE};
+        .spans =
+            {
+                itb::instructions::bold_span("First place sub-assembly"),
+                itb::instructions::plain_span(" "),
+                itb::instructions::coloured_bold_span("S1", {.red = 0.8, .green = 0.0, .blue = 0.0}),
+                itb::instructions::plain_span(" (built on the page(s) before): lower it into place."),
+            },
+        .style = itb::instructions::NORMAL_STYLE,
+    };
     const ParagraphLayout layout = itb::instructions::break_lines(paragraph, 200.0);
     EXPECT_EQ(line_texts(layout), (std::vector<std::string>{"First place sub-assembly S1 (built on the",
                                                             "page(s) before): lower it into place."}));
@@ -166,9 +173,17 @@ TEST(LayOutPages, SplitsATableBetweenRows) {
 TEST(LayOutPages, MovesBlocksKeptTogetherToANewPage) {
     const std::vector<PdfPage> pages = itb::instructions::lay_out_pages({
         spacer(600.0),
-        Flowable{.block = itb::instructions::KeepTogether{.content = {normal_block("K1"),
-                                                                      itb::instructions::Spacer{.height = 100.0},
-                                                                      normal_block("K2")}}},
+        Flowable{
+            .block =
+                itb::instructions::KeepTogether{
+                    .content =
+                        {
+                            normal_block("K1"),
+                            itb::instructions::Spacer{.height = 100.0},
+                            normal_block("K2"),
+                        },
+                },
+        },
     });
     EXPECT_EQ(pages.size(), 2U);
     EXPECT_TRUE(pages.front().items.empty());
@@ -176,8 +191,9 @@ TEST(LayOutPages, MovesBlocksKeptTogetherToANewPage) {
 }
 
 TEST(LayOutPages, FailsForAPictureTallerThanAPage) {
-    const Flowable picture{.block =
-                               itb::instructions::Picture{.path = "p.png", .draw_width = 10.0, .draw_height = 800.0}};
+    const Flowable picture{
+        .block = itb::instructions::Picture{.path = "p.png", .draw_width = 10.0, .draw_height = 800.0},
+    };
     EXPECT_THROW(static_cast<void>(itb::instructions::lay_out_pages({picture})), itb::Error);
 }
 

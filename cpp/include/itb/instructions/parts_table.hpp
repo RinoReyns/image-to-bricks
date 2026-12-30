@@ -11,6 +11,7 @@
 #include <optional>
 #include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "itb/core/model.hpp"
@@ -32,7 +33,7 @@ inline constexpr double STEP_PARTS_FONT_SIZE = 8.0;
 /// Python's `_piece_kind`.
 /// @param piece a piece
 /// @return "Plate", "Brick", "Corner plate" or "Corner brick"
-[[nodiscard]] std::string piece_kind(const PlacedBrick& piece);
+[[nodiscard]] std::string_view piece_kind(const PlacedBrick& piece);
 
 /// Python's `parts_table`.
 /// @param bricks the model's pieces

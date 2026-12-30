@@ -6,6 +6,7 @@
 #include <optional>
 #include <span>
 #include <string>
+#include <string_view>
 #include <tuple>
 #include <utility>
 #include <vector>
@@ -45,11 +46,13 @@ struct PartsRow {
 };
 
 PartsKey parts_key(const PlacedBrick& piece) {
-    return {.height_plates = piece.h_plates,
-            .long_side = std::max(piece.w, piece.d),
-            .short_side = std::min(piece.w, piece.d),
-            .colour = piece.colour,
-            .is_l = piece.notch != NO_NOTCH};
+    return {
+        .height_plates = piece.h_plates,
+        .long_side = std::max(piece.w, piece.d),
+        .short_side = std::min(piece.w, piece.d),
+        .colour = piece.colour,
+        .is_l = piece.notch != NO_NOTCH,
+    };
 }
 
 /// Python's `COLOR_NAMES.get(colour, "")`.
@@ -63,7 +66,7 @@ std::vector<PartsRow> counted_rows(std::span<const PlacedBrick> bricks, std::spa
                                    const std::optional<std::vector<bool>>& is_owned) {
     std::vector<PartsRow> rows;
     for (const std::size_t piece : pieces) {
-        const PartsKey key = parts_key(bricks[piece]);
+        const PartsKey key = parts_key(bricks.subspan(piece, 1).front());
         auto row = std::ranges::find(rows, key, &PartsRow::key);
         if (row == rows.end()) {
             rows.push_back({.key = key, .quantity = 0, .owned_quantity = 0});
@@ -91,10 +94,12 @@ TableCell text_cell(std::string text, CellStyle style) {
 }
 
 std::vector<TableCell> header_row(bool has_ownership, double font_size) {
-    const CellStyle style{.font_size = font_size,
-                          .text_colour = HEADER_TEXT_COLOUR,
-                          .alignment = CellAlignment::LEFT,
-                          .vertical_alignment = CellVerticalAlignment::BOTTOM};
+    const CellStyle style{
+        .font_size = font_size,
+        .text_colour = HEADER_TEXT_COLOUR,
+        .alignment = CellAlignment::LEFT,
+        .vertical_alignment = CellVerticalAlignment::BOTTOM,
+    };
     std::vector<TableCell> cells;
     for (const char* title : {"", "Colour", "Piece", "Size (studs)", "Qty"}) {
         cells.push_back(text_cell(title, style));
@@ -107,16 +112,19 @@ std::vector<TableCell> header_row(bool has_ownership, double font_size) {
 }
 
 std::vector<TableCell> piece_row(const PartsRow& row, bool has_ownership, double font_size) {
-    const CellStyle left{.font_size = font_size,
-                         .text_colour = BLACK,
-                         .alignment = CellAlignment::LEFT,
-                         .vertical_alignment = CellVerticalAlignment::BOTTOM};
+    const CellStyle left{
+        .font_size = font_size,
+        .text_colour = BLACK,
+        .alignment = CellAlignment::LEFT,
+        .vertical_alignment = CellVerticalAlignment::BOTTOM,
+    };
     CellStyle centred = left;
     centred.alignment = CellAlignment::CENTRE;
     std::vector<TableCell> cells{
         text_cell("", left),
         text_cell(colour_name(row.key.colour), left),
-        text_cell(piece_kind(PlacedBrick{.h_plates = row.key.height_plates, .notch = row.key.is_l ? 0 : NO_NOTCH}),
+        text_cell(std::string{piece_kind(
+                      PlacedBrick{.h_plates = row.key.height_plates, .notch = row.key.is_l ? 0 : NO_NOTCH})},
                   left),
         text_cell(size_text(row.key), left),
         text_cell(std::to_string(row.quantity), centred),
@@ -133,7 +141,7 @@ std::vector<TableCell> piece_row(const PartsRow& row, bool has_ownership, double
 
 }  // namespace
 
-std::string piece_kind(const PlacedBrick& piece) {
+std::string_view piece_kind(const PlacedBrick& piece) {
     const bool is_brick = piece.h_plates == BRICK_HEIGHT_PLATES;
     if (piece.notch != NO_NOTCH) {
         return is_brick ? "Corner brick" : "Corner plate";
@@ -159,12 +167,14 @@ Table parts_table(std::span<const PlacedBrick> bricks, std::span<const std::size
         table.backgrounds.push_back(
             {.row = row_index, .first_column = 0, .last_column = 0, .colour = pdf_colour(colour_rgb(row.key.colour))});
     }
-    table.line_commands.push_back({.kind = LineCommandKind::GRID,
-                                   .first_column = 0,
-                                   .first_row = 0,
-                                   .last_column = last_column,
-                                   .last_row = static_cast<int>(table.rows.size()) - 1,
-                                   .width = GRID_LINE_WIDTH});
+    table.line_commands.push_back({
+        .kind = LineCommandKind::GRID,
+        .first_column = 0,
+        .first_row = 0,
+        .last_column = last_column,
+        .last_row = static_cast<int>(table.rows.size()) - 1,
+        .width = GRID_LINE_WIDTH,
+    });
     return table;
 }
 

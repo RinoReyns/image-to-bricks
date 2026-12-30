@@ -80,7 +80,10 @@ public:
         }
         if (words_.empty()) {
             words_.push_back(FragWord{
-                .width = 0.0, .pieces = {FragPiece{.span_index = 0, .text = {}}}, .is_followed_by_space = false});
+                .width = 0.0,
+                .pieces = {FragPiece{.span_index = 0, .text = {}}},
+                .is_followed_by_space = false,
+            });
         }
         return words_;
     }
@@ -166,9 +169,11 @@ public:
 
 private:
     [[nodiscard]] TextRun run_of(const FragPiece& piece) const {
-        return TextRun{.text = piece.text,
-                       .font = span_font(*paragraph_, piece.span_index),
-                       .colour = paragraph_->spans.at(piece.span_index).colour};
+        return TextRun{
+            .text = piece.text,
+            .font = span_font(*paragraph_, piece.span_index),
+            .colour = paragraph_->spans.at(piece.span_index).colour,
+        };
     }
 
     [[nodiscard]] double space_width_of(PdfFont font) const {

@@ -63,8 +63,11 @@ std::string paragraph_text(const Flowable& flowable) {
 itb::LegoModel two_plate_model() {
     return {
         .grid = itb::Grid3D<std::uint8_t>({.layers = 2, .rows = 2, .columns = 2}, std::vector<std::uint8_t>(8, 1)),
-        .bricks = {{.x = 0, .y = 0, .z = 0, .w = 2, .d = 2, .h_plates = 1, .colour = WHITE, .notch = itb::NO_NOTCH},
-                   {.x = 0, .y = 0, .z = 1, .w = 2, .d = 2, .h_plates = 1, .colour = YELLOW, .notch = itb::NO_NOTCH}},
+        .bricks =
+            {
+                {.x = 0, .y = 0, .z = 0, .w = 2, .d = 2, .h_plates = 1, .colour = WHITE, .notch = itb::NO_NOTCH},
+                {.x = 0, .y = 0, .z = 1, .w = 2, .d = 2, .h_plates = 1, .colour = YELLOW, .notch = itb::NO_NOTCH},
+            },
         .base_layers = 0,
         .base_colour = std::nullopt,
         .base_margin = 0,
@@ -113,8 +116,10 @@ TEST(HoldNotes, NameTheClampingLayersAndNothingAboveLast) {
     itb::LegoModel model = two_plate_model();
     model.base_layers = 1;
     const std::vector<std::size_t> pieces{0, 1};
-    const std::vector<itb::analysis::UnsupportedPiece> floating{{.piece = 1, .clamp_layer = -1},
-                                                                {.piece = 0, .clamp_layer = 4}};
+    const std::vector<itb::analysis::UnsupportedPiece> floating{
+        {.piece = 1, .clamp_layer = -1},
+        {.piece = 0, .clamp_layer = 4},
+    };
     const std::vector<Flowable> notes = itb::instructions::hold_notes(model, pieces, floating);
     EXPECT_EQ(paragraph_text(notes.front()),
               "! 2 piece(s) on this layer have nothing under them (red outline and ! on the map). Hold them in place; "
@@ -123,7 +128,11 @@ TEST(HoldNotes, NameTheClampingLayersAndNothingAboveLast) {
 
 TEST(OwnershipParagraph, SaysWhatToBuy) {
     const itb::analysis::LayerOwnership record{
-        .layer = 0, .owned_pieces = 3, .pieces_to_buy = 2, .to_buy_by_piece = {}};
+        .layer = 0,
+        .owned_pieces = 3,
+        .pieces_to_buy = 2,
+        .to_buy_by_piece = {},
+    };
     EXPECT_EQ(paragraph_text(Flowable{.block = itb::instructions::ownership_paragraph(record, false)}),
               "From your stock: 3 of 5 pieces owned. To buy: 2 piece(s) (column Buy in the table).");
 }

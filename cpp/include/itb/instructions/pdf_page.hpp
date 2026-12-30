@@ -109,9 +109,11 @@ inline constexpr PdfColour BLACK{.red = 0.0, .green = 0.0, .blue = 0.0};
 /// @return the same colour of 0 to 1 per channel
 [[nodiscard]] constexpr PdfColour pdf_colour(Rgb colour) noexcept {
     constexpr double CHANNEL_MAXIMUM = 255.0;
-    return {.red = colour.red / CHANNEL_MAXIMUM,
-            .green = colour.green / CHANNEL_MAXIMUM,
-            .blue = colour.blue / CHANNEL_MAXIMUM};
+    return {
+        .red = colour.red / CHANNEL_MAXIMUM,
+        .green = colour.green / CHANNEL_MAXIMUM,
+        .blue = colour.blue / CHANNEL_MAXIMUM,
+    };
 }
 
 }  // namespace itb::instructions

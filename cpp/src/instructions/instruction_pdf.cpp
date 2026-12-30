@@ -68,9 +68,11 @@ Flowable stock_reach_paragraph(const LegoModel& model, const std::vector<bool>& 
     const std::size_t buildable_layers =
         analysis::count_complete_layers_from_bottom(analysis::ownership_by_layer(model.bricks, is_owned));
     const auto owned_total = static_cast<std::size_t>(std::ranges::count(is_owned, true));
-    std::vector<TextSpan> spans{plain_span(
-        std::format("From your stock: {} of {} pieces owned, {} to buy. With owned pieces only you can build ",
-                    owned_total, model.bricks.size(), model.bricks.size() - owned_total))};
+    std::vector<TextSpan> spans{
+        plain_span(
+            std::format("From your stock: {} of {} pieces owned, {} to buy. With owned pieces only you can build ",
+                        owned_total, model.bricks.size(), model.bricks.size() - owned_total)),
+    };
     if (buildable_layers > 0) {
         spans.push_back(plain_span("up to and including "));
         spans.push_back(bold_span(layer_name(model, static_cast<int>(buildable_layers) - 1)));
@@ -81,25 +83,37 @@ Flowable stock_reach_paragraph(const LegoModel& model, const std::vector<bool>& 
     return Flowable{.block = normal_paragraph(std::move(spans))};
 }
 
-/// The cover lines about the stand, the special parts and the parts that hang.
-std::vector<Flowable> cover_model_lines(const LegoModel& model, const analysis::Build& plan) {
-    std::vector<Flowable> lines;
-    if (model.base_layers > 0) {
-        const auto base_count = static_cast<std::size_t>(std::ranges::count_if(
-            model.bricks, [&model](const PlacedBrick& piece) { return piece.z < model.base_layers; }));
-        lines.push_back(normal(std::format("Base: {} plate layer(s), {} pieces; figure: {} pieces", model.base_layers,
-                                           base_count, model.bricks.size() - base_count)));
+/// The cover line about the stand, when there is one.
+std::vector<Flowable> base_line(const LegoModel& model) {
+    if (model.base_layers <= 0) {
+        return {};
     }
-    for (const Accent& accent : model.accents) {
-        lines.push_back(
-            Flowable{.block = normal_paragraph({
-                         bold_span("Special part:"),
-                         plain_span(std::format(" {} (marked with a star on its layer page).", accent.text)),
-                     })});
-    }
+    const auto base_count = static_cast<std::size_t>(std::ranges::count_if(
+        model.bricks, [&model](const PlacedBrick& piece) { return piece.z < model.base_layers; }));
+    return {
+        normal(std::format("Base: {} plate layer(s), {} pieces; figure: {} pieces", model.base_layers, base_count,
+                           model.bricks.size() - base_count)),
+    };
+}
+
+/// The cover line of one special part.
+Flowable accent_line(const Accent& accent) {
+    return Flowable{
+        .block = normal_paragraph({
+            bold_span("Special part:"),
+            plain_span(std::format(" {} (marked with a star on its layer page).", accent.text)),
+        }),
+    };
+}
+
+/// The cover line about the parts that hang, when there are any.
+std::vector<Flowable> hanging_parts_line(const LegoModel& model, const analysis::Build& plan) {
     const std::size_t floating_count = analysis::find_unsupported_pieces(model.bricks).size();
-    if (floating_count > 0) {
-        lines.push_back(Flowable{
+    if (floating_count == 0) {
+        return {};
+    }
+    return {
+        Flowable{
             .block = normal_paragraph({
                 coloured_span(std::format("{} piece(s) have nothing under them", floating_count), HOLD_TEXT_COLOUR),
                 plain_span(std::format(
@@ -109,8 +123,18 @@ std::vector<Flowable> cover_model_lines(const LegoModel& model, const analysis::
                     "it, "
                     "then placed as one unit (its pieces are marked with its name on that layer's map). {}.",
                     describe_build_plan(model, plan))),
-            })});
+            }),
+        },
+    };
+}
+
+/// The cover lines about the stand, the special parts and the parts that hang.
+std::vector<Flowable> cover_model_lines(const LegoModel& model, const analysis::Build& plan) {
+    std::vector<Flowable> lines = base_line(model);
+    for (const Accent& accent : model.accents) {
+        lines.push_back(accent_line(accent));
     }
+    append(lines, hanging_parts_line(model, plan));
     return lines;
 }
 
@@ -130,9 +154,13 @@ std::vector<Flowable> cover_page(const InstructionPdfInput& input, const Picture
     if (input.pictures.cover != nullptr) {
         const PictureSource cover = picture_source(pictures, cover_picture_path(*input.pictures.cover));
         story.push_back(spacer(COVER_SPACE_POINTS));
-        story.push_back(Flowable{.block = proportional_picture(cover.path, cover.pixels,
-                                                               {.width = COVER_PICTURE_SIZE_INCH * POINTS_PER_INCH,
-                                                                .height = COVER_PICTURE_SIZE_INCH * POINTS_PER_INCH})});
+        story.push_back(Flowable{
+            .block = proportional_picture(cover.path, cover.pixels,
+                                          {
+                                              .width = COVER_PICTURE_SIZE_INCH * POINTS_PER_INCH,
+                                              .height = COVER_PICTURE_SIZE_INCH * POINTS_PER_INCH,
+                                          }),
+        });
     }
     story.push_back(spacer(COVER_SPACE_POINTS));
     story.push_back(normal(std::string{FONT_CREDIT_TEXT}));
@@ -150,15 +178,17 @@ std::vector<Flowable> parts_list_page(const InstructionPdfInput& input) {
     }
     std::vector<Flowable> story{Flowable{.block = plain_paragraph("Parts List", HEADING2_STYLE)}};
     if (!base_pieces.empty()) {
-        story.push_back(
-            Flowable{.block = plain_paragraph(std::format("Base ({} plate layer(s), {} pieces) - build first",
-                                                          model.base_layers, base_pieces.size()),
-                                              HEADING3_STYLE)});
+        story.push_back(Flowable{
+            .block = plain_paragraph(
+                std::format("Base ({} plate layer(s), {} pieces) - build first", model.base_layers, base_pieces.size()),
+                HEADING3_STYLE),
+        });
         story.push_back(
             Flowable{.block = parts_table(model.bricks, base_pieces, PARTS_LIST_FONT_SIZE, input.is_owned)});
         story.push_back(spacer(PARTS_LIST_SPACE_POINTS));
         story.push_back(Flowable{
-            .block = plain_paragraph(std::format("Figure ({} pieces)", figure_pieces.size()), HEADING3_STYLE)});
+            .block = plain_paragraph(std::format("Figure ({} pieces)", figure_pieces.size()), HEADING3_STYLE),
+        });
     }
     story.push_back(Flowable{.block = parts_table(model.bricks, figure_pieces, PARTS_LIST_FONT_SIZE, input.is_owned)});
     story.push_back(Flowable{.block = PageBreak{}});
@@ -177,9 +207,11 @@ LayerOwnershipContext layer_ownership_context(const InstructionPdfInput& input) 
     }
     const std::vector<PlacedBrick>& bricks = input.model->bricks;
     const std::vector<std::size_t> placed_directly = analysis::pieces_placed_directly(*input.plan);
-    return {.records = analysis::ownership_by_layer(bricks, placed_directly, *input.is_owned),
-            .buildable_layers =
-                analysis::count_complete_layers_from_bottom(analysis::ownership_by_layer(bricks, *input.is_owned))};
+    return {
+        .records = analysis::ownership_by_layer(bricks, placed_directly, *input.is_owned),
+        .buildable_layers =
+            analysis::count_complete_layers_from_bottom(analysis::ownership_by_layer(bricks, *input.is_owned)),
+    };
 }
 
 /// Python's `_layer_notes`.
@@ -219,12 +251,13 @@ std::vector<Flowable> layer_step_page(const LayerPageContext& context, std::size
         .view = std::nullopt,
         .view_caption = "3D view (current layer in colour):",
         .notes = skipped_layers_note(model, skipped_layers),
-        .map = picture_source(*context.pictures,
-                              std::string{LAYER_MAPS_FOLDER} + layer_maps[layer_index].path.generic_string()),
+        .map = picture_source(*context.pictures, std::string{LAYER_MAPS_FOLDER} +
+                                                     layer_maps.subspan(layer_index, 1).front().path.generic_string()),
     };
     if (layer_index < step_views.size()) {
-        layer_page.view = picture_source(
-            *context.pictures, std::string{STEP_VIEWS_FOLDER} + step_views[layer_index].path.generic_string());
+        layer_page.view =
+            picture_source(*context.pictures, std::string{STEP_VIEWS_FOLDER} +
+                                                  step_views.subspan(layer_index, 1).front().path.generic_string());
     }
     append(layer_page.notes, layer_notes(input, context.ownership, layer, layer_page.pieces));
     return layer_page_flowables(model.bricks, layer_page, input.is_owned);
@@ -233,10 +266,12 @@ std::vector<Flowable> layer_step_page(const LayerPageContext& context, std::size
 /// Python's `build_step_pages`: the page of every layer with a step, after the pages of its sub-assemblies.
 std::vector<Flowable> build_step_pages(const InstructionPdfInput& input, const PictureCatalogue& pictures) {
     const LegoModel& model = *input.model;
-    const SubassemblyPageInputs page_inputs{.model = &model,
-                                            .pictures = &pictures,
-                                            .is_owned = &input.is_owned,
-                                            .inline_labels = inline_step_labels(*input.plan, model.bricks)};
+    const SubassemblyPageInputs page_inputs{
+        .model = &model,
+        .pictures = &pictures,
+        .is_owned = &input.is_owned,
+        .inline_labels = inline_step_labels(*input.plan, model.bricks),
+    };
     const std::vector<int> step_layer_list = analysis::step_layers(*input.plan, model.bricks);
     const std::set<int> layers_with_a_step(step_layer_list.begin(), step_layer_list.end());
     const LayerPageContext context{.input = &input, .pictures = &pictures, .ownership = layer_ownership_context(input)};

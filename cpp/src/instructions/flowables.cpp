@@ -162,9 +162,10 @@ double space_after(const Flowable& flowable) {
 }
 
 void draw_picture(const Picture& picture, PagePoint bottom_left, PdfPage& page) {
-    page.items.emplace_back(
-        PagePicture{.box = {.corner = bottom_left, .width = picture.draw_width, .height = picture.draw_height},
-                    .path = picture.path});
+    page.items.emplace_back(PagePicture{
+        .box = {.corner = bottom_left, .width = picture.draw_width, .height = picture.draw_height},
+        .path = picture.path,
+    });
 }
 
 void draw_flowable(const Flowable& flowable, const BlockPlacement& placement, PdfPage& page) {

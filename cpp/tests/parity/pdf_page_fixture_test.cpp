@@ -95,6 +95,16 @@ std::string page_line(std::string_view case_name, std::size_t page_number, const
                        counts.at(3), digest.substr(0, DIGEST_HEX_DIGITS));
 }
 
+/// The fixture line of every page.
+std::vector<std::string> lines_of_pages(const std::string& case_name, const std::vector<PdfPage>& pages) {
+    std::vector<std::string> lines;
+    lines.reserve(pages.size());
+    for (std::size_t page = 0; page < pages.size(); ++page) {
+        lines.push_back(page_line(case_name, page + 1, pages.at(page)));
+    }
+    return lines;
+}
+
 /// The fixture lines of a golden case's laid-out PDF, its pictures drawn as save_outputs draws them.
 std::vector<std::string> page_lines(const std::string& case_name, bool has_stock) {
     const std::filesystem::path model_file =
@@ -111,21 +121,19 @@ std::vector<std::string> page_lines(const std::string& case_name, bool has_stock
         .plan = &plan,
         .model_name = case_name,
         .is_owned = std::nullopt,
-        .pictures = {.layer_maps = layer_maps,
-                     .step_views = step_views,
-                     .subassembly_pictures = subassembly_pictures,
-                     .cover = &isometric_views.back()},
+        .pictures =
+            {
+                .layer_maps = layer_maps,
+                .step_views = step_views,
+                .subassembly_pictures = subassembly_pictures,
+                .cover = &isometric_views.back(),
+            },
     };
     if (has_stock) {
         const auto stock = itb::load_stock_file(std::filesystem::path(TEST_DATA_DIR) / "stock.csv");
         input.is_owned = itb::analysis::allocate_owned_pieces(model.bricks, stock.stock);
     }
-    std::vector<std::string> lines;
-    const std::vector<PdfPage> pages = itb::instructions::instruction_pages(input);
-    for (std::size_t page = 0; page < pages.size(); ++page) {
-        lines.push_back(page_line(case_name, page + 1, pages.at(page)));
-    }
-    return lines;
+    return lines_of_pages(case_name, itb::instructions::instruction_pages(input));
 }
 
 /// The committed lines of one case.

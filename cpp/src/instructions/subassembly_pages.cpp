@@ -73,10 +73,12 @@ BlockRow step_map_row(const SubassemblyPageInputs& inputs, const analysis::SubAs
     const std::vector<int> steps = analysis::step_layers(subassembly, inputs.model->bricks);
     const auto step_count = static_cast<double>(steps.size());
     const double map_width_inch = (PAGE_CONTENT_WIDTH_INCH - (COMPACT_MAP_GAP_INCH * (step_count - 1.0))) / step_count;
-    const CellStyle style{.font_size = NORMAL_STYLE.font_size,
-                          .text_colour = BLACK,
-                          .alignment = CellAlignment::CENTRE,
-                          .vertical_alignment = CellVerticalAlignment::TOP};
+    const CellStyle style{
+        .font_size = NORMAL_STYLE.font_size,
+        .text_colour = BLACK,
+        .alignment = CellAlignment::CENTRE,
+        .vertical_alignment = CellVerticalAlignment::TOP,
+    };
     BlockRow row;
     for (std::size_t step = 1; step <= steps.size(); ++step) {
         const PictureSource map = picture_source(*inputs.pictures, subassembly_picture_path(subassembly, "step", step));
@@ -99,14 +101,20 @@ Flowable compact_block(const SubassemblyPageInputs& inputs, const analysis::SubA
                                subassembly.build.pieces.size(), step_count,
                                short_layer_span(model, subassembly.build.pieces))),
     });
-    return Flowable{.block = KeepTogether{.content = {
-                                              std::move(title),
-                                              Spacer{.height = TITLE_SPACE_POINTS},
-                                              step_parts_table(inputs, subassembly),
-                                              Spacer{.height = TABLE_SPACE_POINTS},
-                                              step_map_row(inputs, subassembly, COMPACT_MAP_HEIGHT_INCH),
-                                              Spacer{.height = BLOCK_SPACE_POINTS},
-                                          }}};
+    return Flowable{
+        .block =
+            KeepTogether{
+                .content =
+                    {
+                        std::move(title),
+                        Spacer{.height = TITLE_SPACE_POINTS},
+                        step_parts_table(inputs, subassembly),
+                        Spacer{.height = TABLE_SPACE_POINTS},
+                        step_map_row(inputs, subassembly, COMPACT_MAP_HEIGHT_INCH),
+                        Spacer{.height = BLOCK_SPACE_POINTS},
+                    },
+            },
+    };
 }
 
 /// Python's `_inline_block`: a pre-step on its parent's step page.
@@ -164,9 +172,11 @@ std::vector<Flowable> pre_step_pages(const SubassemblyPageInputs& inputs, const 
         children.size() == 1 ? first : first + "-" + inputs.inline_labels.at(children.back()->name);
     std::vector<Flowable> story{
         Flowable{.block = plain_paragraph(std::format("{}: pre-steps {}", step_heading, span), HEADING2_STYLE)},
-        Flowable{.block = plain_paragraph("Small parts that hang in the air until this step joins them: connect each "
-                                          "one first. The next page puts them in place.",
-                                          NORMAL_STYLE)},
+        Flowable{
+            .block = plain_paragraph("Small parts that hang in the air until this step joins them: connect each "
+                                     "one first. The next page puts them in place.",
+                                     NORMAL_STYLE),
+        },
         spacer(INTRO_SPACE_POINTS),
     };
     append(story, std::move(flowables));
@@ -228,15 +238,19 @@ std::vector<Flowable> compact_page(const SubassemblyPageInputs& inputs,
         names += (names.empty() ? "" : ", ") + subassembly->name;
     }
     std::vector<Flowable> story{
-        Flowable{.block = plain_paragraph(
-                     std::format("Sub-assembl{} {} (for {})", is_plural ? "ies" : "y", names, target), HEADING2_STYLE)},
-        Flowable{.block = plain_paragraph(
-                     std::format("Small part{} that hang{} in the air while building: build {} here, with the piece(s) "
-                                 "that clamp it on top, then place {} on {}. The axis numbers are those of the main "
-                                 "maps.",
-                                 is_plural ? "s" : "", is_plural ? "" : "s", is_plural ? "each one" : "it",
-                                 is_plural ? "them" : "it", target),
-                     NORMAL_STYLE)},
+        Flowable{
+            .block = plain_paragraph(std::format("Sub-assembl{} {} (for {})", is_plural ? "ies" : "y", names, target),
+                                     HEADING2_STYLE),
+        },
+        Flowable{
+            .block = plain_paragraph(
+                std::format("Small part{} that hang{} in the air while building: build {} here, with the piece(s) "
+                            "that clamp it on top, then place {} on {}. The axis numbers are those of the main "
+                            "maps.",
+                            is_plural ? "s" : "", is_plural ? "" : "s", is_plural ? "each one" : "it",
+                            is_plural ? "them" : "it", target),
+                NORMAL_STYLE),
+        },
         spacer(INTRO_SPACE_POINTS),
     };
     for (const analysis::SubAssembly* subassembly : subassemblies) {
@@ -298,22 +312,28 @@ void add_big_subassembly_step(const SubassemblyPageInputs& inputs, const PageWor
     const analysis::SubAssembly& subassembly = *work.subassembly;
     const std::vector<int> steps = analysis::step_layers(subassembly, inputs.model->bricks);
     if (work.step < steps.size()) {
-        stack.push_back({.kind = PageWorkKind::STEP,
-                         .build = nullptr,
-                         .layer = 0,
-                         .subassembly = &subassembly,
-                         .step = work.step + 1});
+        stack.push_back({
+            .kind = PageWorkKind::STEP,
+            .build = nullptr,
+            .layer = 0,
+            .subassembly = &subassembly,
+            .step = work.step + 1,
+        });
     }
-    stack.push_back({.kind = PageWorkKind::STEP_PAGE,
-                     .build = nullptr,
-                     .layer = 0,
-                     .subassembly = &subassembly,
-                     .step = work.step});
-    stack.push_back({.kind = PageWorkKind::PAGES_BEFORE_LAYER,
-                     .build = &subassembly.build,
-                     .layer = steps.at(work.step - 1),
-                     .subassembly = &subassembly,
-                     .step = 0});
+    stack.push_back({
+        .kind = PageWorkKind::STEP_PAGE,
+        .build = nullptr,
+        .layer = 0,
+        .subassembly = &subassembly,
+        .step = work.step,
+    });
+    stack.push_back({
+        .kind = PageWorkKind::PAGES_BEFORE_LAYER,
+        .build = &subassembly.build,
+        .layer = steps.at(work.step - 1),
+        .subassembly = &subassembly,
+        .step = 0,
+    });
 }
 
 }  // namespace
@@ -322,7 +342,8 @@ std::vector<Flowable> pages_before_layer(const SubassemblyPageInputs& inputs, co
                                          const analysis::SubAssembly* parent) {
     std::vector<Flowable> story;
     std::vector<PageWork> stack{
-        {.kind = PageWorkKind::PAGES_BEFORE_LAYER, .build = &build, .layer = layer, .subassembly = parent, .step = 0}};
+        {.kind = PageWorkKind::PAGES_BEFORE_LAYER, .build = &build, .layer = layer, .subassembly = parent, .step = 0},
+    };
     while (!stack.empty()) {
         const PageWork work = stack.back();
         stack.pop_back();

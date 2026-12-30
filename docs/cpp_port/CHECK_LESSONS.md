@@ -670,3 +670,9 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
   for `std::ranges::upper_bound` / `lower_bound`, `bugprone-unchecked-optional-access` in `corner_joins.cpp`): the
   container has only GCC 13's libstdc++, CI's ubuntu-24.04 image also GCC 14's, which clang takes. Judge only the files
   of the step by the local run; CI is the judge of the rest.
+- **A tidy build that finds nothing is not proof: run clang-tidy by hand once** (`clang-tidy -p build/linux-tidy
+  <file>` on every new file, in parallel with `xargs -P8`). The P7.5 build with ccache printed no finding where CI found
+  52 (`readability-trailing-comma`: a multi-line `{...}` list wants a comma after its last element, so
+  `clang-format` then puts the closing brace on its own line; also `pro-bounds-avoid-unchecked-container-access` for
+  `operator[]` on a span, `bugprone-signed-bitwise` for `unsigned char & unsigned char` (it promotes to `int`: use
+  `std::uint32_t`) and `modernize-use-string-view` for a function that returns only literals).

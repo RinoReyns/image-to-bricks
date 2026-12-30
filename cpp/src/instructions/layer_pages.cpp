@@ -55,22 +55,30 @@ BlockRow parts_and_view_row(const std::vector<PlacedBrick>& bricks, const LayerP
             page.view->path, page.view->pixels,
             {.width = VIEW_WIDTH_INCH * POINTS_PER_INCH, .height = view_height_inch * POINTS_PER_INCH}));
     }
-    const CellStyle top_left{.font_size = NORMAL_STYLE.font_size,
-                             .text_colour = BLACK,
-                             .alignment = CellAlignment::LEFT,
-                             .vertical_alignment = CellVerticalAlignment::TOP};
+    const CellStyle top_left{
+        .font_size = NORMAL_STYLE.font_size,
+        .text_colour = BLACK,
+        .alignment = CellAlignment::LEFT,
+        .vertical_alignment = CellVerticalAlignment::TOP,
+    };
     CellStyle top_centre = top_left;
     top_centre.alignment = CellAlignment::CENTRE;
     return BlockRow{
         .column_widths = {PARTS_COLUMN_WIDTH_INCH * POINTS_PER_INCH, VIEW_COLUMN_WIDTH_INCH * POINTS_PER_INCH},
-        .cells = {BlockCell{.blocks = std::move(left), .style = top_left},
-                  BlockCell{.blocks = std::move(right), .style = top_centre}},
+        .cells =
+            {
+                BlockCell{.blocks = std::move(left), .style = top_left},
+                BlockCell{.blocks = std::move(right), .style = top_centre},
+            },
     };
 }
 
 double measured_height(const Flowable& flowable) {
-    return wrap_flowable(flowable, {.width = PAGE_CONTENT_WIDTH_INCH * POINTS_PER_INCH,
-                                    .height = LAYOUT_HEIGHT_INCH * POINTS_PER_INCH})
+    return wrap_flowable(flowable,
+                         {
+                             .width = PAGE_CONTENT_WIDTH_INCH * POINTS_PER_INCH,
+                             .height = LAYOUT_HEIGHT_INCH * POINTS_PER_INCH,
+                         })
         .height;
 }
 

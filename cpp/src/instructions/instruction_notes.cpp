@@ -161,8 +161,10 @@ std::string short_layer_span(const LegoModel& model, std::span<const std::size_t
 }
 
 Paragraph ownership_paragraph(const analysis::LayerOwnership& record, bool is_buildable) {
-    std::vector<TextSpan> spans{plain_span(std::format("From your stock: {} of {} pieces owned. ", record.owned_pieces,
-                                                       record.owned_pieces + record.pieces_to_buy))};
+    std::vector<TextSpan> spans{
+        plain_span(std::format("From your stock: {} of {} pieces owned. ", record.owned_pieces,
+                               record.owned_pieces + record.pieces_to_buy)),
+    };
     if (analysis::is_complete(record)) {
         spans.push_back(coloured_bold_span("All pieces owned", OWNED_TEXT_COLOUR));
         spans.push_back(plain_span(is_buildable ? " - you can build this layer now."
@@ -308,8 +310,10 @@ Paragraph normal_paragraph(std::vector<TextSpan> spans) {
 }
 
 std::vector<Flowable> note(std::vector<TextSpan> spans) {
-    return {Flowable{.block = normal_paragraph(std::move(spans))},
-            Flowable{.block = Spacer{.height = NOTE_SPACE_POINTS}}};
+    return {
+        Flowable{.block = normal_paragraph(std::move(spans))},
+        Flowable{.block = Spacer{.height = NOTE_SPACE_POINTS}},
+    };
 }
 
 }  // namespace itb::instructions

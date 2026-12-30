@@ -100,23 +100,24 @@ std::size_t sequence_length(unsigned char lead_byte) {
 /// The code point of the UTF-8 sequence at `start`, or none (0xFFFFFFFF) when it is cut off or broken.
 char32_t code_point_at(std::string_view text, std::size_t start, std::size_t length) {
     constexpr char32_t BROKEN = 0xFFFFFFFF;
-    constexpr unsigned char CONTINUATION_MASK = 0xC0;
-    constexpr unsigned char CONTINUATION = 0x80;
-    constexpr unsigned char PAYLOAD_MASK = 0x3F;
-    constexpr int PAYLOAD_BITS = 6;
-    constexpr std::array<unsigned char, 5> LEAD_MASKS{0x00, 0x7F, 0x1F, 0x0F, 0x07};
+    constexpr std::uint32_t CONTINUATION_MASK = 0xC0;
+    constexpr std::uint32_t CONTINUATION = 0x80;
+    constexpr std::uint32_t PAYLOAD_MASK = 0x3F;
+    constexpr unsigned PAYLOAD_BITS = 6;
+    constexpr std::array<std::uint32_t, 5> LEAD_MASKS{0x00, 0x7F, 0x1F, 0x0F, 0x07};
     if (length == 0 || start + length > text.size()) {
         return BROKEN;
     }
-    char32_t code_point = static_cast<unsigned char>(text.at(start)) & LEAD_MASKS.at(length);
+    const std::uint32_t lead_byte = static_cast<unsigned char>(text.at(start));
+    std::uint32_t code_point = lead_byte & LEAD_MASKS.at(length);
     for (std::size_t offset = 1; offset < length; ++offset) {
-        const auto byte = static_cast<unsigned char>(text.at(start + offset));
+        const std::uint32_t byte = static_cast<unsigned char>(text.at(start + offset));
         if ((byte & CONTINUATION_MASK) != CONTINUATION) {
             return BROKEN;
         }
         code_point = (code_point << PAYLOAD_BITS) | (byte & PAYLOAD_MASK);
     }
-    return code_point;
+    return static_cast<char32_t>(code_point);
 }
 
 }  // namespace

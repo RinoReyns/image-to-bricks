@@ -153,10 +153,12 @@ struct CellBox {
 };
 
 CellBox cell_box(const TableGeometry& geometry, PagePoint origin, CellIndex cell) {
-    return {.left = origin.x + geometry.column_positions.at(cell.column),
-            .bottom = origin.y + geometry.row_positions.at(cell.row + 1),
-            .width = geometry.column_positions.at(cell.column + 1) - geometry.column_positions.at(cell.column),
-            .height = geometry.row_heights.at(cell.row)};
+    return {
+        .left = origin.x + geometry.column_positions.at(cell.column),
+        .bottom = origin.y + geometry.row_positions.at(cell.row + 1),
+        .width = geometry.column_positions.at(cell.column + 1) - geometry.column_positions.at(cell.column),
+        .height = geometry.row_heights.at(cell.row),
+    };
 }
 
 void draw_text_cell(const std::string& text, const CellStyle& style, const CellBox& box, PdfPage& page) {
@@ -171,12 +173,14 @@ void draw_text_cell(const std::string& text, const CellStyle& style, const CellB
             const double centre = box.left + ((box.width + CELL_SIDE_PADDING - CELL_SIDE_PADDING) * HALF);
             x = centre - (HALF * string_width(line, PdfFont::REGULAR, style.font_size));
         }
-        page.items.emplace_back(PageText{.origin = {.x = x, .y = baseline_y},
-                                         .font = PdfFont::REGULAR,
-                                         .font_size = style.font_size,
-                                         .colour = style.text_colour,
-                                         .word_space = 0.0,
-                                         .text = line});
+        page.items.emplace_back(PageText{
+            .origin = {.x = x, .y = baseline_y},
+            .font = PdfFont::REGULAR,
+            .font_size = style.font_size,
+            .colour = style.text_colour,
+            .word_space = 0.0,
+            .text = line,
+        });
         baseline_y -= CELL_TEXT_LEADING;
     }
 }
@@ -209,10 +213,15 @@ void draw_backgrounds(const Table& table, const TableGeometry& geometry, PagePoi
         const double right = geometry.column_positions.at(static_cast<std::size_t>(background.last_column) + 1);
         const double top = geometry.row_positions.at(static_cast<std::size_t>(background.row));
         const double bottom = geometry.row_positions.at(static_cast<std::size_t>(background.row) + 1);
-        page.items.emplace_back(PageRectangle{.box = {.corner = {.x = origin.x + left, .y = origin.y + bottom},
-                                                      .width = right - left,
-                                                      .height = top - bottom},
-                                              .colour = background.colour});
+        page.items.emplace_back(PageRectangle{
+            .box =
+                {
+                    .corner = {.x = origin.x + left, .y = origin.y + bottom},
+                    .width = right - left,
+                    .height = top - bottom,
+                },
+            .colour = background.colour,
+        });
     }
 }
 
@@ -425,7 +434,12 @@ TableGeometry with_rows(TableGeometry geometry, std::vector<double> row_heights)
 Table table_rows(const Table& table, const std::vector<double>& row_heights, std::size_t first_row,
                  std::size_t end_row) {
     Table part{
-        .column_widths = table.column_widths, .rows = {}, .backgrounds = {}, .line_commands = {}, .row_heights = {}};
+        .column_widths = table.column_widths,
+        .rows = {},
+        .backgrounds = {},
+        .line_commands = {},
+        .row_heights = {},
+    };
     for (std::size_t row = first_row; row < end_row; ++row) {
         part.rows.push_back(table.rows.at(row));
         part.row_heights.push_back(row_heights.at(row));
@@ -486,8 +500,10 @@ std::vector<Table> split_table(const Table& table, double available_height) {
     }
     const auto split_row = static_cast<int>(fitting_rows);
     const std::vector<LineCommand> split_commands = split_line_commands(table.line_commands, split_row);
-    std::vector<Table> parts{table_rows(table, geometry.row_heights, 0, fitting_rows),
-                             table_rows(table, geometry.row_heights, fitting_rows, table.rows.size())};
+    std::vector<Table> parts{
+        table_rows(table, geometry.row_heights, 0, fitting_rows),
+        table_rows(table, geometry.row_heights, fitting_rows, table.rows.size()),
+    };
     parts.front().line_commands = first_part_line_commands(split_commands, split_row);
     parts.back().line_commands = second_part_line_commands(split_commands, split_row);
     return parts;

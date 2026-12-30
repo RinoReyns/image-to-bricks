@@ -149,10 +149,14 @@ std::vector<ParagraphLayout> split_paragraph(const ParagraphLayout& layout, doub
     }
     const std::span<const ParagraphLine> lines{layout.lines};
     return {
-        ParagraphLayout{.lines = {lines.begin(), lines.begin() + static_cast<std::ptrdiff_t>(fitting_lines)},
-                        .style = layout.style},
-        ParagraphLayout{.lines = {lines.begin() + static_cast<std::ptrdiff_t>(fitting_lines), lines.end()},
-                        .style = layout.style},
+        ParagraphLayout{
+            .lines = {lines.begin(), lines.begin() + static_cast<std::ptrdiff_t>(fitting_lines)},
+            .style = layout.style,
+        },
+        ParagraphLayout{
+            .lines = {lines.begin() + static_cast<std::ptrdiff_t>(fitting_lines), lines.end()},
+            .style = layout.style,
+        },
     };
 }
 
