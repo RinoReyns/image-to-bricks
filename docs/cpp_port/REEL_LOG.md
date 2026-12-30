@@ -255,3 +255,7 @@ platform-only failure, a check that found a real bug.
   package's one-pixel shape, and a Python test guards that shape. Also: a `<=` changed to `<` at one threshold passed
   16.7 million hashed colours and a million random samples; only 360 hand-picked edge values caught it. No raw log
   (cloud checks in the chat).
+- 2026-12-30 P7.5: the C++ instruction PDF puts every letter, line, box and picture where Python's reportlab puts it, to
+  0.01 pt, on all pages of three builds (73, 157 and 64 pages). The one mismatch on the way: reportlab redraws a table
+  that splits over two pages as single lines in another order; the port now copies that rule. Material for R5. No raw
+  log (cloud comparison in the chat).

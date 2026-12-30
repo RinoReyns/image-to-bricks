@@ -36,6 +36,43 @@ add_library(itb::stb_drawing ALIAS itb_stb_drawing)
 target_include_directories(itb_stb_drawing SYSTEM PUBLIC "${ITB_THIRD_PARTY_DIR}/stb")
 target_compile_features(itb_stb_drawing PRIVATE cxx_std_20)
 
+# zlib compresses the streams of the instruction PDF (P7.5). Only the deflate half is compiled, into our own target:
+# libharu never inflates, and zlib's own CMake files would install and rename things.
+itb_require_submodule(zlib/deflate.c)
+add_library(
+    itb_zlib
+    STATIC
+    "${ITB_THIRD_PARTY_DIR}/zlib/adler32.c"
+    "${ITB_THIRD_PARTY_DIR}/zlib/crc32.c"
+    "${ITB_THIRD_PARTY_DIR}/zlib/deflate.c"
+    "${ITB_THIRD_PARTY_DIR}/zlib/trees.c"
+    "${ITB_THIRD_PARTY_DIR}/zlib/zutil.c"
+)
+add_library(itb::zlib ALIAS itb_zlib)
+target_include_directories(itb_zlib SYSTEM PUBLIC "${ITB_THIRD_PARTY_DIR}/zlib")
+if(MSVC)
+    target_compile_definitions(itb_zlib PRIVATE _CRT_SECURE_NO_DEPRECATE _CRT_NONSTDC_NO_DEPRECATE)
+endif()
+
+# libharu writes the instruction PDF (P7.5): every source of its src folder, compiled into our own target with the
+# fixed hpdf_config.h of third_party/libharu_config (zlib yes, libpng no) instead of its CMake files, which look for
+# installed libraries.
+itb_require_submodule(libharu/include/hpdf.h)
+file(GLOB ITB_LIBHARU_SOURCES CONFIGURE_DEPENDS "${ITB_THIRD_PARTY_DIR}/libharu/src/*.c")
+add_library(itb_haru STATIC ${ITB_LIBHARU_SOURCES})
+add_library(itb::haru ALIAS itb_haru)
+target_include_directories(
+    itb_haru
+    SYSTEM
+    PUBLIC "${ITB_THIRD_PARTY_DIR}/libharu/include" "${ITB_THIRD_PARTY_DIR}/libharu_config"
+)
+target_link_libraries(itb_haru PRIVATE itb::zlib)
+if(MSVC)
+    target_compile_definitions(itb_haru PRIVATE _CRT_SECURE_NO_WARNINGS _CRT_SECURE_NO_DEPRECATE)
+else()
+    target_link_libraries(itb_haru PRIVATE m)
+endif()
+
 # nlohmann/json is header-only: the single header, without its CMake files.
 itb_require_submodule(json/single_include/nlohmann/json.hpp)
 add_library(itb_json INTERFACE)

@@ -141,6 +141,29 @@ def side_coloured_block() -> tuple:
     return fast_render, grid, rgb, colour_by_side
 
 
+def test_pictures_draw_with_the_repository_font():
+    from image_to_bricks.instructions import fast_render
+
+    picture_font = fast_render.font(12)
+    return fast_render.FONT_FILE.name == "DejaVuSans.ttf" and picture_font.path == str(fast_render.FONT_FILE)
+
+
+def test_elevation_texts_use_the_repository_font():
+    text_sizes = []
+    real_font = elevation.font
+
+    def recording_font(size: int) -> object:
+        text_sizes.append(size)
+        return real_font(size)
+
+    elevation.font = recording_font
+    try:
+        elevation.render_view(marker_figure("-y"), "front")
+    finally:
+        elevation.font = real_font
+    return text_sizes == [elevation.TEXT_SIZE_PIXELS]
+
+
 def test_iso_camera_sides_match_the_rendered_faces():
     """The two block sides that fill most of each isometric picture face the camera position ISO_CAMERA_SIDES
     gives (shading darkens faces, so count pixels by their dominant channels)."""

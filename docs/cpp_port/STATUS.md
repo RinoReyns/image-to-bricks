@@ -1775,7 +1775,7 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   PDF, P7.4), the `--debug` images (P7.5), the isometric views in the picture-size fixture (they need the model-to-scene
   builder, which comes with P7.4).
 
-## P7.4 step pictures (2026-12-29, Opus 5.5): done in the cloud, PR not opened yet
+## P7.4 step pictures (2026-12-29, Opus 5.5): done, merged (#97, `main` `7a134c8`)
 - Plan agreed with the user ("yes"): one PR, E0 for the scenes, file names and sizes, E2 for the pixels, no Python
   pipeline change (so no run of the local model), FX2 (no fixture pack). Changes to the plan (user, 2026-12-29): P7.4 is
   the step pictures, the PDF becomes P7.5, the `--debug` images (planned P7.5, "only if time allows") are dropped and
@@ -1824,3 +1824,42 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - Left out: the PDF (P7.5: cover, parts tables, layer and sub-assembly pages, `describe_build_plan`), the console lines
   "Generating ..." (P8.1), `draw_voxel_scene` (matplotlib, `--debug`, not ported).
 - Next step: P7.5, the PDF with libharu (Opus).
+
+## P7.5 instruction PDF (2026-12-30, Opus 5.5): done in the cloud, PR not opened yet
+- Plan agreed with the user ("go"): one PR, libharu with its built-in Helvetica (the same widths as reportlab), the
+  layout of reportlab ported so the pages match, checked with a structural dump and `pdftotext` (E2), FX2.
+- Changes asked by the user on the way (2026-12-30): Python always draws its pictures with the repository's DejaVu Sans
+  (no fallback to Arial or Pillow's font; the elevation views too, 10 px), both PDFs carry the same font credit, and the
+  comparison skips nothing; the font moved from `cpp/assets/fonts` to `assets/fonts` at the repository root (CMake's
+  `ITB_FONT_DIR`, `run_android_tests.py` and its test follow).
+- What was built: ARCHITECTURE.md "Instruction PDF (P7.5)": submodules libharu v2.4.6 and zlib v1.4 (`itb::haru`,
+  `itb::zlib`, our `hpdf_config.h`), the reportlab layout (`flowables`, `paragraph`, `pdf_fonts`, `page_flow`, private
+  `table_layout` and `frag_words`), the pages (`parts_table`, `instruction_notes`, `layer_pages`, `subassembly_pages`,
+  `instruction_pdf`) and `write_pdf` (`pdf_writer`), about 3000 lines in 14 sources. The PDF itself is written by the
+  command line later (P8.1); `write_instruction_pdf` is the entry point.
+- How it was checked against Python: a throw-away driver made the PDF of robot (with stock), frog (with stock) and bear
+  (without) with the C++ library; the Python package made the same with the repository font. Page counts equal (73,
+  157, 64); every text, picture, rectangle and line of every page equal record for record (4220, 7389 and 3289 records,
+  position and size to 0.01 pt, font, colour, text); `pdftotext` text identical, word boxes within 7e-5 pt; `pdfimages`
+  the same pictures in the same pixel sizes. The comparison found one real difference on the way: reportlab redraws a
+  split table's grid as single line commands in another order (`_splitLineCmds`), now ported.
+- Fixtures (FX2): one text file, `parity_data/views/instruction_pdf_pages.txt` (138 lines, 5 KB): per page of the robot
+  and the bear the count and a 16-hex sha256 of each kind of record. Written by `cpp/tools/parity/pdf_page_fixtures.py`
+  (reportlab's page code recorded while `save_outputs` runs, read by a small PDF operator interpreter);
+  `tests/test_cpp_pdf_page_fixtures.py` 8/8; parity `PdfPageFixture.*` 2 tests.
+- Unit tests: 23 new (`pdf_layout_test` 14, `instruction_pages_test` 9).
+- clang-tidy: the first run found 52 `misc-no-recursion` findings (nested tables, kept-together lists, the sub-assembly
+  pages calling each other, and the block types themselves holding blocks). Fixed without NOLINT: the block types no
+  longer nest (`CellBlock`, `KeptBlock`, `BlockRow`), the sub-assembly pages are a stack of work; the PDFs of the three
+  builds stayed byte-identical through the refactor.
+- Checks in the cloud: ctest 925/925 with gcc 13 and with clang 18 (`linux-gcc`, `linux-clang`, warnings as errors);
+  the new unit and parity tests under ASan + UBSan (`linux-sanitize`); clang-tidy 23.1.8 (`linux-tidy` build) on all new
+  and changed library and test sources: clean (the untouched files show findings of the container's GCC 13 headers,
+  CHECK_LESSONS.md); clang-format 23.1.8; Doxygen 1.9.8 (warnings as errors): clean; gersemi, source rules (526 files),
+  ruff, ruff format, mypy (261 files), vulture: clean; the three fixture tools `--check`: up to date; `tests/run_all.py`
+  106 of 107 files (the local golden file was missing for that run); `test_golden_builds.py` with the local case
+  (copied from the PC for the run, then deleted): 9/9. MSVC traps checked by reading: no
+  `std::array` iterator used as a pointer, no `std::span::at`.
+- Not run in the cloud: MSVC, macOS, Android, iOS, the Windows run of the fixture tools (`--check`).
+- Left out: writing the PDF from the command line and the console lines (P8.1).
+- Next step: Gate P7 (Opus): the user reviews the pictures and the PDF side by side; Reel R5.

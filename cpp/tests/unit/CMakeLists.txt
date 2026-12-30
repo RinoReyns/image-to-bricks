@@ -28,6 +28,7 @@ itb_add_test(
         grid_test.cpp
         ground_overhangs_test.cpp
         hand_edits_test.cpp
+        instruction_pages_test.cpp
         integer_division_test.cpp
         inventory_csv_test.cpp
         iso_render_test.cpp
@@ -57,6 +58,7 @@ itb_add_test(
         ownership_csv_test.cpp
         pairwise_sum_test.cpp
         palette_matching_test.cpp
+        pdf_layout_test.cpp
         piece_colours_test.cpp
         placement_test.cpp
         png_writer_test.cpp
