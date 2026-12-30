@@ -15,7 +15,7 @@ what happened, the numbers, and what to record.
 | R2 | Warnings-as-errors catches something | skipped | | |
 | R3 | Gate P2: Python and C++ print the same hash | ready to record (2026-12-19) | | |
 | R4 | Gate P6: speed, Python vs C++ | merged into R5 (user, 2026-12-27); numbers and draft below | | |
-| R5 | Gate P7: first PDF made by C++ (+ speed, from R4) | waiting | | |
+| R5 | Gate P7: first PDF made by C++ (+ speed, from R4) | material ready (2026-12-30), after the user's yes at Gate P7 | | |
 | R6 | P9.4: bear built on an Android phone | waiting | | |
 | R7 | Gate P8: same bear, five platforms, identical pieces | waiting | | |
 | R8 | Gate P10: the whole journey | waiting | | |
@@ -159,6 +159,46 @@ material stays here and can be reused in a later reel (R7, R8).
   The two model credits are the skill's "always" lines; this reel uses the committed test GLB figures, so drop them
   only if you decide so.
 - On-screen text idea (short): "9x faster" / "Same pieces. Same PC." / "Nothing sped up."
+
+### 2026-12-30 R5 First LEGO instructions made by C++: the bear's PDF, Python and C++ side by side
+- Step: Gate P7 | Commit: branch `cpp/gate-p7` (on `main` `3822cbd`)
+- What happened: `cpp/tools/parity/side_by_side.py bear` builds the golden bear with Python (`model_to_bricks.py`)
+  and with C++ (`itb_golden_outputs`, the whole build plus every P7 output), then renders both PDFs page by page with
+  PDFium. Same 64 pages, the same text on every page, the same 145 pictures in the same sizes; the inventory CSV is
+  byte for byte the same. The pixels differ only in the letters (another font rasteriser) and the soft edges of the
+  table lines.
+- Real numbers: cloud only so far (one run, wall clock with process start, Linux): bear Python 8.7 s, C++ 2.8 s;
+  robot 7.1 s / 1.7 s; frog 8.4 s / 3.9 s (robot and frog without `--pdf`). Not for the reel: re-time on the PC with
+  `time_cpp.ps1` / `time_python.ps1` (R4) changed to run `itb_golden_outputs` (the C++ side now writes the CSVs, all
+  pictures and the PDF, so the like-for-like note of R4 changes: both sides now write the outputs; Python still does
+  its stability CSV, model file and run log on top, and starts its interpreter per build).
+- Raw material: the review folder of the user's run (`private/reel_material/R5/`: copy `index.html`, `review/` and the
+  two PDFs there); `summary.txt` has the numbers.
+- Idea check: (1) yes, two PDFs side by side; (2) yes, pages and the bear; (3) yes if the hook asks which side is C++;
+  (4) weak, a small story only (the tool learns a new language); (5) yes, every claim is in `summary.txt`; (6) "My C++
+  port now writes the same LEGO instructions." Strongest with real bricks of the bear as the payoff (ask the user).
+- To record (user): open both PDFs in two viewer windows side by side (portrait, same zoom, Python left), flip the same
+  pages (cover, parts list, 6 to 8 layer pages) with the keyboard, record with OBS or Win+G (1080 p, 30 fps, no cursor,
+  no notifications); the timing takes as in R4 with new prefixes.
+- Shot list draft (9:16, about 20 s): 0-2 s hook, two covers side by side, text "One is Python. One is my C++ port."
+  (the labels stay hidden); 2-12 s page flip on both sides at once, one page per beat; 12-14 s reveal labels "Python" /
+  "C++" with "64 pages, same text, same pictures"; 14-17 s the re-timed numbers from the PC (only those); 17-20 s the
+  real bear in a hand if the user has it, else the cover. Say on screen: "letters drawn by another font engine".
+- On-screen text idea: "One is Python. One is C++." / "64 pages. Same text."
+- Caption draft (fill the PC numbers in):
+  > Can you tell which one my C++ port made? I created a tool that turns a photo into LEGO build instructions (photo to
+  > LEGO, custom LEGO MOC, a PDF building guide with every layer drawn and a parts list), and its brick step now runs in
+  > C++ too. The bear's instructions from both: 64 pages, the same text on every page, the same pictures; only the
+  > letters inside the pictures are drawn by another font engine. Python X s, C++ Y s on the same PC. Which model
+  > should I build next?
+  >
+  > Built with DINOv3.
+  > 3D shape from TRELLIS.2 (Microsoft, MIT licence).
+  > Not affiliated with the LEGO Group. LEGO is a trademark of the LEGO Group.
+  >
+  > #lego #moc #legoinstructions
+- Alt text: "Two LEGO instruction PDFs of a brick bear flipping page by page side by side, one made by Python and one
+  by a C++ port, then the finished bear."
 
 ## Potential reel subjects
 

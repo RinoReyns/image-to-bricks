@@ -9,6 +9,7 @@ mypy==2.4.1
 pip-tools==7.7.0
 pre-commit==4.7.0
 pre-commit-hooks==6.0.0
+pypdfium2==5.16.1  # cpp/tools/parity/side_by_side.py (renders the PDF pages of the Gate P7 review)
 ruff==0.17.6
-scikit-image==0.26.0  # tests/fixtures/public/make_public_fixtures.py (regenerating the public test models)
+scikit-image==0.26.0  # tests/fixtures/public/make_public_fixtures.py (the public test models), side_by_side.py (SSIM)
 vulture==2.16  # dead code check (pre-commit)
