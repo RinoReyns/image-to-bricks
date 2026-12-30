@@ -124,11 +124,11 @@ files = [
 ]
 exclude = ["^notes/", "^private/", "^tests/fixtures/local/", "^\\.deps/", "^\\.models/"]
 warn_unreachable = true
-untyped_calls_exclude = ["trimesh"]  # trimesh ships partial annotations; its untyped helpers are called as-is
+untyped_calls_exclude = ["trimesh", "skimage"]  # both ship partial annotations; their untyped helpers are called as-is
 
 [[tool.mypy.overrides]]
 # Libraries without type information.
-module = ["trimesh.*", "scipy.*", "pyrender.*", "reportlab.*", "fast_simplification.*", "rtree.*", "networkx.*", "tqdm.*", "skimage.*"]
+module = ["trimesh.*", "scipy.*", "pyrender.*", "reportlab.*", "fast_simplification.*", "rtree.*", "networkx.*", "tqdm.*", "skimage.*", "pypdfium2.*"]
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]

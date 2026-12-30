@@ -1480,7 +1480,11 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   23.47 s in Python and 2.522 s in C++ (medians of 3 runs, user's PC, Release): 9.3 times faster. The user decided to
   merge the R4 reel into R5 (pictures from both sides are the visible proof); the numbers and the draft stay in
   `REEL_LOG.md`.
-- Next: FX3 (Sonnet, no cyclic library dependencies), then P7 (the layer-name text of `write_ownership_csv` is P7.1). Every step also updates the module diagram
+- P7.1 to P7.5 merged (#94 to #98, last `main` `3822cbd`, 2026-12-30): CSV writers, raster, views and maps, step
+  pictures, instruction PDF (sections "P7.1" to "P7.5").
+- Gate P7 in the branch `cpp/gate-p7` (2026-12-30): the side-by-side review tool; waiting for the user's visual yes on
+  the bear (section "Gate P7 review").
+- Next: the user's yes at Gate P7, Reel R5, then P8.1 (Sonnet). Every step also updates the module diagram
   when it adds a module (PLAN 2.5 item 4).
 - Small later cleanup: the case-writing loop of `gap_fix_fixtures.py`, `colour_cleanup_fixtures.py` and
   `hand_edit_fixtures.py` is the same: a shared helper would be refactor-only.
@@ -1825,7 +1829,7 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   "Generating ..." (P8.1), `draw_voxel_scene` (matplotlib, `--debug`, not ported).
 - Next step: P7.5, the PDF with libharu (Opus).
 
-## P7.5 instruction PDF (2026-12-30, Opus 5.5): done in the cloud, PR not opened yet
+## P7.5 instruction PDF (2026-12-30, Opus 5.5): done, merged (#98, `main` `3822cbd`)
 - Plan agreed with the user ("go"): one PR, libharu with its built-in Helvetica (the same widths as reportlab), the
   layout of reportlab ported so the pages match, checked with a structural dump and `pdftotext` (E2), FX2.
 - Changes asked by the user on the way (2026-12-30): Python always draws its pictures with the repository's DejaVu Sans
@@ -1863,3 +1867,53 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - Not run in the cloud: MSVC, macOS, Android, iOS, the Windows run of the fixture tools (`--check`).
 - Left out: writing the PDF from the command line and the console lines (P8.1).
 - Next step: Gate P7 (Opus): the user reviews the pictures and the PDF side by side; Reel R5.
+
+## Gate P7 review (2026-12-30, Opus 5.5): waiting for the user's visual yes
+- Model rule PLAN 2.6: every gate review is Opus; the session ran Opus 5.5. P7.5 merged before the gate (#98, `main`
+  `3822cbd`, read from the clone and the user's `.git`). Plan agreed with the user ("go"): one PR, FX2 (nothing
+  generated is committed), the review on the user's PC.
+- The gate (PLAN.md, P7): CSVs E0; pictures and PDF E2; the user looks at the bear's pictures side by side (Python
+  left, C++ right) and says yes; Reel R5.
+- Why a program: the C++ command line comes with P8.1, and P7.1 to P7.5 tested each output on its own (from the
+  committed model files). The gate needs one whole C++ build next to a whole Python build. `itb_golden_outputs`
+  (`cpp/tests/gate/golden_outputs.cpp`, test code, built where the tests are built, not in Android or iOS builds)
+  builds a golden case from its GLB file with the recorded settings and stock (as `FullBuildFixture`), then writes what
+  `run_pipeline` writes in P7's scope with Python's file names: the inventory; with a stock the owned-layers CSV, stock
+  report and buy list (counted from the final pieces); the layer maps, sub-assembly pictures, isometric views and step
+  views under `layers/`; the flat views unless `--no-views`; the PDF with `--pdf`. Not written: the stability CSV, the
+  model file, the run log and the `--debug` colour pictures (not P7). The recorded-build helpers (`fixture.cpp`,
+  `golden_build.cpp`, `options_json.cpp`) moved into the static library `itb_golden_builds`, which the parity tests and
+  the program share; the macros of the data folders come from the new CMake function `itb_add_test_data_folders`.
+  ctest `itb_golden_outputs.WritesTheInstructionsOfTheBear` runs it for the bear (Linux, macOS, Windows).
+- `cpp/tools/parity/side_by_side.py <case> --outdir <new folder>`: runs `model_to_bricks.py` with the case's arguments
+  of `golden_cases.json` and the newest `itb_golden_outputs` under `cpp/build/*/tools`, then compares: CSV files byte
+  for byte (E0); picture files by name and size (E2), differing pixels and SSIM for information; the PDF's page count
+  and the text of every page (PDFium), every page rendered at 108 dpi. `side_by_side_pictures.py` draws one review
+  picture per pair (Python, C++, differing pixels in red over the faded Python picture) and `index.html` (summary, then
+  the PDF pages, then the pictures). Exit code 1 on any E0 / E2 difference. New dev pin `pypdfium2` (PDFium renders
+  both PDFs the same way, so a page difference is the file's, not a viewer's); mypy treats it as untyped, and
+  `skimage` joined `untyped_calls_exclude` for `structural_similarity`.
+- Cloud results (linux-gcc Release, Python 3.12 with the pinned packages):
+
+  | Case | CSV (E0) | Pictures (E2) | Pixel-identical | PDF (E2) | Python | C++ |
+  |---|---|---|---|---|---|---|
+  | bear | 1 identical | 145, same sizes | 5 | 64 pages, same text | 8.7 s | 2.8 s |
+  | robot | 4 identical | 154, same sizes | 14 | no `--pdf` | 7.1 s | 1.7 s |
+  | frog | 4 identical | 355, same sizes | 91 | no `--pdf` | 8.4 s | 3.9 s |
+
+  The differing pixels are the letters (Pillow's FreeType against stb_truetype, as P7.2 to P7.4 found) and, in the PDF
+  pages, the anti-aliased edges of table lines (at most 1.9 % of a page's pixels, SSIM >= 0.997); the bear's pictures
+  inside the PDF are the same pixels. Times are one cloud run each, wall clock with process start; not the reel's
+  numbers (R5 re-times on the PC).
+- Tests: `tests/test_cpp_side_by_side.py` 15/15 (synthetic pictures, CSV files and a two-page PDF); ctest 926/926
+  (linux-gcc; was 925).
+- Checks (cloud): clang-tidy 23.1.8 by hand on `golden_outputs.cpp` (clang database, `-DCMAKE_CXX_SCAN_FOR_MODULES=OFF`):
+  first run 5 findings (include of `OutputOptions`, an unchecked optional, two swappable `string_view` parameters, a
+  34-line function, a trailing comma), fixed, then clean; the moved helpers are unchanged. clang-format 23.1.8, gersemi,
+  ruff, ruff format, mypy, vulture, `check_source_rules.py`: clean. Built with clang 18 too. MSVC read through: no
+  `std::span` index or `.at()`, no array iterator as a pointer, `string_view` to `path` only through `path(...)` /
+  `operator/`.
+- Not run in the cloud: MSVC, macOS, Android, iOS; the user's Windows run (`cmake --preset windows-msvc --fresh`, the
+  whole ctest, `run_all.py`, the review itself).
+- Next: the user's yes on the bear closes the gate (then this section and the PLAN row say "passed" / "done"); Reel R5;
+  then P8.1 (Sonnet).

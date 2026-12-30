@@ -19,25 +19,31 @@ set(ITB_PARITY_DATA_DIR "${CMAKE_CURRENT_SOURCE_DIR}/parity_data" CACHE PATH "Fo
 # cpp/tools/run_android_tests.py copies it.
 set(ITB_FONT_DIR "${ITB_REPOSITORY_DIR}/assets/fonts" CACHE PATH "Folder of the font file the tests draw text with")
 
+# itb_add_test_data_folders(target): the folders of the test files, the parity fixtures and the font, as macros.
+function(itb_add_test_data_folders target)
+    target_compile_definitions(
+        ${target}
+        PRIVATE
+            "ITB_TEST_DATA_DIR=\"${ITB_TEST_DATA_DIR}\""
+            "ITB_PARITY_DATA_DIR=\"${ITB_PARITY_DATA_DIR}\""
+            "ITB_FONT_DIR=\"${ITB_FONT_DIR}\""
+    )
+endfunction()
+
 # itb_add_test(name SOURCES ... DEPENDS ...): one GoogleTest program, with assertions on even in Release builds.
 function(itb_add_test name)
     cmake_parse_arguments(PARSE_ARGV 1 ARG "" "" "SOURCES;DEPENDS")
     add_executable(${name} ${ARG_SOURCES})
     set_target_properties(${name} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${ITB_TEST_PROGRAM_DIR}")
     target_link_libraries(${name} PRIVATE ${ARG_DEPENDS} GTest::gtest_main)
-    target_compile_definitions(
-        ${name}
-        PRIVATE
-            "ITB_TEST_DATA_DIR=\"${ITB_TEST_DATA_DIR}\""
-            "ITB_PARITY_DATA_DIR=\"${ITB_PARITY_DATA_DIR}\""
-            "ITB_FONT_DIR=\"${ITB_FONT_DIR}\""
-    )
+    itb_add_test_data_folders(${name})
     itb_apply_target_rules(${name})
     gtest_discover_tests(${name})
 endfunction()
 
 add_subdirectory(unit)
 add_subdirectory(parity)
+add_subdirectory(gate)
 
 # The program itself, where it can run on the build machine; the other platforms test its code in the unit tests.
 if(NOT CMAKE_CROSSCOMPILING)

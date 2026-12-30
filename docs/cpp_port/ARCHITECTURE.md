@@ -1462,3 +1462,24 @@ kept-together lists, page breaks; the expected values printed by reportlab) and 
 picture, rectangle, line: position, size, font, colour and text, rounded to 0.01 pt and 0.001 colour). The tool
 records reportlab's own page code (its number format switched to full precision while the package's `save_outputs`
 runs) and reads it with a small PDF operator interpreter, so the file follows the package.
+
+## Gate P7 review
+
+How the whole P7 output of a C++ build is put next to Python's (STATUS.md "Gate P7 review"). Nothing it makes is
+committed (FX2): both builds and the review pictures go to a new folder of the user's choice.
+
+- **`itb_golden_outputs`** (`cpp/tests/gate/golden_outputs.cpp`): test code, built with the tests on the build machine
+  only (not in Android or iOS builds), into `<build>/tools` so `run_android_tests.py` never runs it.
+  `itb_golden_outputs <case> <folder>` builds a golden case with `itb::pipeline::build_model` from its GLB file and the
+  settings and stock of its recorded `build_model` call, then writes what `run_pipeline` writes in P7's scope, with
+  Python's names and folders (`layers/`, `layers/subassemblies/`, `layers/cumulative/`). Until P8.1's command line it is
+  the only way to get a whole C++ build on disk.
+- **`itb_golden_builds`** (static library of `cpp/tests/parity`): `fixture.cpp`, `golden_build.cpp`, `options_json.cpp`,
+  the reading of the recorded golden builds, shared by `itb_parity_tests` and the program. `itb_add_test_data_folders`
+  (`cpp/tests/CMakeLists.txt`) gives a target the macros of the test data, parity data and font folders.
+- **`cpp/tools/parity/side_by_side.py`**: runs `model_to_bricks.py` (the case's arguments from `golden_cases.json`) and
+  the newest `itb_golden_outputs` under `cpp/build/*/tools`, then compares the CSV files byte for byte, the pictures by
+  name and size, and the PDF by page count and page text (PDFium, `pypdfium2`), rendering every page for the review.
+  `side_by_side_pictures.py` draws each pair as Python | C++ | differing pixels (red over the faded Python picture) and
+  writes `index.html`. Differing pixels and SSIM are information only (E2); the exit code says whether the E0 / E2
+  checks hold.
