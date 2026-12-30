@@ -257,4 +257,4 @@ numeric, packing) and `itb_golden_outputs` (analysis, core) repeated a library (
   parity library), `carve_and_fix` in the colour chain test (4 lines; `colour_figure` in `build_model.cpp` also handles
   the prop and is private), and `voxel_grid_fixtures.py` (a new encoder per case, so its pack differs).
 - Docs: STATUS.md 192 KB -> 18 KB and PLAN.md 157 KB -> 91 KB; the cut text is in `docs/cpp_port/archive/`
-  (`STATUS_history.md`, `PLAN_status_P0-P7.md`), PLAN's Status table has one line per step.
+  (`STATUS_history.md`, with the old Status table notes as its Part 2), PLAN's Status table has one line per step.
