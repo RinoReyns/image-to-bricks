@@ -7,6 +7,7 @@ layer_map  : top-down 2D map of one plate layer with brick outlines + sizes.
 
 from collections.abc import Callable, Collection, Iterable, Sequence
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -17,31 +18,23 @@ from image_to_bricks.consts import BRICK_HEIGHT_PLATES, PLATE_MM, STUD_MM
 from image_to_bricks.model import PlacedBrick, piece_cells
 
 type RGB = tuple[int, int, int]
-type Font = ImageFont.FreeTypeFont | ImageFont.ImageFont
+type Font = ImageFont.FreeTypeFont
 type Point = tuple[float, float]
 type ColourOf = Callable[[int], RGB]
 type LegendEntry = tuple[str, str]  # (swatch style, text)
 
 WHITE: RGB = (255, 255, 255)
+# The repository's DejaVu Sans: every platform draws the same letters, the same ones as the C++ port (the instruction
+# PDF credits the font). Its licence: assets/fonts/DejaVuSans.LICENSE.txt.
+FONT_FILE = Path(__file__).resolve().parents[2] / "assets" / "fonts" / "DejaVuSans.ttf"
 _FONT_CACHE: dict[int, Font] = {}
 
 
 def font(size: int) -> Font:
-    """Scalable font (Pillow >= 10.1 default font, else DejaVu/Arial, else bitmap)."""
+    """The repository's DejaVu Sans (FONT_FILE) at a size in pixels, cached. Raises OSError when the file is
+    missing."""
     if size not in _FONT_CACHE:
-        found: Font | None = None
-        for name in ("DejaVuSans.ttf", "arial.ttf", "Arial.ttf"):
-            try:
-                found = ImageFont.truetype(name, size)
-                break
-            except OSError:
-                pass
-        if found is None:
-            try:
-                found = ImageFont.load_default(size=size)
-            except TypeError:
-                found = ImageFont.load_default()
-        _FONT_CACHE[size] = found
+        _FONT_CACHE[size] = ImageFont.truetype(str(FONT_FILE), size)
     return _FONT_CACHE[size]
 
 

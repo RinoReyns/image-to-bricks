@@ -13,8 +13,10 @@ import support
 
 support.stub_mesh_libraries()
 import numpy as np
+from reportlab.lib.styles import getSampleStyleSheet
 from support import load_image
 
+from image_to_bricks.analysis import build_order
 from image_to_bricks.instructions import fast_render as fr
 from image_to_bricks.instructions import outputs_handler as oh
 from image_to_bricks.model import LegoModel, PlacedBrick
@@ -227,6 +229,15 @@ def test_layer_notes_are_counted_so_the_map_stays_on_its_page():
         pages_noted == pages_plain,
         (pages_plain, pages_noted),
     )
+
+
+def test_the_cover_credits_the_font_of_the_pictures():
+    model = tall_model()
+    cover = oh._cover_page(
+        model, oh.InstructionPdf("t"), build_order.plan_build(model.bricks), 2, getSampleStyleSheet()
+    )
+    texts = [flowable.getPlainText() for flowable in cover if hasattr(flowable, "getPlainText")]
+    check("the cover ends with the font credit", texts[-1] == oh.FONT_CREDIT_TEXT, texts[-1:])
 
 
 def test_cli_option_reaches_the_layer_maps():

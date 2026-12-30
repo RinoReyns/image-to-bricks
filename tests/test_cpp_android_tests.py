@@ -45,7 +45,7 @@ def make_android_tree(program_names: Sequence[str]) -> tuple[Path, Path]:
     write_file(sysroot_lib / "x86_64-linux-android" / "libc++_shared.so")
     write_file(sysroot_lib / "aarch64-linux-android" / "libc++_shared.so")
     write_file(cpp_dir / "tests" / "parity_data" / "robot" / "add_base.json")
-    write_file(cpp_dir / "assets" / "fonts" / "DejaVuSans.ttf")
+    write_file(cpp_dir.parent / "assets" / "fonts" / "DejaVuSans.ttf")
     for name in program_names:
         write_file(cpp_dir / "build" / PRESET / "test_programs" / name)
     return ndk_dir, cpp_dir
@@ -85,7 +85,7 @@ def test_the_runtime_every_program_and_the_test_data_are_pushed_then_the_program
     for offset, name in enumerate(data_names, start=-4 - len(data_names)):
         assert adb.commands[offset][3] == f"{run_android_tests.DEVICE_DATA_DIR}/{name}", adb.commands[offset]
     assert adb.commands[-4][2:] == [str(cpp_dir / "tests" / "parity_data"), run_android_tests.DEVICE_TEST_DIR]
-    assert adb.commands[-3][2:] == [str(cpp_dir / "assets" / "fonts"), run_android_tests.DEVICE_TEST_DIR]
+    assert adb.commands[-3][2:] == [str(cpp_dir.parent / "assets" / "fonts"), run_android_tests.DEVICE_TEST_DIR]
     assert pushed[0].parent.name == "x86_64-linux-android", pushed[0]
     run_scripts = [command[2] for command in adb.commands[-2:]]
     assert run_scripts[0].endswith("./itb_a_tests") and run_scripts[1].endswith("./itb_b_tests"), run_scripts
@@ -136,7 +136,7 @@ def test_a_missing_parity_folder_stops_the_run_before_anything_is_pushed() -> No
 
 def test_a_missing_font_folder_stops_the_run_before_anything_is_pushed() -> None:
     ndk_dir, cpp_dir = make_android_tree(["itb_a_tests"])
-    shutil.rmtree(cpp_dir / "assets")
+    shutil.rmtree(cpp_dir.parent / "assets")
     adb = FakeAdb()
     exit_code, printed = run_main(str(ndk_dir), cpp_dir, adb)
     assert exit_code == 1 and "no font file found" in printed, printed

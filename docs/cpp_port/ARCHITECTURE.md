@@ -48,7 +48,7 @@ flowchart TB
 | `itb::analysis` | `cpp/src/analysis`, `cpp/include/itb/analysis` | `analysis/stability.py` (`analyse_graph` P5.2, the rest P6.4); scipy's `ConvexHull` in 2-D (qhull 2020.2); `analysis/build_order.py` and `instructions/owned_layers.py` (P6.5) | `Contact`, `ContactList` (Python dict order), `Contacts`, `Bridge`, `ComponentSize`, `GraphAnalysis`, `analyse_graph` (`contact_graph.hpp`); `PlanePoint`, `HullEdge`, `qhull_2d_edges` (`qhull_2d.hpp`); `centre_of_mass`, `footprint_corners`, `support_hull`, `edge_direction`, `TipCheck`, `StabilityCheck`, `stability_check` (`stability.hpp`); `single_stud_footings`, `StabilityRow`, `StabilityRows`, `stability_rows`, `WEAK_STUDS` (`stability_rows.hpp`); `HangingGroup`, `UnsupportedPiece`, `find_hanging_groups`, `find_unsupported_pieces`, `every_piece`, `in_build_order` (`hanging_groups.hpp`); `Build`, `SubAssembly`, `plan_build`, `empty_build`, `is_blocked_from_above` and the queries `lowest_layer`, `top_layer`, `pieces_placed_directly`, `step_layers`, `is_waiting_for_attachment`, `subassembly_placed_on`, `is_in_place_before_layer`, `all_subassemblies`, `is_compact` (`build_order.hpp`); `LayerOwnership`, `ToBuyKey`, `to_buy_key`, `allocate_owned_pieces`, `ownership_by_layer`, `count_complete_layers_from_bottom` (`owned_layers.hpp`); private: `qhull_builder.hpp`, `qhull_facet_list.hpp` |
 | `itb::packing` | `cpp/src/packing`, `cpp/include/itb/packing` | `packing/layer_packer.py` (P5.1); `packing/assembly.py`, `packing/retile_setting.py`, `packing/placement.py` (figure packing only) (P5.2); `packing/joint_retile.py`, `packing/tie_repair.py` (P5.3, `cleanup_small` P5.4); `packing/anchor_floating.py`, `packing/merge_plates.py`, `packing/cleanup.py`, the two passes of `packing/placement.py` (P5.4); `packing/l_pieces.py`, `packing/accents.py`, `packing/accent_merge.py`, the pass `_swap_in_l_pieces` of `packing/placement.py` (P5.5) | `pack_layer_staggered` (without and with a stock), `brick_band`, `harmonize_bands`, `Rect`, `PackedRect`, `ColouredCells`, `LayerBelow`, `PackStyle`, `BondPhase`, `StockUse`, `BuyRule`, `FallbackColour` (`layer_packer.hpp`); `Assembly`, `AssemblyCells`, `GrowRect`, `AssemblyAnalysis`, `LooseGroup` (`assembly.hpp`), `score`, `score_drop`, `find_issues`, `to_plates` (`structural_score.hpp`), `RetileSetting`, `is_not_worse` (`retile_setting.hpp`), `FigurePacker`, `pack_figure`, `packing_colours` (`placement.hpp`), `standard_sizes`; `sample_tilings`, `colour_tiling`, `RetileJob` (`joint_retile.hpp`), `repair`, `RepairTarget`, `RepairResult` (`tie_repair.hpp`); `anchor_floating_pieces`, `enumerate_tilings`, `anchor_sizes` (`anchor_floating.hpp`), `merge_plates` (`merge_plates.hpp`), `cleanup` (`cleanup.hpp`), `anchor_floating`, `merge_neighbour_plates`, `stability_score` (`repair_passes.hpp`); `find_l_candidates`, `l_demand`, `use_l_pieces`, `LSkipBox` (`l_pieces.hpp`), `swap_in_l_pieces`, `figure_box_to_grid` (`repair_passes.hpp`), `apply_accents` (`accents.hpp`), `find_mergeable_footprint`, `apply_merge` (`accent_merge.hpp`); private: `tie_candidates.hpp` (the tie and growth candidates of one issue), `cleanup_tiling.hpp` (the clean-up's tilings) |
 | `itb::base` | `cpp/src/base`, `cpp/include/itb/base` | `base/stand.py`, `base_pieces.py`, `base_packer.py`, `base_layout.py` (no CSV reader), `base_ties.py`, `base_fill.py` (P6.1-P6.3) | `Plane<T>`, `add_base`, `base_visibility`, `base_zone_map`, `pack_base_with_plates`, `pack_layered_base`, `place_hand_built_base`, `place_stand`, `choose_placement`, `refill_base_layer`, `fill_base_from_spare_pieces` (Gate P6) (see "Base (P6.1-P6.3)") |
-| `itb::instructions` | `cpp/src/instructions`, `cpp/include/itb/instructions` | `model.py` (`export_inventory_csv`), `stock.py` (`Stock.rows`, `write_report`), `instructions/owned_layers.py` (`write_ownership_csv`) (P7.1), the `PIL` calls of `fast_render.py` / `elevation.py` (P7.2), `view_sides.py`, `elevation.py`, `fast_render.py`, `build_maps.py` (P7.3), the picture functions of `outputs_handler.py`, `subassembly_pages.py` and `instruction_parts.py` (P7.4) | `CsvText`, `inventory_csv_text`, `report_rows` / `stock_report_csv_text` / `buy_list_csv_text`, `ownership_csv_text`, `write_text_file`; see "CSV writers (P7.1)"; `RgbImage`, `draw_rectangle`, `draw_line`, `draw_polyline`, `fill_polygon`, `Font`, `encode_png` / `write_png`, `write_binary_file`; see "Raster (P7.2)"; `view_sides`, `colour_rgb`, `render_view` / `save_elevations`, `iso_render`, `layer_map`, `draw_layer_below`, `draw_map_legend`, `draw_build_layer_map`; see "Views and maps (P7.3)"; `cells_coloured_by_pieces`, `layer_label`, `build_layer_pictures`, `isometric_view_pictures`, `cumulative_layer_pictures`, `subassembly_pictures`, `write_pictures`; see "Step pictures (P7.4)" |
+| `itb::instructions` | `cpp/src/instructions`, `cpp/include/itb/instructions` | `model.py` (`export_inventory_csv`), `stock.py` (`Stock.rows`, `write_report`), `instructions/owned_layers.py` (`write_ownership_csv`) (P7.1), the `PIL` calls of `fast_render.py` / `elevation.py` (P7.2), `view_sides.py`, `elevation.py`, `fast_render.py`, `build_maps.py` (P7.3), the picture functions of `outputs_handler.py`, `subassembly_pages.py` and `instruction_parts.py` (P7.4) | `CsvText`, `inventory_csv_text`, `report_rows` / `stock_report_csv_text` / `buy_list_csv_text`, `ownership_csv_text`, `write_text_file`; see "CSV writers (P7.1)"; `RgbImage`, `draw_rectangle`, `draw_line`, `draw_polyline`, `fill_polygon`, `Font`, `encode_png` / `write_png`, `write_binary_file`; see "Raster (P7.2)"; `view_sides`, `colour_rgb`, `render_view` / `save_elevations`, `iso_render`, `layer_map`, `draw_layer_below`, `draw_map_legend`, `draw_build_layer_map`; see "Views and maps (P7.3)"; `cells_coloured_by_pieces`, `layer_label`, `build_layer_pictures`, `isometric_view_pictures`, `cumulative_layer_pictures`, `subassembly_pictures`, `write_pictures`; see "Step pictures (P7.4)"; `Paragraph`, `Table`, `BlockRow`, `KeepTogether`, `lay_out_pages`, `parts_table`, `describe_build_plan`, `layer_page_flowables`, `pages_before_layer`, `instruction_story`, `write_instruction_pdf`, `write_pdf`; see "Instruction PDF (P7.5)" |
 | `itb::pipeline` | `cpp/src/pipeline`, `cpp/include/itb/pipeline` | `pipeline.py` (`build_model`), `optimize_brick_placement` of `packing/placement.py` (Gate P6) | `BuildInput`, `build_model` (`build_model.hpp`), `optimize_brick_placement` (`placement.hpp`; above `packing` and `base`, which it calls both); see "The whole build (Gate P6)" |
 | `itb::cli` | `cpp/apps/itb`, `cpp/include/itb/cli` | `cli.py` (part) | the code of the program `itb` |
 
@@ -1245,6 +1245,8 @@ The tools come from `requirements-dev.txt`. `requirements-dev.txt` is compiled o
 | nlohmann/json | v3.12.0 (submodule, shallow; single header; `itb::core` writes and reads the model file with it, the tests read the fixtures with it) |
 | picosha2 | v1.0.1 (submodule; single header; target `itb::picosha2`, used by the parity tests only) |
 | nanoflann | v1.10.0 (submodule; single header; target `itb::nanoflann`, used by `itb::colours` only, P4.1a) |
+| libharu | v2.4.6 (submodule; target `itb::haru`, our `hpdf_config.h` in `third_party/libharu_config`; used by `itb::instructions` only, P7.5) |
+| zlib | v1.4 (submodule; target `itb::zlib`, libharu's compression, P7.5) |
 | clang-format, clang-tidy, gersemi (PyPI wheels) | the pins are in `requirements-dev.in` (compiled to `requirements-dev.txt`); this document does not repeat them |
 | gcovr, Doxygen | the Ubuntu 24.04 packages (CI only, not pinned here) |
 
@@ -1253,8 +1255,6 @@ The tools come from `requirements-dev.txt`. `requirements-dev.txt` is compiled o
 | Item | Newest found | Step |
 |---|---|---|
 | CLI11 | v2.7.2 | P8.1 |
-| libharu | v2.4.6 | P7.5 |
-| zlib | v1.3.2 or v1.4 (check which is stable) | P7.5 |
 | Android Gradle plugin / Gradle / Kotlin | 9.5.0 / 9.9.3 / check at P9.2 | P9.2 |
 
 ## Platforms
@@ -1274,8 +1274,7 @@ draws with Pillow (`Image.new("RGB")`, `ImageDraw.line`, `.polygon`, `.rectangle
 content, not same pixels), but the drawing rules follow Pillow's for integer coordinates, so that a cell outline or an
 isometric face lands on the same pixels. Everything is integer or single-precision arithmetic with no library call
 whose result depends on the platform, so a picture is the same on every platform (the font is a file of the program,
-`cpp/assets/fonts/DejaVuSans.ttf`, its licence next to it; Python takes the first of DejaVuSans / Arial / Pillow's own
-font that it finds).
+`assets/fonts/DejaVuSans.ttf` at the repository root, its licence next to it; since P7.5 Python draws with the same file).
 
 - **`RgbImage`**: 8-bit RGB, row by row, at least 1 x 1. Drawing outside the picture is cut off, as in Pillow; reading a
   pixel outside is an error. `blend_pixel` mixes by coverage 0..255, rounded to nearest. `pixel_position_of(x, y)` is the
@@ -1319,7 +1318,7 @@ The pictures of the instructions, drawn with the raster module: `view_sides.hpp`
 Pillow pictures, not the same text pixels), the shapes and lines land on the same pixels (fuzz in STATUS.md). A piece is
 named by its index in the caller's `std::vector<PlacedBrick>` (Python's `id(piece)`): `MapMarks::floating`, the
 sub-assembly marks and the lists of a map are sets and lists of indices, and `brick_at` is the one place that checks an
-index. Every function takes the `Font` it draws with (the font file is the program's own, `cpp/assets/fonts`).
+index. Every function takes the `Font` it draws with (the font file is the program's own, `assets/fonts`).
 
 - **`view_sides`**: the four sides of the figure from `--front` ("-y", "+y", "-x", "+x"; an unknown value is an error,
   `front_or_default` falls back to "-y"): `side_vector` (where the camera stands), `figure_left_vector`,
@@ -1330,8 +1329,8 @@ index. Every function takes the `Font` it draws with (the font file is the progr
 - **`elevation`**: `colour_cube` (colour id per cell of the model grid), `project_nearest` (the nearest filled cell on each
   line of sight, the camera on one of four sides; the base plates and the margin are cut off), `render_view` (22 pixels
   per stud, 9 per plate, the z numbers every 5 layers, the stud numbers on top, cropped to the figure with one empty
-  cell around it) and `save_elevations` (`<name>_view_front|back|left|right.png`). Deviation: the title and the numbers
-  are DejaVu Sans 10 px, Python's are Pillow's default bitmap-like font.
+  cell around it) and `save_elevations` (`<name>_view_front|back|left|right.png`). The title and the numbers are DejaVu Sans
+  10 px, in Python too since P7.5.
 - **`iso_render`**: a `VoxelScene` (filled cells, a colour per cell, optional piece ids) turned by the view number (0 .. 3)
   and drawn as the three visible faces of every cell, far to near (`stable_sort` by depth, like Python's), shaded 0.80 /
   0.62 / 1.0, lines only from 6 pixels per stud and, with piece ids, only on the edges between different pieces;
@@ -1408,3 +1407,58 @@ Python's order, and for every isometric picture the first 16 hex digits of the s
 little-endian `uint32`, the cells, then colour and little-endian `int32` piece number of each filled cell; empty cells
 are never drawn, so their colours are left out). The tool records Python's real calls: `fast_render.iso_render` and
 `Image.save` are wrapped while the four `generate_*` functions run, so the file follows the package, not a copy of it.
+
+## Instruction PDF (P7.5)
+
+The PDF `save_outputs` writes after the pictures (`<name>_instructions.pdf`), made with libharu. Python makes it with
+reportlab's platypus (`SimpleDocTemplate`, `Paragraph`, `Table`, `Image`, `KeepTogether`); the C++ port runs the same
+layout arithmetic, so every text, line, box and picture lands where reportlab puts it (checked to 0.01 pt on the three
+golden builds, see STATUS.md P7.5). E2: the PDF bytes differ (other writer, other compression).
+
+- **Blocks** (`flowables.hpp`): `Paragraph` (spans of text with a weight and a colour; `ParagraphStyle` = the
+  reportlab styles the instructions use), `ParagraphLayout` (a paragraph broken into lines; the part of a split
+  paragraph), `Spacer`, `Table` (text cells only; backgrounds; reportlab's line commands `GRID`, `LINEABOVE`,
+  `LINEBELOW`, `LINEBEFORE`, `LINEAFTER`, `INNERGRID`; fixed row heights after a split), `BlockRow` (one row whose cells
+  hold paragraphs, pictures and tables, without lines: the top row of a layer page and the map rows), `Picture`
+  (`proportional_picture` = `Image(kind="proportional")`), `PageBreak` and `KeepTogether` (of `KeptBlock`s). The block
+  types do not nest (a cell holds no `BlockRow`, a kept-together list no `KeepTogether`), so no function and no copy of
+  a block calls itself (`misc-no-recursion`). `wrap_flowable`, `space_before` / `space_after`, `draw_flowable` and
+  `split_flowable` are reportlab's `wrap`, `getSpaceBefore` / `getSpaceAfter`, `drawOn` and `split`.
+- **Text** (`paragraph.hpp`, `pdf_fonts.hpp`): Helvetica and Helvetica-Bold, the standard PDF fonts, with Adobe's
+  widths (reportlab's tables) over WinAnsiEncoding (`win_ansi_text`). Line breaking is reportlab's: one span is its
+  simple case, several spans its fragment case (adjacent spans of the same style merged first, as reportlab makes one
+  fragment of the text between two tags); spaces may shrink by `SPACE_SHRINKAGE`, a squeezed line narrows its spaces.
+- **Tables** (private `table_layout.hpp`): row heights from the cells (12-point leading, 3 and 6 points padding), row
+  positions summed bottom up with Kahan's compensation (reportlab's `_rowpositions`), the cells drawn after the
+  backgrounds and the lines after the cells, one command at a time. A split keeps the rows that fit and rewrites the
+  line commands as reportlab's `_splitLineCmds`, `_cr_0` and `_cr_1_0` do (a `GRID` over the split becomes a box of
+  single lines, a line under the first part and one over the second).
+- **Pages** (`page_flow.hpp`): `lay_out_pages` is `SimpleDocTemplate` on Letter with 36-point margins and one frame (6
+  points padding): the space before a block merges with the space after the one above, none at the top of a page; a
+  block that does not fit is split, else moved to the next page once (a block too big for a page is an error); a
+  kept-together list starts a new page when it does not fit and the page has something on it. Tables, block rows and
+  pictures are centred. A `PdfPage` is a list of items (`PageText`, `PageRectangle`, `PageLine`, `PagePicture`), drawn
+  in that order.
+- **Instruction pages**: `parts_table` (rows counted in the order of the pieces, sorted by colour name, height, L, long
+  and short side; columns Colour / Size / Type / Count, or Need / Own / Buy with ownership, a Buy count in red),
+  `instruction_notes.hpp` (`ownership_paragraph`, `hold_notes`, `place_note`, `skipped_layers_note`,
+  `special_part_notes`, `intro_note`, `finished_note`, `describe_build_plan`, `note`), `layer_pages.hpp`
+  (`layer_page_flowables`: heading, the top row of parts and view, notes, the map as large as the room left;
+  `PictureCatalogue`: pictures by their path in the output folder), `subassembly_pages.hpp` (`pages_before_layer`: the
+  shared page of the compact sub-assemblies and the step pages of the big ones; Python's `pages_before_layer` and
+  `_big_subassembly_pages` call each other, here the work is a stack) and `instruction_pdf.hpp` (`instruction_story`:
+  cover with the isometric overview, the model lines and the DejaVu Sans credit, parts list, then the step pages;
+  `instruction_pages`, `write_instruction_pdf`).
+- **Writer** (`pdf_writer.hpp`): `write_pdf` draws the items with libharu (compression on, fonts in WinAnsiEncoding,
+  each picture loaded once as raw RGB) and writes the bytes with `std::ofstream`; a libharu error is an `itb::Error`
+  with its code. libharu's `hpdf_config.h` is ours (`cpp/third_party/libharu_config`); `itb::haru` and `itb::zlib` are
+  built from the submodules as SYSTEM targets and linked by `itb::instructions` only.
+
+Tests: unit tests of the layout (`pdf_layout_test.cpp`: line breaking, spaces, splits of tables and paragraphs,
+kept-together lists, page breaks; the expected values printed by reportlab) and of the pages
+(`instruction_pages_test.cpp`); the parity test `pdf_page_fixture_test.cpp` against
+`parity_data/views/instruction_pdf_pages.txt` (`cpp/tools/parity/pdf_page_fixtures.py`): for every page of the robot
+(with stock) and the bear (without) the count and the first 16 hex digits of the sha256 of each kind of record (text,
+picture, rectangle, line: position, size, font, colour and text, rounded to 0.01 pt and 0.001 colour). The tool
+records reportlab's own page code (its number format switched to full precision while the package's `save_outputs`
+runs) and reads it with a small PDF operator interpreter, so the file follows the package.

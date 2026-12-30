@@ -17,6 +17,7 @@ from numpy.typing import NDArray
 from PIL import Image, ImageDraw
 
 from image_to_bricks.consts import LEGO_RGB
+from image_to_bricks.instructions.fast_render import font
 from image_to_bricks.instructions.view_sides import (
     FIGURE_SIDES,
     GroundVector,
@@ -28,6 +29,7 @@ from image_to_bricks.model import LegoModel, PlacedBrick, piece_mask
 
 PIXELS_PER_STUD = 22
 PIXELS_PER_PLATE = 9
+TEXT_SIZE_PIXELS = 10  # the title and the axis numbers
 LEFT_MARGIN_PIXELS = 34  # room for the z labels
 TOP_MARGIN_PIXELS = 30  # room for the title and the horizontal labels
 CROP_PADDING_CELLS = 1  # empty cells kept around the figure in a view
@@ -122,7 +124,8 @@ def render_view(
         "white",
     )
     draw = ImageDraw.Draw(image)
-    draw.text((2, 2), describe_view(side, camera_side, projection), fill="black")
+    text_font = font(TEXT_SIZE_PIXELS)
+    draw.text((2, 2), describe_view(side, camera_side, projection), fill="black", font=text_font)
     for z in range(lowest_z, highest_z + 1):
         pixel_y = TOP_MARGIN_PIXELS + (highest_z - z) * PIXELS_PER_PLATE
         for column in range(first_column, last_column + 1):
@@ -144,10 +147,10 @@ def render_view(
                 ],
                 fill="black",
             )
-            draw.text((2, pixel_y - 1), str(z), fill="black")
+            draw.text((2, pixel_y - 1), str(z), fill="black", font=text_font)
     for column in range(first_column, last_column + 1):
         pixel_x = LEFT_MARGIN_PIXELS + (column - first_column) * PIXELS_PER_STUD
-        draw.text((pixel_x + 5, 16), str(int(projection.column_coordinates[column])), fill="black")
+        draw.text((pixel_x + 5, 16), str(int(projection.column_coordinates[column])), fill="black", font=text_font)
     return image
 
 

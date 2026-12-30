@@ -621,7 +621,8 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
 - **numpy's `matmul` is not bit-reproducible** (BLAS blocking): a projection that is exact in C++ can still differ from
   Python in the last bit, so a picture rule must not depend on a corner sitting on a pixel border.
 - **A picture-size fixture must pin the font**: the legend wraps by text width, and Python's `fast_render.font` takes the
-  first of DejaVuSans / Arial it finds, so the fixture tool draws with `cpp/assets/fonts/DejaVuSans.ttf`.
+  first of DejaVuSans / Arial it finds, so the fixture tool draws with the repository's DejaVuSans.ttf (since P7.5
+  Python always does: `assets/fonts`).
 
 - **CI tidies the test files too** (only the magic-number checks are off for them). A gtest `EXPECT_*` adds about 4 to 6
   cognitive complexity, more inside a loop: keep three or fewer per test and none in loops. Move the loop into a helper
@@ -644,3 +645,34 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
   values, so "fade in double" is not a gap (checked in numpy before counting it).
 - **`layer < static_cast<int>(shape.layers)` still trips `modernize-use-integer-sign-comparison`**: `std::cmp_less(layer,
   shape.layers)`. `std::optional::value_or(f())` runs `f()` every time: an `if` when `f` is costly or can throw.
+
+## Instruction PDF (P7.5)
+- **A type that holds itself trips `misc-no-recursion` even without a recursive function**: a `Flowable` variant with a
+  `Table` whose cells hold `std::vector<Flowable>` makes the implicit copy constructors and `std::variant`'s visitors a
+  call cycle (40 findings). Give each nesting level its own type (`CellBlock`, `KeptBlock`, `BlockRow`) so the types do
+  not nest; mutual recursion between functions (Python's `pages_before_layer` / `_big_subassembly_pages`) becomes a
+  stack of work items.
+- **GCC 13 false positives in Release**: `-Wmaybe-uninitialized` when a `std::vector` of a large variant grows past a
+  `Table` (fill a vector sized up front by index instead of `push_back`), `-Wnull-dereference` for
+  `std::vector<std::string>::insert` at the front and for `std::istreambuf_iterator` reads (restructure; read a file
+  with `file_size` + `read`).
+- **Port a library's drawing commands, not the picture they make**: reportlab draws a split table's `GRID` as a box of
+  single line commands plus a line under and over the split (`_splitLineCmds`), which changes the order of the lines on
+  the page. A record-for-record comparison found it; "a grid around the part" looked right and was not.
+- **Round the reference after it is recorded, not before**: reportlab's `fp_str` writes coordinates with few digits.
+  The fixture tool switches it to full precision in every reportlab module that imported it, then rounds both sides
+  the same way (0.01 pt), so a difference is a real one and not two roundings.
+- **`bugprone-easily-swappable-parameters` for `(int first, int last)`**: pass a small range struct; split a function
+  with a `bool` switch (`is_first_part`) into two functions, which also shrinks it under `readability-function-size`.
+- **Bytes to a file without `reinterpret_cast`**: `std::ranges::transform(bytes, std::ostreambuf_iterator<char>(file),
+  ...)` with `static_cast<char>` per byte.
+- **clang-tidy in the cloud container reports findings in untouched files that CI does not** (`misc-include-cleaner`
+  for `std::ranges::upper_bound` / `lower_bound`, `bugprone-unchecked-optional-access` in `corner_joins.cpp`): the
+  container has only GCC 13's libstdc++, CI's ubuntu-24.04 image also GCC 14's, which clang takes. Judge only the files
+  of the step by the local run; CI is the judge of the rest.
+- **A tidy build that finds nothing is not proof: run clang-tidy by hand once** (`clang-tidy -p build/linux-tidy
+  <file>` on every new file, in parallel with `xargs -P8`). The P7.5 build with ccache printed no finding where CI found
+  52 (`readability-trailing-comma`: a multi-line `{...}` list wants a comma after its last element, so
+  `clang-format` then puts the closing brace on its own line; also `pro-bounds-avoid-unchecked-container-access` for
+  `operator[]` on a span, `bugprone-signed-bitwise` for `unsigned char & unsigned char` (it promotes to `int`: use
+  `std::uint32_t`) and `modernize-use-string-view` for a function that returns only literals).

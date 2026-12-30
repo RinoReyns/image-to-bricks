@@ -5,23 +5,35 @@ itb_add_module(
         csv_text.cpp
         drawing.cpp
         elevation.cpp
+        flowables.cpp
+        frag_words.cpp
         inventory_csv.cpp
+        instruction_notes.cpp
+        instruction_pdf.cpp
         iso_render.cpp
         layer_below.cpp
         layer_map.cpp
         layer_names.cpp
+        layer_pages.cpp
         map_legend.cpp
         ownership_csv.cpp
+        page_flow.cpp
+        paragraph.cpp
+        parts_table.cpp
+        pdf_fonts.cpp
+        pdf_writer.cpp
         piece_colours.cpp
         png_writer.cpp
         rgb_image.cpp
         scene_cells.cpp
         step_pictures.cpp
         stock_report.cpp
+        subassembly_pages.cpp
         subassembly_pictures.cpp
+        table_layout.cpp
         text.cpp
         text_file.cpp
         view_sides.cpp
     DEPENDS itb::analysis itb::core
 )
-target_link_libraries(itb_instructions PRIVATE itb::stb_drawing)
+target_link_libraries(itb_instructions PRIVATE itb::stb_drawing itb::haru)

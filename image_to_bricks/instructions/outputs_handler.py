@@ -66,6 +66,11 @@ def unsupported_pieces(model: LegoModel) -> dict[int, int]:
 
 
 MAP_MARGIN_STUDS = 2  # empty studs around what a layer map shows
+# Cover line: the pictures are drawn with the repository's DejaVu Sans (fast_render.FONT_FILE), whose licence asks
+# for no credit but whose authors deserve one; the C++ port writes the same line.
+FONT_CREDIT_TEXT = (
+    "The letters in the pictures are DejaVu Sans (https://dejavu-fonts.github.io/, Bitstream Vera licence)."
+)
 
 
 def map_region(
@@ -386,7 +391,8 @@ class InstructionPdf:
 def _cover_page(
     model: LegoModel, details: InstructionPdf, plan: build_order.Build, layer_count: int, styles: StyleSheet1
 ) -> list[Flowable]:
-    """Title, piece counts, special parts, the sub-assembly summary, stock reach and the cover picture."""
+    """Title, piece counts, special parts, the sub-assembly summary, stock reach, the cover picture and the font
+    credit."""
     story: list[Flowable] = [
         Paragraph(f"LEGO Build Instructions: {details.model_name}", styles["Title"]),
         Spacer(1, 12),
@@ -423,6 +429,8 @@ def _cover_page(
     if details.cover_image:
         story.append(Spacer(1, 12))
         story.append(RLImage(details.cover_image, width=5.5 * inch, height=5.5 * inch, kind="proportional"))
+    story.append(Spacer(1, 12))
+    story.append(Paragraph(FONT_CREDIT_TEXT, styles["Normal"]))
     story.append(PageBreak())
     return story
 

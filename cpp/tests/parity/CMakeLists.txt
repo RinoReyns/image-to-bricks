@@ -33,6 +33,7 @@ itb_add_test(
         packing_chain_fixture_test.cpp
         packing_checks.cpp
         palette_fixture_test.cpp
+        pdf_page_fixture_test.cpp
         pass_input.cpp
         picture_fixture.cpp
         piece_rows.cpp

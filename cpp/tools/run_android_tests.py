@@ -1,7 +1,7 @@
 """Run the C++ test programs of an Android build on the connected device or emulator, with adb.
 
 Pushes every program of cpp/build/<preset>/test_programs, the NDK's libc++_shared.so and the files the tests read (from
-tests/fixtures/public, and the folders cpp/tests/parity_data and cpp/assets/fonts) to a folder on the device and runs
+tests/fixtures/public, and the folders cpp/tests/parity_data and assets/fonts) to a folder on the device and runs
 the programs there one after another. CTest cannot do this: it runs on the build machine.
 
 Usage, from the project folder, after building the preset (ANDROID_NDK_HOME set, one device or emulator in
@@ -39,7 +39,7 @@ TEST_DATA_FILE_NAMES = (
 )
 TEST_PROGRAM_FOLDER = "test_programs"  # ITB_TEST_PROGRAM_DIR of cpp/tests/CMakeLists.txt
 PARITY_DATA_FOLDER = Path("tests/parity_data")  # relative to cpp/: the stage fixtures, one folder per case
-FONT_FOLDER = Path("assets/fonts")  # relative to cpp/: the font the pictures are drawn with
+FONT_FOLDER = Path("assets/fonts")  # relative to the project folder (above cpp/): the font the pictures are drawn with
 CXX_RUNTIME_NAME = "libc++_shared.so"  # the presets use ANDROID_STL=c++_shared
 DEVICE_TEST_DIR = "/data/local/tmp/itb_tests"  # a folder the adb shell may write to and run programs from
 DEVICE_DATA_DIR = f"{DEVICE_TEST_DIR}/data"  # ITB_TEST_DATA_DIR of the android presets
@@ -109,8 +109,8 @@ def find_parity_data(cpp_dir: Path) -> Path:
 
 
 def find_font_dir(cpp_dir: Path) -> Path:
-    """The folder of the font files in cpp_dir; it has to hold a TrueType file."""
-    font_dir = cpp_dir / FONT_FOLDER
+    """The folder of the font files of the project that holds cpp_dir; it has to hold a TrueType file."""
+    font_dir = cpp_dir.parent / FONT_FOLDER
     if not any(font_dir.glob("*.ttf")):
         raise AndroidTestError(f"{font_dir}: no font file found")
     return font_dir

@@ -6,8 +6,8 @@ One line per picture, in the order Python writes them: `<path> <width> <height>`
 `fast_render.iso_render`, a fourth field, the first 16 hex digits of the sha256 of its scene (`scene_digest`). The
 sizes follow from the regions, frames and titles; the digest pins the cells, colours and piece numbers the scene
 builders hand to `iso_render`, exactly, while its pixels can differ in the last bit of a corner (numpy's matmul,
-ARCHITECTURE.md "Views and maps (P7.3)"). The pictures are drawn with the repository's DejaVu Sans
-(view_fixtures.py), so every platform writes the same file.
+ARCHITECTURE.md "Views and maps (P7.3)"). The package draws with the repository's DejaVu Sans
+(fast_render.FONT_FILE), so every platform writes the same file.
 
 `python cpp/tools/parity/step_picture_fixtures.py` writes the file; with `--check` it finds a stale one."""
 
@@ -26,7 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3]))  # the project fold
 
 import numpy as np
 from numpy.typing import NDArray
-from parity.view_fixtures import PARITY_DATA_DIR, load_model, use_repository_font
+from parity.view_fixtures import PARITY_DATA_DIR, load_model
 from PIL import Image
 
 from image_to_bricks.analysis.build_order import plan_build
@@ -96,7 +96,6 @@ def _recorded_pictures(folder: Path, lines: list[str]) -> Iterator[None]:
 
 def picture_lines() -> list[str]:
     """The lines of the fixture, in the order `save_outputs` writes the pictures (it also writes the CSVs first)."""
-    use_repository_font()
     model = load_model()
     plan = plan_build(model.bricks)
     lines: list[str] = []

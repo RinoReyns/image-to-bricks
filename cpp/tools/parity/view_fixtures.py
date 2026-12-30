@@ -6,8 +6,8 @@ committed model file parity_data/robot/build_model.model.json.
 The fixture is only the size of each picture in pixels, one line per picture (`<name> <width> <height>`): the sizes
 follow from the models, the legend wrap and the margins, so a wrong region, margin or legend height shows up, while the
 pixels of the text (stb_truetype is not FreeType) are checked by the unit tests against small Pillow pictures. The
-pictures are drawn with the DejaVu Sans file of the repository (assets/fonts), not the font Pillow finds on the
-machine, so every platform writes the same file.
+package draws with the DejaVu Sans file of the repository (fast_render.FONT_FILE), so every platform writes the same
+file.
 
 `python cpp/tools/parity/view_fixtures.py` writes the file; with `--check` it finds a stale one."""
 
@@ -19,16 +19,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # cpp/tools, for t
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))  # the project folder, for image_to_bricks
 
 from parity.model_json import model_from_json_text
-from PIL import Image, ImageFont
+from PIL import Image
 
 from image_to_bricks.analysis.build_order import plan_build
 from image_to_bricks.instructions import build_maps, elevation
-from image_to_bricks.instructions import fast_render as fr
 from image_to_bricks.instructions.view_sides import FIGURE_SIDES
 from image_to_bricks.model import LegoModel
 
 CPP_DIR = Path(__file__).resolve().parents[2]
-FONT_FILE = CPP_DIR / "assets" / "fonts" / "DejaVuSans.ttf"
 PARITY_DATA_DIR = CPP_DIR / "tests" / "parity_data"
 MODEL_FILE = PARITY_DATA_DIR / "robot" / "build_model.model.json"
 VIEWS_FILE = PARITY_DATA_DIR / "views" / "robot_picture_sizes.txt"
@@ -37,18 +35,6 @@ FILE_HEADER = (
     "# Sizes (width height, pixels) of the pictures Python draws for the golden robot:"
     " cpp/tools/parity/view_fixtures.py\n"
 )
-
-
-def use_repository_font() -> None:
-    """The legend wraps by the width of its texts, so the pictures need the font that the C++ code draws with."""
-    fonts: dict[int, ImageFont.FreeTypeFont] = {}
-
-    def repository_font(size: int) -> ImageFont.FreeTypeFont:
-        if size not in fonts:
-            fonts[size] = ImageFont.truetype(str(FONT_FILE), size)
-        return fonts[size]
-
-    fr.font = repository_font
 
 
 def load_model() -> LegoModel:
@@ -62,7 +48,6 @@ def _size_line(name: str, image: Image.Image) -> str:
 
 def picture_size_lines(model: LegoModel) -> list[str]:
     """The lines of the fixture: the four views, then the layer maps of the build, lowest layer first."""
-    use_repository_font()
     lines = []
     cube = elevation.colour_cube(model.bricks)
     front = getattr(model, "front", None)

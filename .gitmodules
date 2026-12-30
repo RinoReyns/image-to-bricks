@@ -17,3 +17,9 @@
 [submodule "cpp/third_party/nanoflann"]
 	path = cpp/third_party/nanoflann
 	url = https://github.com/jlblancoc/nanoflann.git
+[submodule "cpp/third_party/libharu"]
+	path = cpp/third_party/libharu
+	url = https://github.com/libharu/libharu.git
+[submodule "cpp/third_party/zlib"]
+	path = cpp/third_party/zlib
+	url = https://github.com/madler/zlib.git

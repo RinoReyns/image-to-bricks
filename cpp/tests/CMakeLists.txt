@@ -17,7 +17,7 @@ set(ITB_PARITY_DATA_DIR "${CMAKE_CURRENT_SOURCE_DIR}/parity_data" CACHE PATH "Fo
 
 # The font of the pictures. Android builds name the folder on the device instead (CMakePresets.json), where
 # cpp/tools/run_android_tests.py copies it.
-set(ITB_FONT_DIR "${PROJECT_SOURCE_DIR}/assets/fonts" CACHE PATH "Folder of the font file the tests draw text with")
+set(ITB_FONT_DIR "${ITB_REPOSITORY_DIR}/assets/fonts" CACHE PATH "Folder of the font file the tests draw text with")
 
 # itb_add_test(name SOURCES ... DEPENDS ...): one GoogleTest program, with assertions on even in Release builds.
 function(itb_add_test name)
