@@ -23,9 +23,9 @@ struct BuildInput {
 };
 
 /// Python's `build_model(build_input, outdir, options, stock)` without its printed lines and its debug and colour
-/// diagnostic images (P7.5): the mesh loaded, turned (when a turn is set) and scaled, voxelised, the shape edits, the
-/// colours of the solid grid, the prop's colour, the cape gap, `fix_gaps_and_pinholes`, hollowing, the stand with
-/// the automatic margin, the packing, then the front, the accents and the base fill from spare pieces.
+/// diagnostic images (not ported, PLAN.md P7): the mesh loaded, turned (when a turn is set) and scaled, voxelised, the
+/// shape edits, the colours of the solid grid, the prop's colour, the cape gap, `fix_gaps_and_pinholes`, hollowing, the
+/// stand with the automatic margin, the packing, then the front, the accents and the base fill from spare pieces.
 /// @param input the mesh file, turn, size and hollow flag.
 /// @param options the build options.
 /// @param stock the stock whose ledger follows every placed piece, or null.

@@ -1645,7 +1645,7 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   same PDF pages from both sides plus the speed number, re-timed with the outputs on.
 - Next step: FX3 (Sonnet), then P7.
 
-## P7.1 CSV writers (2026-12-28, Sonnet 5.5): done in the cloud, PR not opened yet
+## P7.1 CSV writers (2026-12-28, Sonnet 5.5): done, merged (#94, `main` `d084721`)
 - Plan agreed with the user ("go"): one PR, E0, no Python pipeline change (so no run of the local model), no new fixture
   pack (FX2). Only change to the plan: instead of a small pack of edge cases, the unit tests carry the expected text of
   one scene as literals, written by the Python package (`export_inventory_csv`, `Stock.recount`, `Stock.write_report`,
@@ -1678,7 +1678,7 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - Left out: the console lines of the report (`print(final.summary())`, `Exporting inventory CSV...`, P8.1); the layer
   names of the PDF (P7.4); `full_build_fixture_test.cpp` keeps its own line-diff helper (the new test compares bytes).
 
-## P7.2 raster (2026-12-29, Sonnet 5.5): done in the cloud, PR not opened yet
+## P7.2 raster (2026-12-29, Sonnet 5.5): done, merged (#95, `main` `223c10c`)
 - Plan agreed with the user ("yes"): one PR, E2, no Python pipeline change (so no run of the local model), no fixture
   pack (FX2). Two choices of the plan, both accepted: the font goes into git as one plain binary file, and only the simple
   primitives are compared pixel for pixel with Pillow (text and the round joints of wide lines have a tolerance).
@@ -1722,7 +1722,7 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
   wider than half the box, text anchors other than "la", `ImageDraw.text` with a stroke or a multi-line text. The
   layer maps and views (P7.3) and the PDF (P7.4) use these functions; the font file is read there by path.
 
-## P7.3 views and maps (2026-12-29, Sonnet 5.5): done in the cloud, PR not opened yet
+## P7.3 views and maps (2026-12-29, Sonnet 5.5): done, merged (#96, `main` `275697f`)
 - Plan agreed with the user ("yes"): one PR, E2, no Python pipeline change (so no run of the local model), FX2 (no fixture
   pack). Pieces are named by their index in the caller's `std::vector<PlacedBrick>` (Python uses `id(piece)`).
 - What was built: PLAN.md row P7.3 and ARCHITECTURE.md "Views and maps (P7.3)": `view_sides`, `piece_colours`, `elevation`,
@@ -1774,3 +1774,53 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - Left out: the `fast_render` functions that need the whole pipeline (the step pictures and the scene builders of the
   PDF, P7.4), the `--debug` images (P7.5), the isometric views in the picture-size fixture (they need the model-to-scene
   builder, which comes with P7.4).
+
+## P7.4 step pictures (2026-12-29, Opus 5.5): done in the cloud, PR not opened yet
+- Plan agreed with the user ("yes"): one PR, E0 for the scenes, file names and sizes, E2 for the pixels, no Python
+  pipeline change (so no run of the local model), FX2 (no fixture pack). Changes to the plan (user, 2026-12-29): P7.4 is
+  the step pictures, the PDF becomes P7.5, the `--debug` images (planned P7.5, "only if time allows") are dropped and
+  listed as not ported.
+- What was built: PLAN.md row P7.4 and ARCHITECTURE.md "Step pictures (P7.4)": `scene_cells.hpp` (the cells, colours and
+  piece numbers of pieces, the float32 fade, the cut of a scene), `layer_names.hpp` (`layer_label`, `layer_name`),
+  `step_pictures.hpp` (`build_layer_pictures`, `isometric_view_pictures`, `cumulative_layer_pictures`, `map_region`,
+  `write_pictures`), `subassembly_pictures.hpp` (`footprint_region`, `inline_step_labels`, `step_title`,
+  `subassembly_step_scene`, `subassembly_pictures`), about 600 lines of library code without comments; `DEFAULT_ISO_OUTLINE` added to
+  `iso_render.hpp`. The pictures come back as (path, picture) pairs with Python's file names; the caller writes them.
+- How it was checked against Python: a throw-away driver wrote every picture of robot, frog and bear with the C++ library
+  (650 pictures) and the Python package wrote the same with the repository font; pixels were compared outside the text
+  (Pillow's text pixels, found by drawing a second time with `ImageDraw.text` switched off, grown by 2 pixels): 0 of 650
+  pictures differ, sizes all equal (276 isometric pictures, 374 maps). The isometric corner noise of P7.3 (numpy's BLAS)
+  did not show in these scenes.
+- Fixtures (FX2): no pack. One text file, `parity_data/views/robot_step_pictures.txt` (154 lines, 7.1 KB): per picture of
+  the golden robot the path, width and height, and for the 66 isometric pictures the first 16 hex digits of the sha256 of
+  the scene `iso_render` gets (only filled cells' colours and numbers). Written by `cpp/tools/parity/step_picture_fixtures.py`,
+  which wraps `fast_render.iso_render` and `Image.save` while the package's own `generate_*` functions run;
+  `tests/test_cpp_step_picture_fixtures.py` 5/5. Parity `StepPictureFixture.*` (2 tests): all 154 names and sizes and all
+  66 scene digests equal on the first run.
+- Unit tests: 30 new (`scene_cells_test`, `layer_names_test`, `step_pictures_test`, `subassembly_pictures_test`); the
+  model of the sub-assembly tests is `tail_model(with_inner_nub=True)` of `tests/test_subassemblies.py` (a big
+  sub-assembly with an inline one); every expected value was printed by the Python package.
+- Found on the way: `tests/test_cpp_view_fixtures.py` (P7.3) had no `support.run_tests(globals())` line, so
+  `run_all.py` ran none of its 5 tests; added (5/5 pass). `parity/picture_fixture.hpp` now holds the fixture reading of
+  both picture tests (moved out of `view_fixture_test.cpp`); `view_fixtures.py` exports `load_model` and
+  `use_repository_font` for the new tool.
+- Planted defects, 26 tried, 25 caught, 1 cannot act: fade weights swapped, fade rounded instead of cut, base label off
+  by one, layer name with total, piece numbers from 0, tall piece on one layer, sub-assembly in a layer early, step layer
+  faded, map-region fallback margin, step view not cut to the model, 12 pixels per stud, view title not capitalised, two
+  digits in file names, map margin 1, least span 8, span widened on one side, span not moved back into the grid, inline
+  without nesting, pre-step letters from b, legend on small sub-assembly maps, view frame from the step, sub-assembly view
+  from layer 0, no outline, sub-assembly pieces numbered in model order, step view without title. Two passed at first
+  (the fallback margin and the missing outline: the golden builds never reach the fallback, and sizes and digests cannot
+  see a line colour) and led to two new tests. The one that cannot act: the fade in `double` gives the same 256 values as
+  numpy's float32 (checked in numpy).
+- Checks in the cloud (the whole tree, `linux-gcc` and `linux-clang` presets, warnings as errors): ctest 900/900 with gcc
+  13 and with clang 18; the new unit and parity tests under ASan + UBSan (`linux-sanitize`); clang-tidy 23.1.7 (pip) on
+  the new and changed library and test sources (with the compile database of the clang preset, so the headers are
+  checked): clean; clang-format 23.1.5; Doxygen 1.9.8 (`include src`, warnings as errors): clean; gersemi 0.30.1 on the
+  three CMake files; ruff 0.16.9; mypy (whole project) and vulture: clean. MSVC traps checked by reading: no `std::array`
+  iterator used as a pointer, no `std::span::at` (spans are read with `subspan(i, 1).front()`).
+- Not run in the cloud: MSVC, macOS, Android, iOS, the Windows run of the fixture tools (`--check`). The new test reads
+  only the committed model file and the repository font, both already pushed by `run_android_tests.py`.
+- Left out: the PDF (P7.5: cover, parts tables, layer and sub-assembly pages, `describe_build_plan`), the console lines
+  "Generating ..." (P8.1), `draw_voxel_scene` (matplotlib, `--debug`, not ported).
+- Next step: P7.5, the PDF with libharu (Opus).

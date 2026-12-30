@@ -198,8 +198,8 @@ packing::PackingCells add_stand(const packing::PackingCells& cells, BaseOptions&
     };
 }
 
-/// `_finish_model` of pipeline.py without the --debug placement check (P7.5): the front, the accents and, with
-/// --base-fill-colors and a stock, the base filled from spare pieces.
+/// `_finish_model` of pipeline.py without the --debug placement check (not ported, PLAN.md P7): the front, the accents
+/// and, with --base-fill-colors and a stock, the base filled from spare pieces.
 /// @param model the packed model, changed.
 /// @param options the build options (with the margin used).
 /// @param stock the stock, or null.

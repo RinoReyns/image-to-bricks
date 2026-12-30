@@ -34,12 +34,14 @@ itb_add_test(
         packing_checks.cpp
         palette_fixture_test.cpp
         pass_input.cpp
+        picture_fixture.cpp
         piece_rows.cpp
         placement_fixture_test.cpp
         random_fixture_test.cpp
         shape_edit_fixture_test.cpp
         stability_fixture_test.cpp
         stand_fixture_test.cpp
+        step_picture_fixture_test.cpp
         stock_fixture_test.cpp
         stock_json.cpp
         surface_colour_fixture_test.cpp

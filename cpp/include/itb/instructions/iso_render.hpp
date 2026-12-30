@@ -44,6 +44,8 @@ inline constexpr int DEFAULT_ISO_PIXELS_PER_STUD = 12;
 inline constexpr double DEFAULT_ISO_ELEVATION_DEGREES = 30.0;
 /// The default background of an isometric view.
 inline constexpr Rgb WHITE_BACKGROUND{.red = 255, .green = 255, .blue = 255};
+/// Python's default `outline` of an isometric view (the pictures of the instructions use it).
+inline constexpr Rgb DEFAULT_ISO_OUTLINE{.red = 30, .green = 30, .blue = 30};
 
 /// How `iso_render` draws (Python's `IsoView`).
 struct IsoView {

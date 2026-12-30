@@ -37,6 +37,7 @@ itb_add_test(
         layer_below_test.cpp
         layer_map_arrow_test.cpp
         layer_map_test.cpp
+        layer_names_test.cpp
         layer_packer_test.cpp
         legacy_random_state_test.cpp
         map_legend_test.cpp
@@ -69,12 +70,15 @@ itb_add_test(
         retile_setting_test.cpp
         rgb_image_test.cpp
         rotation_matrix_test.cpp
+        scene_cells_test.cpp
         stability_test.cpp
         stock_ledger_test.cpp
         stock_report_test.cpp
+        step_pictures_test.cpp
         stock_test.cpp
         structural_score_test.cpp
         structure_test.cpp
+        subassembly_pictures_test.cpp
         subdivide_test.cpp
         surface_sampling_test.cpp
         text_test.cpp

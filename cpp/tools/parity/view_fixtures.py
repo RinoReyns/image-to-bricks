@@ -39,7 +39,7 @@ FILE_HEADER = (
 )
 
 
-def _use_repository_font() -> None:
+def use_repository_font() -> None:
     """The legend wraps by the width of its texts, so the pictures need the font that the C++ code draws with."""
     fonts: dict[int, ImageFont.FreeTypeFont] = {}
 
@@ -51,7 +51,8 @@ def _use_repository_font() -> None:
     fr.font = repository_font
 
 
-def _load_model() -> LegoModel:
+def load_model() -> LegoModel:
+    """The golden robot, from its committed model file."""
     return model_from_json_text(MODEL_FILE.read_text(encoding="utf-8"))
 
 
@@ -61,7 +62,7 @@ def _size_line(name: str, image: Image.Image) -> str:
 
 def picture_size_lines(model: LegoModel) -> list[str]:
     """The lines of the fixture: the four views, then the layer maps of the build, lowest layer first."""
-    _use_repository_font()
+    use_repository_font()
     lines = []
     cube = elevation.colour_cube(model.bricks)
     front = getattr(model, "front", None)
@@ -78,7 +79,7 @@ def picture_size_lines(model: LegoModel) -> list[str]:
 
 def fixture_text() -> str:
     """The text of the fixture file."""
-    return FILE_HEADER + "\n".join(picture_size_lines(_load_model())) + "\n"
+    return FILE_HEADER + "\n".join(picture_size_lines(load_model())) + "\n"
 
 
 def main(argv: list[str]) -> int:
