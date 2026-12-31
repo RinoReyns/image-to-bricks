@@ -70,7 +70,7 @@ in the same commit as the step.
 | CL2 + P8.1 | done | #101, `main` `96d0511`; branch `cpp/p8-1-itb-cli` (one PR, user's choice 2026-12-31) | Sonnet (Sonnet 5.5) | the program `itb` with all 88 options of `model_to_bricks.py` (+ C++-only `--save-model-json`), CLI11 v2.7.2 as a submodule; `--help` of Python and C++ lists ~20 common options first and the rest under "expert options" (nothing removed: the private Puss in Boots runs use nearly all); `--base-seed` 0 .. 2^31 - 1 in both; shape-edit log lines, `--boxes-for-studs`, `--stock`, run_log.txt; `side_by_side.py` runs `itb`; `itb_golden_outputs` is gone; small fixture `cli_options.json` (8 KB, generated) |
 | P8.2 | done | #102, `main` `6a29871`; branch `cpp/p8-2-compare-builds` (one PR, user's choice 2026-12-31) | Opus (Opus 5.5) | `compare_builds.py --itb`: the 4 golden cases and the 9 option sets built by Python and by `itb`, pieces, CSV files, logs, picture files and PDF text all equal (13 of 13); every log line of Python in `itb` (listed exceptions in ARCHITECTURE.md, "Log comparison"), the stability CSV and report; canonical fingerprint test (picosha2) on all platforms; `report.py --require`; CI job `builds` in `cpp_parity.yml` |
 | P8.3 | done | branch `cpp/p8-3-gate-p8` (one PR with Gate P8, user's override 2026-12-31) | Opus (Opus 5.5) | `benchmark.py` (+ `process_measure.py`): median of 5 runs and peak memory, Python and `itb`, robot, frog, bear and the bear at 16 studs; info only (cloud: bear 3.6x, 16-stud bear 319 MB) |
-| Gate P8 | in progress | branch `cpp/p8-3-gate-p8` (with P8.3) | Opus (Opus 5.5) | 13 of 13 builds equal (E0, pictures / PDF E2), logs equal except the listed exceptions, fingerprints 0 on linux-gcc; `macos-arm64` back in CI; passes when the PR's CI is green on all five platforms |
+| Gate P8 | in progress | branch `cpp/p8-3-gate-p8` (with P8.3) | Opus (Opus 5.5) | 13 of 13 builds equal (E0, pictures / PDF E2), logs equal except the listed exceptions, fingerprints 0 on linux-gcc; `macos-arm64` tried and off again (no GitHub runner, user's decision 2026-12-31); passes when the PR's CI is green on the five platforms (macOS on x86_64) |
 | M0.1 | not started | | Opus | Part B, tracked in MODEL_PLAN.md |
 
 Allowed states: `not started`, `in progress`, `done`, `blocked (see Notes)`. Model: the model that did the step
@@ -276,8 +276,10 @@ Keep:
 - CI split into **reusable workflows per platform** (`workflow_call`) called from one main workflow.
 - Android: NDK build per ABI in CI, then the Gradle project's `connectedCheck` on an emulator
   (`reactivecircus/android-emulator-runner`, KVM enabled).
-- macOS: arm64 (`macos-latest`) and Intel (`macos-15-intel`) runners. The arm64 job was off from 2026-12-04 (too few
-  runners, user's decision; `ubuntu-24.04-arm` ran the tests on arm64) and is on again since Gate P8.
+- macOS: arm64 (`macos-latest`) and Intel (`macos-15-intel`) runners. Since 2026-12-04 the arm64 job is commented out
+  (too few runners, user's decision) and `ubuntu-24.04-arm` runs the tests on arm64. Tried again at Gate P8
+  (2026-12-31): GitHub cancelled the job (no runner), so it stays off (user's decision); turn it on when runners allow.
+  Until then a local Mac checks arm64 from time to time (P10.1).
 - Dependency check job, Doxygen docs.
 
 Do better (and do not copy these):
@@ -881,6 +883,10 @@ A full CI run sometimes takes about 20 minutes. Not part of any gate; it must no
 - `THIRD_PARTY_NOTICES.md` complete; licence headers on ported algorithm files.
 - CI: every C++ workflow is in the `needs` of `cpp-passed`, which is a required check (since P0.4).
 - Update `CLAUDE.md` (C++ layout, commands, checks) and `docs/cpp_port/STATUS.md`.
+- **P10.1** macOS arm64 on a local Mac (user, 2026-12-31; after everything else of Part A, because the CI job stays
+  off for lack of GitHub runners, section 3.2): build with the `macos` preset (arm64), run ctest, `report.py --require`
+  and `compare_builds.py --itb`, write the result to STATUS.md. Repeat from time to time (after a toolchain or
+  dependency update, before a release) and whenever GitHub has arm64 runners again, turn the CI job back on.
 - **Gate P10:** everything is on `main`, CI green on all platforms. **Reel R8** (the whole journey).
 
 ---

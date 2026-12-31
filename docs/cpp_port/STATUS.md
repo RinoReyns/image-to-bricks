@@ -182,11 +182,15 @@ Still open from the archived step logs; each is also in the PLAN or a decision a
   repair phase's time, the output folder and the model file's extension); nothing else differs.
 - Fingerprints: `canonical_fingerprint.py --check` up to date; ctest 1009/1009 (linux-gcc), robot, frog and bear
   "P8 fingerprint" 0; `report.py --require` 3002 metrics, 0 outside, 0 missing. On the five platforms: the CI run of
-  this PR (desktop Windows, Linux x86_64 and arm64, macOS arm64 and x86_64; Android x86_64 emulator; iOS simulator),
-  result in the line below.
-- CI of this PR: _waiting for the user's report_.
-- macOS arm64: `macos-arm64` (`macos-latest`, preset `macos`, `-DCMAKE_OSX_ARCHITECTURES=arm64`) is back in
-  `cpp_desktop.yml`; each macOS runner builds only its own architecture.
+  this PR (desktop Windows, Linux x86_64 and arm64, macOS x86_64; Android x86_64 emulator; iOS simulator), result in
+  the line below.
+- CI of PR #103 (user's screenshot, 2026-12-31): windows-msvc, linux-gcc, linux-clang, linux-clang arm64,
+  macos-15-intel, quality and android green; iOS _waiting for the user's report_.
+- macOS arm64: `macos-arm64` (`macos-latest`, preset `macos`, `-DCMAKE_OSX_ARCHITECTURES=arm64`) was put back into
+  `cpp_desktop.yml`; GitHub cancelled the job ("not acquired by Runner of type hosted even after multiple attempts",
+  "capacity constraints" for macOS arm64). **Decision (user, 2026-12-31): off again**; the gate counts macOS on
+  x86_64. arm64 stays covered by `ubuntu-24.04-arm` (tests) and `ios-device` (compile); only Apple's libc++ on arm64 is
+  untested. The comment in `cpp_desktop.yml` says how to turn it on.
 - P8.3 (`cpp/tools/parity/benchmark.py`, `process_measure.py`; ARCHITECTURE.md "Benchmark (P8.3)"): 5 runs per case
   and side, taking turns, median wall clock with process start, highest peak memory (resident on Linux and macOS;
   on Windows committed, of the largest process of the tree, because a venv's `python.exe` is a launcher; the user's

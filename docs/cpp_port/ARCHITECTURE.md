@@ -1216,12 +1216,12 @@ into the job summary (see "Parity metrics"):
 | `ubuntu-24.04` | `linux-gcc` |
 | `ubuntu-24.04` | `linux-clang` |
 | `ubuntu-24.04-arm` (arm64) | `linux-clang` |
-| `macos-latest` (arm64) | `macos` (arm64 only) |
 | `macos-15-intel` (x86_64) | `macos` (x86_64 only) |
 
-- Each macOS runner builds and tests only its own architecture (`-DCMAKE_OSX_ARCHITECTURES`); the preset alone builds
-  the universal binary. `macos-latest` was off from 2026-12-04 to Gate P8 (too few GitHub arm64 runners, user's
-  decision); `ubuntu-24.04-arm` stays, for arm64 with libstdc++.
+- `macos-latest` (arm64) is commented out in the matrix since 2026-12-04: GitHub has too few of these runners (user's
+  decision). At Gate P8 (2026-12-31) it was turned on again and GitHub cancelled the job (no runner picked it up), so
+  it is off again (user's decision). `ubuntu-24.04-arm` runs the tests on arm64 meanwhile; Apple's compiler and
+  libc++ are tested on Intel only, and `ios-device` compiles the arm64 sources.
 - The Windows runner is not `windows-latest`: that image has Visual Studio 2026, and the `windows-msvc` preset uses
   the Visual Studio 2022 generator. Moving to 2026 means changing the preset and the development PC together.
 - GitHub supports `macos-15-intel` until August 2027; it is the planned end of the Intel macOS job.
@@ -1345,7 +1345,7 @@ The tools come from `requirements-dev.txt`. `requirements-dev.txt` is compiled o
 |---|---|
 | Linux (GCC, Clang; x86_64 and arm64) | built and tested, in CI with clang-tidy, sanitizers and coverage (x86_64); arm64 with Clang, Release and Debug |
 | Windows (MSVC) | built and tested by the user, in CI |
-| macOS (arm64, x86_64) | built and tested in CI on both (`macos-latest`, `macos-15-intel`; arm64 again since Gate P8) |
+| macOS (arm64, x86_64) | in CI on x86_64 (`macos-15-intel`); the arm64 job stays off (no GitHub runners; tried at Gate P8, cancelled) |
 | Android (arm64-v8a, x86_64) | in CI; tests run on the x86_64 emulator only, no real phone yet (P9.4) |
 | iOS (device arm64, simulator) | in CI; tests run on the x86_64 simulator only; no real iOS device (PLAN.md section 1) |
 
