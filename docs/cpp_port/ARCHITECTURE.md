@@ -1150,6 +1150,20 @@ sorted piece lines `x y z w d h colour notch` with `cpp/tests/parity_data/golden
 platform (metric phase "P8 fingerprint"). `cpp/tools/parity/canonical_fingerprint.py` writes the files from the
 golden pickles (`--check` in CI).
 
+## Benchmark (P8.3)
+
+`python cpp/tools/parity/benchmark.py --itb cpp/build/linux-gcc/apps/itb/itb --workdir NEW_FOLDER [--runs 5] [--only
+CASE]` builds robot, frog, bear and `bear_16_studs` (the bear's arguments with `--target-studs 16`, for the mobile
+memory budget; made from the arguments, no fixture) with `model_to_bricks.py` and with `itb`, the two sides taking
+turns, each run into `<workdir>/run_<n>/<case>/<side>` with the arguments of `build_cases.py`. Per case and side: the
+median wall-clock time (with process start) and the highest peak resident memory of the runs. `process_measure.py`
+measures a run without an extra package: on Linux and macOS the child's maximum resident set (`os.wait4`), on Windows
+the peak committed memory of the largest process of the child's tree (a job object through ctypes: the child starts
+suspended and joins the job first, because a venv's `python.exe` is a launcher that starts the real interpreter).
+It prints info-only metric lines `PARITY|P8|<case>|speed|...` and `...|memory|...` (`report.py --log` collects them)
+and a Markdown table; it fails (exit code 2) only when a build fails. Not run in CI: runner times are noisy and the
+numbers are information (PLAN.md 4.2.1: speed-up target >= 5x on the bear, mobile budget <= 500 MB at 16 studs).
+
 ## Build
 
 - `itb_add_module` (`cpp/cmake/ItbModule.cmake`) creates every library module with the warnings of PLAN.md 5.2 as
@@ -1202,12 +1216,12 @@ into the job summary (see "Parity metrics"):
 | `ubuntu-24.04` | `linux-gcc` |
 | `ubuntu-24.04` | `linux-clang` |
 | `ubuntu-24.04-arm` (arm64) | `linux-clang` |
-| `macos-15-intel` (x86_64) | `macos` (universal binary, tests run the x86_64 half) |
+| `macos-latest` (arm64) | `macos` (arm64 only) |
+| `macos-15-intel` (x86_64) | `macos` (x86_64 only) |
 
-- `macos-latest` (arm64) is commented out in the matrix since 2026-12-04: GitHub had too few of these runners (user's
-  decision). `ubuntu-24.04-arm` runs the tests on arm64 meanwhile; Apple's compiler and libraries are tested on Intel
-  only, and the universal build there still compiles the arm64 half. Uncomment the entry to run it again, at the latest
-  for gate P8.
+- Each macOS runner builds and tests only its own architecture (`-DCMAKE_OSX_ARCHITECTURES`); the preset alone builds
+  the universal binary. `macos-latest` was off from 2026-12-04 to Gate P8 (too few GitHub arm64 runners, user's
+  decision); `ubuntu-24.04-arm` stays, for arm64 with libstdc++.
 - The Windows runner is not `windows-latest`: that image has Visual Studio 2026, and the `windows-msvc` preset uses
   the Visual Studio 2022 generator. Moving to 2026 means changing the preset and the development PC together.
 - GitHub supports `macos-15-intel` until August 2027; it is the planned end of the Intel macOS job.
@@ -1331,7 +1345,7 @@ The tools come from `requirements-dev.txt`. `requirements-dev.txt` is compiled o
 |---|---|
 | Linux (GCC, Clang; x86_64 and arm64) | built and tested, in CI with clang-tidy, sanitizers and coverage (x86_64); arm64 with Clang, Release and Debug |
 | Windows (MSVC) | built and tested by the user, in CI |
-| macOS (arm64, x86_64) | in CI; arm64 is compiled only (universal build), tests run on x86_64; arm64 tests come back with `macos-latest` (at the latest gate P8) |
+| macOS (arm64, x86_64) | built and tested in CI on both (`macos-latest`, `macos-15-intel`; arm64 again since Gate P8) |
 | Android (arm64-v8a, x86_64) | in CI; tests run on the x86_64 emulator only, no real phone yet (P9.4) |
 | iOS (device arm64, simulator) | in CI; tests run on the x86_64 simulator only; no real iOS device (PLAN.md section 1) |
 

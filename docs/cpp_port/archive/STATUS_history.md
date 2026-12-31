@@ -2,7 +2,8 @@
 
 _Moved out of `STATUS.md` by CL1 (2026-12-30): one section per finished step, gate review, speed step and the old "State"
 list, in their old order and unchanged. Nothing here binds a later step; what does is in `STATUS.md` ("Decisions",
-"Open items") and the PLAN.md Status table. The Gate P7 review stayed in `STATUS.md`._
+"Open items") and the PLAN.md Status table. Gate P8 (2026-12-31) moved the Gate P7 review and the sections of CL1,
+P8.1 and P8.2 here, unchanged, at the end of this part._
 
 ## Gate P0 review (2026-12-05, Opus 5.5): PASSED
 - `main` at `8825762` (P0.7, #27); CI on `main` green (user's report).
@@ -1731,6 +1732,174 @@ the source rules pass. Raw log (user's PC, git-ignored): `private/reel_material/
 - Next step: Gate P7 (Opus): the user reviews the pictures and the PDF side by side; Reel R5.
 
 ---
+
+## Gate P7 review (2026-12-30, Opus 5.5): PASSED
+- Model rule PLAN 2.6: every gate review is Opus; the session ran Opus 5.5. P7.5 merged before the gate (#98, `main`
+  `3822cbd`, read from the clone and the user's `.git`). Plan agreed with the user ("go"): one PR, FX2 (nothing
+  generated is committed), the review on the user's PC.
+- The gate (PLAN.md, P7): CSVs E0; pictures and PDF E2; the user looks at the bear's pictures side by side (Python
+  left, C++ right) and says yes; Reel R5.
+- Why a program: the C++ command line comes with P8.1, and P7.1 to P7.5 tested each output on its own (from the
+  committed model files). The gate needs one whole C++ build next to a whole Python build. `itb_golden_outputs`
+  (`cpp/tests/gate/golden_outputs.cpp`, test code, built where the tests are built, not in Android or iOS builds)
+  builds a golden case from its GLB file with the recorded settings and stock (as `FullBuildFixture`), then writes what
+  `run_pipeline` writes in P7's scope with Python's file names: the inventory; with a stock the owned-layers CSV, stock
+  report and buy list (counted from the final pieces); the layer maps, sub-assembly pictures, isometric views and step
+  views under `layers/`; the flat views unless `--no-views`; the PDF with `--pdf`. Not written: the stability CSV, the
+  model file, the run log and the `--debug` colour pictures (not P7). The recorded-build helpers (`fixture.cpp`,
+  `golden_build.cpp`, `options_json.cpp`) moved into the static library `itb_golden_builds`, which the parity tests and
+  the program share; the macros of the data folders come from the new CMake function `itb_add_test_data_folders`.
+  ctest `itb_golden_outputs.WritesTheInstructionsOfTheBear` runs it for the bear (Linux, macOS, Windows).
+- `cpp/tools/parity/side_by_side.py <case> --outdir <new folder>`: runs `model_to_bricks.py` with the case's arguments
+  of `golden_cases.json` and the newest `itb_golden_outputs` under `cpp/build/*/tools`, then compares: CSV files byte
+  for byte (E0); picture files by name and size (E2), differing pixels and SSIM for information; the PDF's page count
+  and the text of every page (PDFium), every page rendered at 108 dpi. `side_by_side_pictures.py` draws one review
+  picture per pair (Python, C++, differing pixels in red over the faded Python picture) and `index.html` (summary, then
+  the PDF pages, then the pictures). Exit code 1 on any E0 / E2 difference. New dev pin `pypdfium2` (PDFium renders
+  both PDFs the same way, so a page difference is the file's, not a viewer's); mypy treats it as untyped, and
+  `skimage` joined `untyped_calls_exclude` for `structural_similarity`.
+- Cloud results (linux-gcc Release, Python 3.12 with the pinned packages):
+
+  | Case | CSV (E0) | Pictures (E2) | Pixel-identical | PDF (E2) | Python | C++ |
+  |---|---|---|---|---|---|---|
+  | bear | 1 identical | 145, same sizes | 5 | 64 pages, same text | 8.7 s | 2.8 s |
+  | robot | 4 identical | 154, same sizes | 14 | no `--pdf` | 7.1 s | 1.7 s |
+  | frog | 4 identical | 355, same sizes | 91 | no `--pdf` | 8.4 s | 3.9 s |
+
+  The differing pixels are the letters (Pillow's FreeType against stb_truetype, as P7.2 to P7.4 found) and, in the PDF
+  pages, the anti-aliased edges of table lines (at most 1.9 % of a page's pixels, SSIM >= 0.997); the bear's pictures
+  inside the PDF are the same pixels. Times are one cloud run each, wall clock with process start; not the reel's
+  numbers (R5 re-times on the PC).
+- Tests: `tests/test_cpp_side_by_side.py` 15/15 (synthetic pictures, CSV files and a two-page PDF); ctest 926/926
+  (linux-gcc; was 925).
+- Checks (cloud): clang-tidy 23.1.8 by hand on `golden_outputs.cpp` (clang database, `-DCMAKE_CXX_SCAN_FOR_MODULES=OFF`):
+  first run 5 findings (include of `OutputOptions`, an unchecked optional, two swappable `string_view` parameters, a
+  34-line function, a trailing comma), fixed, then clean; the moved helpers are unchanged. clang-format 23.1.8, gersemi,
+  ruff, ruff format, mypy, vulture, `check_source_rules.py`: clean. Built with clang 18 too. MSVC read through: no
+  `std::span` index or `.at()`, no array iterator as a pointer, `string_view` to `path` only through `path(...)` /
+  `operator/`.
+- The user's Windows run (2026-12-30): `cmake --preset windows-msvc --fresh`, build, ctest, `run_all.py`,
+  `make_stage_fixtures.py --check` and `side_by_side.py bear` finished ("finished"); the bear: CSV identical, 145
+  pictures in both (5 identical to the pixel), 64 PDF pages, "equal at E0 / E2", Python 9.0 s, C++ 3.7 s (one run,
+  MSVC Release). The user looked at `index.html` and said yes ("looks good"): Gate P7 passed.
+- Not run in the cloud: MSVC, macOS, Android, iOS (CI on the PR).
+- Clean-up scan (user's question, 2026-12-30): nothing dead in the library, but duplicates and the open FX3; the
+  list (must / should / can) is PLAN.md "Clean-up before P8 (CL1)", one refactor-only step before P8.1 (user).
+- Next: Reel R5 (user), then CL1 (Sonnet), then P8.1 (Sonnet).
+
+## CL1 + FX3 clean-up before P8 (2026-12-30, Sonnet 5.5): one PR (the user's override of the CL1a / CL1b split)
+
+**The library "cycle" (FX3).** There is no include cycle: no header or source of `core`, `numeric`, `analysis`, `mesh`,
+`packing`, `colours`, `base`, `instructions` includes a module above it. The macOS warning came from the order of the
+`DEPENDS` lists. CMake keeps the order of a list and puts what the listed libraries bring along after it, so
+`itb::core itb::numeric` (alphabetical, `numeric` depends on `core`) gives `libcore.a libnumeric.a libcore.a`. Before:
+the link lines of `itb_unit_tests` (analysis, core, numeric), `itb_parity_tests` (analysis, base, colours, core, mesh,
+numeric, packing) and `itb_golden_outputs` (analysis, core) repeated a library (`build.ninja`, gcc); after: none.
+- Library graph (`cmake --graphviz`, same edges before and after except three redundant ones): `core` -> json;
+  `numeric` -> core; `mesh` -> numeric (+ cgltf, json, stb); `analysis` -> numeric, core; `packing` -> analysis,
+  numeric, core; `base` -> packing, analysis, numeric, core; `colours` -> mesh, numeric, core (+ nanoflann);
+  `instructions` -> analysis (+ stb_drawing, haru); `pipeline` -> base, colours, packing, mesh; `cli` -> mesh. Before,
+  `instructions` and `pipeline` also listed `core`, and `itb_golden_builds` did not list `numeric`.
+- Every `DEPENDS` list (modules, `itb_unit_tests`, `itb_parity_tests`, `itb_golden_builds`, `itb_golden_outputs`) is
+  written dependents first; `src/CMakeLists.txt` adds the modules from the lowest up. New `itb_check_link_order`
+  (`cmake/ItbModule.cmake`; called by `itb_add_module`, `itb_add_test` and the test libraries) fails the configure step
+  for a list in the wrong order and for a listed library that an unlisted, brought-along one depends on (both planted
+  and seen to fail). ARCHITECTURE.md "Library dependencies" has the diagram arrows and the table.
+
+**CL1.** Refactor only; no output, metric line, fixture or tolerance changed.
+- `golden_stock` moved to `itb_golden_builds` (`golden_build.hpp`); `full_build_fixture_test.cpp`, `golden_outputs.cpp`
+  and `packing_chain_fixture_test.cpp` call it.
+- New `parity/file_text.hpp` / `.cpp` (in `itb_golden_builds`): `read_text_file`, `read_json_file`, `split_lines`,
+  `count_differing_lines`. Replaces `read_file_bytes` (`model_fixture_test`), the JSON reader of `options_fixture_test`,
+  `read_bytes` (`csv_writers_fixture_test`), `read_text` (`picture_fixture`), the file reads of `stability`, `view`,
+  `pdf_page` and `step_picture` tests (now `read_golden_final_model`), `lines_of` and `count_differing_lines`.
+- Chain tests call the library: `colour_chain_fixture_test.cpp` lost its copies of `_trim_rings`, `_smooth_and_clean`
+  and the ring helpers (`assign_voxel_colours`; `map_to_palette` is now public in `voxel_colours.hpp` so the stage
+  `cluster_to_lego` is still compared); `packing_chain_fixture_test.cpp` lost its copies of `repair_ties`, `run_passes`,
+  `finished_model` and `pass_context`: `optimize_brick_placement` is now `pack_figure_with_stand` +
+  `finish_placement` (`pipeline/placement.hpp`), and the test checks the stand between the two. The voxel chain test
+  already called library functions only.
+- `voxelize.cpp` uses `is_filled` of `filled_cells.hpp`; `convolve.cpp` uses `offset_cell` (`WeightTap` holds a
+  `CellOffset`).
+- Python: `cpp/tools/parity/case_pack.py` (`CaseRecord`, `write_cases`) replaces the case-writing loop in 7 tools (the
+  3 named in the plan and `shape_edit`, `colour_sampling`, `palette`, `surface_colour`: the same loop); `make_stage_fixtures.py
+  --check` says the fixtures are up to date. `cpp/tools/console_command.py` holds the one `run_in_console` of both
+  device runners.
+- Left as it is, on purpose: `fixture.cpp` `read_file` (returns `std::vector<char>` for the blobs; the error text
+  `"<file>: the file cannot be opened"` is tested), the unit tests' own small readers (the unit tests do not link the
+  parity library), `carve_and_fix` in the colour chain test (4 lines; `colour_figure` in `build_model.cpp` also handles
+  the prop and is private), and `voxel_grid_fixtures.py` (a new encoder per case, so its pack differs).
+- Docs: STATUS.md 192 KB -> 18 KB and PLAN.md 157 KB -> 91 KB; the cut text is in `docs/cpp_port/archive/`
+  (`STATUS_history.md`, with the old Status table notes as its Part 2), PLAN's Status table has one line per step.
+
+## P8.1 + CL2: the program `itb` with every option (2026-12-31, Sonnet 5.5): one PR (the user's choice)
+
+**Decision.** The user asked whether 89 options are too many. Their private Puss in Boots runs use nearly all of them
+(`--paint`, `--paint-deep`, `--front-oval`, `--drop-box`, `--l-skip-box`, `--thicken-box`, `--thicken-sheet-box`,
+`--accent`, `--boxes-for-studs`, `--base-layout`, `--trim-colors`, ...), so **no option is removed**. CL2 only groups the
+help: Python `--help` and `itb --help` list the ~20 common options under "common options" and the rest under "expert
+options". C++ has all of them, because the `run_diff` option sets of P8.2 need them.
+
+**What was built.**
+- Python: `--help` groups (`COMMON_OPTIONS`, `_OptionGroups`), `--base-seed` 0 .. 2^31 - 1 with a clear message,
+  `tests/test_cli_options.py` (25).
+- C++ module `itb::cli` (`cpp/apps/itb`, headers `cpp/include/itb/cli`): option table (`option_specs`), CLI11 glue
+  (`option_parser`, private), argparse-checked values (`parsed_arguments`), the small languages (`spec_parsing`),
+  `settings_from_arguments`, `run_command_line`, `read_settings`. CLI11 v2.7.2 is the submodule `cpp/third_party/CLI11`.
+- Library parts it needed: `itb::core` (`find_colour_id`, `parse_whole_number` / `parse_decimal_number` with Python's
+  rules, `read_file_text`, `scale_boxes`), `itb::base::load_layout` (`--base-layout`), `itb::mesh::format_box`,
+  `itb::pipeline` (`shape_edit_log`, `write_outputs`, `run_build`; `build_model` takes a log sink).
+- Tests: `cli_options.json` (generated by `cpp/tools/parity/cli_option_fixtures.py`, 8 KB: the option table, five
+  command lines with the build options they set, ten wrong command lines with exit code and message), C++ parity
+  test `CliOptionsParity` (also: the golden command lines give the options of the recorded builds), unit tests for
+  number text, python text, layout file, shape-edit log lines, spec parsing, scale boxes, command line;
+  ctest `itb_program.BuildsTheBearWithItsInstructions`. `itb_golden_outputs` and `cpp/tests/gate` are gone;
+  `side_by_side.py` runs `itb`.
+
+**Deviations from `model_to_bricks.py`** (all documented here): argparse abbreviations of long options are not
+accepted; boxes must have exactly three parts `a:b,c:d,e:f` (Python also takes 1 or 2 slices); `--save-model` and
+`--debug` are accepted and do nothing; `--save-model-json` is C++ only (writes `<name>_model.json`); `--base-margin abc`
+gives a clear message (Python ends with a traceback); a `--base-layout` OS error has other words; an RGB channel outside
+0 .. 255 is refused; the font comes from the folder compiled in as `ITB_FONT_DIR` (packaging is P10).
+
+**Checks (cloud).** Before: ctest 926/926 gcc and clang; `run_all.py` all but the local-model test; `side_by_side.py`
+bear, robot, frog equal at E0 / E2. After: ctest 987/987 on gcc and clang; `side_by_side.py` bear, robot, frog with `itb`
+equal at E0 / E2 (bear 2.2 s C++ against 6.6 s Python); ruff, mypy on the new Python, source rules 0 findings. Not run
+in the cloud (the user's decision: CI does it): clang-tidy, MSVC, macOS, Android, iOS builds.
+
+## P8.2: Python and C++ builds compared (2026-12-31, Opus 5.5): one PR (the user's choice)
+
+**Result.** `compare_builds.py --itb` builds the 4 golden cases (robot, frog, bear, textured robot) and the 9 option
+sets of the diff scripts (`packing_chain_fixtures.OPTION_SETS`) with `model_to_bricks.py` and with `itb` and compares
+pieces (fingerprint of the pickle and of the model file), every CSV file, the console logs, the picture files and the
+PDF (page count and text): 13 of 13 equal. The user's priority: the bit-exact checks.
+
+**What was built.**
+- `itb` now prints every log line of Python (ARCHITECTURE.md, "Log comparison", lists the few exceptions) and writes
+  the stability CSV and console report. Formatters: `itb/core/python_repr` (Python's `repr` of lists and dicts),
+  `itb/colours/colour_log`, `itb/base/stand_log`, `itb/instructions/stability_report`,
+  `itb/instructions/stock_summary`, `itb/pipeline/build_log` (rotating, scaling, voxels, shell, packing, tie repair with
+  its phases and verdict, anchor, merge, L pieces); the library functions return or take the lines (`LogSink`).
+- Two log bugs found and fixed: an accent's size was printed from the plate's orientation (1x2 vs 2x1), and `itb`
+  printed a second "Done." at the end.
+- Canonical fingerprint test (`cpp/tests/parity/canonical_fingerprint.*`, picosha2): robot, frog, bear against
+  `cpp/tests/parity_data/golden/<case>.fingerprint.txt` (written by `canonical_fingerprint.py`; CI checks they are up
+  to date). The files are inside `parity_data`, so `run_android_tests.py` pushes them and the iOS simulator reads them.
+- `report.py --require cpp/tools/parity/required_metrics.txt` (written by `--write-required`): a run that prints fewer
+  lines of a metric than listed fails ("Missing metrics"). The desktop jobs use it.
+- The stock loading note is no longer text copied into `stock_fixture_test.cpp`: the log comparison checks it.
+- CI: job `builds` in `cpp_parity.yml` (build `itb`, fingerprints up to date, `compare_builds.py --itb`, parity report,
+  the builds as artifact `p8_builds` on failure).
+- Python: `build_cases.py`, `build_outputs.py`, `log_compare.py`, `canonical_fingerprint.py`; tests
+  `test_cpp_build_comparison.py` (9), `test_cpp_canonical_fingerprint.py` (2), `test_cpp_parity_report.py` (+4).
+
+**Checks (cloud).** ctest 1009/1009 (linux-gcc); `compare_builds.py --itb` 13 of 13 equal; `report.py --require`
+3002 metrics, 0 outside, 0 missing; `run_all.py` 110 of 111 (the local-model test needs the private files); ruff, mypy,
+vulture, source rules, clang-format, gersemi clean; clang-tidy 23 clean on every changed C++ file. Not run in the cloud
+(the user's decision: CI does it): MSVC, macOS, Android, iOS builds.
+
+**Risks for CI.** `required_metrics.txt` was written from the linux-gcc run: a desktop preset that runs other tests
+would report missing metrics. The `builds` job builds 13 cases with Python (a few minutes; timeout 30 min).
 
 # Part 2: PLAN.md Status table, full notes of P0 to Gate P7
 

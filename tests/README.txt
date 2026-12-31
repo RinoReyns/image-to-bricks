@@ -60,6 +60,8 @@ FUNCTION-STYLE TESTS (need the real trimesh; helpers in tests/support.py)
                                             compare_builds.py --itb arguments
   python tests/test_cpp_canonical_fingerprint.py  cpp/tools/parity/canonical_fingerprint.py: the committed fingerprints are
                                             up to date, the text form of the pieces
+  python tests/test_cpp_benchmark.py        cpp/tools/parity/benchmark.py (P8.3): timed cases, median and peak, info-only metric
+                                            lines, peak memory of a child process, command line
   python tests/test_cpp_option_defaults.py  cpp/tools/parity: the defaults of the build options as a fixture (committed file up to date,
                                             every field present, JSON form)
   python tests/test_cpp_parity_report.py    cpp/tools/parity/report.py: the PARITY metric lines of the C++ tests become one table

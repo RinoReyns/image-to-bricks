@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false  # one platform failing still shows the result of the others
       matrix:
-        target: [windows-msvc, linux-gcc, linux-clang, linux-clang-arm64, macos-intel]
+        target: [windows-msvc, linux-gcc, linux-clang, linux-clang-arm64, macos-arm64, macos-intel]
         include:
           # windows-2022, not windows-latest: the windows-msvc preset uses the Visual Studio 2022 generator.
           - target: windows-msvc
@@ -27,10 +27,13 @@ jobs:
             runner: ubuntu-24.04
             preset: linux-clang
           - target: linux-clang-arm64
-            runner: ubuntu-24.04-arm  # arm64: the tests keep running on arm64 while macos-latest is off
+            runner: ubuntu-24.04-arm  # arm64 with libstdc++ (macOS arm64 below runs libc++)
             preset: linux-clang
-          # Off while GitHub has too few macOS arm64 runners (user's decision 2026-12-04). To run it again add
-          # `macos-arm64` to `target` above and an entry here with runner macos-latest (arm64) and preset macos.
+          # Off from 2026-12-04 (too few GitHub macOS arm64 runners), on again for Gate P8 (PLAN.md 3.2).
+          - target: macos-arm64
+            runner: macos-latest  # arm64
+            preset: macos
+            configure_args: -DCMAKE_OSX_ARCHITECTURES=arm64
           - target: macos-intel
             runner: macos-15-intel  # x86_64
             preset: macos
@@ -65,9 +68,8 @@ jobs:
         run: echo "CMAKE_CXX_COMPILER_LAUNCHER=ccache" >> "$GITHUB_ENV"
       - name: CMake version
         run: cmake --version
-      # macOS: the runner is Intel and runs the tests, so only x86_64 is built (the preset builds arm64 + x86_64 for
-      # Apple Silicon Macs). Halves the compile time, as for ios-simulator in cpp_ios.yml; the arm64 sources are still
-      # compiled by ios-device.
+      # macOS: each runner builds only its own architecture (the preset builds arm64 + x86_64, a universal binary)
+      # and runs the tests on it. Halves the compile time, as for ios-simulator in cpp_ios.yml.
       - name: Configure
         run: cmake --preset ${{ matrix.preset }} ${{ matrix.configure_args }}
       - name: Build

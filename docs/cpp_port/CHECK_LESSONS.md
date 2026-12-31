@@ -716,3 +716,14 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
   orientation (1x2 for 2x1) although the pieces were right.
 - **The local clang-tidy needs a compile database without C++ module scanning** (`-DCMAKE_EXPORT_COMPILE_COMMANDS=ON
   -DCMAKE_CXX_SCAN_FOR_MODULES=OFF`), or clang reports `@...modmap` errors for every file.
+
+## P8.3
+- **ctypes cuts a Windows handle to 32 bits** unless the function's `restype` is `wintypes.HANDLE`: declare `argtypes`
+  and `restype` of every kernel32 / ntdll call (`OpenProcess`, `CreateJobObjectW`, `NtResumeProcess`, ...).
+- **A child reaped by `os.wait4` must not be waited for again by `Popen`**: set `process.returncode` from the wait
+  status (`os.waitstatus_to_exitcode`): its own wait finds no child and reports exit code 0.
+- **ruff FBT003**: a literal `True` / `False` as a positional argument (ctypes calls too) needs a named constant.
+- **Windows-only code is checked by mypy on Linux** only with `mypy --platform win32 <file>`.
+- **A venv's `python.exe` on Windows is a launcher** that starts the real interpreter as its child: measuring the
+  process `Popen` started measures the launcher (a few MB). Measure the whole tree: start it suspended
+  (`CREATE_SUSPENDED`), put it into a new job object, resume it, read the job's `PeakProcessMemoryUsed`.
