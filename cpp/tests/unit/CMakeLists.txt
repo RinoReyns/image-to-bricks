@@ -40,6 +40,7 @@ itb_add_test(
         layer_map_test.cpp
         layer_names_test.cpp
         layer_packer_test.cpp
+        layout_file_test.cpp
         legacy_random_state_test.cpp
         map_legend_test.cpp
         mesh_colours_test.cpp
@@ -48,6 +49,7 @@ itb_add_test(
         morphology_test.cpp
         nearest_triangles_test.cpp
         node_transform_test.cpp
+        number_text_test.cpp
         opencv_kmeans_test.cpp
         opencv_lab_bytes_test.cpp
         opencv_lab_test.cpp
@@ -66,13 +68,17 @@ itb_add_test(
         prop_test.cpp
         python_random_test.cpp
         python_set_test.cpp
+        python_text_test.cpp
         random_double_test.cpp
         reconnect_test.cpp
         repair_passes_test.cpp
         retile_setting_test.cpp
         rgb_image_test.cpp
         rotation_matrix_test.cpp
+        scale_boxes_test.cpp
         scene_cells_test.cpp
+        shape_edit_log_test.cpp
+        spec_parsing_test.cpp
         stability_test.cpp
         stock_ledger_test.cpp
         stock_report_test.cpp
@@ -93,12 +99,13 @@ itb_add_test(
         voxel_matrix_test.cpp
         voxelize_test.cpp
     DEPENDS
-        itb::base
+        itb::cli
+        itb::pipeline
         itb::instructions
+        itb::base
         itb::colours
         itb::packing
         itb::analysis
-        itb::cli
         itb::mesh
         itb::numeric
         itb::core

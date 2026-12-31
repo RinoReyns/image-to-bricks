@@ -23,3 +23,6 @@
 [submodule "cpp/third_party/zlib"]
 	path = cpp/third_party/zlib
 	url = https://github.com/madler/zlib.git
+[submodule "cpp/third_party/CLI11"]
+	path = cpp/third_party/CLI11
+	url = https://github.com/CLIUtils/CLI11.git

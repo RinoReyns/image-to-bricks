@@ -1,7 +1,7 @@
 """Gate P7 (docs/cpp_port/PLAN.md): the outputs of one golden build made by Python and by C++, side by side.
 
-Runs model_to_bricks.py with the golden case's arguments (tests/fixtures/public/golden_cases.json) and the C++
-program itb_golden_outputs (cpp/tests/gate) on the same case, then compares what P7 ported:
+Runs model_to_bricks.py and the C++ program itb (cpp/apps/itb) with the same arguments of a golden case
+(tests/fixtures/public/golden_cases.json), then compares what P7 ported:
 
 - the CSV files (inventory, owned layers, stock report, buy list): byte for byte (E0);
 - the pictures (layer maps, sub-assembly pictures, isometric, step and flat views): the same files in the same sizes
@@ -38,7 +38,7 @@ CLI_SCRIPT = PROJECT_DIR / "model_to_bricks.py"
 PUBLIC_FIXTURES_DIR = PROJECT_DIR / "tests" / "fixtures" / "public"
 GOLDEN_CASES_FILE = PUBLIC_FIXTURES_DIR / "golden_cases.json"
 CPP_BUILD_DIR = PROJECT_DIR / "cpp" / "build"
-CPP_PROGRAM_STEM = "itb_golden_outputs"
+CPP_PROGRAM_STEM = "itb"
 CSV_SUFFIXES = ("_inventory.csv", "_owned_layers.csv", "_stock_report.csv", "_buy_list.csv")
 FLAT_VIEW_MARKER = "_view_"
 LAYERS_FOLDER = "layers"
@@ -92,10 +92,10 @@ def python_cli_arguments(case: dict[str, Any], outdir: Path) -> list[str]:
 
 
 def find_cpp_program(build_dir: Path) -> Path:
-    """The newest itb_golden_outputs under <build_dir>/<preset>/tools (any configuration); SystemExit if none."""
+    """The newest itb under <build_dir>/<preset>/apps (any configuration); SystemExit if none."""
     programs = [
         path
-        for path in build_dir.glob(f"*/tools/**/{CPP_PROGRAM_STEM}*")
+        for path in build_dir.glob(f"*/apps/**/{CPP_PROGRAM_STEM}*")
         if path.is_file() and path.stem == CPP_PROGRAM_STEM and path.suffix in {"", ".exe"}
     ]
     if not programs:
@@ -220,7 +220,7 @@ def run_gate(case_name: str, outdir: Path, cpp_program: Path) -> GateReport:
     python_seconds = run_timed(
         [sys.executable, str(CLI_SCRIPT), *python_cli_arguments(case, python_dir)], outdir / "python_log.txt"
     )
-    cpp_seconds = run_timed([str(cpp_program), case_name, str(cpp_dir)], outdir / "cpp_log.txt")
+    cpp_seconds = run_timed([str(cpp_program), *python_cli_arguments(case, cpp_dir)], outdir / "cpp_log.txt")
     report.add_line(f"{case_name}: Python {python_seconds:.1f} s, C++ {cpp_seconds:.1f} s ({cpp_program.name})")
     compare_csv_files(report, python_dir, cpp_dir)
     compare_pdf(report, python_dir, cpp_dir, review_dir)

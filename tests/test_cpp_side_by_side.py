@@ -163,8 +163,8 @@ def test_csv_files_are_compared_byte_for_byte_and_missing_ones_are_named() -> No
 
 def test_the_newest_program_of_any_preset_is_run_and_a_missing_one_stops() -> None:
     build_dir = _temp_dir("side_by_side_build")
-    older = build_dir / "linux-gcc" / "tools" / gate.CPP_PROGRAM_STEM
-    newer = build_dir / "windows-msvc" / "tools" / "Release" / f"{gate.CPP_PROGRAM_STEM}.exe"
+    older = build_dir / "linux-gcc" / "apps" / "itb" / gate.CPP_PROGRAM_STEM
+    newer = build_dir / "windows-msvc" / "apps" / "itb" / "Release" / f"{gate.CPP_PROGRAM_STEM}.exe"
     for program in (older, newer):
         program.parent.mkdir(parents=True)
         program.write_bytes(b"")

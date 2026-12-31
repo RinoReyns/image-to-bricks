@@ -5,6 +5,7 @@
 /// `--drop-box` (image_to_bricks/mesh/drop_cells.py): cells the user chose to leave out of the figure.
 
 #include <cstdint>
+#include <string>
 #include <vector>
 
 #include "itb/core/grid.hpp"
@@ -24,6 +25,11 @@ struct DroppedCells {
 /// @param boxes the boxes; Python slices (clip_cell_range).
 /// @return the new grid and the removed cells of each box.
 [[nodiscard]] DroppedCells drop_cells_in_boxes(const Grid3D<std::uint8_t>& grid, const std::vector<Box>& boxes);
+
+/// Python's `format_box(box)`: a box as it is typed on the command line.
+/// @param box the box.
+/// @return "Z0:Z1,Y0:Y1,X0:X1".
+[[nodiscard]] std::string format_box(const Box& box);
 
 }  // namespace itb::mesh
 

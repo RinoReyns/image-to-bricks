@@ -25,6 +25,7 @@ from parity.anchor_merge_fixtures import write_anchor_merge_fixtures
 from parity.assembly_fixtures import write_assembly_fixtures
 from parity.base_layout_fixtures import write_base_layout_fixtures
 from parity.build_order_fixtures import write_build_order_fixtures
+from parity.cli_option_fixtures import write_cli_options_file
 from parity.colour_cleanup_fixtures import write_colour_cleanup_fixtures
 from parity.colour_fixtures import write_colour_fixtures
 from parity.colour_sampling_fixtures import write_colour_sampling_fixtures
@@ -154,8 +155,9 @@ def verify_recorded_build(case: dict[str, object], work_dir: Path) -> None:
 
 
 def record_all_cases(destination: Path) -> None:
-    """Record every public golden case into destination/<case>/, the option defaults into destination, the numeric
-    fixtures into destination/numeric/, the GLB cases into destination/mesh/, the mesh edits into
+    """Record every public golden case into destination/<case>/, the option defaults and the command line
+    options into destination, the numeric fixtures into destination/numeric/, the GLB cases into destination/mesh/,
+    the mesh edits into
     destination/mesh_edits/ and destination/mesh_rotation/, the voxel cases into destination/voxels/ and
     destination/voxel_grids/, the shape edits into destination/shape_edits/, the gap fixes into
     destination/gap_fixes/, the random ones into destination/random/, the colour ones into destination/colour/, the
@@ -176,6 +178,7 @@ def record_all_cases(destination: Path) -> None:
                 write_final_model_file(destination / str(case["name"]))
             verify_recorded_build(case, Path(work_dir))
     write_option_defaults_file(destination)
+    write_cli_options_file(destination)
     write_mesh_fixtures(destination)
     write_mesh_edit_fixtures(destination, FIXTURES_DIR)
     write_rotation_matrix_fixture(destination)

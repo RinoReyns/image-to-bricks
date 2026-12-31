@@ -64,6 +64,18 @@ TEST(Consts, NamesKnownUnknownAndMissingColours) {
     EXPECT_EQ(itb::colour_name(std::nullopt), "ColorNone");
 }
 
+TEST(Consts, FindsAColourByNameWhateverTheCaseAndSpacing) {
+    EXPECT_EQ(itb::find_colour_id("Dark Azure"), 21);
+    EXPECT_EQ(itb::find_colour_id("  dark AZURE\t"), 21);
+    EXPECT_EQ(itb::find_colour_id("black"), itb::BLACK_COLOUR_ID);
+}
+
+TEST(Consts, FindsNoColourForAnUnknownOrEmptyName) {
+    EXPECT_EQ(itb::find_colour_id("Purple Rain"), std::nullopt);
+    EXPECT_EQ(itb::find_colour_id("  "), std::nullopt);
+    EXPECT_EQ(itb::find_colour_id("Dark  Azure"), std::nullopt);
+}
+
 TEST(Consts, DrawsColoursAsLowerCaseHex) {
     EXPECT_EQ(itb::render_hex_colour(2), "#c91a09");
     EXPECT_EQ(itb::render_hex_colour(4), "#0055bf");

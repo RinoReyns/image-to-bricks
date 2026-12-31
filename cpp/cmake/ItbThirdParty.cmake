@@ -85,6 +85,12 @@ add_library(itb_nanoflann INTERFACE)
 add_library(itb::nanoflann ALIAS itb_nanoflann)
 target_include_directories(itb_nanoflann SYSTEM INTERFACE "${ITB_THIRD_PARTY_DIR}/nanoflann/include")
 
+# CLI11 is header-only: the option parser of the command-line program `itb` (P8.1).
+itb_require_submodule(CLI11/include/CLI/CLI.hpp)
+add_library(itb_cli11 INTERFACE)
+add_library(itb::cli11 ALIAS itb_cli11)
+target_include_directories(itb_cli11 SYSTEM INTERFACE "${ITB_THIRD_PARTY_DIR}/CLI11/include")
+
 if(NOT ITB_BUILD_TESTS)
     return()
 endif()

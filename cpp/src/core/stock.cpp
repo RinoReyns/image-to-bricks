@@ -7,20 +7,19 @@
 #include <cstdlib>
 #include <filesystem>
 #include <format>
-#include <fstream>
-#include <ios>
 #include <iterator>
 #include <limits>
 #include <optional>
 #include <string>
 #include <string_view>
-#include <system_error>
 #include <utility>
 #include <vector>
 
 #include "itb/core/consts.hpp"
 #include "itb/core/csv_reader.hpp"
 #include "itb/core/error.hpp"
+#include "itb/core/file_text.hpp"
+#include "itb/core/number_text.hpp"
 #include "itb/core/ordered_counter.hpp"
 
 namespace itb {
@@ -37,8 +36,7 @@ constexpr std::string_view ASCII_SPACES = " \t\n\r\f\v";
 constexpr std::string_view DECIMAL_NUMBER_CHARACTERS = "0123456789+-.eE";
 constexpr std::string_view BYTE_ORDER_MARK = "\xEF\xBB\xBF";
 constexpr std::size_t FIRST_ROW_LINE_NUMBER = 2;  // line 1 is the header
-constexpr std::int64_t DECIMAL_BASE = 10;
-constexpr double QUANTITY_LIMIT = 9.0e18;  // below the largest 64-bit integer
+constexpr double QUANTITY_LIMIT = 9.0e18;         // below the largest 64-bit integer
 constexpr char ASCII_CASE_OFFSET = 'a' - 'A';
 
 char to_lower_ascii(char character) {
@@ -57,16 +55,6 @@ std::string_view trim_ascii_spaces(std::string_view text) {
         return {};
     }
     return text.substr(first, text.find_last_not_of(ASCII_SPACES) - first + 1);
-}
-
-std::optional<int> find_colour_id(std::string_view name) {
-    const std::string lowered_name = lower_ascii(name);
-    for (const PaletteColour& colour : PALETTE) {
-        if (lower_ascii(colour.name) == lowered_name) {
-            return colour.id;
-        }
-    }
-    return std::nullopt;
 }
 
 bool is_l_piece(const SpecialKey& key) {
@@ -147,28 +135,6 @@ struct RowPosition {
 
 [[noreturn]] void reject(const RowPosition& position, std::string_view problem) {
     throw Error(std::format("{} line {}: {}", position.source_name, position.line_number, problem));
-}
-
-/// Digits with an optional sign, as Python's int() reads them (without digit separators).
-std::optional<int> parse_whole_number(std::string_view text) {
-    const bool is_negative = text.starts_with('-');
-    if (is_negative || text.starts_with('+')) {
-        text.remove_prefix(1);
-    }
-    if (text.empty()) {
-        return std::nullopt;
-    }
-    std::int64_t magnitude = 0;
-    for (const char character : text) {
-        if (character < '0' || character > '9') {
-            return std::nullopt;
-        }
-        magnitude = (magnitude * DECIMAL_BASE) + (character - '0');
-        if (magnitude > std::numeric_limits<int>::max()) {
-            return std::nullopt;
-        }
-    }
-    return static_cast<int>(is_negative ? -magnitude : magnitude);
 }
 
 int read_whole_number(std::string_view text, std::string_view column_name, const RowPosition& position) {
@@ -346,15 +312,7 @@ StockLoading load_stock_text(std::string_view csv_text, std::string_view source_
 }
 
 StockLoading load_stock_file(const std::filesystem::path& path) {
-    std::error_code size_error;
-    const std::uintmax_t size = std::filesystem::file_size(path, size_error);
-    std::ifstream stream(path, std::ios::binary);
-    std::string text(size_error ? 0 : size, '\0');
-    stream.read(text.data(), static_cast<std::streamsize>(text.size()));
-    if (size_error || !stream) {
-        throw Error(std::format("{}: the stock file cannot be read", path.string()));
-    }
-    return load_stock_text(text, path.string());
+    return load_stock_text(read_file_text(path, "stock file"), path.string());
 }
 
 }  // namespace itb

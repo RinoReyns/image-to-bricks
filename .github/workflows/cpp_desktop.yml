@@ -74,7 +74,7 @@ jobs:
         run: cmake --build --preset ${{ matrix.preset }} --parallel
       - name: Test
         id: tests
-        run: ctest --preset ${{ matrix.preset }}
+        run: ctest --preset ${{ matrix.preset }} -j4
       # ctest shows the output of failed tests only: the metric lines go to the job summary through report.py
       # (docs/cpp_port/ARCHITECTURE.md, "Parity metrics"). No metric line at all fails the step.
       - name: Parity report
