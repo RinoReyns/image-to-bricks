@@ -52,13 +52,11 @@ TEST(ScaleBoxes, ScalesEveryBoxOptionExceptThePaintsAndDropBoxes) {
     paint.box = SAMPLE_BOX;
     options.colour.paints = {paint};
     const itb::BuildOptions scaled = itb::scale_boxes(options, 0.5);
-    ASSERT_TRUE(scaled.voxel.box.has_value() && scaled.shape.thicken_box.has_value() &&
-                scaled.shape.prop_box.has_value() && scaled.repair.retile_box.has_value());
-    EXPECT_EQ(scaled.voxel.box->z.stop, 17);
-    EXPECT_EQ(scaled.shape.thicken_box->z.stop, 17);
+    EXPECT_EQ(scaled.voxel.box.value_or(Box{}).z.stop, 17);
+    EXPECT_EQ(scaled.shape.thicken_box.value_or(Box{}).z.stop, 17);
     EXPECT_EQ(scaled.shape.thicken_sheet_boxes.at(1).z.stop, 17);
-    EXPECT_EQ(scaled.shape.prop_box->z.stop, 17);
-    EXPECT_EQ(scaled.repair.retile_box->z.stop, 17);
+    EXPECT_EQ(scaled.shape.prop_box.value_or(Box{}).z.stop, 17);
+    EXPECT_EQ(scaled.repair.retile_box.value_or(Box{}).z.stop, 17);
     EXPECT_EQ(scaled.colour.accents.at(0).box.z.stop, 17);
     EXPECT_EQ(scaled.shape.drop_boxes.at(0).z.stop, 34);
     EXPECT_EQ(scaled.colour.paints.at(0).box.z.stop, 34);

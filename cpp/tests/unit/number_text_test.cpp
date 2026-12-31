@@ -40,10 +40,9 @@ TEST(ParseDecimalNumber, ReadsTheSpecialWordsInAnyLetterCase) {
     const std::optional<double> infinity = itb::parse_decimal_number("Infinity");
     const std::optional<double> negative_infinity = itb::parse_decimal_number("-inf");
     const std::optional<double> not_a_number = itb::parse_decimal_number("NaN");
-    ASSERT_TRUE(infinity.has_value() && negative_infinity.has_value() && not_a_number.has_value());
-    EXPECT_TRUE(std::isinf(*infinity));
-    EXPECT_LT(*negative_infinity, 0.0);
-    EXPECT_TRUE(std::isnan(*not_a_number));
+    EXPECT_TRUE(std::isinf(infinity.value_or(0.0)));
+    EXPECT_LT(negative_infinity.value_or(0.0), 0.0);
+    EXPECT_TRUE(std::isnan(not_a_number.value_or(0.0)));
 }
 
 TEST(ParseDecimalNumber, RefusesWhatPythonFloatRefuses) {

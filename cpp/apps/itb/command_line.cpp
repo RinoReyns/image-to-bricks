@@ -166,6 +166,28 @@ std::string trimmed_line_end(std::string text) {
     return text;
 }
 
+/// Runs a build whose command line is read and checked; an error of the build ends it with the exit code.
+CommandResult run_checked_command(const ParsedArguments& checked, std::span<const std::string_view> arguments,
+                                  RunLines& lines) {
+    if (!checked.flag("--no-log")) {
+        lines.start_log_file(checked.text("--outdir").value_or(""), arguments);
+    }
+    try {
+        run_checked(checked, lines);
+    } catch (const OptionError& error) {
+        lines.log_error(error.what());
+        return {.exit_code = EXIT_FAILED, .output = lines.output(), .errors = std::format("{}\n", error.what())};
+    } catch (const Error& error) {
+        lines.log_error(std::format("error: {}", error.what()));
+        return {
+            .exit_code = EXIT_FAILED,
+            .output = lines.output(),
+            .errors = std::format("error: {}\n", error.what()),
+        };
+    }
+    return {.exit_code = EXIT_SUCCEEDED, .output = lines.output(), .errors = ""};
+}
+
 }  // namespace
 
 BuildSettings read_settings(std::span<const std::string_view> arguments) {
@@ -182,27 +204,7 @@ CommandResult run_command_line(std::span<const std::string_view> arguments, cons
             return {.exit_code = EXIT_SUCCEEDED, .output = lines.output(), .errors = ""};
         }
         const ParsedArguments checked(std::move(words.input), std::move(words.given));
-        if (!checked.flag("--no-log")) {
-            lines.start_log_file(checked.text("--outdir").value_or(""), arguments);
-        }
-        try {
-            run_checked(checked, lines);
-        } catch (const OptionError& error) {
-            lines.log_error(error.what());
-            return {
-                .exit_code = EXIT_FAILED,
-                .output = lines.output(),
-                .errors = std::format("{}\n", error.what()),
-            };
-        } catch (const Error& error) {
-            lines.log_error(std::format("error: {}", error.what()));
-            return {
-                .exit_code = EXIT_FAILED,
-                .output = lines.output(),
-                .errors = std::format("error: {}\n", error.what()),
-            };
-        }
-        return {.exit_code = EXIT_SUCCEEDED, .output = lines.output(), .errors = ""};
+        return run_checked_command(checked, arguments, lines);
     } catch (const UsageError& error) {
         return {
             .exit_code = EXIT_WRONG_USAGE,

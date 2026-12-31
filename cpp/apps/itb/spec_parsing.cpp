@@ -116,11 +116,13 @@ AccentText split_accent(std::string_view spec) {
         throw OptionError(std::string(MALFORMED_ACCENT));
     }
     const auto size_and_only = split_once(fields.at(1), '@');
-    AccentText text{.box = halves->first,
-                    .colour = fields.at(0),
-                    .size = size_and_only.has_value() ? size_and_only->first : fields.at(1),
-                    .only_colour = size_and_only.has_value() ? strip(size_and_only->second) : std::string(),
-                    .note = {}};
+    AccentText text{
+        .box = halves->first,
+        .colour = fields.at(0),
+        .size = size_and_only.has_value() ? size_and_only->first : fields.at(1),
+        .only_colour = size_and_only.has_value() ? strip(size_and_only->second) : std::string(),
+        .note = {},
+    };
     for (std::size_t index = 2; index < fields.size(); ++index) {
         text.note += std::format("{}{}", index > 2 ? ":" : "", fields.at(index));
     }

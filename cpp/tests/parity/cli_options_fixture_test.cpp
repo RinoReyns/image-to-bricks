@@ -4,7 +4,6 @@
 
 #include <gtest/gtest.h>
 
-#include <array>
 #include <cstddef>
 #include <filesystem>
 #include <nlohmann/json.hpp>
@@ -125,6 +124,15 @@ void set_value_at(Json& root, const KeyPath& path, const Json& value) {
     node->emplace(path.back(), value);
 }
 
+/// Adds the paths of the entries of an object to the paths still to look at.
+void push_entries(std::vector<KeyPath>& pending, const KeyPath& path, const Json& object) {
+    for (const auto& [key, inner] : object.items()) {
+        KeyPath deeper = path;
+        deeper.push_back(key);
+        pending.push_back(deeper);
+    }
+}
+
 /// The values of `options` that differ from `defaults`, as the fixture writes them; null when nothing differs.
 Json changed_values(const Json& options, const Json& defaults) {
     Json changed = Json::object();
@@ -135,11 +143,7 @@ Json changed_values(const Json& options, const Json& defaults) {
         const Json value = value_at(options, path);
         const Json usual = value_at(defaults, path);
         if (value.is_object() && usual.is_object()) {
-            for (const auto& [key, inner] : value.items()) {
-                KeyPath deeper = path;
-                deeper.push_back(key);
-                pending.push_back(deeper);
-            }
+            push_entries(pending, path, value);
         } else if (value != usual) {
             set_value_at(changed, path, value);
         }
@@ -221,19 +225,18 @@ TEST(CliOptionsParity, EveryWrongCommandLineEndsWithTheExitCodeAndMessageOfPytho
     }
 }
 
-/// The text with the two places of a golden command line filled in.
-std::string fill_places(std::string text) {
-    const std::array<std::pair<std::string_view, std::string_view>, 2> places = {{
-        {"{fixtures}", TEST_DATA_DIR},
-        {"{outdir}", "out"},
-    }};
-    for (const auto& [placeholder, folder] : places) {
-        const std::size_t position = text.find(placeholder);
-        if (position != std::string::npos) {
-            text.replace(position, placeholder.size(), folder);
-        }
+/// The text with the first `placeholder` replaced by `folder`.
+std::string replace_place(std::string text, std::string_view placeholder, std::string_view folder) {
+    const std::size_t position = text.find(placeholder);
+    if (position != std::string::npos) {
+        text.replace(position, placeholder.size(), folder);
     }
     return text;
+}
+
+/// The text with the two places of a golden command line filled in.
+std::string fill_places(const std::string& text) {
+    return replace_place(replace_place(text, "{fixtures}", TEST_DATA_DIR), "{outdir}", "out");
 }
 
 /// The command line of a golden case with its two places filled in, the model file first.

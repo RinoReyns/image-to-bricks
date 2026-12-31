@@ -17,6 +17,7 @@
 #include "itb/core/error.hpp"
 #include "itb/core/number_text.hpp"
 #include "itb/core/options.hpp"
+#include "itb/pipeline/build_model.hpp"
 
 namespace itb::cli {
 namespace {
