@@ -296,3 +296,37 @@ gives a clear message (Python ends with a traceback); a `--base-layout` OS error
 bear, robot, frog equal at E0 / E2. After: ctest 987/987 on gcc and clang; `side_by_side.py` bear, robot, frog with `itb`
 equal at E0 / E2 (bear 2.2 s C++ against 6.6 s Python); ruff, mypy on the new Python, source rules 0 findings. Not run
 in the cloud (the user's decision: CI does it): clang-tidy, MSVC, macOS, Android, iOS builds.
+
+## P8.2: Python and C++ builds compared (2026-12-31, Opus 5.5): one PR (the user's choice)
+
+**Result.** `compare_builds.py --itb` builds the 4 golden cases (robot, frog, bear, textured robot) and the 9 option
+sets of the diff scripts (`packing_chain_fixtures.OPTION_SETS`) with `model_to_bricks.py` and with `itb` and compares
+pieces (fingerprint of the pickle and of the model file), every CSV file, the console logs, the picture files and the
+PDF (page count and text): 13 of 13 equal. The user's priority: the bit-exact checks.
+
+**What was built.**
+- `itb` now prints every log line of Python (ARCHITECTURE.md, "Log comparison", lists the few exceptions) and writes
+  the stability CSV and console report. Formatters: `itb/core/python_repr` (Python's `repr` of lists and dicts),
+  `itb/colours/colour_log`, `itb/base/stand_log`, `itb/instructions/stability_report`,
+  `itb/instructions/stock_summary`, `itb/pipeline/build_log` (rotating, scaling, voxels, shell, packing, tie repair with
+  its phases and verdict, anchor, merge, L pieces); the library functions return or take the lines (`LogSink`).
+- Two log bugs found and fixed: an accent's size was printed from the plate's orientation (1x2 vs 2x1), and `itb`
+  printed a second "Done." at the end.
+- Canonical fingerprint test (`cpp/tests/parity/canonical_fingerprint.*`, picosha2): robot, frog, bear against
+  `cpp/tests/parity_data/golden/<case>.fingerprint.txt` (written by `canonical_fingerprint.py`; CI checks they are up
+  to date). The files are inside `parity_data`, so `run_android_tests.py` pushes them and the iOS simulator reads them.
+- `report.py --require cpp/tools/parity/required_metrics.txt` (written by `--write-required`): a run that prints fewer
+  lines of a metric than listed fails ("Missing metrics"). The desktop jobs use it.
+- The stock loading note is no longer text copied into `stock_fixture_test.cpp`: the log comparison checks it.
+- CI: job `builds` in `cpp_parity.yml` (build `itb`, fingerprints up to date, `compare_builds.py --itb`, parity report,
+  the builds as artifact `p8_builds` on failure).
+- Python: `build_cases.py`, `build_outputs.py`, `log_compare.py`, `canonical_fingerprint.py`; tests
+  `test_cpp_build_comparison.py` (9), `test_cpp_canonical_fingerprint.py` (2), `test_cpp_parity_report.py` (+4).
+
+**Checks (cloud).** ctest 1009/1009 (linux-gcc); `compare_builds.py --itb` 13 of 13 equal; `report.py --require`
+3002 metrics, 0 outside, 0 missing; `run_all.py` 110 of 111 (the local-model test needs the private files); ruff, mypy,
+vulture, source rules, clang-format, gersemi clean; clang-tidy 23 clean on every changed C++ file. Not run in the cloud
+(the user's decision: CI does it): MSVC, macOS, Android, iOS builds.
+
+**Risks for CI.** `required_metrics.txt` was written from the linux-gcc run: a desktop preset that runs other tests
+would report missing metrics. The `builds` job builds 13 cases with Python (a few minutes; timeout 30 min).

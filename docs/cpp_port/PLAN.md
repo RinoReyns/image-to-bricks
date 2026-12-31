@@ -67,7 +67,8 @@ in the same commit as the step.
 | Gate P7 | done | #99, `main` `e16283e`; branch `cpp/gate-p7` | Opus (Opus 5.5) | user's visual yes on the bear (2026-12-30): CSV identical, 145 pictures, 64 PDF pages, equal at E0 / E2; `itb_golden_outputs` (replaced by `itb` in P8.1), `side_by_side.py` |
 | FX3 | done | #100, `main` `f4d71ef`; branch `cpp/cl1-fx3-clean-up` (same PR as CL1, user's override of the CL1a / CL1b split, 2026-12-30) | Sonnet (Sonnet 5.5) | no include cycle exists; the macOS warning came from `DEPENDS` lists in alphabetical order (CMake repeats a library listed before one it depends on): every list is now dependents first and `itb_check_link_order` fails the configure step otherwise; graph before and after in STATUS.md |
 | CL1 | done | #100, `main` `f4d71ef`; branch `cpp/cl1-fx3-clean-up` | Sonnet (Sonnet 5.5) | `golden_stock` and the file readers shared, the chain tests of Gates P4 and P5 call the library (`map_to_palette`, `pack_figure_with_stand` / `finish_placement`), `voxelize.cpp` and `convolve.cpp` use `is_filled` / `offset_cell`, one case-writing helper for 7 fixture tools, one console runner; docs cut: STATUS.md 192 -> 18 KB, PLAN.md 157 -> 90 KB, old text in `archive/` |
-| CL2 + P8.1 | done | branch `cpp/p8-1-itb-cli` (one PR, user's choice 2026-12-31) | Sonnet (Sonnet 5.5) | the program `itb` with all 88 options of `model_to_bricks.py` (+ C++-only `--save-model-json`), CLI11 v2.7.2 as a submodule; `--help` of Python and C++ lists ~20 common options first and the rest under "expert options" (nothing removed: the private Puss in Boots runs use nearly all); `--base-seed` 0 .. 2^31 - 1 in both; shape-edit log lines, `--boxes-for-studs`, `--stock`, run_log.txt; `side_by_side.py` runs `itb`; `itb_golden_outputs` is gone; small fixture `cli_options.json` (8 KB, generated) |
+| CL2 + P8.1 | done | #101, `main` `96d0511`; branch `cpp/p8-1-itb-cli` (one PR, user's choice 2026-12-31) | Sonnet (Sonnet 5.5) | the program `itb` with all 88 options of `model_to_bricks.py` (+ C++-only `--save-model-json`), CLI11 v2.7.2 as a submodule; `--help` of Python and C++ lists ~20 common options first and the rest under "expert options" (nothing removed: the private Puss in Boots runs use nearly all); `--base-seed` 0 .. 2^31 - 1 in both; shape-edit log lines, `--boxes-for-studs`, `--stock`, run_log.txt; `side_by_side.py` runs `itb`; `itb_golden_outputs` is gone; small fixture `cli_options.json` (8 KB, generated) |
+| P8.2 | done | branch `cpp/p8-2-compare-builds` (one PR, user's choice 2026-12-31) | Opus (Opus 5.5) | `compare_builds.py --itb`: the 4 golden cases and the 9 option sets built by Python and by `itb`, pieces, CSV files, logs, picture files and PDF text all equal (13 of 13); every log line of Python in `itb` (listed exceptions in ARCHITECTURE.md, "Log comparison"), the stability CSV and report; canonical fingerprint test (picosha2) on all platforms; `report.py --require`; CI job `builds` in `cpp_parity.yml` |
 | M0.1 | not started | | Opus | Part B, tracked in MODEL_PLAN.md |
 
 Allowed states: `not started`, `in progress`, `done`, `blocked (see Notes)`. Model: the model that did the step
@@ -365,7 +366,7 @@ edit, user's yes 2026-12-03, because `/UNDEBUG` makes MSVC warn D9025), plus a `
    C++, compare pieces, CSVs and logs. None of the three golden cases has accents, so their fingerprints do not
    check them; `tests/fixtures/public/model_json_example.json` pins how accents are written and read.
 3. **Cross-platform identity.** A C++ test computes a canonical fingerprint (sha256 of the sorted piece list in a
-   fixed text format) of the three golden builds and compares it with `cpp/tests/golden/<case>.fingerprint.txt`.
+   fixed text format) of the three golden builds and compares it with `cpp/tests/parity_data/golden/<case>.fingerprint.txt`.
    This test runs on all five platforms, including the Android emulator and the iOS simulator (step P8.2; sha256
    with picosha2).
 
@@ -421,6 +422,7 @@ the user. CI writes that table into the summary of every job that runs the tests
 | P7 pictures | layer map content dump (label + colour per cell, marks, arrow) | entries differing | 0 |
 | P7 pictures | pixels vs Python's PNG | SSIM (info only, rendering differs) | report; user's visual yes at the gate |
 | P7 PDF | page count, page order, images per page, `pdftotext` words (whitespace normalised) | differences | 0 |
+| P8 builds | each golden case and option set built by `model_to_bricks.py` and by `itb` (`compare_builds.py --itb`): piece fingerprint, every CSV file (stability CSV included), picture files present, PDF page count and text | entries differing | 0 |
 | P8 logs | log lines without timings and listed exceptions | lines differing | 0 |
 | P8 speed | median of 5 runs, C++ vs Python, per case | speed-up | info; target >= 5x on bear (report, not a gate) |
 | P8 memory | peak resident memory per case | MB | info; mobile budget <= 500 MB for a 16-stud build |
@@ -761,9 +763,9 @@ inclusion tests), `build_order`, `owned_layers`.
   drawn, while C++ `BaseOptions::zone_seed` is an `int`. Plan (user, 2026-12-08): limit `--base-seed` in Python to
   0 .. 2^31 - 1 with a clear message (a small Python change with its test, before or with P6 / P8.1), and give the C++
   option the same check.
-- **P8.2** `compare_builds.py` over all golden cases and the `run_diff` / `run_diff_extra` / `run_diff_pdf` option
+- **P8.2** (done 2026-12-31, STATUS.md "P8.2"; the text below is the task as planned) `compare_builds.py` over all golden cases and the `run_diff` / `run_diff_extra` / `run_diff_pdf` option
   sets: pieces, CSVs, logs. CI job `cpp_parity.yml` runs it on every push. Also the cross-platform canonical
-  fingerprint test (4.1, level 3) with picosha2 and `cpp/tests/golden/<case>.fingerprint.txt`.
+  fingerprint test (4.1, level 3) with picosha2 and `cpp/tests/parity_data/golden/<case>.fingerprint.txt`.
   From Gate P2: `report.py` gets the list of metrics a run must print (a test that is filtered out or stops before its
   metric line now still gives "all ok"), and the stock loading note, which `stock_fixture_test.cpp` holds as text copied
   from Python's output, comes from the recorded log lines (the P8 log comparison) instead.

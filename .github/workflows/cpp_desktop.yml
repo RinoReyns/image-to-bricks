@@ -76,13 +76,15 @@ jobs:
         id: tests
         run: ctest --preset ${{ matrix.preset }} -j4
       # ctest shows the output of failed tests only: the metric lines go to the job summary through report.py
-      # (docs/cpp_port/ARCHITECTURE.md, "Parity metrics"). No metric line at all fails the step.
+      # (docs/cpp_port/ARCHITECTURE.md, "Parity metrics"). No metric line at all, or fewer lines of a metric than
+      # tools/parity/required_metrics.txt lists, fails the step.
       - name: Parity report
         if: (success() || failure()) && steps.tests.outcome != 'skipped'
         shell: bash
         run: |
           status=0
-          python tools/parity/report.py "build/${{ matrix.preset }}" || status=$?
+          python tools/parity/report.py "build/${{ matrix.preset }}" --require tools/parity/required_metrics.txt \
+            || status=$?
           if [ -f "build/${{ matrix.preset }}/parity_report.md" ]; then
             cat "build/${{ matrix.preset }}/parity_report.md" >> "$GITHUB_STEP_SUMMARY"
           fi

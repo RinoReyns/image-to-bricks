@@ -64,6 +64,11 @@ std::string colour_name(std::optional<int> colour_id) {
     return colour == nullptr ? std::format("Color{}", *colour_id) : std::string{colour->name};
 }
 
+std::string colour_label(int colour_id) {
+    const PaletteColour* const colour = find_palette_colour(colour_id);
+    return colour == nullptr ? std::to_string(colour_id) : std::string{colour->name};
+}
+
 std::optional<std::string> render_hex_colour(int colour_id) {
     const PaletteColour* const colour = find_palette_colour(colour_id);
     if (colour == nullptr) {

@@ -56,9 +56,14 @@ FUNCTION-STYLE TESTS (need the real trimesh; helpers in tests/support.py)
                                             models of the golden fixtures give the golden fingerprints)
   python tests/test_cpp_compare_builds.py   cpp/tools/parity/compare_builds.py --stock: the committed model files of the golden
                                             builds with a stock give the golden stock report (Gate P6)
+  python tests/test_cpp_build_comparison.py cpp/tools/parity (P8.2): build cases, log exceptions, CSV / picture / PDF comparison,
+                                            compare_builds.py --itb arguments
+  python tests/test_cpp_canonical_fingerprint.py  cpp/tools/parity/canonical_fingerprint.py: the committed fingerprints are
+                                            up to date, the text form of the pieces
   python tests/test_cpp_option_defaults.py  cpp/tools/parity: the defaults of the build options as a fixture (committed file up to date,
                                             every field present, JSON form)
   python tests/test_cpp_parity_report.py    cpp/tools/parity/report.py: the PARITY metric lines of the C++ tests become one table
+                                            (and --require: missing metrics fail)
   python tests/test_cpp_source_rules.py     cpp/tools/check_source_rules.py: file length, NOLINT reasons, standard random
                                             numbers, unordered containers, fast-math flags; the project's cpp/ is clean
 

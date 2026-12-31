@@ -1,0 +1,241 @@
+P2 colour|Lab->RGB float of 1 000 000 seeded Lab colours (L -20 .. 120, a, b -200 .. 200), as sha256|sample sets differing|1
+P2 colour|Lab->RGB float of 360 edge colours (L around 0, 8, 100; a, b up to +-500)|elements not bit-identical|1
+P2 colour|Lab->RGB float of the Lab of all 256^3 whole colours with a, b x 1.3 (float32), as sha256|tables differing|1
+P2 colour|RGB->Lab float of 1 000 000 seeded half-step colours (medians: 0, 0.5, .. 255 / 255), as sha256|sample sets differing|1
+P2 colour|RGB->Lab float of 4096 seeded region means (float32 sum / cell count)|elements not bit-identical|1
+P2 colour|RGB->Lab float of all 256^3 whole colours (0 .. 255 / 255), as sha256|tables differing|1
+P2 colour|RGB->Lab uint8 of all 256^3 colours, as sha256|tables differing|1
+P2 numeric|distance_transform_edt indices of seeded random and mirrored 3D masks (many ties)|elements differing|1
+P2 numeric|gaussian_filter of seeded float64 arrays (2D and 3D, every mode)|elements not bit-identical|1
+P2 numeric|gaussian_filter of seeded float64 arrays (2D and 3D, every mode)|max abs error|1
+P2 numeric|label of seeded random masks (2D and 3D, every structure the package passes)|elements differing|1
+P2 numeric|pairwise_sum of seeded float64 arrays|sums not bit-identical|1
+P2 options|every default of BuildOptions|values differing|1
+P2 options|options of build_model = defaults + the case's settings|values differing|1
+P2 options|options of build_model read and written back|values differing|4
+P2 random|CPython Random(seed).choices with weights area ** 1.5, after the random() draws|draws differing|1
+P2 random|CPython Random(seed).random, 7 seeds (first 10 000 draws of seeds 7 and 2^40 + 3)|draws differing|1
+P2 random|area ** 1.5 for the areas 1 .. 30 of the joint re-tiling (Python: the platform's pow)|values not bit-identical|1
+P2 random|numpy RandomState(seed).uniform, 6 seeds (first 10 000 draws of seeds 1 and 2^32 - 1)|draws differing|1
+P2 stock|owned pieces of stock.csv|rows differing|2
+P3 mesh|colours, coordinates and material of a synthetic GLB|values differing|12
+P3 mesh|faces after load_mesh|values differing|4
+P3 mesh|faces after load_mesh of a synthetic GLB|values differing|12
+P3 mesh|rotation matrices from numpy's sine and cosine|elements not bit-identical|1
+P3 mesh|std::sin and std::cos against numpy's (D2)|elements not bit-identical|1
+P3 mesh|std::sin and std::cos against numpy's (D2)|max abs error|1
+P3 mesh|vertex colours after load_mesh|values differing|4
+P3 mesh|vertices after load_mesh|max abs error (mm)|4
+P3 mesh|vertices after load_mesh of a synthetic GLB|max abs error (mm)|12
+P3 mesh|vertices after rotate_mesh|elements not bit-identical|11
+P3 mesh|vertices after rotate_mesh|max abs error (mm)|11
+P3 mesh|vertices after rotate_mesh and scale_mesh|elements not bit-identical|4
+P3 mesh|vertices after rotate_mesh and scale_mesh|max abs error (mm)|4
+P3 mesh|vertices after scale_mesh|elements not bit-identical|7
+P3 mesh|vertices after scale_mesh|max abs error (mm)|7
+P3 mesh|vertices after scale_mesh of the mesh Python rotated|elements not bit-identical|4
+P3 mesh|vertices after scale_mesh of the mesh Python rotated|max abs error (mm)|4
+P3 voxels|cases trimesh refuses (max_iter exceeded)|cases not refused|1
+P3 voxels|cells after add_prop|cells differing|19
+P3 voxels|cells after drop_cells_in_boxes|cells differing|9
+P3 voxels|cells after ground_overhangs|cells differing|11
+P3 voxels|cells after reconnecting|cells differing|6
+P3 voxels|cells after thicken_sheets|cells differing|14
+P3 voxels|cells after thicken_thin|cells differing|10
+P3 voxels|cells after voxels_to_lego_units|cells differing|24
+P3 voxels|cells after widen_joints|cells differing|15
+P3 voxels|cells of the post|cells differing|19
+P3 voxels|chained cells after voxels_to_lego_units|cells differing|4
+P3 voxels|chained grid after fix_gaps_and_pinholes|cells differing|4
+P3 voxels|chained grid of voxelize_mesh|cells differing|4
+P3 voxels|chained origin of voxelize_mesh|values not bit-identical|4
+P3 voxels|chained pitch of voxelize_mesh|values not bit-identical|4
+P3 voxels|chained surface mask|cells differing|4
+P3 voxels|filled cells and their columns|values not bit-identical|10
+P3 voxels|filled matrix|cells differing|17
+P3 voxels|fine matrix after voxelize and fill|cells differing|4
+P3 voxels|grid of voxelize_mesh|cells differing|8
+P3 voxels|matrix after downsampling|cells differing|22
+P3 voxels|origin|values not bit-identical|17
+P3 voxels|origin after downsampling|values not bit-identical|22
+P3 voxels|origin of the fine matrix|values not bit-identical|4
+P3 voxels|origin of voxelize_mesh|values not bit-identical|8
+P3 voxels|pitch of voxelize_mesh|values not bit-identical|8
+P3 voxels|removed cells per box|values not bit-identical|9
+P3 voxels|surface mask|cells differing|8
+P3 voxels|surface matrix|cells differing|17
+P3 voxels|triangle corners after subdivide_to_size|values not bit-identical|13
+P3 voxels|vertex and triangle counts after subdivide_to_size|values not bit-identical|17
+P4 colours|CIEDE2000 distances|max error / max(1, distance)|3
+P4 colours|CIEDE2000 distances|values not bit-identical|3
+P4 colours|back side and share|values not bit-identical|9
+P4 colours|bands of every cell|values not bit-identical|1
+P4 colours|barycentric weights|values not bit-identical|4
+P4 colours|candidate triangles (D3 order)|lists differing|4
+P4 colours|cells added|values not bit-identical|50
+P4 colours|cells after carve_cape_gap|cells differing|15
+P4 colours|cells after fill_pinholes|cells differing|25
+P4 colours|cells after fix_gaps_and_pinholes|cells differing|31
+P4 colours|cells after join_corners|cells differing|25
+P4 colours|cells after open_gaps|cells differing|11
+P4 colours|cells of the face points|cells differing|8
+P4 colours|cells recoloured|values not bit-identical|52
+P4 colours|chained colour grid after fix_gaps_and_pinholes|cells differing|4
+P4 colours|chained colours of _sample_surface_rgb|cells differing|4
+P4 colours|chained grid after fix_gaps_and_pinholes|cells differing|4
+P4 colours|chained palette ids of assign_voxel_colors|cells differing|4
+P4 colours|chained palette ids of cluster_to_lego|cells differing|4
+P4 colours|closest points|values not bit-identical|4
+P4 colours|colours|cells differing|52
+P4 colours|colours after --missing-rgb|cells differing|3
+P4 colours|colours after _finish_colours|cells differing|10
+P4 colours|colours after absorb_small_color_regions_3d|cells differing|23
+P4 colours|colours after apply_automatic_colour_cleanup|cells differing|26
+P4 colours|colours after apply_color_overrides|cells differing|8
+P4 colours|colours after apply_front_ovals|cells differing|31
+P4 colours|colours after apply_paints|cells differing|18
+P4 colours|colours after carve_cape_gap|cells differing|15
+P4 colours|colours after fix_gaps_and_pinholes|cells differing|31
+P4 colours|colours after paint_front_ovals|cells differing|3
+P4 colours|colours after recolour_from_neighbours|cells differing|11
+P4 colours|colours after smooth_lego_colors|cells differing|22
+P4 colours|colours after snap_trim_to_rings|cells differing|6
+P4 colours|colours at the points|colours differing|3
+P4 colours|enhanced colours|cells differing|7
+P4 colours|face points|values not bit-identical|8
+P4 colours|filled values|cells differing|4
+P4 colours|front cells painted per colour|values not bit-identical|31
+P4 colours|k-means compactness|values not bit-identical|10
+P4 colours|k-means labels|labels differing|10
+P4 colours|nearest palette colours|ids differing|6
+P4 colours|palette ids of the k-means groups|cells differing|23
+P4 colours|palette ids of the regions|cells differing|2
+P4 colours|removed spurs|values not bit-identical|11
+P4 colours|rings added|values not bit-identical|12
+P4 colours|sampled colours|cells differing|11
+P4 colours|texture of the sampler|values differing|1
+P4 colours|trim colours|values not bit-identical|34
+P4 colours|trim rings|cells differing|41
+P4 colours|trim strays|cells differing|41
+P5 packing|L candidates|values differing|24
+P5 packing|L demand|values differing|22
+P5 packing|L demand: pieces saved|values differing|22
+P5 packing|L pieces placed|values differing|24
+P5 packing|accent places|values differing|8
+P5 packing|accent texts|values differing|8
+P5 packing|bricks, plates, bridged and stacked joints|counts differing|23
+P5 packing|bridges of the contact graph|bridges differing|10
+P5 packing|cells of brick_band|cells differing|4
+P5 packing|colours of brick_band|cells differing|4
+P5 packing|colours of harmonize_bands|cells differing|4
+P5 packing|component of every piece|pieces differing|10
+P5 packing|contact graph in list order|contacts differing|10
+P5 packing|filled cells after repair|cells differing|24
+P5 packing|filled cells at the end|cells differing|6
+P5 packing|floating before, floating after, re-tilings|values differing|27
+P5 packing|floating pieces removed|pieces at another place in the list|24
+P5 packing|floating pieces removed|pieces differing (symmetric difference)|24
+P5 packing|issues (size, kind, root, extras)|issues differing|10
+P5 packing|items of the copied sets|values differing|2
+P5 packing|items of the sets|values differing|2
+P5 packing|lines printed while packing|lines differing|23
+P5 packing|live components and their sizes|entries differing|10
+P5 packing|merge found or not|results differing|4
+P5 packing|merged plate|pieces at another place in the list|3
+P5 packing|merged plate|pieces differing (symmetric difference)|3
+P5 packing|model grid of the chained packing|cells differing|3
+P5 packing|model grid of the chained packing (the cells of Python's pieces)|cells differing|9
+P5 packing|owned pieces changed by the accents|entries differing|7
+P5 packing|packing colours of the stand's layers|cells differing|23
+P5 packing|piece slots at the end|pieces at another place in the list|10
+P5 packing|piece slots at the end|pieces differing (symmetric difference)|10
+P5 packing|pieces after anchoring|pieces at another place in the list|27
+P5 packing|pieces after anchoring|pieces differing (symmetric difference)|27
+P5 packing|pieces after merging|pieces at another place in the list|27
+P5 packing|pieces after merging|pieces differing (symmetric difference)|27
+P5 packing|pieces after repair|pieces at another place in the list|24
+P5 packing|pieces after repair|pieces differing (symmetric difference)|24
+P5 packing|pieces after the L pass|pieces at another place in the list|24
+P5 packing|pieces after the L pass|pieces differing (symmetric difference)|24
+P5 packing|pieces after the accents|pieces at another place in the list|8
+P5 packing|pieces after the accents|pieces differing (symmetric difference)|8
+P5 packing|pieces before, pieces after, merges|values differing|27
+P5 packing|pieces named by the issues|pieces differing|10
+P5 packing|pieces of pack_layer_staggered|pieces at another place in the list|155
+P5 packing|pieces of pack_layer_staggered|pieces differing (symmetric difference)|155
+P5 packing|pieces of the chained packing|pieces at another place in the list|12
+P5 packing|pieces of the chained packing|pieces differing (symmetric difference)|12
+P5 packing|pieces of the figure|pieces at another place in the list|23
+P5 packing|pieces of the figure|pieces differing (symmetric difference)|23
+P5 packing|plates replaced|pieces at another place in the list|3
+P5 packing|plates replaced|pieces differing (symmetric difference)|3
+P5 packing|rectangles of the tilings|values differing|6
+P5 packing|result and scores after each step of the script|steps differing|10
+P5 packing|score after repair|values differing|24
+P5 packing|score before repair|values differing|24
+P5 packing|scores at the end for hang_min 1, 2 and the build's|scores differing|10
+P5 packing|sizes the anchoring tries|sizes at another place|2
+P5 packing|stacks of 3 plates merged|values differing|24
+P5 packing|stock after the chained packing|entries differing|2
+P5 packing|ties, growths, recoloured cells, re-tilings|values differing|24
+P5 packing|used L pieces of the stock after the L pass|entries differing|24
+P5 packing|used L pieces of the stock after the chained packing|entries differing|6
+P5 packing|used pieces of the stock after both passes|entries differing|14
+P5 packing|used pieces of the stock after packing|entries differing|13
+P5 packing|used pieces of the stock after repair|entries differing|16
+P5 packing|used pieces of the stock after the L pass|entries differing|24
+P5 packing|used pieces of the stock after the accents|entries differing|7
+P5 packing|used pieces of the stock after the call|entries differing|62
+P5 packing|used pieces of the stock after the chained packing|entries differing|6
+P5 packing|used pieces of the stock after the last layer|entries differing|3
+P5 packing|used pieces of the stock after the stand|entries differing|2
+P5 packing|used pieces of the stock at the end|entries differing|2
+P6 base|automatic base margin|studs differing|8
+P6 base|base pieces after the base fill|pieces at another place in the list|2
+P6 base|base pieces after the base fill|pieces differing (symmetric difference)|2
+P6 base|colours after add_base|cells differing|10
+P6 base|grid after add_base|cells differing|10
+P6 base|grid after the stand|cells differing|2
+P6 base|grid with the layout as the base|cells differing|2
+P6 base|layout fits under the figure|cases differing|3
+P6 base|outline of add_base|cells differing|3
+P6 base|pieces of the stand|pieces at another place in the list|12
+P6 base|pieces of the stand|pieces differing (symmetric difference)|12
+P6 base|placement of the layout (x, y, angle)|values differing|2
+P6 base|plates of the layout in the grid|pieces at another place in the list|2
+P6 base|plates of the layout in the grid|pieces differing (symmetric difference)|2
+P6 base|seams the layout does not tie|lines differing|3
+P6 base|special plates counted as owned|values differing|2
+P6 base|stock after the special plates|entries differing|2
+P6 base|tip angle calls|calls differing|3
+P6 base|used pieces of the stock after the base fill|entries differing|2
+P6 base|visible cells after add_base|cells differing|10
+P6 build order|floating pieces of each build|values differing|21
+P6 build order|join layer, colour index, blocked and compact flags|values differing|21
+P6 build order|joining pieces|values differing|21
+P6 build order|kinds to buy per layer|values differing|12
+P6 build order|layers complete from the bottom|values differing|18
+P6 build order|layers with pieces|values differing|18
+P6 build order|names of the sub-assemblies|values differing|21
+P6 build order|owned and to-buy counts per layer|values differing|18
+P6 build order|pieces built from owned pieces|values differing|18
+P6 build order|pieces of each build|values differing|21
+P6 build order|pieces placed directly: kinds to buy per layer|values differing|12
+P6 build order|pieces placed directly: layers complete from the bottom|values differing|12
+P6 build order|pieces placed directly: layers with pieces|values differing|12
+P6 build order|pieces placed directly: owned and to-buy counts per layer|values differing|12
+P6 build order|step layers of each build|values differing|21
+P6 model|model file of build_model|lines differing|3
+P6 model|stock after build_model|entries differing|2
+P6 stability|centre of mass, distance and height|values not bit-identical|8
+P6 stability|parts, pieces off, weak joints and footings|counts differing|8
+P6 stability|report rows in their order|rows differing|8
+P6 stability|side of the nearest edge and verdict|values differing|7
+P6 stability|tip angle and extra margin|relative error|7
+P7 CSV|expected_buy_list.csv|bytes differing (after LF normalising)|2
+P7 CSV|expected_inventory.csv|bytes differing (after LF normalising)|3
+P7 CSV|expected_stock_report.csv|bytes differing (after LF normalising)|2
+P8 fingerprint|canonical fingerprint of the pieces|fingerprints differing|3
+P8.1 command line|build options set by the command line|values differing|5
+P8.1 command line|build options set by the golden command line|values differing|4
+P8.1 command line|options of the command line|values differing|1

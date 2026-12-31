@@ -13,6 +13,7 @@
 #include "itb/base/base_packer.hpp"
 #include "itb/base/base_pieces.hpp"
 #include "itb/base/plane.hpp"
+#include "itb/base/stand_log.hpp"
 #include "itb/core/error.hpp"
 #include "itb/core/grid.hpp"
 #include "itb/core/model.hpp"
@@ -66,8 +67,9 @@ struct FirstLayerBox {
 /// Packs the base of a figure with plates or the layered base and places it.
 /// @param packer the packer, changed.
 /// @param base the stand's settings.
-/// @param grid the grid before; the grid with the base after.
-void place_packed_base(packing::FigurePacker& packer, const BaseOptions& base, Grid3D<std::uint8_t>& grid) {
+/// @param placed the grid before; the grid with the base and the console lines after.
+void place_packed_base(packing::FigurePacker& packer, const BaseOptions& base, PlacedStand& placed) {
+    Grid3D<std::uint8_t>& grid = placed.grid;
     const StandCells cells{
         .grid = grid,
         .colours = packer.colours(),
@@ -78,11 +80,14 @@ void place_packed_base(packing::FigurePacker& packer, const BaseOptions& base, G
     };
     if (base.layered.has_value()) {
         LayeredStand layered = pack_layered_base_with_report(cells, base, packer.stock());
+        placed.log_lines = layered_stand_lines(layered, base.layered->hidden_layers);
         packer.place_pieces(layered.pieces);
         grid = std::move(layered.grid);
         return;
     }
-    for (const BasePiece& piece : pack_base_with_plates(cells, base, packer.stock()).pieces) {
+    const PlateStand stand = pack_base_with_plates(cells, base, packer.stock());
+    placed.log_lines = plate_stand_lines(stand);
+    for (const BasePiece& piece : stand.pieces) {
         packer.place(
             {
                 .rect = {.x = piece.x, .y = piece.y, .width = piece.w, .depth = piece.d},
@@ -194,16 +199,17 @@ PlacedStand place_stand(packing::FigurePacker& packer, const BaseOptions& base) 
     const int base_layers = packer.base_layers();
     const std::size_t count_before = packer.bricks().size();
     if (base_layers == 0) {
-        return {.grid = packer.grid(), .layout_plates = {}, .piece_count = 0};
+        return {.grid = packer.grid(), .layout_plates = {}, .piece_count = 0, .log_lines = {}};
     }
-    PlacedStand placed{.grid = packer.grid(), .layout_plates = {}, .piece_count = 0};
+    PlacedStand placed{.grid = packer.grid(), .layout_plates = {}, .piece_count = 0, .log_lines = {}};
     if (!base.layout.empty()) {
         HandBuiltBase built = place_hand_built_base(placed.grid, base_layers, base, packer.stock());
+        placed.log_lines = hand_built_base_lines(built, base);
         packer.place_pieces(built.plates);
         placed.layout_plates = std::move(built.plates);
         placed.grid = std::move(built.grid);
     } else {
-        place_packed_base(packer, base, placed.grid);
+        place_packed_base(packer, base, placed);
     }
     placed.piece_count = packer.bricks().size() - count_before;
     return placed;

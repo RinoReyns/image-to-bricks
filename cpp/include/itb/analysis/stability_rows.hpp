@@ -4,7 +4,7 @@
 /// @file
 /// The connection part of the stability report (`image_to_bricks/analysis/stability.py` `report`): pieces that would
 /// fall off, weak joints (a group held to the rest by at most WEAK_STUDS studs) and single-stud footings on the stand,
-/// as rows that name a piece. The console text and the CSV file (layer names, colour names) come with P8.
+/// as rows that name a piece. The console text and the CSV file are in instructions/stability_report.hpp.
 
 #include <cstddef>
 #include <cstdint>
@@ -53,6 +53,7 @@ struct StabilityRows {
     std::size_t disconnected_pieces{0};   ///< pieces outside the largest part
     std::size_t weak_joints{0};           ///< weak joints
     std::size_t single_stud_footings{0};  ///< single-stud footings
+    std::size_t stud_contacts{0};         ///< pairs of pieces stacked on each other (Python's "stud contacts")
     std::vector<StabilityRow> rows;       ///< the parts off (most pieces first), the weak joints, then the footings
 };
 

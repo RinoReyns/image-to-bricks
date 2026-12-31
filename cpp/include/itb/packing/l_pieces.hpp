@@ -134,6 +134,7 @@ struct PlacedL {
 struct LPass {
     std::vector<PlacedBrick> bricks;  ///< The pieces: the ones kept in their order, then the L pieces placed.
     std::vector<PlacedL> placed;      ///< The L pieces placed, in order.
+    std::size_t candidate_count{0};   ///< The possible places found (Python's line "L pieces: N owned, M ...").
 };
 
 /// Python's `use_l_pieces`: the candidates best first, each swapped in when none of its pieces was swapped already, an

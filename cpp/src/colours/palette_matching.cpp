@@ -5,9 +5,12 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <format>
+#include <iterator>
 #include <optional>
 #include <set>
 #include <span>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -16,6 +19,8 @@
 #include "itb/core/consts.hpp"
 #include "itb/core/error.hpp"
 #include "itb/core/grid.hpp"
+#include "itb/core/log_sink.hpp"
+#include "itb/core/python_repr.hpp"
 #include "itb/numeric/colour/opencv_lab.hpp"
 #include "itb/numeric/opencv_kmeans.hpp"
 #include "itb/numeric/random/opencv_rng.hpp"
@@ -230,18 +235,39 @@ std::vector<int> most_used_colours(const std::vector<Cluster>& clusters, std::si
 }
 
 /// The palette colour of every group, re-matched to the kept colours when there are more than max_colours.
-void choose_colours(std::vector<Cluster>& clusters, const ClusterSettings& settings, const PaletteMatcher& matcher) {
+/// @return the kept colours, most used first; none when nothing was limited.
+std::vector<int> choose_colours(std::vector<Cluster>& clusters, const ClusterSettings& settings,
+                                const PaletteMatcher& matcher) {
     for (Cluster& cluster : clusters) {
         cluster.colour_id = pick_colour(cluster.median, std::nullopt, settings, matcher);
     }
-    const std::vector<int> kept = most_used_colours(clusters, settings.max_colours);
-    if (kept.empty()) {
-        return;
-    }
+    std::vector<int> kept = most_used_colours(clusters, settings.max_colours);
     for (Cluster& cluster : clusters) {
-        if (!contains(kept, cluster.colour_id)) {
+        if (!kept.empty() && !contains(kept, cluster.colour_id)) {
             cluster.colour_id = pick_colour(cluster.median, kept, settings, matcher);
         }
+    }
+    return kept;
+}
+
+/// Python's lines of `cluster_to_lego`: the kept colours when they were limited, then one row per group.
+/// @param clusters the groups, biggest first.
+/// @param kept the kept colours (none when nothing was limited).
+/// @param settings the settings (max_colours).
+/// @param log takes the lines.
+void log_clusters(const std::vector<Cluster>& clusters, const std::vector<int>& kept, const ClusterSettings& settings,
+                  const LogSink& log) {
+    if (!kept.empty()) {
+        std::vector<std::string> names;
+        std::ranges::transform(kept, std::back_inserter(names), [](int colour_id) { return colour_name(colour_id); });
+        log(std::format("Limiting to {} colours: {}", settings.max_colours, python_text_list(names)));
+    }
+    log("Colour clusters (voxels, median RGB -> LEGO):");
+    for (const Cluster& cluster : clusters) {
+        const RgbValues& median = cluster.median;
+        log(std::format("  {:5d}  ({}, {}, {}) -> {}", cluster.size, static_cast<int>(median.at(0)),
+                        static_cast<int>(median.at(1)), static_cast<int>(median.at(2)),
+                        colour_name(cluster.colour_id)));
     }
 }
 
@@ -262,12 +288,13 @@ Grid3D<SampledRgb> enhance_colours(const Grid3D<SampledRgb>& colours, const Grid
 }
 
 Grid3D<std::uint8_t> cluster_to_lego(const Grid3D<SampledRgb>& colours, const Grid3D<std::uint8_t>& mask,
-                                     const ClusterSettings& settings, const PaletteMatcher& matcher) {
+                                     const ClusterSettings& settings, const PaletteMatcher& matcher,
+                                     const LogSink& log) {
     check_same_shape(colours, mask);
     const MaskedColours masked = collect_masked(colours, mask);
     const std::vector<int> labels = group_colours(masked, settings.colour_groups, matcher);
     std::vector<Cluster> clusters = make_clusters(masked, labels, std::min(settings.colour_groups, labels.size()));
-    choose_colours(clusters, settings, matcher);
+    log_clusters(clusters, choose_colours(clusters, settings, matcher), settings, log);
     std::vector<std::uint8_t> colour_of_label(labels.size(), 0);
     for (const Cluster& cluster : clusters) {
         colour_of_label.at(cluster.label) = static_cast<std::uint8_t>(cluster.colour_id);

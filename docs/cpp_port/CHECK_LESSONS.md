@@ -702,3 +702,17 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
 - **The user's choice 2026-12-31: clang-tidy, MSVC and the cross builds are left to CI** (the local run is long): read
   the new code for the known findings above (trailing commas, unchecked `operator[]`, `unsigned char` bit operations)
   and fix what CI reports in the next push.
+
+## P8.2
+- **Two string literals in a list with no comma between them are one string**: `bugprone-suspicious-missing-comma`
+  fires on long concatenated literals in a braced list. Put a long expected line into its own `const std::string`.
+- **GCC's `-Wmissing-field-initializers` applies to designated initializers**: list every field
+  (`{.grid = ..., .bricks = ..., .accents = {}, .front = std::nullopt}`), also in tests.
+- **A `static const std::vector` at namespace scope can throw before `main`** (`cert-err58-cpp`): use a function or
+  build the value where it is used.
+- **Python's `read_text` / `splitlines` split at a lone `\r`**: tqdm's progress bar is one log line full of carriage
+  returns. Read logs with `read_bytes().decode()` and split at `\n` only.
+- **A log comparison finds what a piece comparison cannot**: the accent's size was printed from the plate's
+  orientation (1x2 for 2x1) although the pieces were right.
+- **The local clang-tidy needs a compile database without C++ module scanning** (`-DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+  -DCMAKE_CXX_SCAN_FOR_MODULES=OFF`), or clang reports `@...modmap` errors for every file.

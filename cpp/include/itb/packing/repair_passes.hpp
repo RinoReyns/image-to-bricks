@@ -73,6 +73,14 @@ struct PassContext {
 /// @return the box in the model grid.
 [[nodiscard]] LSkipBox figure_box_to_grid(const Box& box, int base_layers, int margin);
 
+/// figure_box_to_grid of every --l-skip-box.
+/// @param skip_boxes the boxes in the figure grid.
+/// @param base_layers the stand's plate layers.
+/// @param margin the studs of base around the figure (0 = no base).
+/// @return the boxes in the model grid, in order.
+[[nodiscard]] std::vector<LSkipBox> figure_boxes_to_grid(const std::vector<Box>& skip_boxes, int base_layers,
+                                                         int margin);
+
 /// Python's `_swap_in_l_pieces` (--use-l-pieces), the last pass: use_l_pieces with the context's grid, visible cells,
 /// stock, stand layers and hang_min; without a stock nothing happens.
 /// @param bricks the pieces.

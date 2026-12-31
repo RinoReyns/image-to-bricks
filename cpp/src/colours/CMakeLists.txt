@@ -6,6 +6,7 @@ itb_add_module(
         cell_masks.cpp
         closest_point.cpp
         colour_cleanup.cpp
+        colour_log.cpp
         corner_joins.cpp
         fill_from_nearest.cpp
         fur_ovals.cpp

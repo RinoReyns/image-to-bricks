@@ -1,4 +1,4 @@
-// Python's image_to_bricks/packing/accents.py (without the printed lines: P8.1).
+// Python's image_to_bricks/packing/accents.py.
 
 #include "itb/packing/accents.hpp"
 
@@ -31,14 +31,6 @@ namespace {
 /// @return the sides, shorter first.
 std::pair<int, int> sorted_size(int width, int depth) {
     return {std::min(width, depth), std::max(width, depth)};
-}
-
-/// Python's `COLOR_NAMES.get(colour, colour)`: the palette name, or the id as text.
-/// @param colour_id the id.
-/// @return the label.
-std::string colour_label(int colour_id) {
-    const PaletteColour* const colour = find_palette_colour(colour_id);
-    return colour == nullptr ? std::to_string(colour_id) : std::string{colour->name};
 }
 
 /// Python's `_record_accent_in_stock`: moves the plate in the ledger from its colour to the accent's and counts a
@@ -109,9 +101,10 @@ std::optional<std::size_t> highest_plate_in_box(const std::vector<PlacedBrick>& 
 /// @param accent the accent.
 /// @param is_in_box the box test.
 /// @param stock the ledger, or nullptr.
+/// @param lines takes the console line of a merge.
 /// @return the index of the merged plate (the last piece), or nothing (also without `only_colour_id`).
 std::optional<std::size_t> merge_accent_plate(LegoModel& model, const AccentOption& accent, const CellTest& is_in_box,
-                                              Stock* stock) {
+                                              Stock* stock, std::vector<std::string>& lines) {
     if (!accent.only_colour_id.has_value()) {
         return std::nullopt;
     }
@@ -121,6 +114,9 @@ std::optional<std::size_t> merge_accent_plate(LegoModel& model, const AccentOpti
         return std::nullopt;
     }
     apply_merge(model.bricks, *merge, stock);
+    lines.push_back(std::format("Accent: merged {} {} plates into one {}x{} plate for the accent",
+                                merge->replaced.size(), colour_label(*accent.only_colour_id), accent.width_studs,
+                                accent.depth_studs));
     return model.bricks.size() - 1;
 }
 
@@ -158,19 +154,47 @@ std::string note_with_front_stud(const std::string& note, const PlacedBrick& pla
     return replace_all(note, FRONT_STUD_PLACEHOLDER, stud_text);
 }
 
+/// Python's line of an accent box without a plate of the accent's size.
+/// @param accent the accent.
+/// @return the line.
+std::string no_plate_line(const AccentOption& accent) {
+    return std::format("Accent {} plate {}x{}: no plate of that size in the box - nothing changed",
+                       colour_label(accent.colour_id), accent.width_studs, accent.depth_studs);
+}
+
+/// Python's line of an accent placed.
+/// @param model the model (its stand's layers, margin and grid).
+/// @param plate the plate, in its new colour.
+/// @param accent the accent (its size as asked for, which Python prints whichever way the plate lies).
+/// @param old_colour_id the plate's colour before.
+/// @param text the accent's text.
+/// @return the line.
+std::string accent_line(const LegoModel& model, const PlacedBrick& plate, const AccentOption& accent, int old_colour_id,
+                        const std::string& text) {
+    const Stud corner = plate_origin(model.grid, model.base_layers);
+    const int margin = model.base_margin;
+    return std::format(
+        "Accent: layer {}, stud ({}, {}) in the figure grid, ({}, {}) from the base plate corner: {} plate {}x{} -> {}",
+        plate.z - model.base_layers + 1, plate.x - margin, plate.y - margin, plate.x - corner.x, plate.y - corner.y,
+        colour_label(old_colour_id), accent.width_studs, accent.depth_studs, text);
+}
+
 }  // namespace
 
-void apply_accents(LegoModel& model, const std::vector<AccentOption>& accents, Stock* stock) {
+std::vector<std::string> apply_accents(LegoModel& model, const std::vector<AccentOption>& accents, Stock* stock) {
+    std::vector<std::string> lines;
     for (const AccentOption& accent : accents) {
         const CellTest is_in_box = box_test(model, accent.box);
         std::optional<std::size_t> index = highest_plate_in_box(model.bricks, accent, is_in_box);
         if (!index.has_value()) {
-            index = merge_accent_plate(model, accent, is_in_box, stock);
+            index = merge_accent_plate(model, accent, is_in_box, stock, lines);
         }
         if (!index.has_value()) {
+            lines.push_back(no_plate_line(accent));
             continue;
         }
         PlacedBrick& plate = model.bricks.at(*index);
+        const int old_colour_id = plate.colour;
         if (stock != nullptr) {
             record_accent_in_stock(*stock, plate, accent.colour_id);
         }
@@ -181,8 +205,10 @@ void apply_accents(LegoModel& model, const std::vector<AccentOption>& accents, S
         if (!note.empty()) {
             text += std::format(" ({})", note);
         }
+        lines.push_back(accent_line(model, plate, accent, old_colour_id, text));
         model.accents.push_back({.z = plate.z, .y = plate.y, .x = plate.x, .text = std::move(text)});
     }
+    return lines;
 }
 
 }  // namespace itb::packing

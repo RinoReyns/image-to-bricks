@@ -13,6 +13,7 @@
 #include "itb/colours/mesh_colours.hpp"
 #include "itb/colours/palette_lab.hpp"
 #include "itb/core/grid.hpp"
+#include "itb/core/log_sink.hpp"
 
 namespace itb::colours {
 
@@ -50,7 +51,7 @@ struct RegionSettings {
 [[nodiscard]] Grid3D<SampledRgb> enhance_colours(const Grid3D<SampledRgb>& colours, const Grid3D<std::uint8_t>& mask,
                                                  const PaletteMatcher& matcher);
 
-/// Python's `cluster_to_lego(colors, mask, k, allowed_ids, max_colours)` without its printed lines: k-means of the
+/// Python's `cluster_to_lego(colors, mask, k, allowed_ids, max_colours)`: k-means of the
 /// masked colours in Lab (a*, b* weighted, OpenCV's k-means++ with seed 0, 5 attempts), one palette colour per
 /// group from the group's median RGB (dark neutral medians Black), groups taken in order of size (the first of equal
 /// sizes first), then the max_colours most-used colours kept and the other groups re-matched to them.
@@ -58,11 +59,13 @@ struct RegionSettings {
 /// @param mask 1 for a surface cell; the same shape as colours.
 /// @param settings k, the allowed colours and the colour limit.
 /// @param matcher the Lab converter and the palette.
+/// @param log takes Python's lines: the kept colours when they were limited, then one row per group.
 /// @return the palette id of each masked cell, 0 elsewhere.
 /// @throws itb::Error when the grids differ in shape, fewer than two cells are masked (Python fails there too), or
 ///         k is 0.
 [[nodiscard]] Grid3D<std::uint8_t> cluster_to_lego(const Grid3D<SampledRgb>& colours, const Grid3D<std::uint8_t>& mask,
-                                                   const ClusterSettings& settings, const PaletteMatcher& matcher);
+                                                   const ClusterSettings& settings, const PaletteMatcher& matcher,
+                                                   const LogSink& log = discard_log_line);
 
 /// Python's `map_regions_to_lego(rgb_colors, grid, threshold, min_region_size, allowed)`: regions grown breadth-first
 /// over 6-neighbours from each unvisited filled cell in C order, a neighbour joining while its RGB lies within the

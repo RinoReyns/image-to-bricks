@@ -8,12 +8,21 @@ as Markdown to `<build folder>/parity_report.md`, for the gate messages:
     python cpp/tools/parity/report.py cpp/build/linux-gcc
     python cpp/tools/parity/report.py cpp/build/linux-gcc --log saved_ctest_output.txt
 
-Exit code: 0 when every metric is within its tolerance, 1 when one is not, 2 when the log cannot be read, has no
-metric line or has a malformed one.
+With --require, the run must also print every metric of a list (required_metrics.txt: one line `<phase>|<what>|
+<metric>|<count>` per kind of metric, with how many lines of it a full desktop run prints), so that a test that is
+filtered out or stops before its metric line fails the report instead of giving "all ok". --write-required writes that
+list from the log of a full run (after a test was added or removed):
+
+    python cpp/tools/parity/report.py cpp/build/linux-gcc --require cpp/tools/parity/required_metrics.txt
+    python cpp/tools/parity/report.py cpp/build/linux-gcc --write-required cpp/tools/parity/required_metrics.txt
+
+Exit code: 0 when every metric is within its tolerance (and every required one was printed), 1 when one is not (or one
+is missing), 2 when the log cannot be read, has no metric line or has a malformed one, or the list is malformed.
 """
 
 import argparse
 import sys
+from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -30,6 +39,7 @@ RESULT_INFO = "info"
 EXIT_WITHIN_TOLERANCE = 0
 EXIT_OUTSIDE_TOLERANCE = 1
 EXIT_UNUSABLE_LOG = 2
+REQUIRED_FIELD_COUNT = 4  # phase, what, metric, count
 
 
 class ReportError(Exception):
@@ -74,14 +84,54 @@ def parse_metric_line(line: str) -> Metric | None:
     return Metric(phase, case_name, what, metric, value, tolerance)
 
 
+type MetricKind = tuple[str, str, str]  # phase, what, metric: the same metric of every case
+
+
+def metric_kind(metric: Metric) -> MetricKind:
+    """The kind of a metric: its phase, what is compared and what is counted (the case left out)."""
+    return metric.phase, metric.what, metric.metric
+
+
+def parse_required_line(line: str) -> tuple[MetricKind, int]:
+    """The kind and count of a line of the required list; ReportError when it is malformed."""
+    fields = line.rstrip("\r\n").split(FIELD_SEPARATOR)
+    if len(fields) != REQUIRED_FIELD_COUNT or not fields[-1].isdigit():
+        raise ReportError(f"a required metric line is <phase>|<what>|<metric>|<count>: {line.strip()!r}")
+    phase, what, metric, count_text = fields
+    return (phase, what, metric), int(count_text)
+
+
+def read_required_metrics(path: Path) -> dict[MetricKind, int]:
+    """The required list: how many lines of each kind a run must print. ReportError when unreadable or malformed."""
+    text = read_log(path)
+    return dict(parse_required_line(line) for line in text.splitlines() if line.strip())
+
+
+def required_metrics_text(metrics: Sequence[Metric]) -> str:
+    """The required list of a run: one line per kind of metric with its count, sorted."""
+    counts = Counter(metric_kind(metric) for metric in metrics)
+    return "".join(f"{FIELD_SEPARATOR.join(kind)}{FIELD_SEPARATOR}{counts[kind]}\n" for kind in sorted(counts))
+
+
+def find_missing_metrics(metrics: Sequence[Metric], required: dict[MetricKind, int]) -> list[str]:
+    """A line per kind of metric that the run printed fewer times than required, in the order of the list."""
+    counts = Counter(metric_kind(metric) for metric in metrics)
+    return [
+        f"{' / '.join(kind)}: {counts[kind]} of {count} printed"
+        for kind, count in required.items()
+        if counts[kind] < count
+    ]
+
+
 def find_metrics(log_text: str) -> list[Metric]:
     """Every metric line of a log, in the order printed."""
     metrics = (parse_metric_line(line) for line in log_text.splitlines())
     return [metric for metric in metrics if metric is not None]
 
 
-def render_report(metrics: Sequence[Metric], title: str) -> str:
-    """The report as Markdown: a heading, one table row per metric and a line with the totals."""
+def render_report(metrics: Sequence[Metric], title: str, missing: Sequence[str] = ()) -> str:
+    """The report as Markdown: a heading, one table row per metric, a line with the totals and the required metrics
+    that the run did not print."""
     lines = [
         f"# Parity report: {title}",
         "",
@@ -94,7 +144,15 @@ def render_report(metrics: Sequence[Metric], title: str) -> str:
         lines.append("| " + " | ".join((*cells, metric.result)) + " |")
     results = [metric.result for metric in metrics]
     summary = f"{len(metrics)} metrics: {results.count(RESULT_WITHIN)} ok, {results.count(RESULT_OUTSIDE)} FAIL"
-    return "\n".join([*lines, "", f"{summary}, {results.count(RESULT_INFO)} info", ""])
+    lines += ["", f"{summary}, {results.count(RESULT_INFO)} info", ""]
+    if missing:
+        lines += [
+            f"Missing metrics ({len(missing)} kinds, {RESULT_OUTSIDE}):",
+            "",
+            *(f"- {line}" for line in missing),
+            "",
+        ]
+    return "\n".join(lines)
 
 
 def read_log(log_path: Path) -> str:
@@ -107,16 +165,20 @@ def read_log(log_path: Path) -> str:
         ) from error
 
 
-def write_report(build_folder: Path, log_path: Path | None = None) -> tuple[Path, list[Metric]]:
-    """Read the log of a build folder (or log_path), write <build folder>/parity_report.md; returns its path and the
-    metrics. ReportError when the log is unusable."""
+def read_metrics(build_folder: Path, log_path: Path | None = None) -> list[Metric]:
+    """The metrics of the log of a build folder (or log_path). ReportError when the log is unusable."""
     source = log_path or build_folder / LOG_PATH_IN_BUILD_FOLDER
     metrics = find_metrics(read_log(source))
     if not metrics:
         raise ReportError(f"{source}: no line starts with {METRIC_TAG}{FIELD_SEPARATOR}; did the parity tests run?")
+    return metrics
+
+
+def write_report(build_folder: Path, metrics: Sequence[Metric], missing: Sequence[str] = ()) -> Path:
+    """Writes <build folder>/parity_report.md; returns its path."""
     report_path = build_folder / REPORT_FILE_NAME
-    report_path.write_text(render_report(metrics, build_folder.name), encoding="utf-8", newline="\n")
-    return report_path, metrics
+    report_path.write_text(render_report(metrics, build_folder.name, missing), encoding="utf-8", newline="\n")
+    return report_path
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -126,15 +188,24 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument(
         "--log", type=Path, help="read this log instead of <build folder>/Testing/Temporary/LastTest.log"
     )
+    parser.add_argument("--require", type=Path, help="the list of metrics the run must print (required_metrics.txt)")
+    parser.add_argument("--write-required", type=Path, help="write the list of metrics of this run to this file")
     arguments = parser.parse_args(argv)
     try:
-        report_path, metrics = write_report(arguments.build_folder, arguments.log)
+        metrics = read_metrics(arguments.build_folder, arguments.log)
+        required = read_required_metrics(arguments.require) if arguments.require else {}
     except ReportError as error:
         print(f"parity report: {error}", file=sys.stderr)
         return EXIT_UNUSABLE_LOG
+    if arguments.write_required:
+        arguments.write_required.write_text(required_metrics_text(metrics), encoding="utf-8", newline="\n")
+    missing = find_missing_metrics(metrics, required)
+    report_path = write_report(arguments.build_folder, metrics, missing)
     outside = [metric for metric in metrics if metric.result == RESULT_OUTSIDE]
-    print(f"wrote {report_path}: {len(metrics)} metrics, {len(outside)} outside their tolerance")
-    return EXIT_OUTSIDE_TOLERANCE if outside else EXIT_WITHIN_TOLERANCE
+    print(
+        f"wrote {report_path}: {len(metrics)} metrics, {len(outside)} outside their tolerance, {len(missing)} missing"
+    )
+    return EXIT_OUTSIDE_TOLERANCE if outside or missing else EXIT_WITHIN_TOLERANCE
 
 
 if __name__ == "__main__":

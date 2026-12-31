@@ -58,7 +58,7 @@ flowchart TB
 | `itb::packing` | `cpp/src/packing`, `cpp/include/itb/packing` | `packing/layer_packer.py` (P5.1); `packing/assembly.py`, `packing/retile_setting.py`, `packing/placement.py` (figure packing only) (P5.2); `packing/joint_retile.py`, `packing/tie_repair.py` (P5.3, `cleanup_small` P5.4); `packing/anchor_floating.py`, `packing/merge_plates.py`, `packing/cleanup.py`, the two passes of `packing/placement.py` (P5.4); `packing/l_pieces.py`, `packing/accents.py`, `packing/accent_merge.py`, the pass `_swap_in_l_pieces` of `packing/placement.py` (P5.5) | `pack_layer_staggered` (without and with a stock), `brick_band`, `harmonize_bands`, `Rect`, `PackedRect`, `ColouredCells`, `LayerBelow`, `PackStyle`, `BondPhase`, `StockUse`, `BuyRule`, `FallbackColour` (`layer_packer.hpp`); `Assembly`, `AssemblyCells`, `GrowRect`, `AssemblyAnalysis`, `LooseGroup` (`assembly.hpp`), `score`, `score_drop`, `find_issues`, `to_plates` (`structural_score.hpp`), `RetileSetting`, `is_not_worse` (`retile_setting.hpp`), `FigurePacker`, `pack_figure`, `packing_colours` (`placement.hpp`), `standard_sizes`; `sample_tilings`, `colour_tiling`, `RetileJob` (`joint_retile.hpp`), `repair`, `RepairTarget`, `RepairResult` (`tie_repair.hpp`); `anchor_floating_pieces`, `enumerate_tilings`, `anchor_sizes` (`anchor_floating.hpp`), `merge_plates` (`merge_plates.hpp`), `cleanup` (`cleanup.hpp`), `anchor_floating`, `merge_neighbour_plates`, `stability_score` (`repair_passes.hpp`); `find_l_candidates`, `l_demand`, `use_l_pieces`, `LSkipBox` (`l_pieces.hpp`), `swap_in_l_pieces`, `figure_box_to_grid` (`repair_passes.hpp`), `apply_accents` (`accents.hpp`), `find_mergeable_footprint`, `apply_merge` (`accent_merge.hpp`); private: `tie_candidates.hpp` (the tie and growth candidates of one issue), `cleanup_tiling.hpp` (the clean-up's tilings) |
 | `itb::base` | `cpp/src/base`, `cpp/include/itb/base` | `base/stand.py`, `base_pieces.py`, `base_packer.py`, `base_layout.py` (no CSV reader), `base_ties.py`, `base_fill.py` (P6.1-P6.3) | `Plane<T>`, `add_base`, `base_visibility`, `base_zone_map`, `pack_base_with_plates`, `pack_layered_base`, `place_hand_built_base`, `place_stand`, `choose_placement`, `refill_base_layer`, `fill_base_from_spare_pieces` (Gate P6) (see "Base (P6.1-P6.3)") |
 | `itb::instructions` | `cpp/src/instructions`, `cpp/include/itb/instructions` | `model.py` (`export_inventory_csv`), `stock.py` (`Stock.rows`, `write_report`), `instructions/owned_layers.py` (`write_ownership_csv`) (P7.1), the `PIL` calls of `fast_render.py` / `elevation.py` (P7.2), `view_sides.py`, `elevation.py`, `fast_render.py`, `build_maps.py` (P7.3), the picture functions of `outputs_handler.py`, `subassembly_pages.py` and `instruction_parts.py` (P7.4) | `CsvText`, `inventory_csv_text`, `report_rows` / `stock_report_csv_text` / `buy_list_csv_text`, `ownership_csv_text`, `write_text_file`; see "CSV writers (P7.1)"; `RgbImage`, `draw_rectangle`, `draw_line`, `draw_polyline`, `fill_polygon`, `Font`, `encode_png` / `write_png`, `write_binary_file`; see "Raster (P7.2)"; `view_sides`, `colour_rgb`, `render_view` / `save_elevations`, `iso_render`, `layer_map`, `draw_layer_below`, `draw_map_legend`, `draw_build_layer_map`; see "Views and maps (P7.3)"; `cells_coloured_by_pieces`, `layer_label`, `build_layer_pictures`, `isometric_view_pictures`, `cumulative_layer_pictures`, `subassembly_pictures`, `write_pictures`; see "Step pictures (P7.4)"; `Paragraph`, `Table`, `BlockRow`, `KeepTogether`, `lay_out_pages`, `parts_table`, `describe_build_plan`, `layer_page_flowables`, `pages_before_layer`, `instruction_story`, `write_instruction_pdf`, `write_pdf`; see "Instruction PDF (P7.5)" |
-| `itb::pipeline` | `cpp/src/pipeline`, `cpp/include/itb/pipeline` | `pipeline.py` (`build_model`), `optimize_brick_placement` of `packing/placement.py` (Gate P6) | `BuildInput`, `build_model` (`build_model.hpp`), `optimize_brick_placement` (`placement.hpp`; above `packing` and `base`, which it calls both); see "The whole build (Gate P6)" |
+| `itb::pipeline` | `cpp/src/pipeline`, `cpp/include/itb/pipeline` | `pipeline.py` (`build_model`), `optimize_brick_placement` of `packing/placement.py` (Gate P6) | `BuildInput`, `build_model` (`build_model.hpp`), `optimize_brick_placement` (`placement.hpp`; above `packing` and `base`, which it calls both); `shape_edit_log`, `write_outputs`, `run_build` (P8.1); the console log lines of a build (`build_log.hpp`, P8.2, see "Build comparison and log comparison"); see "The whole build (Gate P6)" |
 | `itb::cli` | `cpp/apps/itb`, `cpp/include/itb/cli` | `cli.py` (part) | the code of the program `itb` |
 
 ### Library dependencies (FX3, CL1)
@@ -773,7 +773,7 @@ The final model of every golden case is also committed as a model file, `cpp/tes
 (P1.4): `make_stage_fixtures.py` writes it with `model_json.py` from the recorded stage `build_model`, through the shared
 helpers in `cpp/tools/parity/stage_model.py`. The C++ parity test `ModelFixture.EveryGoldenModelIsWrittenAsTheModelFilePythonWrote`
 writes the same model with `model_to_json_text` and compares the two texts byte for byte (the file is read in binary
-mode). Until P8.2 compares real builds, this keeps the claim of Gate P1 (C++ writes what Python writes, and Python
+mode). Together with the real builds of P8.2 (`compare_builds.py --itb`), this keeps the claim of Gate P1 (C++ writes what Python writes, and Python
 reads it back to the golden fingerprint) checked in CI on all five platforms. The files have LF line ends on every
 OS (`.gitattributes`: `* text=auto eol=lf`).
 
@@ -1118,9 +1118,37 @@ bit-identical" and "draws differing" (P2.4 moved it there from `numeric_fixture_
 
 In CI (since Gate P2) every job that runs the tests writes this table into its job summary: the desktop jobs after
 each `ctest` run (Release and Debug; `ctest` itself shows the output of failed tests only), the Android and iOS jobs
-from the saved output of their runner (`--log`). A run without any metric line fails that step. `report.py` does not
-know yet which metrics a run must print: a test that is filtered out or stops before its metric line is not noticed
-(PLAN.md P8.2).
+from the saved output of their runner (`--log`). A run without any metric line fails that step. Since P8.2 the desktop jobs pass
+`--require cpp/tools/parity/required_metrics.txt`: the list of (phase, case, what, metric) with how many lines of each a
+run must print, so a test that is filtered out or stops before its metric line fails the step ("Missing metrics" in
+the report). After a step adds or removes metric lines, write the list again from a full run:
+`python cpp/tools/parity/report.py cpp/build/linux-gcc --write-required cpp/tools/parity/required_metrics.txt`.
+
+## Build comparison and log comparison (P8.2)
+
+`python cpp/tools/parity/compare_builds.py --itb cpp/build/linux-gcc/apps/itb/itb --workdir NEW_FOLDER [--only CASE]`
+builds every case of `build_cases.py` (the 4 golden cases of `tests/fixtures/public/golden_cases.json` and the 9 option
+sets of `packing_chain_fixtures.OPTION_SETS`, the hand-built layout written into the work folder) with
+`model_to_bricks.py --save-model` and with `itb --save-model-json`, into `<workdir>/<case>/python` and `.../cpp`, in
+parallel. It compares (`build_outputs.py`, `log_compare.py`) and prints one line `PARITY|P8|<case>|<what>|...|0` each:
+
+| What | How |
+|---|---|
+| pieces | fingerprint of the Python pickle against the one of the model file (E0) |
+| CSV files | every `*.csv` of both folders, bytes after LF normalising (E0): inventory, stock report, buy list, owned layers, stability |
+| logs | `run_log.txt` line for line after the exceptions below (E0) |
+| pictures | the same picture files on both sides (E2: pixels are reviewed with `side_by_side.py`) |
+| PDF | page count and text of every page (pypdfium2) (E2) |
+
+**Log exceptions** (the only lines that may differ): the first line (the command); tqdm's "Colouring voxels" bar;
+"  saved colour debug: ..." (colour debug pictures, not ported); the six lines of `--debug`'s "Brick placement
+verification" (not ported); the time of a tie repair phase ("done in N s"); the output folder and the model file's
+extension (`.pkl` / `.json`). Everything else, warnings and the stock note included, is equal.
+
+**Canonical fingerprint.** `FullBuildFixture` builds robot, frog and bear and compares the sha256 (picosha2) of the
+sorted piece lines `x y z w d h colour notch` with `cpp/tests/parity_data/golden/<case>.fingerprint.txt` on every
+platform (metric phase "P8 fingerprint"). `cpp/tools/parity/canonical_fingerprint.py` writes the files from the
+golden pickles (`--check` in CI).
 
 ## Build
 
@@ -1160,7 +1188,10 @@ its `needs` succeeded. A new C++ workflow must be added to that list. Pull reque
 a required check of a skipped workflow stays pending.
 
 `cpp_parity.yml` (on `ubuntu-24.04`, Python 3.12, `requirements.txt`) runs `make_stage_fixtures.py --check`. When it
-fails, the fixtures recorded on the runner are attached to the run as the artifact `parity_data`.
+fails, the fixtures recorded on the runner are attached to the run as the artifact `parity_data`. Its job `builds`
+(P8.2) builds `itb` (linux-gcc, ccache), checks the canonical fingerprints with `canonical_fingerprint.py --check`, runs
+`compare_builds.py --itb`, writes the parity report of its output into the job summary and, on failure, keeps the
+builds as the artifact `p8_builds`.
 
 `cpp_desktop.yml` configures, builds and tests Release and Debug, and after each test run writes the parity report
 into the job summary (see "Parity metrics"):

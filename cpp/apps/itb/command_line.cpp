@@ -153,7 +153,6 @@ void run_checked(const ParsedArguments& arguments, RunLines& lines) {
             .font = &font,
         },
         stock, [&lines](const std::string& line) { lines.print(line); });
-    lines.print("Done.");
 }
 
 /// The text without the line end at its end.

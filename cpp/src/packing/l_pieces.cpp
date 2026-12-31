@@ -513,12 +513,12 @@ LDemand l_demand(const std::vector<PlacedBrick>& bricks, const GridShape& shape,
 LPass use_l_pieces(const std::vector<PlacedBrick>& bricks, const GridShape& shape,
                    const std::optional<Grid3D<std::uint8_t>>& visible, Stock* stock, const LOptions& options) {
     if (stock == nullptr || stock->l_have.entries().empty()) {
-        return {.bricks = bricks, .placed = {}};
+        return {.bricks = bricks, .placed = {}, .candidate_count = 0};
     }
     const std::vector<LCandidate> candidates = find_l_candidates(bricks, shape, visible, stock, options.skip);
     std::vector<std::optional<PlacedBrick>> slots(bricks.begin(), bricks.end());
     std::vector<PlacedL> placed = swap_all(slots, candidates, shape, *stock, options);
-    return {.bricks = present_pieces(slots, {}), .placed = std::move(placed)};
+    return {.bricks = present_pieces(slots, {}), .placed = std::move(placed), .candidate_count = candidates.size()};
 }
 
 }  // namespace itb::packing

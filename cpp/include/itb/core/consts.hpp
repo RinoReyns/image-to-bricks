@@ -101,6 +101,11 @@ inline constexpr std::array<PaletteColour, PALETTE_SIZE> PALETTE = std::to_array
 /// @return the name, "Color<id>" for an id outside the palette, "ColorNone" without a value.
 [[nodiscard]] std::string colour_name(std::optional<int> colour_id);
 
+/// Python's `COLOR_NAMES.get(colour, colour)` in the console lines: the palette name, or the id as text.
+/// @param colour_id palette id.
+/// @return the name, or the id for an id outside the palette.
+[[nodiscard]] std::string colour_label(int colour_id);
+
 /// Colour used to draw a palette colour on screen, as "#rrggbb". LEGO Black's real RGB looks navy on screen, so it
 /// is drawn as near-black.
 /// @param colour_id palette id.

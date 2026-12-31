@@ -2,10 +2,12 @@
 
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <iterator>
 #include <optional>
+#include <ranges>
 #include <set>
 #include <tuple>
 #include <utility>
@@ -210,17 +212,44 @@ void run_phase(const TieJob& job, RepairCounts& counts) {
     }
 }
 
+/// Notes the end of every phase with the counts so far and its time (Python's `_Progress`).
+class PhaseRecorder {
+public:
+    /// Starts the clock.
+    /// @param result the result whose counts are noted and whose phase ends are added.
+    explicit PhaseRecorder(RepairResult& result) : result_(&result), start_(std::chrono::steady_clock::now()) {}
+
+    /// @return the counts of the phases so far.
+    [[nodiscard]] RepairCounts& counts() noexcept {
+        return result_->counts;
+    }
+
+    /// Notes the end of a phase and restarts the clock.
+    /// @param phase the phase.
+    void end_phase(RepairPhase phase) {
+        const auto now = std::chrono::steady_clock::now();
+        const std::chrono::duration<double> elapsed = now - start_;
+        result_->phase_ends.push_back({.phase = phase, .counts_so_far = result_->counts, .seconds = elapsed.count()});
+        start_ = now;
+    }
+
+private:
+    RepairResult* result_;                         ///< The result.
+    std::chrono::steady_clock::time_point start_;  ///< When the running phase started.
+};
+
 /// Python's `_run_tie_phases`: ties without recolouring and growth, ties that recolour, then re-tiling around the
 /// joints left.
 /// @param assembly the assembly.
 /// @param target the visible cells and the retile box.
 /// @param options the repair options.
-/// @param counts the counts of every phase.
+/// @param recorder the counts of every phase and the phase ends.
 void run_tie_phases(Assembly& assembly, const RepairTarget& target, const RepairOptions& options,
-                    RepairCounts& counts) {
+                    PhaseRecorder& recorder) {
     const Grid3D<std::uint8_t>* visible = target.visible.has_value() ? &*target.visible : nullptr;
     const std::size_t hang_min = count_of(options.tie_min_hanging_pieces);
-    run_phase({.assembly = &assembly, .visible = visible, .max_recolour = 0, .hang_min = hang_min}, counts);
+    run_phase({.assembly = &assembly, .visible = visible, .max_recolour = 0, .hang_min = hang_min}, recorder.counts());
+    recorder.end_phase(RepairPhase::TIES);
     if (options.tie_max_recoloured_cells > 0) {
         run_phase(
             {
@@ -229,14 +258,16 @@ void run_tie_phases(Assembly& assembly, const RepairTarget& target, const Repair
                 .max_recolour = options.tie_max_recoloured_cells,
                 .hang_min = hang_min,
             },
-            counts);
+            recorder.counts());
+        recorder.end_phase(RepairPhase::RECOLOURING_TIES);
     }
     if (options.retile) {
         const std::size_t drop_max = count_of(std::min(options.retile_drop_max_pieces, options.tie_drop_max_pieces));
         RetileJob job(
             assembly, visible,
             {.recolour_budget = options.tie_max_recoloured_cells, .hang_min = hang_min, .drop_max = drop_max});
-        job.run(target.retile_box, std::max(1, options.retile_reach_studs), counts);
+        job.run(target.retile_box, std::max(1, options.retile_reach_studs), recorder.counts());
+        recorder.end_phase(RepairPhase::RETILING);
     }
 }
 
@@ -378,6 +409,92 @@ std::vector<PlacedBrick> live_pieces(const Assembly& assembly) {
     return pieces;
 }
 
+/// The 1x1 pieces and all pieces of an assembly (Python's `_count_pieces` of cleanup.py).
+/// @param assembly the assembly.
+/// @return (1x1 pieces, pieces).
+std::pair<std::size_t, std::size_t> count_single_studs_and_pieces(const Assembly& assembly) {
+    const std::vector<PlacedBrick> pieces = live_pieces(assembly);
+    const auto single_studs = static_cast<std::size_t>(
+        std::ranges::count_if(pieces, [](const PlacedBrick& piece) { return piece.w == 1 && piece.d == 1; }));
+    return {single_studs, pieces.size()};
+}
+
+/// The 1x1 clean-up with the counts Python prints around it.
+/// @param assembly the assembly.
+/// @param hang_min the smallest hanging side that makes a single-stud joint weak.
+/// @param options the repair options (the clean-up's allowance).
+/// @return the counts.
+CleanupCounts run_cleanup(Assembly& assembly, std::size_t hang_min, const RepairOptions& options) {
+    const auto [single_before, pieces_before] = count_single_studs_and_pieces(assembly);
+    const std::size_t groups =
+        cleanup(assembly, hang_min, {.stacks = options.cleanup_extra_stacks, .seams = options.cleanup_extra_seams});
+    const auto [single_after, pieces_after] = count_single_studs_and_pieces(assembly);
+    return {
+        .groups_retiled = groups,
+        .single_studs_before = single_before,
+        .single_studs_after = single_after,
+        .pieces_before = pieces_before,
+        .pieces_after = pieces_after,
+    };
+}
+
+/// Python's issue list of the VERDICT: the issues left, most pieces first (a stable sort), at most TOP_ISSUES_SHOWN.
+/// @param assembly the assembly after repair.
+/// @param hang_min the smallest hanging side that makes a single-stud joint weak.
+/// @return the issues with their root pieces.
+std::vector<ReportedIssue> biggest_issues(const Assembly& assembly, std::size_t hang_min) {
+    std::vector<Issue> issues = find_issues(assembly, hang_min).issues;
+    std::ranges::stable_sort(issues, [](const Issue& left, const Issue& right) { return left.size > right.size; });
+    std::vector<ReportedIssue> reported;
+    for (const Issue& issue : issues | std::views::take(TOP_ISSUES_SHOWN)) {
+        reported.push_back({.kind = issue.kind, .size = issue.size, .root = assembly.piece(issue.root)});
+    }
+    return reported;
+}
+
+/// Whether nothing is left that the VERDICT names (no loose piece, weak joint or footing).
+/// @param after the score after repair.
+/// @return true for a sound model.
+bool is_sound(const StructuralScore& after) {
+    return after.loose_pieces == 0 && after.weak_joints == 0 && after.footings == 0;
+}
+
+/// The result before repair: the grid and the score of the assembly, nothing done yet.
+/// @param target the cells.
+/// @param assembly the assembly before repair.
+/// @param hang_min the smallest hanging side that makes a single-stud joint weak.
+/// @param has_stock whether a stock ledger follows the repair.
+/// @return the result.
+RepairResult start_result(const RepairTarget& target, const Assembly& assembly, std::size_t hang_min, bool has_stock) {
+    return {
+        .bricks = {},
+        .grid = target.grid,
+        .counts = {},
+        .dropped = {},
+        .merged = 0,
+        .before = score(assembly, hang_min),
+        .after = {},
+        .phase_ends = {},
+        .has_stock = has_stock,
+        .cleanup = std::nullopt,
+        .biggest_issues = {},
+    };
+}
+
+/// Fills in what the repair left: the grid without the dropped pieces, the score, the issues of the VERDICT and the
+/// pieces.
+/// @param assembly the assembly after repair.
+/// @param hang_min the smallest hanging side that makes a single-stud joint weak.
+/// @param result the result; its dropped pieces are set.
+void finish_result(const Assembly& assembly, std::size_t hang_min, RepairResult& result) {
+    result.grid = repaired_grid(assembly, result.dropped);
+    result.after = score(assembly, hang_min);
+    if (!is_sound(result.after)) {
+        result.biggest_issues = biggest_issues(assembly, hang_min);
+    }
+    result.bricks = live_pieces(assembly);
+}
+
 }  // namespace
 
 RepairResult repair(const RepairTarget& target, const std::vector<PlacedBrick>& bricks, const RepairOptions& options,
@@ -387,26 +504,18 @@ RepairResult repair(const RepairTarget& target, const std::vector<PlacedBrick>& 
         assembly.attach_stock(*stock);
     }
     const std::size_t hang_min = count_of(options.tie_min_hanging_pieces);
-    RepairResult result{
-        .bricks = {},
-        .grid = target.grid,
-        .counts = {},
-        .dropped = {},
-        .merged = 0,
-        .before = score(assembly, hang_min),
-        .after = {},
-    };
+    RepairResult result = start_result(target, assembly, hang_min, stock != nullptr);
+    PhaseRecorder recorder(result);
     if (options.tie_repair) {
-        run_tie_phases(assembly, target, options, result.counts);
+        run_tie_phases(assembly, target, options, recorder);
     }
     result.dropped = drop_loose_groups(assembly, options.tie_repair ? options.tie_drop_max_pieces : 0);
     if (options.cleanup_small) {
-        cleanup(assembly, hang_min, {.stacks = options.cleanup_extra_stacks, .seams = options.cleanup_extra_seams});
+        result.cleanup = run_cleanup(assembly, hang_min, options);
+        recorder.end_phase(RepairPhase::CLEANUP);
     }
     result.merged = stock != nullptr ? remerge(assembly) : 0;
-    result.grid = repaired_grid(assembly, result.dropped);
-    result.after = score(assembly, hang_min);
-    result.bricks = live_pieces(assembly);
+    finish_result(assembly, hang_min, result);
     return result;
 }
 

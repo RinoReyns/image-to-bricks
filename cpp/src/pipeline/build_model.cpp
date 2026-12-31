@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <format>
 #include <functional>
 #include <optional>
 #include <string>
@@ -11,6 +12,7 @@
 
 #include "itb/base/base_fill.hpp"
 #include "itb/base/stand.hpp"
+#include "itb/base/stand_log.hpp"
 #include "itb/colours/cape_carve.hpp"
 #include "itb/colours/gap_fixes.hpp"
 #include "itb/colours/surface_sampling.hpp"
@@ -29,6 +31,7 @@
 #include "itb/mesh/voxelize.hpp"
 #include "itb/packing/accents.hpp"
 #include "itb/packing/placement.hpp"
+#include "itb/pipeline/build_log.hpp"
 #include "itb/pipeline/placement.hpp"
 #include "itb/pipeline/shape_edit_log.hpp"
 
@@ -65,14 +68,29 @@ CellGrid combine_cells(const CellGrid& left, const CellGrid& right,
     return {left.shape(), std::move(values)};
 }
 
+/// Hands every line to the log.
+/// @param lines the lines.
+/// @param log takes them.
+void log_lines(const std::vector<std::string>& lines, const LogSink& log) {
+    for (const std::string& line : lines) {
+        log(line);
+    }
+}
+
 /// `_load_turned_scaled_mesh` of pipeline.py: the mesh, turned when a turn is set, then scaled.
 /// @param input the build input.
+/// @param log takes the console lines.
 /// @return the mesh.
-mesh::TriangleMesh load_turned_scaled_mesh(const BuildInput& input) {
-    const mesh::TriangleMesh loaded = mesh::load_mesh(input.glb_path);
+mesh::TriangleMesh load_turned_scaled_mesh(const BuildInput& input, const LogSink& log) {
+    log("Loading mesh...");
+    mesh::TriangleMesh loaded = mesh::load_mesh(input.glb_path);
     const mesh::RotationDegrees& rotation = input.rotation;
-    const bool is_turned = rotation.x_degrees != 0.0 || rotation.y_degrees != 0.0 || rotation.z_degrees != 0.0;
-    return mesh::scale_mesh(is_turned ? mesh::rotate_mesh(loaded, rotation) : loaded, input.target_studs);
+    if (rotation.x_degrees != 0.0 || rotation.y_degrees != 0.0 || rotation.z_degrees != 0.0) {
+        log(rotating_line(rotation));
+        loaded = mesh::rotate_mesh(loaded, rotation);
+    }
+    log(scaling_line(input.target_studs));
+    return mesh::scale_mesh(loaded, input.target_studs);
 }
 
 /// The number of filled cells of a grid.
@@ -153,16 +171,17 @@ CellGrid with_prop_colour(CellGrid colours, const EditedShape& edited, const Sha
 /// @param mesh the mesh that was voxelised.
 /// @param voxelized where the cells sit in mesh space.
 /// @param options the build options.
-/// @param log takes the console lines of the gap fixes.
+/// @param log takes the console lines of the colours, the cape gap and the gap fixes.
 /// @return the grid and colours after the fixes.
 ColouredFigure colour_figure(const EditedShape& edited, const mesh::TriangleMesh& mesh,
                              const mesh::VoxelizedMesh& voxelized, const BuildOptions& options, const LogSink& log) {
     const colours::VoxelFrame frame{.origin = voxelized.origin, .pitch = voxelized.pitch};
     CellGrid lego =
-        with_prop_colour(colours::assign_voxel_colours(edited.grid, mesh, frame, options), edited, options.shape);
+        with_prop_colour(colours::assign_voxel_colours(edited.grid, mesh, frame, options, log), edited, options.shape);
     CellGrid grid = edited.grid;
     if (options.colour.carve_gap) {
         colours::CarvedCape carved = colours::carve_cape_gap(grid, lego, options.colour);
+        log_lines(cape_carve_lines(carved, options.colour.carve_colour_id), log);
         grid = std::move(carved.grid);
         lego = std::move(carved.colours);
     }
@@ -177,10 +196,16 @@ ColouredFigure colour_figure(const EditedShape& edited, const mesh::TriangleMesh
 /// @param figure the solid grid and its colours.
 /// @param shape the shape options (shell thickness).
 /// @param is_hollow whether the figure is hollowed.
+/// @param log takes the console lines (`voxels_to_lego_units`).
 /// @return the cells to pack.
-packing::PackingCells hollow_figure(const ColouredFigure& figure, const ShapeOptions& shape, bool is_hollow) {
+packing::PackingCells hollow_figure(const ColouredFigure& figure, const ShapeOptions& shape, bool is_hollow,
+                                    const LogSink& log) {
     const CellGrid surface = mesh::surface_mask(figure.grid);
+    log("Converting voxels to LEGO units...");
     CellGrid grid = is_hollow ? mesh::hollow_to_shell(figure.grid, shape.shell_thickness_studs) : figure.grid;
+    if (is_hollow) {
+        log(shell_line(shape.shell_thickness_studs, count_filled(grid), count_filled(figure.grid)));
+    }
     const auto both = [](std::uint8_t first, std::uint8_t second) { return first != 0 && second != 0; };
     const auto removed = [](std::uint8_t solid, std::uint8_t kept) { return solid != 0 && kept == 0; };
     CellGrid visible = combine_cells(surface, grid, both);
@@ -209,16 +234,20 @@ CellGrid padded_fill(const CellGrid& fill, const GridShape& shape, const BaseOpt
 /// the automatic margin when asked for.
 /// @param cells the figure's cells, with visible and fill cells.
 /// @param base_options the base options; its margin becomes the one used.
+/// @param log takes the console lines (the automatic margin, the stand's zones and size).
 /// @return the cells with the stand.
 /// @throws itb::Error when the cells have no visible or no fill cells (Python: ValueError), or as add_base.
-packing::PackingCells add_stand(const packing::PackingCells& cells, BaseOptions& base_options) {
+packing::PackingCells add_stand(const packing::PackingCells& cells, BaseOptions& base_options, const LogSink& log) {
     if (!cells.visible.has_value() || !cells.fill.has_value()) {
         throw Error("_add_stand needs the visible and fill cells of the figure");
     }
     if (base_options.is_margin_auto) {
-        base_options.margin_studs = base::choose_base_margin(cells.grid, base_options).margin_studs;
+        const base::AutomaticMargin margin = base::choose_base_margin(cells.grid, base_options);
+        log(base::automatic_margin_line(margin, base_options));
+        base_options.margin_studs = margin.margin_studs;
     }
     base::StandGrids stand = base::add_base(cells.grid, cells.colours, *cells.visible, base_options);
+    log_lines(base::stand_lines(stand.summary, base_options), log);
     CellGrid fill = padded_fill(*cells.fill, stand.grid.shape(), base_options);
     return {
         .grid = std::move(stand.grid),
@@ -234,32 +263,37 @@ packing::PackingCells add_stand(const packing::PackingCells& cells, BaseOptions&
 /// @param model the packed model, changed.
 /// @param options the build options (with the margin used).
 /// @param stock the stock, or null.
-void finish_model(LegoModel& model, const BuildOptions& options, Stock* stock) {
+/// @param log takes the console lines.
+void finish_model(LegoModel& model, const BuildOptions& options, Stock* stock, const LogSink& log) {
     model.front = options.shape.front;
+    log(std::format("Placed {} bricks/plates.", model.bricks.size()));
     if (!options.colour.accents.empty()) {
-        packing::apply_accents(model, options.colour.accents, stock);
+        log_lines(packing::apply_accents(model, options.colour.accents, stock), log);
     }
     const BaseOptions& base_options = options.base;
     if (!base_options.fill_colour_ids.empty() && stock != nullptr && model.base_layers > 0 &&
         base_options.layout.empty()) {
-        static_cast<void>(base::fill_base_from_spare_pieces(model, base_options, *stock));
+        log_lines(base::base_fill_lines(base::fill_base_from_spare_pieces(model, base_options, *stock),
+                                        base_options.fill_colour_ids),
+                  log);
     }
 }
 
 }  // namespace
 
 LegoModel build_model(const BuildInput& input, const BuildOptions& options, Stock* stock, const LogSink& log) {
-    const mesh::TriangleMesh mesh = load_turned_scaled_mesh(input);
+    const mesh::TriangleMesh mesh = load_turned_scaled_mesh(input, log);
     const mesh::VoxelizedMesh voxelized = mesh::voxelize_mesh(mesh, STUD_MM, options.voxel);
+    log_lines(voxelize_lines(voxelized, options.voxel), log);
     const ColouredFigure figure =
         colour_figure(edit_shape(voxelized.grid, options.shape, log), mesh, voxelized, options, log);
-    packing::PackingCells cells = hollow_figure(figure, options.shape, input.is_hollow);
+    packing::PackingCells cells = hollow_figure(figure, options.shape, input.is_hollow, log);
     BuildOptions used = options;
     if (used.base.plates > 0) {
-        cells = add_stand(cells, used.base);
+        cells = add_stand(cells, used.base, log);
     }
-    LegoModel model = optimize_brick_placement(cells, used, stock);
-    finish_model(model, used, stock);
+    LegoModel model = optimize_brick_placement(cells, used, stock, log);
+    finish_model(model, used, stock, log);
     return model;
 }
 

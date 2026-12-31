@@ -19,6 +19,7 @@ from parity.report import (
     find_metrics,
     main,
     parse_metric_line,
+    read_required_metrics,
     render_report,
 )
 
@@ -26,6 +27,7 @@ from parity.report import (
 SAMPLE_LINE = "PARITY|P2 options|robot|options of build_model|values differing|0|0"
 SAMPLE_METRIC = Metric("P2 options", "robot", "options of build_model", "values differing", 0.0, 0.0)
 CPP_METRIC_TEST = Path(support.PROJECT_DIR) / "cpp" / "tests" / "parity" / "metric_test.cpp"
+REQUIRED_METRICS_FILE = Path(support.PROJECT_DIR) / "cpp" / "tools" / "parity" / "required_metrics.txt"
 
 CTEST_LOG = f"""[ RUN      ] OptionDefaults.EveryDefaultIsTheValuePythonHas
 PARITY|P2 options|-|every default of BuildOptions|values differing|0|0
@@ -130,6 +132,36 @@ def test_main_refuses_a_missing_log_a_log_without_metrics_and_a_malformed_line()
     malformed = _make_build_folder("PARITY|P2 options|-|what|metric|0\n")
     assert main([str(malformed)]) == EXIT_UNUSABLE_LOG
     assert not (malformed / REPORT_FILE_NAME).exists()
+
+
+def test_the_required_list_of_a_run_is_what_the_run_printed() -> None:
+    folder = _make_build_folder(CTEST_LOG)
+    required_path = folder / "required.txt"
+    assert main([str(folder), "--write-required", str(required_path)]) == EXIT_WITHIN_TOLERANCE
+    assert read_required_metrics(required_path)[("P2 options", "options of build_model", "values differing")] == 1
+    assert main([str(folder), "--require", str(required_path)]) == EXIT_WITHIN_TOLERANCE
+
+
+def test_a_required_metric_the_run_did_not_print_fails_the_report() -> None:
+    folder = _make_build_folder(CTEST_LOG)
+    required_path = folder / "required.txt"
+    required_path.write_text("P3 mesh|vertices|max abs error (mm)|2\nP5 packing|pieces|pieces differing|1\n")
+    assert main([str(folder), "--require", str(required_path)]) == EXIT_OUTSIDE_TOLERANCE
+    report = (folder / REPORT_FILE_NAME).read_text(encoding="utf-8")
+    assert "- P3 mesh / vertices / max abs error (mm): 1 of 2 printed" in report
+    assert "- P5 packing / pieces / pieces differing: 0 of 1 printed" in report
+
+
+def test_a_malformed_required_list_is_refused() -> None:
+    folder = _make_build_folder(CTEST_LOG)
+    required_path = folder / "required.txt"
+    required_path.write_text("P3 mesh|vertices|max abs error (mm)\n")
+    assert main([str(folder), "--require", str(required_path)]) == EXIT_UNUSABLE_LOG
+
+
+def test_the_committed_required_list_can_be_read() -> None:
+    required = read_required_metrics(REQUIRED_METRICS_FILE)
+    assert required[("P8 fingerprint", "canonical fingerprint of the pieces", "fingerprints differing")] == 3
 
 
 if __name__ == "__main__":
