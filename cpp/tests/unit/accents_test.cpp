@@ -8,6 +8,7 @@
 #include <utility>
 #include <vector>
 
+#include "itb/core/consts.hpp"
 #include "itb/core/front_stud.hpp"
 #include "itb/core/grid.hpp"
 #include "itb/core/model.hpp"
@@ -140,7 +141,8 @@ TEST(Accents, TheHighestPlateOfTheSizeTakesTheAccentAndItsNote) {
         .accents = {},
         .front = "-y",
     };
-    itb::packing::apply_accents(model, {whole_grid_accent(1, 2, "eye at {front_stud}", std::nullopt)}, nullptr);
+    const std::vector<std::string> lines =
+        itb::packing::apply_accents(model, {whole_grid_accent(1, 2, "eye at {front_stud}", std::nullopt)}, nullptr);
     EXPECT_EQ(model.bricks.at(1).colour, PEARL_GOLD);
     ASSERT_EQ(model.accents.size(), 1U);
     EXPECT_EQ(model.accents.at(0),
@@ -149,6 +151,11 @@ TEST(Accents, TheHighestPlateOfTheSizeTakesTheAccentAndItsNote) {
                            .x = 2,
                            .text = "Pearl Gold plate 1x2 (eye at stud nearest the front (x=2, y=1) - or its "
                                    "neighbour, the plate lies across the front)"}));
+    ASSERT_EQ(lines.size(), 1U);
+    // Python prints the size asked for, even when the plate lies the other way (2 x 1 here).
+    EXPECT_TRUE(lines.at(0).starts_with("Accent: layer 3, stud (2, 1) in the figure grid, ")) << lines.at(0);
+    EXPECT_TRUE(lines.at(0).ends_with(": " + itb::colour_label(BLUE) + " plate 1x2 -> " + model.accents.at(0).text))
+        << lines.at(0);
 }
 
 /// A model and stock after the accents of the merge scene: two red 1x1 plates, a 3x3 accent no plate takes and a 2x1

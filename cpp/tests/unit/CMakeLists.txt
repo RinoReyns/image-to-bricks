@@ -5,12 +5,14 @@ itb_add_test(
         assembly_test.cpp
         base_layout_test.cpp
         base_packer_test.cpp
+        build_log_test.cpp
         build_maps_test.cpp
         build_order_test.cpp
         cell_range_test.cpp
         centroid_test.cpp
         closest_point_test.cpp
         colour_cleanup_test.cpp
+        colour_log_test.cpp
         command_line_test.cpp
         consts_test.cpp
         contact_graph_test.cpp
@@ -67,6 +69,7 @@ itb_add_test(
         power_three_halves_test.cpp
         prop_test.cpp
         python_random_test.cpp
+        python_repr_test.cpp
         python_set_test.cpp
         python_text_test.cpp
         random_double_test.cpp
@@ -79,10 +82,13 @@ itb_add_test(
         scene_cells_test.cpp
         shape_edit_log_test.cpp
         spec_parsing_test.cpp
+        stability_report_test.cpp
         stability_test.cpp
+        stand_log_test.cpp
         stock_ledger_test.cpp
         stock_report_test.cpp
         step_pictures_test.cpp
+        stock_summary_test.cpp
         stock_test.cpp
         structural_score_test.cpp
         structure_test.cpp

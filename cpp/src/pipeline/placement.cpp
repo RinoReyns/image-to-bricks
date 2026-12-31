@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <optional>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -11,10 +12,14 @@
 #include "itb/core/model.hpp"
 #include "itb/core/options.hpp"
 #include "itb/core/stock.hpp"
+#include "itb/packing/anchor_floating.hpp"
 #include "itb/packing/l_pieces.hpp"
+#include "itb/packing/merge_plates.hpp"
 #include "itb/packing/placement.hpp"
 #include "itb/packing/repair_passes.hpp"
 #include "itb/packing/tie_repair.hpp"
+#include "itb/pipeline/build_log.hpp"
+#include "itb/pipeline/shape_edit_log.hpp"
 
 namespace itb::pipeline {
 namespace {
@@ -40,14 +45,30 @@ Box figure_box_in_grid(const Box& box, int base_layers, int margin) {
     };
 }
 
+/// Hands every line to the log.
+/// @param lines the lines.
+/// @param log takes them.
+void log_lines(const std::vector<std::string>& lines, const LogSink& log) {
+    for (const std::string& line : lines) {
+        log(line);
+    }
+}
+
+/// The pass of one step after packing: what it works on and what it prints.
+struct PassStep {
+    packing::PassContext* context;  ///< the context; repair changes its grid
+    const LogSink* log;             ///< takes the console lines
+};
+
 /// Python's `_repair_ties`: tie repair and the 1x1 clean-up on the context's cells.
 /// @param bricks the pieces.
-/// @param context the context; its grid becomes the grid after repair.
+/// @param step the context (its grid becomes the grid after repair) and the log.
 /// @param cells the cells packed (fill cells).
 /// @param options the build options.
 /// @return the pieces after repair.
-std::vector<PlacedBrick> repair_ties(const std::vector<PlacedBrick>& bricks, packing::PassContext& context,
+std::vector<PlacedBrick> repair_ties(const std::vector<PlacedBrick>& bricks, const PassStep& step,
                                      const packing::PackingCells& cells, const BuildOptions& options) {
+    packing::PassContext& context = *step.context;
     const RepairOptions& repair = options.repair;
     const int margin = model_margin(options.base);
     const packing::RepairTarget target{
@@ -60,44 +81,77 @@ std::vector<PlacedBrick> repair_ties(const std::vector<PlacedBrick>& bricks, pac
                           : std::nullopt,
     };
     packing::RepairResult result = packing::repair(target, bricks, repair, context.stock);
+    log_lines(repair_lines(result, bricks.size(), repair, context.base_layers), *step.log);
     context.grid = std::move(result.grid);
     return std::move(result.bricks);
 }
 
+/// Python's `_swap_in_l_pieces` with its printed demand and result: the L pieces of the stock swapped in.
+/// @param bricks the pieces.
+/// @param step the context and the log.
+/// @param options the build options (base margin, skip boxes).
+/// @return the pieces.
+std::vector<PlacedBrick> swap_in_l_pieces(const std::vector<PlacedBrick>& bricks, const PassStep& step,
+                                          const BuildOptions& options) {
+    const packing::PassContext& context = *step.context;
+    const LogSink& log = *step.log;
+    if (context.stock == nullptr) {
+        log("L pieces: --use-l-pieces needs --stock (the L pieces come from your stock file), skipped");
+        return bricks;
+    }
+    const int margin = model_margin(options.base);
+    const std::vector<packing::LSkipBox> skip =
+        packing::figure_boxes_to_grid(options.repair.l_skip_boxes, context.base_layers, margin);
+    log_lines(l_demand_lines(packing::l_demand(bricks, context.grid.shape(), context.visible, skip), *context.stock),
+              log);
+    packing::LPass pass = packing::swap_in_l_pieces(bricks, context, margin, options.repair.l_skip_boxes);
+    log_lines(l_piece_lines(pass, context, bricks.size()), log);
+    return std::move(pass.bricks);
+}
+
 /// The passes after packing as `optimize_brick_placement` runs them: repair, anchoring, merging, L pieces.
 /// @param bricks the figure's and the stand's pieces.
-/// @param context the context after the stand; its grid becomes the model's grid.
+/// @param step the context after the stand (its grid becomes the model's grid) and the log.
 /// @param cells the cells packed.
 /// @param options the build options.
 /// @return the pieces.
-std::vector<PlacedBrick> run_passes(std::vector<PlacedBrick> bricks, packing::PassContext& context,
+std::vector<PlacedBrick> run_passes(std::vector<PlacedBrick> bricks, const PassStep& step,
                                     const packing::PackingCells& cells, const BuildOptions& options) {
+    const packing::PassContext& context = *step.context;
     if (options.repair.tie_repair || options.repair.cleanup_small) {
-        bricks = repair_ties(bricks, context, cells, options);
+        bricks = repair_ties(bricks, step, cells, options);
     }
     if (options.packing.anchor_floating != 0) {
-        bricks = packing::anchor_floating(bricks, context, options.packing.anchor_floating).bricks;
+        packing::AnchorPass anchored = packing::anchor_floating(bricks, context, options.packing.anchor_floating);
+        (*step.log)(anchor_line(anchored, bricks.size(), options.packing.anchor_floating));
+        bricks = std::move(anchored.bricks);
     }
     if (options.packing.merge_plates) {
-        bricks = packing::merge_neighbour_plates(bricks, context).bricks;
+        packing::MergePass merged = packing::merge_neighbour_plates(bricks, context);
+        (*step.log)(merge_line(merged, bricks));
+        bricks = std::move(merged.bricks);
     }
     if (options.repair.use_l_pieces) {
-        bricks =
-            packing::swap_in_l_pieces(bricks, context, model_margin(options.base), options.repair.l_skip_boxes).bricks;
+        bricks = swap_in_l_pieces(bricks, step, options);
     }
     return bricks;
 }
 
 }  // namespace
 
-StandedFigure pack_figure_with_stand(const packing::PackingCells& cells, const BuildOptions& options, Stock* stock) {
+StandedFigure pack_figure_with_stand(const packing::PackingCells& cells, const BuildOptions& options, Stock* stock,
+                                     const LogSink& log) {
+    log("Optimizing brick placement (bricks first, plates for the rest)...");
     packing::FigurePacking figure = packing::pack_figure(cells, options, stock);
+    log_lines(packing_colour_lines(figure), log);
     base::PlacedStand placed = base::place_stand(figure.packer, options.base);
+    log_lines(placed.log_lines, log);
+    log_lines(packing_summary_lines(figure.packer.counts(), placed.piece_count, options), log);
     return {.figure = std::move(figure), .stand = std::move(placed)};
 }
 
 LegoModel finish_placement(StandedFigure packed, const packing::PackingCells& cells, const BuildOptions& options,
-                           Stock* stock) {
+                           Stock* stock, const LogSink& log) {
     packing::PassContext context{
         .grid = std::move(packed.stand.grid),
         .visible = cells.visible,
@@ -105,7 +159,8 @@ LegoModel finish_placement(StandedFigure packed, const packing::PackingCells& ce
         .hang_min = static_cast<std::size_t>(options.repair.tie_min_hanging_pieces),
         .stock = stock,
     };
-    std::vector<PlacedBrick> bricks = run_passes(packed.figure.packer.bricks(), context, cells, options);
+    std::vector<PlacedBrick> bricks =
+        run_passes(packed.figure.packer.bricks(), {.context = &context, .log = &log}, cells, options);
     const int base_layers = cells.base_layers;
     if (!packed.stand.layout_plates.empty()) {  // the passes may have re-tiled the base: Python puts the layout back
         bricks = base::reimpose(bricks, base_layers, packed.stand.layout_plates, stock);
@@ -122,8 +177,9 @@ LegoModel finish_placement(StandedFigure packed, const packing::PackingCells& ce
     };
 }
 
-LegoModel optimize_brick_placement(const packing::PackingCells& cells, const BuildOptions& options, Stock* stock) {
-    return finish_placement(pack_figure_with_stand(cells, options, stock), cells, options, stock);
+LegoModel optimize_brick_placement(const packing::PackingCells& cells, const BuildOptions& options, Stock* stock,
+                                   const LogSink& log) {
+    return finish_placement(pack_figure_with_stand(cells, options, stock, log), cells, options, stock, log);
 }
 
 }  // namespace itb::pipeline

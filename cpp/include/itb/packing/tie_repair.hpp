@@ -7,8 +7,9 @@
 /// Such places are found with the stud-contact graph and fixed by re-tiling a small area: two same-layer neighbours
 /// become one piece that covers cells of both plus a re-tiling of the rest, or a piece grows into the hollow interior.
 /// Every change is kept only if the structural score improves; with cleanup_small, the 1x1 clean-up (cleanup.hpp) runs
-/// last. The console lines come with P8.1.
+/// last. The console lines are written from RepairResult (pipeline/build_log.hpp).
 
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <vector>
@@ -32,15 +33,53 @@ struct RepairTarget {
     std::optional<Box> retile_box{std::nullopt};  ///< Only joints rooted inside are re-tiled; nothing = all.
 };
 
-/// What `repair` returns, and what Python prints from it (P8.1).
+/// The issues the VERDICT line lists (Python's `TOP_ISSUES_SHOWN`).
+inline constexpr std::size_t TOP_ISSUES_SHOWN = 5;
+
+/// A phase of `repair` whose end Python prints (`_Progress.done`).
+enum class RepairPhase : std::uint8_t {
+    TIES,              ///< "ties without recolouring + growth"
+    RECOLOURING_TIES,  ///< "ties recolouring up to N visible cell(s)"
+    RETILING,          ///< "re-tiling around weak joints"
+    CLEANUP,           ///< "clean-up of 1x1 pieces"
+};
+
+/// The end of a phase and the counts so far.
+struct PhaseEnd {
+    RepairPhase phase{RepairPhase::TIES};  ///< The phase.
+    RepairCounts counts_so_far;            ///< Ties, growths, recoloured cells and re-tilings up to its end.
+    double seconds{0.0};                   ///< Its wall-clock time (Python prints it rounded to whole seconds).
+};
+
+/// The pieces counted around the 1x1 clean-up (Python's line "Clean-up (lossless): ...").
+struct CleanupCounts {
+    std::size_t groups_retiled{0};       ///< Groups the clean-up re-tiled.
+    std::size_t single_studs_before{0};  ///< 1x1 pieces before it.
+    std::size_t single_studs_after{0};   ///< 1x1 pieces after it.
+    std::size_t pieces_before{0};        ///< Pieces before it.
+    std::size_t pieces_after{0};         ///< Pieces after it.
+};
+
+/// An issue that is left after repair, with the piece it is rooted at.
+struct ReportedIssue {
+    IssueKind kind{IssueKind::LOOSE};  ///< What it is.
+    std::size_t size{0};               ///< Pieces affected.
+    PlacedBrick root;                  ///< The issue's root piece.
+};
+
+/// What `repair` returns, and what Python prints from it.
 struct RepairResult {
-    std::vector<PlacedBrick> bricks;   ///< The pieces after repair, in slot order.
-    Grid3D<std::uint8_t> grid;         ///< The filled cells: grown cells added, the dropped pieces' cells removed.
-    RepairCounts counts;               ///< Ties, growths, recoloured cells, re-tilings.
-    std::vector<PlacedBrick> dropped;  ///< The floating pieces removed, in the order they were removed.
-    int merged{0};                     ///< Stacks of 3 plates merged into a brick (with a stock).
-    StructuralScore before;            ///< The score before repair.
-    StructuralScore after;             ///< The score after it.
+    std::vector<PlacedBrick> bricks;       ///< The pieces after repair, in slot order.
+    Grid3D<std::uint8_t> grid;             ///< The filled cells: grown cells added, the dropped pieces' cells removed.
+    RepairCounts counts;                   ///< Ties, growths, recoloured cells, re-tilings.
+    std::vector<PlacedBrick> dropped;      ///< The floating pieces removed, in the order they were removed.
+    int merged{0};                         ///< Stacks of 3 plates merged into a brick (with a stock).
+    StructuralScore before;                ///< The score before repair.
+    StructuralScore after;                 ///< The score after it.
+    std::vector<PhaseEnd> phase_ends;      ///< The phases run, in order.
+    bool has_stock{false};                 ///< Whether a stock ledger followed the repair.
+    std::optional<CleanupCounts> cleanup;  ///< With cleanup_small.
+    std::vector<ReportedIssue> biggest_issues;  ///< Issues left, most pieces first, at most TOP_ISSUES_SHOWN.
 };
 
 /// Python's `repair`: with options.tie_repair, (1) ties that recolour nothing and growth of

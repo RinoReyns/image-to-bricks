@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "itb/core/grid.hpp"
+#include "itb/core/log_sink.hpp"
 #include "itb/core/options.hpp"
 
 namespace itb::colours {
@@ -87,19 +88,21 @@ enum class RegionConnectivity : std::uint8_t {
 /// @return 1 for a cell inside a box.
 [[nodiscard]] Grid3D<std::uint8_t> hand_painted_mask(const GridShape& shape, const ColourOptions& colour);
 
-/// Python's `apply_automatic_colour_cleanup(lego, surface, trim_ids, colour)` without its printed lines: with
+/// Python's `apply_automatic_colour_cleanup(lego, surface, trim_ids, colour)`: with
 /// --neutral-enclaves, --dark-enclaves or --despeckle, those rules in that order, each on the result of the one
 /// before; cells of a trim colour and of a paint or accent box (judged on the given colours) are locked.
 /// @param lego palette id per cell.
 /// @param surface 1 for a surface cell; the shape of lego.
 /// @param trim_ids the trim colours.
 /// @param colour the colour options.
+/// @param log takes Python's line of every rule that ran.
 /// @return the new ids.
 /// @throws itb::Error when the grids differ in shape.
 [[nodiscard]] Grid3D<std::uint8_t> apply_automatic_colour_cleanup(const Grid3D<std::uint8_t>& lego,
                                                                   const Grid3D<std::uint8_t>& surface,
                                                                   std::span<const int> trim_ids,
-                                                                  const ColourOptions& colour);
+                                                                  const ColourOptions& colour,
+                                                                  const LogSink& log = discard_log_line);
 
 }  // namespace itb::colours
 

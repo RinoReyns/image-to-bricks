@@ -119,15 +119,25 @@ LSkipBox figure_box_to_grid(const Box& box, int base_layers, int margin) {
     };
 }
 
+std::vector<LSkipBox> figure_boxes_to_grid(const std::vector<Box>& skip_boxes, int base_layers, int margin) {
+    std::vector<LSkipBox> boxes;
+    boxes.reserve(skip_boxes.size());
+    for (const Box& box : skip_boxes) {
+        boxes.push_back(figure_box_to_grid(box, base_layers, margin));
+    }
+    return boxes;
+}
+
 LPass swap_in_l_pieces(const std::vector<PlacedBrick>& bricks, const PassContext& context, int margin,
                        const std::vector<Box>& skip_boxes) {
     if (context.stock == nullptr) {
-        return {.bricks = bricks, .placed = {}};
+        return {.bricks = bricks, .placed = {}, .candidate_count = 0};
     }
-    LOptions options{.base_layers = context.base_layers, .hang_min = context.hang_min, .skip = {}};
-    for (const Box& box : skip_boxes) {
-        options.skip.push_back(figure_box_to_grid(box, context.base_layers, margin));
-    }
+    const LOptions options{
+        .base_layers = context.base_layers,
+        .hang_min = context.hang_min,
+        .skip = figure_boxes_to_grid(skip_boxes, context.base_layers, margin),
+    };
     return use_l_pieces(bricks, context.grid.shape(), context.visible, context.stock, options);
 }
 

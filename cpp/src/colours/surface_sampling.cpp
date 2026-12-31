@@ -166,6 +166,21 @@ public:
         return {shape_, std::move(colours_)};
     }
 
+    /// The best distance of every cell of a mask (Python's `best_distance[surface]`).
+    /// @param mask 1 for a cell to take; the shape of the grid.
+    /// @return the distances, C order.
+    [[nodiscard]] std::vector<float> distances_of(const Grid3D<std::uint8_t>& mask) const {
+        std::vector<float> distances;
+        std::size_t offset = 0;
+        for (const std::uint8_t is_masked : mask.values()) {
+            if (is_masked != 0) {
+                distances.push_back(best_distances_.at(offset));
+            }
+            ++offset;
+        }
+        return distances;
+    }
+
 private:
     GridShape shape_;                    ///< the size of the grid
     std::vector<SampledRgb> colours_;    ///< the colour of each cell, C order
@@ -188,8 +203,8 @@ std::vector<FaceSamplePoint> face_sample_points(const Grid3D<std::uint8_t>& grid
     return points;
 }
 
-Grid3D<SampledRgb> sample_surface_rgb(const Grid3D<std::uint8_t>& grid, const Grid3D<std::uint8_t>& surface,
-                                      const mesh::TriangleMesh& mesh, const VoxelFrame& frame) {
+SurfaceSample sample_surface(const Grid3D<std::uint8_t>& grid, const Grid3D<std::uint8_t>& surface,
+                             const mesh::TriangleMesh& mesh, const VoxelFrame& frame) {
     const MeshColours mesh_colours(mesh);
     const NearestTriangleFinder finder(mesh);
     const std::vector<FaceSamplePoint> points = face_sample_points(grid, surface, frame);
@@ -206,7 +221,13 @@ Grid3D<SampledRgb> sample_surface_rgb(const Grid3D<std::uint8_t>& grid, const Gr
         const BarycentricWeights weights = barycentric_weights(closest.point, corners_of(mesh, triangle));
         cells.keep(sample.cell, closest.distance, mesh_colours.colour_at(triangle, weights));
     }
-    return cells.take_colours();
+    std::vector<float> distances = cells.distances_of(surface);
+    return {.colours = cells.take_colours(), .face_points = points.size(), .surface_distances = std::move(distances)};
+}
+
+Grid3D<SampledRgb> sample_surface_rgb(const Grid3D<std::uint8_t>& grid, const Grid3D<std::uint8_t>& surface,
+                                      const mesh::TriangleMesh& mesh, const VoxelFrame& frame) {
+    return sample_surface(grid, surface, mesh, frame).colours;
 }
 
 }  // namespace itb::colours

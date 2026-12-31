@@ -4,6 +4,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <format>
 #include <optional>
 #include <span>
 #include <utility>
@@ -15,6 +16,7 @@
 #include "itb/core/cell_range.hpp"
 #include "itb/core/error.hpp"
 #include "itb/core/grid.hpp"
+#include "itb/core/log_sink.hpp"
 #include "itb/core/options.hpp"
 #include "itb/numeric/label.hpp"
 #include "itb/numeric/structure.hpp"
@@ -233,7 +235,7 @@ Grid3D<std::uint8_t> hand_painted_mask(const GridShape& shape, const ColourOptio
 
 Grid3D<std::uint8_t> apply_automatic_colour_cleanup(const Grid3D<std::uint8_t>& lego,
                                                     const Grid3D<std::uint8_t>& surface, std::span<const int> trim_ids,
-                                                    const ColourOptions& colour) {
+                                                    const ColourOptions& colour, const LogSink& log) {
     require_same_shape(lego, surface);
     if (colour.despeckle_max_cells == 0 && !colour.neutral_enclaves && colour.dark_enclave_max_cells == 0) {
         return lego;
@@ -242,13 +244,22 @@ Grid3D<std::uint8_t> apply_automatic_colour_cleanup(const Grid3D<std::uint8_t>& 
     const Grid3D<std::uint8_t> locked = mask_or(cells_of_colours(lego, trim_ids), painted);
     Grid3D<std::uint8_t> cleaned = lego;
     if (colour.neutral_enclaves) {
-        cleaned = neutral_enclaves(cleaned, surface, locked, PaletteMatcher()).colours;
+        RecolouredCells recoloured = neutral_enclaves(cleaned, surface, locked, PaletteMatcher());
+        log(std::format("Colour clean-up: {} cell(s) of grey / white enclosed by colourful cells recoloured",
+                        recoloured.changed_cells));
+        cleaned = std::move(recoloured.colours);
     }
     if (colour.dark_enclave_max_cells != 0) {
-        cleaned = dark_enclaves(cleaned, surface, locked, colour.dark_enclave_max_cells, painted).colours;
+        RecolouredCells recoloured = dark_enclaves(cleaned, surface, locked, colour.dark_enclave_max_cells, painted);
+        log(std::format("Colour clean-up: {} cell(s) in regions of <= {} cells inside Black parts made Black",
+                        recoloured.changed_cells, colour.dark_enclave_max_cells));
+        cleaned = std::move(recoloured.colours);
     }
     if (colour.despeckle_max_cells != 0) {
-        cleaned = despeckle(cleaned, surface, locked, colour.despeckle_max_cells).colours;
+        RecolouredCells recoloured = despeckle(cleaned, surface, locked, colour.despeckle_max_cells);
+        log(std::format("Colour clean-up: {} cell(s) in lone patches of <= {} cells per layer recoloured",
+                        recoloured.changed_cells, colour.despeckle_max_cells));
+        cleaned = std::move(recoloured.colours);
     }
     return cleaned;
 }

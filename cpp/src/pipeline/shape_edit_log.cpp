@@ -8,6 +8,7 @@
 #include "itb/colours/gap_fixes.hpp"
 #include "itb/core/grid.hpp"
 #include "itb/core/options.hpp"
+#include "itb/core/python_repr.hpp"
 #include "itb/mesh/drop_cells.hpp"
 
 namespace itb::pipeline {
@@ -20,17 +21,6 @@ std::string slice_text(const CellRange& range) {
     return std::format("slice({}, {}, None)", range.start, range.stop);
 }
 
-/// Cells as Python writes a list of (z, y, x) tuples.
-/// @param cells the cells.
-/// @return the text, `[(1, 2, 3), (4, 5, 6)]`.
-std::string cells_text(const std::vector<GridIndex>& cells) {
-    std::string text = "[";
-    for (const GridIndex& cell : cells) {
-        text += std::format("{}({}, {}, {})", text.size() > 1 ? ", " : "", cell.z, cell.y, cell.x);
-    }
-    return text + "]";
-}
-
 /// The line of one --drop-box.
 /// @param box the box.
 /// @param removed the cells it removed.
@@ -40,7 +30,7 @@ std::string drop_box_line(const Box& box, const std::vector<GridIndex>& removed)
         return std::format("  WARNING Drop box {}: no filled cell in the box, nothing removed", mesh::format_box(box));
     }
     return std::format("Drop box {}: {} cell(s) removed (z, y, x): {}", mesh::format_box(box), removed.size(),
-                       cells_text(removed));
+                       python_cell_list(removed));
 }
 
 }  // namespace
@@ -71,7 +61,7 @@ std::vector<std::string> gap_fix_lines(const ShapeOptions& shape, const colours:
     std::vector<std::string> lines;
     if (shape.open_gaps) {
         lines.push_back(std::format("Open gaps: {} single-cell spur(s) removed (z, y, x): {}", fixed.spurs.size(),
-                                    cells_text(fixed.spurs)));
+                                    python_cell_list(fixed.spurs)));
     }
     if (shape.fill_pinholes_max_cells > 0) {
         lines.push_back(std::format("Fill pinholes: +{} cells (see-through holes of <= {} cells in thin parts closed)",

@@ -57,6 +57,15 @@ template <typename Value>
     return {values.shape(), std::move(filled)};
 }
 
+/// The surface cells within `MISSING_TOLERANCE` of the --missing-rgb grey (Python's `missing` of `_fill_missing_data`).
+/// @param colours the sampled colour of each cell.
+/// @param surface 1 for a surface cell; the same shape as colours.
+/// @param missing_rgb --missing-rgb.
+/// @return 1 for a grey surface cell.
+/// @throws itb::Error when the grids differ in shape.
+[[nodiscard]] Grid3D<std::uint8_t> missing_data_cells(const Grid3D<SampledRgb>& colours,
+                                                      const Grid3D<std::uint8_t>& surface, const Rgb& missing_rgb);
+
 /// Python's `_fill_missing_data(colours, surface, colour, debug)` without its printed line and debug image: with
 /// --missing-rgb, the surface cells within `MISSING_TOLERANCE` of that grey copy the nearest other surface colour.
 /// The float32 distance of Python is a square root of a whole number below 2^24, so it is compared exactly as the

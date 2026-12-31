@@ -122,6 +122,7 @@ struct PlacedStand {
     Grid3D<std::uint8_t> grid;               ///< the grid after the stand (the layered and hand-built bases change it)
     std::vector<PlacedBrick> layout_plates;  ///< the hand-built base's plates, to put back after the repair passes
     std::size_t piece_count{0};              ///< stand pieces placed
+    std::vector<std::string> log_lines;      ///< the console lines of the stand's packer (stand_log.hpp)
 };
 
 /// Python's `_pack_stand` of `optimize_brick_placement`: places the stand on the figure packer, top layer first so it

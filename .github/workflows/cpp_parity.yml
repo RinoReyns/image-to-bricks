@@ -1,5 +1,7 @@
 # Parity of the C++ port (docs/cpp_port/PLAN.md section 4): the committed stage fixtures (cpp/tests/parity_data) must be
-# what the Python pipeline records today, with the pinned packages. Called by cpp_ci.yml.
+# what the Python pipeline records today, with the pinned packages, and every golden case and option set built by
+# model_to_bricks.py and by itb must give the same pieces, CSV files, logs, pictures and PDF (P8.2). Called by
+# cpp_ci.yml.
 name: C++ parity
 
 on:
@@ -32,4 +34,55 @@ jobs:
         with:
           name: parity_data
           path: ${{ runner.temp }}/parity_data
+          if-no-files-found: ignore
+
+  builds:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    name: Python and C++ builds compared
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive  # cpp/third_party
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install the pinned packages (and PDFium, for the PDF text)
+        run: python -m pip install -r requirements.txt "$(grep '^pypdfium2==' requirements-dev.txt)"
+      - name: ccache
+        uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: parity-builds-linux-gcc
+          max-size: 400M
+      - name: Build itb
+        working-directory: cpp
+        run: |
+          cmake --preset linux-gcc -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+          cmake --build --preset linux-gcc --target itb
+      - name: Canonical fingerprints are up to date
+        run: python cpp/tools/parity/canonical_fingerprint.py --check
+      - name: Compare the builds
+        shell: bash  # with pipefail: the step ends with the exit code of compare_builds.py, not of tee
+        run: |
+          python cpp/tools/parity/compare_builds.py --itb cpp/build/linux-gcc/apps/itb/itb \
+            --workdir "$RUNNER_TEMP/p8_builds" 2>&1 | tee "$RUNNER_TEMP/p8_builds.log"
+      - name: Parity report
+        if: success() || failure()
+        shell: bash
+        run: |
+          status=0
+          python cpp/tools/parity/report.py cpp/build/linux-gcc --log "$RUNNER_TEMP/p8_builds.log" || status=$?
+          if [ -f cpp/build/linux-gcc/parity_report.md ]; then
+            cat cpp/build/linux-gcc/parity_report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$status"
+      - name: Keep the builds, to see what differs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: p8_builds
+          path: ${{ runner.temp }}/p8_builds
           if-no-files-found: ignore

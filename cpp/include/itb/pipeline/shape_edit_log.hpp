@@ -6,23 +6,17 @@
 /// image_to_bricks/pipeline.py, `fix_gaps_and_pinholes` and `_drop_boxes` of image_to_bricks/mesh/shape_edits.py).
 
 #include <cstddef>
-#include <functional>
 #include <string>
 #include <vector>
 
 #include "itb/colours/gap_fixes.hpp"
+#include "itb/core/log_sink.hpp"
 #include "itb/core/options.hpp"
 
 namespace itb::pipeline {
 
-/// Takes one console line, without its line end.
-using LogSink = std::function<void(const std::string&)>;
-
-/// A sink that throws every line away.
-/// @param line the line.
-inline void discard_log_line(const std::string& line) {
-    static_cast<void>(line);
-}
+using itb::discard_log_line;  ///< A sink that throws every line away (log_sink.hpp).
+using itb::LogSink;           ///< Takes one console line (log_sink.hpp).
 
 /// A box as Python writes a tuple of slices: `(slice(0, 30, None), slice(0, 12, None), slice(0, 12, None))`.
 /// @param box the box.

@@ -15,6 +15,8 @@ itb_add_test(
         anchor_merge_fixture_test.cpp
         assembly_fixture_test.cpp
         base_layout_fixture_test.cpp
+        canonical_fingerprint.cpp
+        canonical_fingerprint_test.cpp
         build_order_fixture_test.cpp
         cli_options_fixture_test.cpp
         colour_chain_fixture_test.cpp

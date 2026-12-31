@@ -6,6 +6,7 @@
 /// image_to_bricks/colours/colour_sampling.py): every exposed face of every surface cell looks up the colour of the
 /// closest point of the mesh, and a cell keeps the colour of its nearest face.
 
+#include <cstddef>
 #include <cstdint>
 #include <vector>
 
@@ -39,6 +40,13 @@ struct FaceSamplePoint {
                                                               const Grid3D<std::uint8_t>& surface,
                                                               const VoxelFrame& frame);
 
+/// The surface colours and the numbers Python prints about them.
+struct SurfaceSample {
+    Grid3D<SampledRgb> colours;            ///< the colour of each cell
+    std::size_t face_points{0};            ///< the exposed faces sampled
+    std::vector<float> surface_distances;  ///< the best distance of every surface cell, C order (float32, as numpy)
+};
+
 /// Python's `_sample_surface_rgb(grid, surface, sampler, frame)` without its printed lines: the colour of every
 /// surface cell from the mesh point closest to one of its exposed face centres (0, 0, 0 elsewhere). Per face point the
 /// candidate triangles of `NearestTriangleFinder` (deviation D3) are searched for the closest point; the first of equal
@@ -54,6 +62,16 @@ struct FaceSamplePoint {
 [[nodiscard]] Grid3D<SampledRgb> sample_surface_rgb(const Grid3D<std::uint8_t>& grid,
                                                     const Grid3D<std::uint8_t>& surface, const mesh::TriangleMesh& mesh,
                                                     const VoxelFrame& frame);
+
+/// sample_surface_rgb with the numbers of Python's printed lines: the face points and the best distances.
+/// @param grid 1 for a filled cell, [z, y, x].
+/// @param surface 1 for a surface cell; the same shape as grid.
+/// @param mesh the mesh that was voxelised, with its colours.
+/// @param frame where the cells sit in mesh space.
+/// @return the colours, the face point count and the distances.
+/// @throws itb::Error as sample_surface_rgb.
+[[nodiscard]] SurfaceSample sample_surface(const Grid3D<std::uint8_t>& grid, const Grid3D<std::uint8_t>& surface,
+                                           const mesh::TriangleMesh& mesh, const VoxelFrame& frame);
 
 }  // namespace itb::colours
 

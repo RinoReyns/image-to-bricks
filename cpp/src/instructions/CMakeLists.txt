@@ -26,8 +26,10 @@ itb_add_module(
         png_writer.cpp
         rgb_image.cpp
         scene_cells.cpp
+        stability_report.cpp
         step_pictures.cpp
         stock_report.cpp
+        stock_summary.cpp
         subassembly_pages.cpp
         subassembly_pictures.cpp
         table_layout.cpp

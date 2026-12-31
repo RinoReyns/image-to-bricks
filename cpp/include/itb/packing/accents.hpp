@@ -29,7 +29,8 @@ inline constexpr std::string_view FRONT_STUD_PLACEHOLDER = "{front_stud}";
 /// grid, base_layers, base_margin and front.
 /// @param accents the --accent settings.
 /// @param stock the running ledger, changed; nullptr without --stock.
-void apply_accents(LegoModel& model, const std::vector<AccentOption>& accents, Stock* stock);
+/// @return the console lines, word for word as Python prints them.
+std::vector<std::string> apply_accents(LegoModel& model, const std::vector<AccentOption>& accents, Stock* stock);
 
 }  // namespace itb::packing
 

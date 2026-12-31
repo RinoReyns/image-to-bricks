@@ -88,6 +88,17 @@ int studs_on_stand(const std::vector<PlacedBrick>& bricks, const ContactList& co
     return studs;
 }
 
+/// Python's `stud contacts` of the report: every contact between two pieces, counted once.
+/// @param contacts the contacts of every piece (each contact is in the lists of both pieces).
+/// @return the count.
+std::size_t count_stud_contacts(const Contacts& contacts) {
+    std::size_t contact_entries = 0;
+    for (const ContactList& piece_contacts : contacts) {
+        contact_entries += piece_contacts.contacts().size();
+    }
+    return contact_entries / 2;
+}
+
 }  // namespace
 
 std::vector<std::size_t> single_stud_footings(const std::vector<PlacedBrick>& bricks, const Contacts& contacts,
@@ -112,6 +123,7 @@ StabilityRows stability_rows(const LegoModel& model) {
     const GraphAnalysis graph = analyse_graph(contacts);
     StabilityRows report;
     report.components = graph.component_sizes.size();
+    report.stud_contacts = count_stud_contacts(contacts);
     for (const ComponentSize& part : parts_off(graph)) {
         report.disconnected_pieces += part.pieces;
         report.rows.push_back({

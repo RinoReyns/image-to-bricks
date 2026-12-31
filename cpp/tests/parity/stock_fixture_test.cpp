@@ -1,18 +1,16 @@
 // The stock of the C++ port against the Python one: the file tests/fixtures/public/stock.csv, loaded by C++, against
 // the stock that `load_stock` returned in each recorded case (parity_data/<case>/load_stock.json). A case run without a
-// stock has no such value and is skipped.
+// stock has no such value and is skipped. The note Python prints while it loads stock.csv is checked by the log
+// comparison of cpp/tools/parity/compare_builds.py (P8.2), which sees the line itb prints.
 
 #include <gtest/gtest.h>
 
-#include <algorithm>
-#include <array>
 #include <cstddef>
 #include <filesystem>
 #include <nlohmann/json.hpp>
 #include <string>
 #include <string_view>
 #include <utility>
-#include <vector>
 
 #include "itb/core/stock.hpp"
 #include "parity/fixture.hpp"
@@ -33,12 +31,6 @@ constexpr std::string_view TEST_DATA_DIR = ITB_TEST_DATA_DIR;
 constexpr std::string_view PARITY_DATA_DIR = ITB_PARITY_DATA_DIR;
 constexpr std::string_view PHASE = "P2 stock";
 constexpr std::string_view FIXTURES_PLACEHOLDER = "{fixtures}/";
-
-/// What Python prints while it loads stock.csv (the run of `Stock.from_csv` on that file).
-constexpr auto PYTHON_NOTES_OF_STOCK_CSV = std::to_array<std::string_view>({
-    "Stock: 8 special (non-rectangular) pieces kept aside, not packed (used only by --accent; the L-shaped ones by "
-    "--use-l-pieces): 4x corner 2x2 (L, 3 studs), 4x corner 2x2 (L, 3 studs)",
-});
 
 void report_and_expect_no_difference(std::string_view case_name, std::string_view what, std::string_view metric,
                                      std::size_t differing) {
@@ -82,17 +74,6 @@ TEST(StockFixture, TheStockLoadedFromStockCsvIsTheStockPythonLoadedInEveryCase) 
         ++case_count;
     }
     EXPECT_GE(case_count, 1U) << "no recorded case has a stock";
-}
-
-TEST(StockFixture, TheNotesOfStockCsvAreTheLinesPythonPrints) {
-    const itb::StockLoading loading = itb::load_stock_file(std::filesystem::path(TEST_DATA_DIR) / "stock.csv");
-    std::size_t differing = 0;
-    for (std::size_t index = 0; index < std::max(loading.notes.size(), PYTHON_NOTES_OF_STOCK_CSV.size()); ++index) {
-        const bool is_same = index < loading.notes.size() && index < PYTHON_NOTES_OF_STOCK_CSV.size() &&
-                             loading.notes.at(index) == PYTHON_NOTES_OF_STOCK_CSV.at(index);
-        differing += is_same ? 0 : 1;
-    }
-    report_and_expect_no_difference("-", "loading notes of stock.csv", "lines differing", differing);
 }
 
 TEST(StockFixture, ADifferingMissingOrMovedEntryIsCounted) {

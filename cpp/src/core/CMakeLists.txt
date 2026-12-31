@@ -9,6 +9,7 @@ itb_add_module(
         model_json.cpp
         number_text.cpp
         piece_cells.cpp
+        python_repr.cpp
         scale_boxes.cpp
         stock.cpp
         stock_ledger.cpp
