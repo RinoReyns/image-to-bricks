@@ -4,6 +4,7 @@
 
 #include <gtest/gtest.h>
 
+#include <array>
 #include <cstddef>
 #include <filesystem>
 #include <nlohmann/json.hpp>
@@ -82,33 +83,65 @@ std::string_view kind_name(OptionKind kind) {
 Json fixture_form(const OptionSpec& spec) {
     Json entry = {{"name", spec.name}};
     if (!kind_name(spec.kind).empty()) {
-        entry["kind"] = kind_name(spec.kind);
+        entry.emplace("kind", kind_name(spec.kind));
     }
     if (spec.default_text.has_value()) {
-        entry["default"] = *spec.default_text;
+        entry.emplace("default", *spec.default_text);
     }
     if (spec.const_text.has_value()) {
-        entry["const"] = *spec.const_text;
+        entry.emplace("const", *spec.const_text);
     }
     if (!spec.choices.empty()) {
-        entry["choices"] = spec.choices;
+        entry.emplace("choices", spec.choices);
     }
     if (spec.is_common) {
-        entry["common"] = true;
+        entry.emplace("common", true);
     }
     return entry;
 }
 
+using KeyPath = std::vector<std::string>;
+
+/// The value at a path of keys; null when the path leads nowhere.
+Json value_at(const Json& root, const KeyPath& path) {
+    const Json* node = &root;
+    for (const std::string& key : path) {
+        const auto found = node->is_object() ? node->find(key) : node->end();
+        if (node->is_object() && found != node->end()) {
+            node = &*found;
+        } else {
+            return {};
+        }
+    }
+    return *node;
+}
+
+/// Sets a value at a path of keys, making the objects on the way.
+void set_value_at(Json& root, const KeyPath& path, const Json& value) {
+    Json* node = &root;
+    for (std::size_t index = 0; index + 1 < path.size(); ++index) {
+        node = &node->emplace(path.at(index), Json::object()).first.value();
+    }
+    node->emplace(path.back(), value);
+}
+
 /// The values of `options` that differ from `defaults`, as the fixture writes them; null when nothing differs.
 Json changed_values(const Json& options, const Json& defaults) {
-    if (!options.is_object() || !defaults.is_object()) {
-        return options == defaults ? Json() : options;
-    }
     Json changed = Json::object();
-    for (const auto& [key, value] : options.items()) {
-        const Json inner = changed_values(value, defaults.value(key, Json()));
-        if (!inner.is_null()) {
-            changed[key] = inner;
+    std::vector<KeyPath> pending{KeyPath()};
+    while (!pending.empty()) {
+        const KeyPath path = pending.back();
+        pending.pop_back();
+        const Json value = value_at(options, path);
+        const Json usual = value_at(defaults, path);
+        if (value.is_object() && usual.is_object()) {
+            for (const auto& [key, inner] : value.items()) {
+                KeyPath deeper = path;
+                deeper.push_back(key);
+                pending.push_back(deeper);
+            }
+        } else if (value != usual) {
+            set_value_at(changed, path, value);
         }
     }
     return changed.empty() ? Json() : changed;
@@ -133,9 +166,10 @@ TEST(CliOptionsParity, EveryOptionHasTheKindDefaultAndChoicesOfPython) {
     ASSERT_EQ(actual.size(), expected.size());
     std::size_t differing = 0;
     for (std::size_t index = 0; index < actual.size(); ++index) {
-        const std::size_t option_differing = count_differing_values(expected[index], actual[index]);
+        const std::size_t option_differing = count_differing_values(expected.at(index), actual.at(index));
         if (option_differing != 0) {
-            ADD_FAILURE() << "expected " << expected[index].dump() << " but the table has " << actual[index].dump();
+            ADD_FAILURE() << "expected " << expected.at(index).dump() << " but the table has "
+                          << actual.at(index).dump();
         }
         differing += option_differing;
     }
@@ -154,47 +188,59 @@ TEST(CliOptionsParity, EveryCommandLineSetsTheBuildOptionsOfPython) {
     for (const auto& [name, entry] : fixture.at("settings").items()) {
         const std::vector<std::string_view> words = command_line_of(entry.at("argv"));
         const Json options = write_build_options(itb::cli::read_settings(words).options);
-        Json changed = changed_values(options, defaults);
+        const Json changed = changed_values(options, defaults);
         report_and_expect_no_difference(
             name, "build options set by the command line",
             count_differing_values(entry.at("changed"), changed.is_null() ? Json::object() : changed));
     }
 }
 
+/// How a command line ends.
+struct Outcome {
+    int exit_code = 0;
+    std::string message;
+};
+
+Outcome outcome_of(const std::vector<std::string_view>& words) {
+    try {
+        static_cast<void>(itb::cli::read_settings(words));
+    } catch (const UsageError& error) {
+        return {.exit_code = EXIT_WRONG_USAGE, .message = error.what()};
+    } catch (const OptionError& error) {
+        return {.exit_code = EXIT_FAILED, .message = error.what()};
+    }
+    return {};
+}
+
 TEST(CliOptionsParity, EveryWrongCommandLineEndsWithTheExitCodeAndMessageOfPython) {
     const Json fixture = read_fixture();  // a named value: the loop below must not read from a temporary
     for (const auto& [name, entry] : fixture.at("errors").items()) {
-        const std::vector<std::string_view> words = command_line_of(entry.at("argv"));
-        int exit_code = 0;
-        std::string message;
-        try {
-            static_cast<void>(itb::cli::read_settings(words));
-        } catch (const UsageError& error) {
-            exit_code = EXIT_WRONG_USAGE;
-            message = error.what();
-        } catch (const OptionError& error) {
-            exit_code = EXIT_FAILED;
-            message = error.what();
-        }
-        EXPECT_EQ(exit_code, entry.at("exit").get<int>()) << name;
-        EXPECT_EQ(message, entry.at("message").get<std::string>()) << name;
+        const Outcome outcome = outcome_of(command_line_of(entry.at("argv")));
+        EXPECT_EQ(outcome.exit_code, entry.at("exit").get<int>()) << name;
+        EXPECT_EQ(outcome.message, entry.at("message").get<std::string>()) << name;
     }
+}
+
+/// The text with the two places of a golden command line filled in.
+std::string fill_places(std::string text) {
+    const std::array<std::pair<std::string_view, std::string_view>, 2> places = {{
+        {"{fixtures}", TEST_DATA_DIR},
+        {"{outdir}", "out"},
+    }};
+    for (const auto& [placeholder, folder] : places) {
+        const std::size_t position = text.find(placeholder);
+        if (position != std::string::npos) {
+            text.replace(position, placeholder.size(), folder);
+        }
+    }
+    return text;
 }
 
 /// The command line of a golden case with its two places filled in, the model file first.
 std::vector<std::string> golden_command_line(const Json& golden_case) {
     std::vector<std::string> words{golden_case.at("model").get<std::string>()};
     for (const Json& word : golden_case.at("arguments")) {
-        std::string text = word.get<std::string>();
-        for (const auto& [placeholder, folder] :
-             {std::pair<std::string_view, std::string_view>{"{fixtures}", TEST_DATA_DIR},
-              std::pair<std::string_view, std::string_view>{"{outdir}", "out"}}) {
-            const std::size_t position = text.find(placeholder);
-            if (position != std::string::npos) {
-                text.replace(position, placeholder.size(), folder);
-            }
-        }
-        words.push_back(std::move(text));
+        words.push_back(fill_places(word.get<std::string>()));
     }
     return words;
 }

@@ -121,7 +121,9 @@ def test_check_finds_a_stale_or_missing_file() -> None:
     committed = Path(support.make_temp_dir("cli_options_committed"))
     assert describe_stale_fixtures(committed, fresh) == [f"missing (not committed): {CLI_OPTIONS_FILE_NAME}"]
     (committed / CLI_OPTIONS_FILE_NAME).write_text('{"options": []}\n', encoding="utf-8")
-    assert describe_stale_fixtures(committed, fresh) == [f"differs: {CLI_OPTIONS_FILE_NAME}"]
+    assert [line.split("\n")[0] for line in describe_stale_fixtures(committed, fresh)] == [
+        f"differs: {CLI_OPTIONS_FILE_NAME}"
+    ]
     write_cli_options_file(committed)
     assert describe_stale_fixtures(committed, fresh) == []
 

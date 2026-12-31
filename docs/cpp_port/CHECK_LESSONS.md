@@ -129,9 +129,10 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
 - **A new fixture type needs a `.gitignore` exception** (P3.1a): `*.glb` is ignored except under `tests/fixtures/**`,
   so `git add -A` skipped the 12 synthetic GLB files; CI then failed with "missing (not committed)". After recording
   fixtures run `git status` and check that every new fixture file is listed; `git check-ignore -v <file>` names the rule.
-- **A test that reads a new file of `tests/fixtures/public` needs its name in `TEST_DATA_FILE_NAMES`** of
-  `cpp/tools/run_android_tests.py` (the device has only the listed files): the golden `frog.glb` and `bear.glb` were
-  missing on Android. `tests/test_cpp_android_tests.py` builds the expected push order from that list.
+- **The Android runner pushes every file of `tests/fixtures/public` except the ones only Python reads** (`*.py`,
+  `*.expected_environment.json`, `*.expected_fingerprint.txt`, no list of names): a new test file there needs no change in
+  `cpp/tools/run_android_tests.py`. Before, a list of names was kept by hand and `golden_cases.json` (read by a
+  new parity test) was missing on the device.
 
 ## CMake link order (FX3, CL1)
 

@@ -5,6 +5,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
+#include <iterator>
 #include <limits>
 #include <optional>
 #include <string>
@@ -86,14 +87,15 @@ std::optional<double> parse_decimal_number(std::string_view text) {
     }
     const bool has_only_number_characters =
         unsigned_text.find_first_not_of(DECIMAL_NUMBER_CHARACTERS) == std::string_view::npos;
-    if (!has_only_number_characters ||
-        !(std::isdigit(static_cast<unsigned char>(unsigned_text.front())) != 0 || unsigned_text.front() == '.')) {
+    const bool starts_like_number =
+        std::isdigit(static_cast<unsigned char>(unsigned_text.front())) != 0 || unsigned_text.front() == '.';
+    if (!has_only_number_characters || !starts_like_number) {
         return std::nullopt;
     }
     const std::string copy(unsigned_text);  // strtod needs the closing zero byte
     char* end = nullptr;
     const double value = std::strtod(copy.c_str(), &end);  // too large gives inf, as Python's float() does
-    if (end != copy.c_str() + copy.size()) {
+    if (static_cast<std::size_t>(std::distance(copy.c_str(), static_cast<const char*>(end))) != copy.size()) {
         return std::nullopt;
     }
     return is_negative ? -value : value;

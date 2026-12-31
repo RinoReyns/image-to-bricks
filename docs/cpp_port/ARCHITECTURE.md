@@ -736,8 +736,7 @@ any platform (Python opens its CSV files with `newline=""`).
 Tests: `CsvWritersFixture.*` (`csv_writers_fixture_test.cpp`) writes the inventory of robot, frog and bear and the stock
 report and buy list of robot and frog from their committed model files and the public `stock.csv`; the unit tests use
 one scene (`report_scene.hpp`) whose expected texts the Python package wrote. The two expected buy lists are new files
-of `tests/fixtures/public` (they join `TEST_DATA_FILE_NAMES` of the Android runner, with the other expected CSV files
-the test reads); `tests/test_cpp_csv_writers_fixtures.py` checks that they are what Python writes.
+of `tests/fixtures/public` (the Android runner pushes every file of the folder that Python alone does not read); `tests/test_cpp_csv_writers_fixtures.py` checks that they are what Python writes.
 
 ## Test data
 
@@ -747,12 +746,11 @@ the Python tests) and `ITB_PARITY_DATA_DIR` (the parity fixtures).
 | Platform | The tests read | How the files get there |
 |---|---|---|
 | Windows, Linux, macOS | `tests/fixtures/public` and `cpp/tests/parity_data` of the checkout | already there |
-| Android | `/data/local/tmp/itb_tests/data` and `.../itb_tests/parity_data` (set by the presets) | `run_android_tests.py` copies the files of `TEST_DATA_FILE_NAMES` and the whole folder `parity_data` with `adb push` |
+| Android | `/data/local/tmp/itb_tests/data` and `.../itb_tests/parity_data` (set by the presets) | `run_android_tests.py` copies the files of `tests/fixtures/public` (not the Python-only ones) and the whole folder `parity_data` with `adb push` |
 | iOS simulator | the folders of the checkout | nothing to copy: the simulator shares the Mac's file system |
 
-A test that reads a new file of `tests/fixtures/public` needs its name in `TEST_DATA_FILE_NAMES` (now `robot.glb`,
-`frog.glb`, `bear.glb`, `model_json_example.json`, `stock.csv` and the expected CSV files `robot` / `frog` (inventory,
-stock report, buy list) and `bear` (inventory)).
+A test that reads a new file of `tests/fixtures/public` needs no list entry: the runner pushes every file of the folder except `*.py`, `*.expected_environment.json` and
+`*.expected_fingerprint.txt`.
 
 ## Model file
 

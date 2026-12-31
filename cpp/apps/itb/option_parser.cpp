@@ -3,7 +3,6 @@
 #include <CLI/CLI.hpp>
 #include <cstddef>
 #include <format>
-#include <memory>
 #include <span>
 #include <string>
 #include <string_view>
@@ -23,6 +22,16 @@ constexpr std::string_view COMMON_GROUP = "common options";
 constexpr std::string_view EXPERT_GROUP = "expert options (rarely needed: the defaults suit most models)";
 constexpr std::size_t PAIR_SIZE = 2;
 
+/// One character of the default metavar: a dash becomes an underscore, a letter becomes upper case.
+/// @param character the character of the option's name.
+/// @return the character of the metavar.
+char metavar_character(char character) {
+    if (character == '-') {
+        return '_';
+    }
+    return character >= 'a' && character <= 'z' ? static_cast<char>(character - 'a' + 'A') : character;
+}
+
 /// The word of a value in the help: the metavar, or the option's name in upper case.
 /// @param spec the option.
 /// @return the word.
@@ -32,9 +41,7 @@ std::string metavar_of(const OptionSpec& spec) {
     }
     std::string word = spec.name.substr(2);
     for (char& character : word) {
-        character = character == '-'
-                        ? '_'
-                        : static_cast<char>(character >= 'a' && character <= 'z' ? character - 'a' + 'A' : character);
+        character = metavar_character(character);
     }
     return word;
 }
@@ -49,7 +56,7 @@ std::string describe(const OptionSpec& spec) {
         for (std::size_t index = 0; index < spec.choices.size(); ++index) {
             text += std::format("{}{}", index == 0 ? "" : "|", spec.choices.at(index));
         }
-        text += ")";
+        text += ')';
     }
     if (spec.default_text.has_value() && !spec.default_text->empty() && spec.kind != OptionKind::FLAG) {
         text += std::format(" [default {}]", *spec.default_text);
@@ -97,7 +104,7 @@ std::vector<std::string> values_of(const CLI::Option& option, const OptionSpec& 
 /// @param error what CLI11 said.
 /// @return the message.
 std::string argparse_message(const CLI::ParseError& error) {
-    const std::string text = error.what();
+    std::string text = error.what();
     const std::size_t colon = text.find(':');
     const OptionSpec* const spec = colon == std::string::npos ? nullptr : find_option_spec(text.substr(0, colon));
     if (spec != nullptr && error.get_name() == "ArgumentMismatch") {
@@ -105,6 +112,57 @@ std::string argparse_message(const CLI::ParseError& error) {
                            spec->kind == OptionKind::PAIR ? "2 arguments" : "one argument");
     }
     return text;
+}
+
+/// The parser with every option of the table.
+/// @param app the parser.
+/// @param input receives the model file.
+void add_all_options(CLI::App& app, std::string& input) {
+    app.usage(std::format("{}\n\n{}", usage_line(), PROGRAM_DESCRIPTION));
+    app.allow_extras();
+    app.allow_windows_style_options(false);  // argparse knows only "-" and "--"; a "/path" is the input
+    app.set_help_flag("-h,--help", "Show this help and exit");
+    app.add_option("input", input, "The model file (GLB)");
+    for (const OptionSpec& spec : option_specs()) {
+        add_option_to(app, spec);
+    }
+}
+
+/// Reads the words with the parser.
+/// @param app the parser.
+/// @param arguments the command line without the program name.
+/// @return true when the help was asked for.
+/// @throws UsageError for what CLI11 refuses, in argparse's words.
+bool parse_words(CLI::App& app, std::span<const std::string_view> arguments) {
+    std::vector<std::string> words(1, std::string(PROGRAM_NAME));
+    words.insert(words.end(), arguments.begin(), arguments.end());
+    std::vector<const char*> pointers;
+    pointers.reserve(words.size());
+    for (const std::string& word : words) {
+        pointers.push_back(word.c_str());
+    }
+    try {
+        app.parse(static_cast<int>(pointers.size()), pointers.data());
+    } catch (const CLI::CallForHelp&) {
+        return true;
+    } catch (const CLI::ParseError& error) {
+        throw UsageError(argparse_message(error));
+    }
+    return false;
+}
+
+/// Refuses the words that no option took.
+/// @param app the parser, after parsing.
+/// @throws UsageError "unrecognized arguments: ...".
+void refuse_unknown_words(const CLI::App& app) {
+    if (app.remaining().empty()) {
+        return;
+    }
+    std::string unknown;
+    for (const std::string& word : app.remaining()) {
+        unknown += std::format("{}{}", unknown.empty() ? "" : " ", word);
+    }
+    throw UsageError(std::format("unrecognized arguments: {}", unknown));
 }
 
 }  // namespace
@@ -115,37 +173,14 @@ std::string usage_line() {
 
 CommandWords read_command_words(std::span<const std::string_view> arguments) {
     CLI::App app{"", std::string(PROGRAM_NAME)};
-    app.usage(std::format("{}\n\n{}", usage_line(), PROGRAM_DESCRIPTION));
-    app.allow_extras();
-    app.allow_windows_style_options(false);  // argparse knows only "-" and "--"; a "/path" is the input
-    app.set_help_flag("-h,--help", "Show this help and exit");
     std::string input;
-    app.add_option("input", input, "The model file (GLB)");
-    for (const OptionSpec& spec : option_specs()) {
-        add_option_to(app, spec);
-    }
-    std::vector<std::string> words(1, std::string(PROGRAM_NAME));
-    words.insert(words.end(), arguments.begin(), arguments.end());
-    std::vector<const char*> pointers;
-    for (const std::string& word : words) {
-        pointers.push_back(word.c_str());
-    }
+    add_all_options(app, input);
     CommandWords result{.help = app.help(), .input = {}, .given = {}};
-    try {
-        app.parse(static_cast<int>(pointers.size()), pointers.data());
-    } catch (const CLI::CallForHelp&) {
-        result.wants_help = true;
+    result.wants_help = parse_words(app, arguments);
+    if (result.wants_help) {
         return result;
-    } catch (const CLI::ParseError& error) {
-        throw UsageError(argparse_message(error));
     }
-    if (!app.remaining().empty()) {
-        std::string unknown;
-        for (const std::string& word : app.remaining()) {
-            unknown += std::format("{}{}", unknown.empty() ? "" : " ", word);
-        }
-        throw UsageError(std::format("unrecognized arguments: {}", unknown));
-    }
+    refuse_unknown_words(app);
     if (input.empty()) {
         throw UsageError("the following arguments are required: input");
     }

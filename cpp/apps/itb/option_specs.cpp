@@ -1,9 +1,11 @@
 #include "itb/cli/option_specs.hpp"
 
 #include <algorithm>
+#include <array>
 #include <format>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <type_traits>
 #include <utility>
 #include <vector>
@@ -18,19 +20,25 @@ namespace {
 
 constexpr const char* BOX_METAVAR = "Z0:Z1,Y0:Y1,X0:X1";
 
+/// The options that `--help` lists first (`COMMON_OPTIONS` of image_to_bricks/cli.py).
+constexpr auto COMMON_OPTION_NAMES = std::to_array<std::string_view>({
+    "--outdir",      "--target-studs", "--hollow",   "--rotate-x", "--rotate-y",   "--rotate-z",   "--colors",
+    "--color-alias", "--paint",        "--front",    "--base",     "--base-color", "--base-shape", "--base-margin",
+    "--stock",       "--pdf",          "--no-views", "--no-log",   "--save-model", "--debug",
+});
+
 /// An option without a value.
-OptionSpec flag(std::string name, std::string help, bool is_common = false) {
+OptionSpec flag(std::string name, std::string help) {
     OptionSpec spec;
     spec.name = std::move(name);
     spec.kind = OptionKind::FLAG;
     spec.help = std::move(help);
-    spec.is_common = is_common;
     return spec;
 }
 
 /// An option with one value.
 OptionSpec value(std::string name, ValueType type, std::string metavar, std::optional<std::string> default_text,
-                 std::string help, bool is_common = false) {
+                 std::string help) {
     OptionSpec spec;
     spec.name = std::move(name);
     spec.kind = OptionKind::VALUE;
@@ -38,22 +46,20 @@ OptionSpec value(std::string name, ValueType type, std::string metavar, std::opt
     spec.metavar = std::move(metavar);
     spec.default_text = std::move(default_text);
     spec.help = std::move(help);
-    spec.is_common = is_common;
     return spec;
 }
 
 /// An option with one value from a fixed list.
 OptionSpec choice(std::string name, std::vector<std::string> choices, std::optional<std::string> default_text,
-                  std::string help, bool is_common = false) {
-    OptionSpec spec = value(std::move(name), ValueType::TEXT, "", std::move(default_text), std::move(help), is_common);
+                  std::string help) {
+    OptionSpec spec = value(std::move(name), ValueType::TEXT, "", std::move(default_text), std::move(help));
     spec.choices = std::move(choices);
     return spec;
 }
 
 /// An option that may be given again and again.
-OptionSpec list(std::string name, std::string metavar, std::string help, bool is_common = false) {
-    OptionSpec spec =
-        value(std::move(name), ValueType::TEXT, std::move(metavar), std::nullopt, std::move(help), is_common);
+OptionSpec list(std::string name, std::string metavar, std::string help) {
+    OptionSpec spec = value(std::move(name), ValueType::TEXT, std::move(metavar), std::nullopt, std::move(help));
     spec.kind = OptionKind::LIST;
     return spec;
 }
@@ -70,12 +76,12 @@ std::string number(Number amount) {
 
 /// The options about the input model, its size, its turn and the voxelisation.
 void add_input_options(std::vector<OptionSpec>& specs) {
-    specs.push_back(value("--outdir", ValueType::TEXT, "", "lego_output", "Output folder", true));
-    specs.push_back(value("--target-studs", ValueType::WHOLE_NUMBER, "", "32", "Width of the figure in studs", true));
-    specs.push_back(flag("--hollow", "Hollow out the cells that are inside the figure", true));
+    specs.push_back(value("--outdir", ValueType::TEXT, "", "lego_output", "Output folder"));
+    specs.push_back(value("--target-studs", ValueType::WHOLE_NUMBER, "", "32", "Width of the figure in studs"));
+    specs.push_back(flag("--hollow", "Hollow out the cells that are inside the figure"));
     for (const char* axis : {"x", "y", "z"}) {
         specs.push_back(value(std::format("--rotate-{}", axis), ValueType::DECIMAL_NUMBER, "", "0.0",
-                              std::format("Turn the model about {} by this many degrees", axis), true));
+                              std::format("Turn the model about {} by this many degrees", axis)));
     }
     specs.push_back(value("--voxel-box", ValueType::TEXT, BOX_METAVAR, std::nullopt,
                           "Region where --voxel-box-threshold replaces the thin threshold (a very thin blade)"));
@@ -94,9 +100,9 @@ void add_input_options(std::vector<OptionSpec>& specs) {
 /// The options about colours, clean-up, accents and paint.
 void add_colour_options(std::vector<OptionSpec>& specs) {
     specs.push_back(value("--colors", ValueType::TEXT, "", std::nullopt,
-                          "Colour names to allow, such as \"Orange,Black,Dark Red\"", true));
+                          "Colour names to allow, such as \"Orange,Black,Dark Red\""));
     specs.push_back(value("--color-alias", ValueType::TEXT, "", std::nullopt,
-                          "Classify with one colour, build with another: \"Dark Red=Red\"", true));
+                          "Classify with one colour, build with another: \"Dark Red=Red\""));
     specs.push_back(
         value("--trim-colors", ValueType::TEXT, "", std::nullopt, "Thin trim colours that become one full ring"));
     specs.push_back(value("--trim-min-fraction", ValueType::DECIMAL_NUMBER, "", number(DEFAULT_TRIM_MIN_FRACTION),
@@ -118,6 +124,10 @@ void add_colour_options(std::vector<OptionSpec>& specs) {
                           "Keep the N most used colours; 0 = no limit"));
     specs.push_back(value("--missing-rgb", ValueType::TEXT, "", std::nullopt,
                           "The \"no data\" grey of the mesh, such as 192,196,205"));
+}
+
+/// The options about holes, trim and small colour patches.
+void add_colour_clean_up_options(std::vector<OptionSpec>& specs) {
     specs.push_back(value("--fill-pinholes", ValueType::NON_NEGATIVE_NUMBER, "N", "0",
                           "Close see-through holes of up to N cells; 0 = off"));
     specs.push_back(
@@ -132,8 +142,7 @@ void add_colour_options(std::vector<OptionSpec>& specs) {
     specs.push_back(value("--join-corners", ValueType::NON_NEGATIVE_NUMBER, "N", "0",
                           "Fill a cell between parts of up to N cells that touch at a corner"));
     specs.push_back(flag("--neutral-enclaves", "Light grey or white regions inside colour take that colour"));
-    specs.push_back(
-        list("--paint", "Z0:Z1,Y0:Y1,X0:X1=COLOUR", "Paint the visible cells of a box (real figure size)", true));
+    specs.push_back(list("--paint", "Z0:Z1,Y0:Y1,X0:X1=COLOUR", "Paint the visible cells of a box (real figure size)"));
     specs.push_back(list("--front-oval", "Z0:Z1,H0:H1=COLOUR,COLOUR,...", "Oval colour bands on the front"));
     specs.push_back(list("--paint-deep", "Z0:Z1,Y0:Y1,X0:X1=COLOUR", "Like --paint, with the hidden cells of the box"));
 }
@@ -177,6 +186,10 @@ void add_packing_options(std::vector<OptionSpec>& specs) {
                           "--cleanup-small: extra aligned seams allowed per group"));
     specs.push_back(flag("--use-l-pieces", "Swap small pieces for owned L pieces (needs --stock)"));
     specs.push_back(list("--l-skip-box", BOX_METAVAR, "--use-l-pieces never swaps pieces that touch the box"));
+}
+
+/// The options about the tie repair and the re-tiling around joints.
+void add_tie_and_retile_options(std::vector<OptionSpec>& specs) {
     specs.push_back(flag("--no-ties", "Skip the tie repair"));
     specs.push_back(value("--tie-recolor", ValueType::WHOLE_NUMBER, "", number(DEFAULT_TIE_MAX_RECOLOURED_CELLS),
                           "Tie repair: visible cells a tie may recolour"));
@@ -195,8 +208,8 @@ void add_packing_options(std::vector<OptionSpec>& specs) {
 
 /// The options about the stand, the stock and the stability check.
 void add_base_options(std::vector<OptionSpec>& specs) {
-    OptionSpec base = value("--base", ValueType::WHOLE_NUMBER, "PLATES", "0",
-                            "Build on a stand of N plates (2 without a number)", true);
+    OptionSpec base =
+        value("--base", ValueType::WHOLE_NUMBER, "PLATES", "0", "Build on a stand of N plates (2 without a number)");
     base.kind = OptionKind::OPTIONAL_VALUE;
     base.const_text = "2";
     specs.push_back(std::move(base));
@@ -211,18 +224,22 @@ void add_base_options(std::vector<OptionSpec>& specs) {
     specs.push_back(value("--base-max-plate", ValueType::PLATE_SIZE, "WxD", std::nullopt,
                           "With --base-hidden-layers: largest plate (default 16x16)"));
     specs.push_back(
-        value("--base-margin", ValueType::TEXT, "", "auto", "Studs of base around the footprint, or \"auto\"", true));
-    specs.push_back(choice("--base-shape", {"rect", "rounded"}, "rect", "Outline of the base", true));
+        value("--base-margin", ValueType::TEXT, "", "auto", "Studs of base around the footprint, or \"auto\""));
+    specs.push_back(choice("--base-shape", {"rect", "rounded"}, "rect", "Outline of the base"));
     specs.push_back(value("--base-radius", ValueType::WHOLE_NUMBER, "", number(DEFAULT_CORNER_RADIUS_STUDS),
                           "Corner radius of the rounded base in studs"));
     specs.push_back(
-        value("--base-color", ValueType::TEXT, "", colour_name(DEFAULT_BASE_COLOUR_ID), "Colour of the base", true));
+        value("--base-color", ValueType::TEXT, "", colour_name(DEFAULT_BASE_COLOUR_ID), "Colour of the base"));
     specs.push_back(value("--base-layout", ValueType::TEXT, "FILE", "", "A hand-built base as a CSV file"));
     specs.push_back(value("--base-fill-colors", ValueType::TEXT, "COLOURS", "",
                           "With --stock: spare owned colours for short base pieces"));
+}
+
+/// The options about the footprint, the stock and the stability check.
+void add_base_stock_options(std::vector<OptionSpec>& specs) {
     specs.push_back(value("--base-from-layers", ValueType::WHOLE_NUMBER, "", number(DEFAULT_FOOTPRINT_LAYERS),
                           "The footprint is the lowest N layers of the figure; 0 = all"));
-    specs.push_back(value("--stock", ValueType::TEXT, "CSV", std::nullopt, "The pieces you own, as a CSV file", true));
+    specs.push_back(value("--stock", ValueType::TEXT, "CSV", std::nullopt, "The pieces you own, as a CSV file"));
     specs.push_back(flag("--base-strict", "With --stock: the whole base keeps --base-color"));
     specs.push_back(value("--min-tip-angle", ValueType::DECIMAL_NUMBER, "", number(DEFAULT_MIN_TIP_ANGLE_DEGREES),
                           "Degrees the model may tilt before it tips"));
@@ -234,17 +251,16 @@ void add_base_options(std::vector<OptionSpec>& specs) {
 
 /// The options about what is written.
 void add_output_options(std::vector<OptionSpec>& specs) {
-    specs.push_back(flag("--pdf", "Also write the instruction PDF", true));
-    specs.push_back(flag("--no-log", "Do not copy the console output to <outdir>/run_log.txt", true));
+    specs.push_back(flag("--pdf", "Also write the instruction PDF"));
+    specs.push_back(flag("--no-log", "Do not copy the console output to <outdir>/run_log.txt"));
     specs.push_back(flag("--no-layer-below", "Layer maps without the layer below"));
-    specs.push_back(flag("--no-views", "Do not write the flat front, back, left and right views", true));
+    specs.push_back(flag("--no-views", "Do not write the flat front, back, left and right views"));
     specs.push_back(
         flag("--save-model-json", "Also write <name>_model.json, the model file (not in model_to_bricks.py)"));
-    specs.push_back(flag("--debug", "Accepted for compatibility; the debug images are not written by itb", true));
+    specs.push_back(flag("--debug", "Accepted for compatibility; the debug images are not written by itb"));
+    specs.push_back(flag("--save-model", "Accepted for compatibility; itb has no pickle file (see --save-model-json)"));
     specs.push_back(
-        flag("--save-model", "Accepted for compatibility; itb has no pickle file (see --save-model-json)", true));
-    specs.push_back(choice("--front", {"down", "up", "left", "right"}, std::nullopt,
-                           "Where the face looks to on the layer maps", true));
+        choice("--front", {"down", "up", "left", "right"}, std::nullopt, "Where the face looks to on the layer maps"));
 }
 
 /// The table, in the order of `model_to_bricks.py --help`.
@@ -252,18 +268,24 @@ std::vector<OptionSpec> build_option_specs() {
     std::vector<OptionSpec> specs;
     add_input_options(specs);
     add_colour_options(specs);
+    add_colour_clean_up_options(specs);
     add_shape_options(specs);
     add_packing_options(specs);
+    add_tie_and_retile_options(specs);
     add_base_options(specs);
+    add_base_stock_options(specs);
     add_output_options(specs);
+    for (OptionSpec& spec : specs) {
+        spec.is_common = std::ranges::find(COMMON_OPTION_NAMES, spec.name) != COMMON_OPTION_NAMES.end();
+    }
     return specs;
 }
 
 }  // namespace
 
 const std::vector<OptionSpec>& option_specs() {
-    static const std::vector<OptionSpec> specs = build_option_specs();
-    return specs;
+    static const std::vector<OptionSpec> ALL_SPECS = build_option_specs();
+    return ALL_SPECS;
 }
 
 const OptionSpec* find_option_spec(const std::string& name) {

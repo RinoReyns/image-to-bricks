@@ -22,22 +22,8 @@ from console_command import run_in_console
 
 DEFAULT_CPP_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_DATA_DIR = DEFAULT_CPP_DIR.parent / "tests" / "fixtures" / "public"
-# the files of DEFAULT_DATA_DIR that the C++ tests read
-TEST_DATA_FILE_NAMES = (
-    "robot.glb",
-    "frog.glb",
-    "bear.glb",
-    "textured_robot.glb",
-    "model_json_example.json",
-    "robot.expected_inventory.csv",
-    "robot.expected_stock_report.csv",
-    "robot.expected_buy_list.csv",
-    "frog.expected_inventory.csv",
-    "frog.expected_stock_report.csv",
-    "frog.expected_buy_list.csv",
-    "bear.expected_inventory.csv",
-    "stock.csv",
-)
+# Files of the test data folder that only the Python tests read (the C++ tests never open them): not pushed.
+PYTHON_ONLY_SUFFIXES = (".py", ".expected_environment.json", ".expected_fingerprint.txt")
 TEST_PROGRAM_FOLDER = "test_programs"  # ITB_TEST_PROGRAM_DIR of cpp/tests/CMakeLists.txt
 PARITY_DATA_FOLDER = Path("tests/parity_data")  # relative to cpp/: the stage fixtures, one folder per case
 FONT_FOLDER = Path("assets/fonts")  # relative to the project folder (above cpp/): the font the pictures are drawn with
@@ -93,11 +79,15 @@ def find_test_programs(build_dir: Path) -> tuple[Path, ...]:
 
 
 def find_test_data(data_dir: Path) -> tuple[Path, ...]:
-    """The files of data_dir that the tests read; every one of them has to be there."""
-    data_files = tuple(data_dir / name for name in TEST_DATA_FILE_NAMES)
-    for file_path in data_files:
-        if not file_path.is_file():
-            raise AndroidTestError(f"{file_path}: test data file not found")
+    """The files of data_dir that go to the device: every file but the ones only Python reads, so a new test file
+    needs no list."""
+    data_files = tuple(
+        file_path
+        for file_path in sorted(data_dir.glob("*"))
+        if file_path.is_file() and not file_path.name.endswith(PYTHON_ONLY_SUFFIXES)
+    )
+    if not any(file_path.suffix == ".glb" for file_path in data_files):
+        raise AndroidTestError(f"{data_dir}: test data folder not found or without model files")
     return data_files
 
 

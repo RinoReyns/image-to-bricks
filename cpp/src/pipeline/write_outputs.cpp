@@ -5,7 +5,6 @@
 #include <span>
 #include <string>
 #include <string_view>
-#include <utility>
 #include <vector>
 
 #include "itb/analysis/build_order.hpp"
@@ -21,7 +20,9 @@
 #include "itb/instructions/step_pictures.hpp"
 #include "itb/instructions/stock_report.hpp"
 #include "itb/instructions/subassembly_pictures.hpp"
+#include "itb/instructions/text.hpp"
 #include "itb/instructions/text_file.hpp"
+#include "itb/pipeline/shape_edit_log.hpp"
 
 namespace itb::pipeline {
 namespace {

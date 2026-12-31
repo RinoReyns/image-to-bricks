@@ -6,6 +6,7 @@
 /// help text. The table is the one place where names and defaults of the command line are written; the parity test
 /// compares it with the argparse parser of Python.
 
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <vector>
@@ -13,7 +14,7 @@
 namespace itb::cli {
 
 /// How an option takes its values.
-enum class OptionKind {
+enum class OptionKind : std::uint8_t {
     FLAG,            ///< no value: present or not (`action="store_true"`)
     VALUE,           ///< one value; the last one given wins
     LIST,            ///< one value each time, collected in order (`action="append"`)
@@ -22,7 +23,7 @@ enum class OptionKind {
 };
 
 /// What a value is, and so which messages a wrong one gets (the argparse types of Python).
-enum class ValueType {
+enum class ValueType : std::uint8_t {
     TEXT,                 ///< any text
     WHOLE_NUMBER,         ///< `type=int`
     DECIMAL_NUMBER,       ///< `type=float`

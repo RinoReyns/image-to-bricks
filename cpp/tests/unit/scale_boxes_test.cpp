@@ -10,7 +10,6 @@
 namespace {
 
 using itb::Box;
-using itb::CellRange;
 
 constexpr Box SAMPLE_BOX{.z = {.start = 10, .stop = 34}, .y = {.start = 12, .stop = 25}, .x = {.start = 0, .stop = 7}};
 
@@ -53,6 +52,8 @@ TEST(ScaleBoxes, ScalesEveryBoxOptionExceptThePaintsAndDropBoxes) {
     paint.box = SAMPLE_BOX;
     options.colour.paints = {paint};
     const itb::BuildOptions scaled = itb::scale_boxes(options, 0.5);
+    ASSERT_TRUE(scaled.voxel.box.has_value() && scaled.shape.thicken_box.has_value() &&
+                scaled.shape.prop_box.has_value() && scaled.repair.retile_box.has_value());
     EXPECT_EQ(scaled.voxel.box->z.stop, 17);
     EXPECT_EQ(scaled.shape.thicken_box->z.stop, 17);
     EXPECT_EQ(scaled.shape.thicken_sheet_boxes.at(1).z.stop, 17);

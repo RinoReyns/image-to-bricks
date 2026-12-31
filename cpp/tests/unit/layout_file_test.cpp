@@ -28,12 +28,12 @@ TEST(LayoutFile, ReadsOnePlatePerRowWithItsColourAndShape) {
     const auto pieces = itb::base::parse_layout_text(
         "layer,x,y,width,depth,color,shape\n1,0,0,4,2,Green,\n2,4,0,2,2,Green,P121\n", "base.csv", colour_of);
     ASSERT_EQ(pieces.size(), 2U);
-    EXPECT_EQ(pieces[0].layer, 1);
-    EXPECT_EQ(pieces[0].width, 4);
-    EXPECT_EQ(pieces[0].colour, GREEN_ID);
-    EXPECT_TRUE(pieces[0].shape.empty());
-    EXPECT_EQ(pieces[1].x, 4);
-    EXPECT_EQ(pieces[1].shape, "P121");
+    EXPECT_EQ(pieces.at(0).layer, 1);
+    EXPECT_EQ(pieces.at(0).width, 4);
+    EXPECT_EQ(pieces.at(0).colour, GREEN_ID);
+    EXPECT_TRUE(pieces.at(0).shape.empty());
+    EXPECT_EQ(pieces.at(1).x, 4);
+    EXPECT_EQ(pieces.at(1).shape, "P121");
 }
 
 TEST(LayoutFile, NamesTheRowWhenANumberIsNotWhole) {

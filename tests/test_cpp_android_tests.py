@@ -78,10 +78,11 @@ def test_the_runtime_every_program_and_the_test_data_are_pushed_then_the_program
     exit_code, printed = run_main(str(ndk_dir), cpp_dir, adb)
     assert exit_code == 0, printed
     pushed = [Path(command[2]) for command in adb.commands if command[1] == "push"]
-    expected_names = ["libc++_shared.so", "itb_a_tests", "itb_b_tests", *run_android_tests.TEST_DATA_FILE_NAMES]
+    data_names = [path.name for path in run_android_tests.find_test_data(run_android_tests.DEFAULT_DATA_DIR)]
+    expected_names = ["libc++_shared.so", "itb_a_tests", "itb_b_tests", *data_names]
     assert [path.name for path in pushed] == [*expected_names, "parity_data", "fonts"], pushed
-    data_names = run_android_tests.TEST_DATA_FILE_NAMES
-    assert data_names[0] == "robot.glb" and data_names[-1] == "stock.csv", data_names
+    assert {"robot.glb", "stock.csv", "golden_cases.json", "bear.expected_inventory.csv"} <= set(data_names), data_names
+    assert not [name for name in data_names if name.endswith(run_android_tests.PYTHON_ONLY_SUFFIXES)], data_names
     for offset, name in enumerate(data_names, start=-4 - len(data_names)):
         assert adb.commands[offset][3] == f"{run_android_tests.DEVICE_DATA_DIR}/{name}", adb.commands[offset]
     assert adb.commands[-4][2:] == [str(cpp_dir / "tests" / "parity_data"), run_android_tests.DEVICE_TEST_DIR]
@@ -121,7 +122,7 @@ def test_missing_test_data_stops_the_run_before_anything_is_pushed() -> None:
     ndk_dir, cpp_dir = make_android_tree(["itb_a_tests"])
     adb = FakeAdb()
     exit_code, printed = run_main(str(ndk_dir), cpp_dir, adb, data_dir=cpp_dir)
-    assert exit_code == 1 and "robot.glb: test data file not found" in printed, printed
+    assert exit_code == 1 and "test data folder not found" in printed, printed
     assert not adb.commands, adb.commands
 
 

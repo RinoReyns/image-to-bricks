@@ -4,6 +4,7 @@
 #include <filesystem>
 #include <format>
 #include <fstream>
+#include <ios>
 #include <optional>
 #include <span>
 #include <string>
@@ -14,12 +15,14 @@
 #include "itb/cli/build_settings.hpp"
 #include "itb/cli/cli_errors.hpp"
 #include "itb/cli/parsed_arguments.hpp"
+#include "itb/core/consts.hpp"
 #include "itb/core/error.hpp"
 #include "itb/core/options.hpp"
 #include "itb/core/scale_boxes.hpp"
 #include "itb/core/stock.hpp"
 #include "itb/instructions/text.hpp"
 #include "itb/pipeline/run_build.hpp"
+#include "itb/pipeline/shape_edit_log.hpp"
 #include "option_parser.hpp"
 
 namespace itb::cli {
@@ -35,7 +38,7 @@ constexpr std::string_view PROGRAM_NAME = "itb";
 class RunLines {
 public:
     /// @param echo takes each line when it is printed.
-    explicit RunLines(const pipeline::LogSink& echo) : echo_(echo) {}
+    explicit RunLines(pipeline::LogSink echo) : echo_(std::move(echo)) {}
 
     /// Starts the log file in a folder (made when missing), with the command as its first line.
     /// @param folder the output folder.
@@ -79,7 +82,7 @@ public:
     }
 
 private:
-    const pipeline::LogSink& echo_;
+    pipeline::LogSink echo_;
     std::ofstream log_;
     std::string output_;
 };
@@ -141,12 +144,15 @@ void run_checked(const ParsedArguments& arguments, RunLines& lines) {
     scale_boxes_of(settings, lines);
     const instructions::Font font =
         instructions::Font::from_file(std::filesystem::path(FONT_DIR) / std::string(FONT_FILE_NAME));
-    pipeline::run_build({.input = settings.input,
-                         .options = settings.options,
-                         .outdir = settings.outdir,
-                         .save_model_json = settings.save_model_json,
-                         .font = &font},
-                        stock, [&lines](const std::string& line) { lines.print(line); });
+    pipeline::run_build(
+        {
+            .input = settings.input,
+            .options = settings.options,
+            .outdir = settings.outdir,
+            .save_model_json = settings.save_model_json,
+            .font = &font,
+        },
+        stock, [&lines](const std::string& line) { lines.print(line); });
     lines.print("Done.");
 }
 
@@ -183,17 +189,26 @@ CommandResult run_command_line(std::span<const std::string_view> arguments, cons
             run_checked(checked, lines);
         } catch (const OptionError& error) {
             lines.log_error(error.what());
-            return {.exit_code = EXIT_FAILED, .output = lines.output(), .errors = std::format("{}\n", error.what())};
+            return {
+                .exit_code = EXIT_FAILED,
+                .output = lines.output(),
+                .errors = std::format("{}\n", error.what()),
+            };
         } catch (const Error& error) {
             lines.log_error(std::format("error: {}", error.what()));
             return {
-                .exit_code = EXIT_FAILED, .output = lines.output(), .errors = std::format("error: {}\n", error.what())};
+                .exit_code = EXIT_FAILED,
+                .output = lines.output(),
+                .errors = std::format("error: {}\n", error.what()),
+            };
         }
         return {.exit_code = EXIT_SUCCEEDED, .output = lines.output(), .errors = ""};
     } catch (const UsageError& error) {
-        return {.exit_code = EXIT_WRONG_USAGE,
-                .output = lines.output(),
-                .errors = std::format("{}\n{}: error: {}\n", usage_line(), PROGRAM_NAME, error.what())};
+        return {
+            .exit_code = EXIT_WRONG_USAGE,
+            .output = lines.output(),
+            .errors = std::format("{}\n{}: error: {}\n", usage_line(), PROGRAM_NAME, error.what()),
+        };
     }
 }
 

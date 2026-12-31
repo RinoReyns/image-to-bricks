@@ -5,8 +5,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <format>
-#include <iterator>
-#include <limits>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -56,11 +54,11 @@ std::vector<std::string> split(std::string_view text, char separator) {
 
 /// The part before the first separator and the part after it, or nothing when there is no separator.
 std::optional<std::pair<std::string, std::string>> split_once(std::string_view text, char separator) {
-    const std::size_t at = text.find(separator);
-    if (at == std::string_view::npos) {
+    const std::size_t position = text.find(separator);
+    if (position == std::string_view::npos) {
         return std::nullopt;
     }
-    return std::pair{std::string(text.substr(0, at)), std::string(text.substr(at + 1))};
+    return std::pair{std::string(text.substr(0, position)), std::string(text.substr(position + 1))};
 }
 
 /// A range "START:STOP".
@@ -90,6 +88,43 @@ std::optional<Box> read_box(std::string_view text) {
         return std::nullopt;
     }
     return Box{.z = *z, .y = *y, .x = *x};
+}
+
+/// The message for a malformed --accent.
+constexpr std::string_view MALFORMED_ACCENT = R"(--accent must look like "44:48,10:13,17:22=Chrome Silver:1x2:note")";
+
+/// The pieces of an --accent text, still as text.
+struct AccentText {
+    std::string box;          ///< "Z0:Z1,Y0:Y1,X0:X1"
+    std::string colour;       ///< the colour name
+    std::string size;         ///< "WxD"
+    std::string only_colour;  ///< the name after "@", or empty
+    std::string note;         ///< the rest, which may hold colons
+};
+
+/// Cuts "BOX=COLOUR:WxD[@ONLYCOLOUR][:note]" into its pieces.
+/// @param spec the text.
+/// @return the pieces.
+/// @throws OptionError when there is no "=" or fewer than two fields after it.
+AccentText split_accent(std::string_view spec) {
+    const auto halves = split_once(spec, '=');
+    if (!halves.has_value()) {
+        throw OptionError(std::string(MALFORMED_ACCENT));
+    }
+    const std::vector<std::string> fields = split(halves->second, ':');
+    if (fields.size() < RANGE_ENDS) {
+        throw OptionError(std::string(MALFORMED_ACCENT));
+    }
+    const auto size_and_only = split_once(fields.at(1), '@');
+    AccentText text{.box = halves->first,
+                    .colour = fields.at(0),
+                    .size = size_and_only.has_value() ? size_and_only->first : fields.at(1),
+                    .only_colour = size_and_only.has_value() ? strip(size_and_only->second) : std::string(),
+                    .note = {}};
+    for (std::size_t index = 2; index < fields.size(); ++index) {
+        text.note += std::format("{}{}", index > 2 ? ":" : "", fields.at(index));
+    }
+    return text;
 }
 
 }  // namespace
@@ -149,7 +184,7 @@ Paint parse_paint(const std::string& option, std::string_view spec, bool is_deep
 
 FrontOval parse_front_oval(std::string_view spec) {
     const std::string malformed = std::format(
-        "--front-oval must look like \"24:58,6:16=Yellow,Orange,Dark Orange\" (Z0:Z1,H0:H1=COLOURS), got {}",
+        R"(--front-oval must look like "24:58,6:16=Yellow,Orange,Dark Orange" (Z0:Z1,H0:H1=COLOURS), got {})",
         python_repr(spec));
     const auto halves = split_once(spec, '=');
     if (!halves.has_value()) {
@@ -175,46 +210,34 @@ FrontOval parse_front_oval(std::string_view spec) {
 }
 
 AccentOption parse_accent(std::string_view spec) {
-    const std::string malformed = "--accent must look like \"44:48,10:13,17:22=Chrome Silver:1x2:note\"";
-    const auto halves = split_once(spec, '=');
-    if (!halves.has_value()) {
-        throw OptionError(malformed);
-    }
-    const std::vector<std::string> fields = split(halves->second, ':');
-    if (fields.size() < RANGE_ENDS) {
-        throw OptionError(malformed);
-    }
-    const auto size_and_only = split_once(fields.at(1), '@');
-    std::string size_text = size_and_only.has_value() ? size_and_only->first : fields.at(1);
+    const AccentText text = split_accent(spec);
+    std::string size_text = text.size;
     std::ranges::transform(size_text, size_text.begin(),
                            [](char character) { return character == 'X' ? 'x' : character; });
     const std::vector<std::string> sides = split(size_text, 'x');
-    const std::optional<Box> box = read_box(halves->first);
+    const std::optional<Box> box = read_box(text.box);
     if (!box.has_value() || sides.size() != RANGE_ENDS) {
-        throw OptionError(malformed);
+        throw OptionError(std::string(MALFORMED_ACCENT));
     }
-    const int colour_id = colour_id_of(fields.at(0));
+    const int colour_id = colour_id_of(text.colour);
     const std::optional<int> width = parse_whole_number(sides.at(0));
     const std::optional<int> depth = parse_whole_number(sides.at(1));
     if (!width.has_value() || !depth.has_value()) {
-        throw OptionError(malformed);
+        throw OptionError(std::string(MALFORMED_ACCENT));
     }
-    std::string note;
-    for (std::size_t index = 2; index < fields.size(); ++index) {
-        note += std::format("{}{}", index > 2 ? ":" : "", fields.at(index));
-    }
-    const std::string only_colour_name = size_and_only.has_value() ? strip(size_and_only->second) : std::string();
-    return {.box = *box,
-            .colour_id = colour_id,
-            .width_studs = *width,
-            .depth_studs = *depth,
-            .note = strip(note),
-            .only_colour_id = only_colour_name.empty() ? std::nullopt : std::optional(colour_id_of(only_colour_name))};
+    return {
+        .box = *box,
+        .colour_id = colour_id,
+        .width_studs = *width,
+        .depth_studs = *depth,
+        .note = strip(text.note),
+        .only_colour_id = text.only_colour.empty() ? std::nullopt : std::optional(colour_id_of(text.only_colour)),
+    };
 }
 
 BaseZone parse_base_zone(std::string_view spec) {
     const std::string malformed =
-        "--base-zone must look like \"Dark Azure=pond:right:18\" or \"Reddish Brown=path:down:3\"";
+        R"(--base-zone must look like "Dark Azure=pond:right:18" or "Reddish Brown=path:down:3")";
     const std::vector<std::string> halves = split(spec, '=');
     const std::vector<std::string> fields =
         halves.size() == RANGE_ENDS ? split(halves.at(1), ':') : std::vector<std::string>{};
@@ -238,15 +261,17 @@ Rgb parse_rgb(std::string_view text, const std::string& option) {
     bool is_valid = channels.size() == RGB_CHANNELS;
     for (std::size_t index = 0; is_valid && index < RGB_CHANNELS; ++index) {
         const std::optional<int> channel = parse_whole_number(channels.at(index));
-        is_valid = channel.has_value() && *channel >= 0 && *channel <= std::numeric_limits<std::uint8_t>::max();
+        is_valid = channel.has_value() && std::in_range<std::uint8_t>(*channel);
         values.at(index) = channel.value_or(0);
     }
     if (!is_valid) {
         throw OptionError(std::format("{} must look like 128,128,128 (R,G,B), got {}", option, python_repr(text)));
     }
-    return {.red = static_cast<std::uint8_t>(values.at(0)),
-            .green = static_cast<std::uint8_t>(values.at(1)),
-            .blue = static_cast<std::uint8_t>(values.at(2))};
+    return {
+        .red = static_cast<std::uint8_t>(values.at(0)),
+        .green = static_cast<std::uint8_t>(values.at(1)),
+        .blue = static_cast<std::uint8_t>(values.at(2)),
+    };
 }
 
 std::vector<ColourAlias> parse_colour_aliases(std::string_view text) {
@@ -254,7 +279,7 @@ std::vector<ColourAlias> parse_colour_aliases(std::string_view text) {
     for (const std::string& pair : split(text, ',')) {
         const std::vector<std::string> names = split(pair, '=');
         if (names.size() != RANGE_ENDS) {
-            throw OptionError("--color-alias must look like \"Dark Red=Red,Orange=Dark Orange\"");
+            throw OptionError(R"(--color-alias must look like "Dark Red=Red,Orange=Dark Orange")");
         }
         const int matched = colour_id_of(strip(names.at(0)));
         const int used = colour_id_of(strip(names.at(1)));

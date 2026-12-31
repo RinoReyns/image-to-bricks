@@ -6,14 +6,22 @@ The file has three parts: "options" is one entry per option of the argparse pars
 with the build options they set (only the values that differ from `BuildOptions()`), and "errors" is a few wrong
 command lines with the exit code and the message. `make_stage_fixtures.py` writes the file and `--check` finds it
 stale.
+
+    python cpp/tools/parity/cli_option_fixtures.py    show how the committed file differs from what this Python writes
 """
 
 import argparse
 import contextlib
+import difflib
 import io
 import json
+import re
+import sys
 from collections.abc import Mapping, Sequence
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # cpp/tools, for the package parity
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))  # the project folder, for image_to_bricks
 
 from parity.option_defaults import encode_option_values
 from parity.stage_encoding import write_fixture_file
@@ -102,6 +110,19 @@ ERROR_CASES: Mapping[str, tuple[str, ...]] = {
 }
 
 
+CHOICES_LIST = re.compile(r"\(choose from (?P<choices>[^)]*)\)")
+
+
+def _quote_choices(message: str) -> str:
+    """The message with its choices quoted as newer Pythons write them (older ones print them bare)."""
+
+    def quote(match: re.Match[str]) -> str:
+        names = [name.strip().strip("'") for name in match.group("choices").split(",")]
+        return "(choose from " + ", ".join(f"'{name}'" for name in names) + ")"
+
+    return CHOICES_LIST.sub(quote, message)
+
+
 def _kind(action: argparse.Action) -> str | None:
     """How the option takes its values; None for one value, the last one given wins."""
     if isinstance(action, argparse._StoreTrueAction):
@@ -170,7 +191,8 @@ def error_entry(arguments: tuple[str, ...]) -> dict[str, object]:
         if isinstance(stop.code, str):
             return {"argv": list(arguments), "exit": EXIT_FAILED, "message": stop.code}
         message = stderr.getvalue().strip().splitlines()[-1]
-        return {"argv": list(arguments), "exit": EXIT_WRONG_USAGE, "message": message.split(": error: ", 1)[1]}
+        error_text = message.split(": error: ", 1)[1]
+        return {"argv": list(arguments), "exit": EXIT_WRONG_USAGE, "message": _quote_choices(error_text)}
     raise ValueError(f"{arguments} is a valid command line")
 
 
@@ -202,3 +224,19 @@ def write_cli_options_file(parity_data_dir: Path) -> Path:
     path = parity_data_dir / CLI_OPTIONS_FILE_NAME
     write_fixture_file(path, cli_options_text().encode("utf-8"))
     return path
+
+
+def main() -> int:
+    """Print how the committed fixture file differs from what this Python writes; 0 when it does not."""
+    committed_file = Path(__file__).resolve().parents[2] / "tests" / "parity_data" / CLI_OPTIONS_FILE_NAME
+    committed = committed_file.read_text(encoding="utf-8").replace("\r\n", "\n").splitlines()
+    fresh = cli_options_text().splitlines()
+    difference = list(
+        difflib.unified_diff(committed, fresh, "committed", f"this Python {sys.version.split()[0]}", lineterm="")
+    )
+    print("\n".join(difference) if difference else "the committed file is what this Python writes")
+    return 1 if difference else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

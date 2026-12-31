@@ -24,13 +24,15 @@ TEST(ShapeEditLog, WritesABoxAsAPythonTupleOfSlices) {
 /// What the fixes did when they did nothing, to fill in as the test needs.
 itb::colours::FixedShape nothing_fixed() {
     const itb::GridShape shape{.layers = 0, .rows = 0, .columns = 0};
-    return {.grid = itb::Grid3D<std::uint8_t>(shape, {}),
-            .colours = itb::Grid3D<std::uint8_t>(shape, {}),
-            .spurs = {},
-            .pinhole_cells = 0,
-            .corner_cells = {},
-            .column_fills = {},
-            .removed_per_box = {}};
+    return {
+        .grid = itb::Grid3D<std::uint8_t>(shape, {}),
+        .colours = itb::Grid3D<std::uint8_t>(shape, {}),
+        .spurs = {},
+        .pinhole_cells = 0,
+        .corner_cells = {},
+        .column_fills = {},
+        .removed_per_box = {},
+    };
 }
 
 TEST(ShapeEditLog, WritesTheThickeningLines) {
@@ -68,9 +70,9 @@ TEST(ShapeEditLog, WritesTheFixLinesInTheOrderOfPython) {
     fixed.corner_cells = {{.z = 0, .y = 0, .x = 0}, {.z = 0, .y = 0, .x = 1}};
     const std::vector<std::string> lines = itb::pipeline::gap_fix_lines(shape, fixed);
     ASSERT_EQ(lines.size(), 3U);
-    EXPECT_EQ(lines[0], "Open gaps: 1 single-cell spur(s) removed (z, y, x): [(1, 2, 3)]");
-    EXPECT_EQ(lines[1], "Fill pinholes: +6 cells (see-through holes of <= 3 cells in thin parts closed)");
-    EXPECT_EQ(lines[2], "Join corners: +2 cells (corner-only steps in parts of <= 2 cells closed)");
+    EXPECT_EQ(lines.at(0), "Open gaps: 1 single-cell spur(s) removed (z, y, x): [(1, 2, 3)]");
+    EXPECT_EQ(lines.at(1), "Fill pinholes: +6 cells (see-through holes of <= 3 cells in thin parts closed)");
+    EXPECT_EQ(lines.at(2), "Join corners: +2 cells (corner-only steps in parts of <= 2 cells closed)");
 }
 
 TEST(ShapeEditLog, WritesTheDropBoxLinesWithTheCellsOrAWarning) {
@@ -80,8 +82,8 @@ TEST(ShapeEditLog, WritesTheDropBoxLinesWithTheCellsOrAWarning) {
     fixed.removed_per_box = {{{.z = 1, .y = 2, .x = 3}}, {}};
     const std::vector<std::string> lines = itb::pipeline::gap_fix_lines(shape, fixed);
     ASSERT_EQ(lines.size(), 2U);
-    EXPECT_EQ(lines[0], "Drop box 0:30,0:12,2:12: 1 cell(s) removed (z, y, x): [(1, 2, 3)]");
-    EXPECT_EQ(lines[1], "  WARNING Drop box 0:30,0:12,2:12: no filled cell in the box, nothing removed");
+    EXPECT_EQ(lines.at(0), "Drop box 0:30,0:12,2:12: 1 cell(s) removed (z, y, x): [(1, 2, 3)]");
+    EXPECT_EQ(lines.at(1), "  WARNING Drop box 0:30,0:12,2:12: no filled cell in the box, nothing removed");
 }
 
 }  // namespace

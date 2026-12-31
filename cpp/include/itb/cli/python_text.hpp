@@ -21,6 +21,11 @@ namespace itb::cli {
 /// @return the text.
 [[nodiscard]] std::string python_float_repr(double value);
 
+/// Python's `str.lower()` for ASCII letters; other bytes stay as they are.
+/// @param text the text.
+/// @return the text in lower case.
+[[nodiscard]] std::string python_lower(std::string_view text);
+
 }  // namespace itb::cli
 
 #endif  // ITB_CLI_PYTHON_TEXT_HPP

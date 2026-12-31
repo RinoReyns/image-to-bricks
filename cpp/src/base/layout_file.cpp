@@ -1,9 +1,9 @@
 #include "itb/base/layout_file.hpp"
 
-#include <array>
 #include <cstddef>
 #include <filesystem>
 #include <format>
+#include <functional>
 #include <map>
 #include <optional>
 #include <string>
@@ -65,18 +65,21 @@ std::optional<int> number_of(const ColumnPositions& columns, const CsvRecord& re
 /// The five number columns of a row.
 /// @return the numbers, or no value when one is missing or not whole.
 std::optional<RowNumbers> numbers_of(const ColumnPositions& columns, const CsvRecord& record) {
-    const std::array<std::optional<int>, 5> values = {
-        number_of(columns, record, LAYER_COLUMN), number_of(columns, record, X_COLUMN),
-        number_of(columns, record, Y_COLUMN),     number_of(columns, record, WIDTH_COLUMN),
-        number_of(columns, record, DEPTH_COLUMN),
-    };
-    for (const std::optional<int>& value : values) {
-        if (!value.has_value()) {
-            return std::nullopt;
-        }
+    const std::optional<int> layer = number_of(columns, record, LAYER_COLUMN);
+    const std::optional<int> x = number_of(columns, record, X_COLUMN);
+    const std::optional<int> y = number_of(columns, record, Y_COLUMN);
+    const std::optional<int> width = number_of(columns, record, WIDTH_COLUMN);
+    const std::optional<int> depth = number_of(columns, record, DEPTH_COLUMN);
+    if (!layer.has_value() || !x.has_value() || !y.has_value() || !width.has_value() || !depth.has_value()) {
+        return std::nullopt;
     }
     return RowNumbers{
-        .layer = *values.at(0), .x = *values.at(1), .y = *values.at(2), .width = *values.at(3), .depth = *values.at(4)};
+        .layer = *layer,
+        .x = *x,
+        .y = *y,
+        .width = *width,
+        .depth = *depth,
+    };
 }
 
 /// The text without the white space around it.
@@ -99,13 +102,15 @@ LayoutPiece read_piece(const ColumnPositions& columns, const CsvRecord& record, 
     if (numbers->layer < 1 || numbers->width < 1 || numbers->depth < 1 || numbers->x < 0 || numbers->y < 0) {
         throw Error(std::format("{}: layer, width, depth must be >= 1 and x, y >= 0", position));
     }
-    return {.layer = numbers->layer,
-            .x = numbers->x,
-            .y = numbers->y,
-            .width = numbers->width,
-            .depth = numbers->depth,
-            .colour = colour_id(field_of(columns, record, COLOUR_COLUMN).value_or("")),
-            .shape = strip(field_of(columns, record, SHAPE_COLUMN).value_or(""))};
+    return {
+        .layer = numbers->layer,
+        .x = numbers->x,
+        .y = numbers->y,
+        .width = numbers->width,
+        .depth = numbers->depth,
+        .colour = colour_id(field_of(columns, record, COLOUR_COLUMN).value_or("")),
+        .shape = strip(field_of(columns, record, SHAPE_COLUMN).value_or("")),
+    };
 }
 
 /// Where each named column of the header is.
@@ -117,24 +122,31 @@ ColumnPositions positions_of(const CsvRecord& header) {
     return columns;
 }
 
+/// The plates of all rows after the header; an empty line is skipped and not counted.
+std::vector<LayoutPiece> read_pieces(const std::vector<CsvRecord>& records, const std::string& source_name,
+                                     const ColourLookup& colour_id) {
+    std::vector<LayoutPiece> pieces;
+    if (records.empty()) {
+        return pieces;
+    }
+    const ColumnPositions columns = positions_of(records.front());
+    std::size_t row_number = FIRST_ROW_NUMBER;
+    for (std::size_t index = 1; index < records.size(); ++index) {
+        const CsvRecord& record = records.at(index);
+        if (record.empty()) {
+            continue;
+        }
+        pieces.push_back(read_piece(columns, record, std::format("{} row {}", source_name, row_number), colour_id));
+        ++row_number;
+    }
+    return pieces;
+}
+
 }  // namespace
 
 std::vector<LayoutPiece> parse_layout_text(std::string_view csv_text, const std::string& source_name,
                                            const ColourLookup& colour_id) {
-    const std::vector<CsvRecord> records = read_csv_records(csv_text);
-    std::vector<LayoutPiece> pieces;
-    if (!records.empty()) {
-        const ColumnPositions columns = positions_of(records.front());
-        std::size_t row_number = FIRST_ROW_NUMBER;
-        for (std::size_t index = 1; index < records.size(); ++index) {
-            if (records.at(index).empty()) {
-                continue;  // an empty line is skipped and not counted
-            }
-            pieces.push_back(
-                read_piece(columns, records.at(index), std::format("{} row {}", source_name, row_number), colour_id));
-            ++row_number;
-        }
-    }
+    const std::vector<LayoutPiece> pieces = read_pieces(read_csv_records(csv_text), source_name, colour_id);
     if (pieces.empty()) {
         throw Error(std::format("{}: no plates", source_name));
     }

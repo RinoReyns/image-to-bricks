@@ -3,6 +3,7 @@
 #include <filesystem>
 #include <format>
 #include <optional>
+#include <string>
 
 #include "itb/core/model.hpp"
 #include "itb/core/model_json.hpp"
@@ -23,13 +24,16 @@ void run_build(const RunRequest& request, std::optional<Stock>& stock, const Log
         instructions::write_text_file(request.outdir / file_name, model_to_json_text(model));
         log(std::format("  -> {}", file_name));
     }
-    write_outputs({.model = &model,
-                   .stock = &stock,
-                   .options = request.options.output,
-                   .model_name = model_name,
-                   .outdir = request.outdir,
-                   .font = request.font},
-                  log);
+    write_outputs(
+        {
+            .model = &model,
+            .stock = &stock,
+            .options = request.options.output,
+            .model_name = model_name,
+            .outdir = request.outdir,
+            .font = request.font,
+        },
+        log);
 }
 
 }  // namespace itb::pipeline

@@ -25,8 +25,8 @@ bool is_white_space(char character) {
 /// @param name the text.
 /// @return the trimmed, lower-case text.
 std::string trimmed_lower_case(std::string_view name) {
-    const auto first = std::ranges::find_if_not(name, is_white_space);
-    const auto last = std::ranges::find_if_not(name.rbegin(), name.rend(), is_white_space).base();
+    const auto* const first = std::ranges::find_if_not(name, is_white_space);
+    const auto* const last = std::ranges::find_if_not(name.rbegin(), name.rend(), is_white_space).base();
     std::string text = first < last ? std::string(first, last) : std::string();
     std::ranges::transform(text, text.begin(), [](char character) {
         return static_cast<char>(std::tolower(static_cast<unsigned char>(character)));

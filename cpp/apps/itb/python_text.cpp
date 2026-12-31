@@ -58,4 +58,14 @@ std::string python_float_repr(double value) {
     return text;
 }
 
+std::string python_lower(std::string_view text) {
+    std::string lowered(text);
+    for (char& character : lowered) {
+        if (character >= 'A' && character <= 'Z') {
+            character = static_cast<char>(character - 'A' + 'a');
+        }
+    }
+    return lowered;
+}
+
 }  // namespace itb::cli

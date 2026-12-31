@@ -4,6 +4,7 @@
 
 #include <cmath>
 #include <limits>
+#include <optional>
 
 namespace {
 
@@ -36,9 +37,13 @@ TEST(ParseDecimalNumber, ReadsDigitsWithPointAndExponent) {
 }
 
 TEST(ParseDecimalNumber, ReadsTheSpecialWordsInAnyLetterCase) {
-    EXPECT_TRUE(std::isinf(itb::parse_decimal_number("Infinity").value()));
-    EXPECT_LT(itb::parse_decimal_number("-inf").value(), 0.0);
-    EXPECT_TRUE(std::isnan(itb::parse_decimal_number("NaN").value()));
+    const std::optional<double> infinity = itb::parse_decimal_number("Infinity");
+    const std::optional<double> negative_infinity = itb::parse_decimal_number("-inf");
+    const std::optional<double> not_a_number = itb::parse_decimal_number("NaN");
+    ASSERT_TRUE(infinity.has_value() && negative_infinity.has_value() && not_a_number.has_value());
+    EXPECT_TRUE(std::isinf(*infinity));
+    EXPECT_LT(*negative_infinity, 0.0);
+    EXPECT_TRUE(std::isnan(*not_a_number));
 }
 
 TEST(ParseDecimalNumber, RefusesWhatPythonFloatRefuses) {

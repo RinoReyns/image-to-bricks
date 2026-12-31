@@ -5,8 +5,11 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include "itb/cli/cli_errors.hpp"
+#include "itb/core/consts.hpp"
+#include "itb/core/options.hpp"
 
 namespace {
 
@@ -132,8 +135,8 @@ TEST(SpecParsing, RefusesAColourOfTwoNumbers) {
 TEST(SpecParsing, ReadsColourAliasesAndKeepsTheLastColourOfAColourNamedTwice) {
     const auto aliases = itb::cli::parse_colour_aliases("Dark Red=Red, Black=White, Dark Red=Blue");
     ASSERT_EQ(aliases.size(), 2U);
-    EXPECT_EQ(aliases[0].used_colour_id, BLUE_ID);
-    EXPECT_EQ(aliases[1].matched_colour_id, BLACK_ID);
+    EXPECT_EQ(aliases.at(0).used_colour_id, BLUE_ID);
+    EXPECT_EQ(aliases.at(1).matched_colour_id, BLACK_ID);
 }
 
 }  // namespace

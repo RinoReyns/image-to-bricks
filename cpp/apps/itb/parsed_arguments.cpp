@@ -1,10 +1,10 @@
 #include "itb/cli/parsed_arguments.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <format>
 #include <optional>
-#include <ranges>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -28,7 +28,8 @@ constexpr std::size_t PAIR_SIZE = 2;      // the values of --carve-gap
 /// @param reason what is wrong.
 /// @return the error.
 UsageError refused(const std::string& name, const std::string& reason) {
-    return UsageError(std::format("argument {}: {}", name, reason));
+    UsageError error(std::format("argument {}: {}", name, reason));
+    return error;
 }
 
 /// Python's `parse_plate_size`: "8x8" or "12X6", the longer side first.
@@ -37,10 +38,7 @@ UsageError refused(const std::string& name, const std::string& reason) {
 /// @return the size.
 /// @throws UsageError with the reason of Python's ValueError.
 PlateSize read_plate_size(const std::string& name, std::string_view text) {
-    std::string lowered(text);
-    std::ranges::transform(lowered, lowered.begin(), [](char character) {
-        return static_cast<char>(character >= 'A' && character <= 'Z' ? character - 'A' + 'a' : character);
-    });
+    const std::string lowered = python_lower(text);
     const std::size_t cross = lowered.find('x');
     const bool is_single_cross = cross != std::string::npos && lowered.find('x', cross + 1) == std::string::npos;
     const std::optional<int> first = is_single_cross ? parse_whole_number(lowered.substr(0, cross)) : std::nullopt;
@@ -54,52 +52,77 @@ PlateSize read_plate_size(const std::string& name, std::string_view text) {
     return {.long_side = std::max(*first, *second), .short_side = std::min(*first, *second)};
 }
 
+/// Checks that a value is a whole number (`type=int`).
+void check_whole_number(const OptionSpec& spec, const std::string& text) {
+    if (!parse_whole_number(text).has_value()) {
+        throw refused(spec.name, std::format("invalid int value: {}", python_repr(text)));
+    }
+}
+
+/// Checks that a value is a decimal number (`type=float`).
+void check_decimal_number(const OptionSpec& spec, const std::string& text) {
+    if (!parse_decimal_number(text).has_value()) {
+        throw refused(spec.name, std::format("invalid float value: {}", python_repr(text)));
+    }
+}
+
+/// Checks a whole number of 0 or more (`_non_negative_int`).
+void check_non_negative_number(const OptionSpec& spec, const std::string& text) {
+    const std::optional<int> whole = parse_whole_number(text);
+    if (!whole.has_value()) {
+        throw refused(spec.name, std::format("must be a whole number, got {}", python_repr(text)));
+    }
+    if (*whole < 0) {
+        throw refused(spec.name, std::format("must be 0 or more, got {}", *whole));
+    }
+}
+
+/// Checks a number from 0 to 1 (`_ratio_from_zero_to_one`).
+void check_ratio(const OptionSpec& spec, const std::string& text) {
+    const std::optional<double> decimal = parse_decimal_number(text);
+    if (!decimal.has_value()) {
+        throw refused(spec.name, std::format("expected a number from 0 to 1, got {}", python_repr(text)));
+    }
+    if (std::isnan(*decimal) || *decimal < 0.0 || *decimal > 1.0) {
+        throw refused(spec.name, std::format("expected a number from 0 to 1, got {}", python_float_repr(*decimal)));
+    }
+}
+
+/// Checks a whole number from 0 to the largest seed (`_base_seed`).
+void check_seed(const OptionSpec& spec, const std::string& text) {
+    const std::optional<int> whole = parse_whole_number(text);
+    if (!whole.has_value() || *whole < 0) {
+        throw refused(spec.name,
+                      std::format("expected a whole number from 0 to {}, got {}", LARGEST_SEED, python_repr(text)));
+    }
+}
+
 /// Checks one value against the type of its option.
 /// @param spec the option.
 /// @param text the value.
 /// @throws UsageError when the value is not of the type.
 void check_value(const OptionSpec& spec, const std::string& text) {
-    const std::optional<int> whole = parse_whole_number(text);
-    const std::optional<double> decimal = parse_decimal_number(text);
     switch (spec.type) {
         case ValueType::TEXT:
-            break;
+            return;
         case ValueType::WHOLE_NUMBER:
-            if (!whole.has_value()) {
-                throw refused(spec.name, std::format("invalid int value: {}", python_repr(text)));
-            }
-            break;
+            check_whole_number(spec, text);
+            return;
         case ValueType::DECIMAL_NUMBER:
-            if (!decimal.has_value()) {
-                throw refused(spec.name, std::format("invalid float value: {}", python_repr(text)));
-            }
-            break;
+            check_decimal_number(spec, text);
+            return;
         case ValueType::NON_NEGATIVE_NUMBER:
-            if (!whole.has_value()) {
-                throw refused(spec.name, std::format("must be a whole number, got {}", python_repr(text)));
-            }
-            if (*whole < 0) {
-                throw refused(spec.name, std::format("must be 0 or more, got {}", *whole));
-            }
-            break;
+            check_non_negative_number(spec, text);
+            return;
         case ValueType::RATIO:
-            if (!decimal.has_value()) {
-                throw refused(spec.name, std::format("expected a number from 0 to 1, got {}", python_repr(text)));
-            }
-            if (!(*decimal >= 0.0 && *decimal <= 1.0)) {
-                throw refused(spec.name,
-                              std::format("expected a number from 0 to 1, got {}", python_float_repr(*decimal)));
-            }
-            break;
+            check_ratio(spec, text);
+            return;
         case ValueType::PLATE_SIZE:
             static_cast<void>(read_plate_size(spec.name, text));
-            break;
+            return;
         case ValueType::SEED:
-            if (!whole.has_value() || *whole < 0 || *whole > LARGEST_SEED) {
-                throw refused(spec.name, std::format("expected a whole number from 0 to {}, got {}", LARGEST_SEED,
-                                                     python_repr(text)));
-            }
-            break;
+            check_seed(spec, text);
+            return;
     }
 }
 
