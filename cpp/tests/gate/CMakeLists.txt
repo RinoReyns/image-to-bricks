@@ -4,10 +4,9 @@
 if(NOT CMAKE_CROSSCOMPILING)
     add_executable(itb_golden_outputs golden_outputs.cpp)
     set_target_properties(itb_golden_outputs PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}/tools")
-    target_link_libraries(
-        itb_golden_outputs
-        PRIVATE itb_golden_builds itb::analysis itb::core itb::instructions itb::pipeline
-    )
+    set(ITB_GOLDEN_OUTPUTS_DEPENDS itb_golden_builds itb::pipeline itb::instructions)
+    itb_check_link_order(itb_golden_outputs ${ITB_GOLDEN_OUTPUTS_DEPENDS})
+    target_link_libraries(itb_golden_outputs PRIVATE ${ITB_GOLDEN_OUTPUTS_DEPENDS})
     itb_add_test_data_folders(itb_golden_outputs)
     itb_apply_target_rules(itb_golden_outputs)
 

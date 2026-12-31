@@ -34,17 +34,12 @@
 #include "itb/instructions/text.hpp"
 #include "itb/instructions/text_file.hpp"
 #include "itb/pipeline/build_model.hpp"
-#include "parity/fixture.hpp"
 #include "parity/golden_build.hpp"
 
 namespace {
 
-/// The folder of the public test files: the GLB files and the stock (set by CMake).
-constexpr std::string_view TEST_DATA_DIR = ITB_TEST_DATA_DIR;
 /// The folder of DejaVu Sans, the font of the pictures (set by CMake).
 constexpr std::string_view FONT_DIR = ITB_FONT_DIR;
-/// The stock file of the golden builds with --stock, in the test data folder.
-constexpr std::string_view PUBLIC_STOCK_FILE = "stock.csv";
 /// The words of a call: the program, the golden case, the output folder.
 constexpr std::size_t ARGUMENT_COUNT = 3;
 /// Python's folders of the pictures, relative to the output folder (`save_outputs`).
@@ -64,18 +59,6 @@ struct GoldenOutputs {
     itb::OutputOptions options;                     ///< which files Python writes
     const itb::instructions::Font* font = nullptr;  ///< the font of the pictures
 };
-
-/// The public stock when the recorded build had --stock, unused, as `build_model` was given it.
-/// @param case_name the golden case.
-/// @return the stock, or nothing.
-std::optional<itb::Stock> golden_stock(std::string_view case_name) {
-    const itb::parity::Fixture stage = itb::parity::read_golden_stage(case_name, "build_model");
-    const bool has_stock = stage.inputs().contains("stock") && !stage.inputs().at("stock").is_null();
-    if (!has_stock) {
-        return std::nullopt;
-    }
-    return itb::load_stock_file(std::filesystem::path(TEST_DATA_DIR) / PUBLIC_STOCK_FILE).stock;
-}
 
 /// Writes one file of the output folder and prints its name.
 /// @param outputs the build and its folder.
@@ -188,7 +171,7 @@ void write_golden_outputs(std::string_view case_name, const std::filesystem::pat
     const itb::parity::GoldenBuild build = itb::parity::read_golden_build(case_name);
     const itb::instructions::Font font =
         itb::instructions::Font::from_file(std::filesystem::path(FONT_DIR) / "DejaVuSans.ttf");
-    std::optional<itb::Stock> stock = golden_stock(case_name);
+    std::optional<itb::Stock> stock = itb::parity::golden_stock(case_name);
     const itb::pipeline::BuildInput input{
         .glb_path = itb::parity::golden_glb_path(build),
         .target_studs = build.target_studs,

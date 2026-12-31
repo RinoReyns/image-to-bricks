@@ -4,11 +4,13 @@
 #include <cstdint>
 #include <format>
 #include <limits>
+#include <optional>
 #include <utility>
 #include <vector>
 
 #include "itb/core/error.hpp"
 #include "itb/core/grid.hpp"
+#include "itb/numeric/structure.hpp"
 
 namespace itb::numeric {
 namespace {
@@ -18,9 +20,7 @@ using Offset = std::ptrdiff_t;
 /// A weight and where its input cell lies from the output cell: weights[k] multiplies input[cell + centre - k].
 struct WeightTap {
     std::int32_t weight;
-    Offset z;
-    Offset y;
-    Offset x;
+    CellOffset offset;
 };
 
 void require_odd_sizes(const GridShape& weights_shape) {
@@ -43,35 +43,25 @@ std::vector<WeightTap> list_taps(const Grid3D<std::int32_t>& weights) {
         const GridIndex index = unravel_index(place, shape);
         taps.push_back({
             .weight = weights.at(index),
-            .z = centre_minus(shape.layers, index.z),
-            .y = centre_minus(shape.rows, index.y),
-            .x = centre_minus(shape.columns, index.x),
+            .offset =
+                {
+                    .z = centre_minus(shape.layers, index.z),
+                    .y = centre_minus(shape.rows, index.y),
+                    .x = centre_minus(shape.columns, index.x),
+                },
         });
     }
     return taps;
-}
-
-bool is_inside(Offset coordinate, std::size_t size) {
-    return coordinate >= 0 && std::cmp_less(coordinate, size);
 }
 
 /// The output value of one cell; cells outside the input count as 0. Summed in double: no overflow, exact while the
 /// sums stay below 2^53.
 std::int32_t convolve_cell(const Grid3D<std::int32_t>& input, const std::vector<WeightTap>& taps,
                            const GridIndex& cell) {
-    const GridShape& shape = input.shape();
     double sum = 0.0;
     for (const WeightTap& tap : taps) {
-        const Offset z = static_cast<Offset>(cell.z) + tap.z;
-        const Offset y = static_cast<Offset>(cell.y) + tap.y;
-        const Offset x = static_cast<Offset>(cell.x) + tap.x;
-        if (is_inside(z, shape.layers) && is_inside(y, shape.rows) && is_inside(x, shape.columns)) {
-            const GridIndex source{
-                .z = static_cast<std::size_t>(z),
-                .y = static_cast<std::size_t>(y),
-                .x = static_cast<std::size_t>(x),
-            };
-            sum += static_cast<double>(input.at(source)) * static_cast<double>(tap.weight);
+        if (const std::optional<GridIndex> source = offset_cell(cell, tap.offset, input.shape())) {
+            sum += static_cast<double>(input.at(*source)) * static_cast<double>(tap.weight);
         }
     }
     if (sum < std::numeric_limits<std::int32_t>::min() || sum > std::numeric_limits<std::int32_t>::max()) {

@@ -13,11 +13,6 @@
 
 namespace itb::tests {
 
-/// The bytes of a text file.
-/// @param path the file
-/// @return its text, nothing changed
-std::string read_text(const std::filesystem::path& path);
-
 /// "<name> <width> <height>" of one picture.
 /// @param name the name of the picture
 /// @param image the picture

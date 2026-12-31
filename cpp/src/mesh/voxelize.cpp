@@ -9,6 +9,7 @@
 #include <utility>
 #include <vector>
 
+#include "filled_cells.hpp"
 #include "itb/core/grid.hpp"
 #include "itb/core/options.hpp"
 #include "itb/mesh/downsample.hpp"
@@ -45,10 +46,6 @@ Grid3D<std::uint8_t> to_build_grid(const Grid3D<std::uint8_t>& matrix) {
 std::size_t count_filled(const Grid3D<std::uint8_t>& grid) {
     return static_cast<std::size_t>(
         std::ranges::count_if(grid.values(), [](std::uint8_t value) { return value != 0; }));
-}
-
-bool is_filled(const Grid3D<std::uint8_t>& grid, const GridIndex& cell) {
-    return grid.values().subspan(ravel_index(cell, grid.shape()), 1).front() != 0;
 }
 
 /// Whether the layers above and below a cell are filled (outside the grid counts as empty).

@@ -9,6 +9,8 @@
 #include <cstddef>
 #include <cstdint>
 
+#include "itb/colours/mesh_colours.hpp"
+#include "itb/colours/palette_lab.hpp"
 #include "itb/colours/surface_sampling.hpp"
 #include "itb/core/grid.hpp"
 #include "itb/core/options.hpp"
@@ -20,6 +22,18 @@ namespace itb::colours {
 inline constexpr float REGION_COLOUR_THRESHOLD = 35.0F;
 /// colour_sampling.py `REGION_MIN_CELLS`: smaller regions take the nearest colour cell by cell (--color-groups 0).
 inline constexpr std::size_t REGION_MIN_CELLS = 6;
+
+/// `_map_to_palette` of colour_sampling.py: the colour boost, then the k-means palette groups (--color-groups) or, with
+/// --color-groups 0, region growing.
+/// @param colours the sampled colour of each cell.
+/// @param surface 1 for a surface cell.
+/// @param colour the colour options.
+/// @param matcher the Lab converter and the palette.
+/// @return the palette id of each surface cell.
+/// @throws itb::Error as cluster_to_lego and map_regions_to_lego.
+[[nodiscard]] Grid3D<std::uint8_t> map_to_palette(const Grid3D<SampledRgb>& colours,
+                                                  const Grid3D<std::uint8_t>& surface, const ColourOptions& colour,
+                                                  const PaletteMatcher& matcher);
 
 /// Python's `assign_voxel_colors(grid, mesh, frame, debug, options)` without its printed lines and debug images (the
 /// module constants `USE_DENOISE` and `USE_UNIFY_LAYERS` are off, so those steps are not run).

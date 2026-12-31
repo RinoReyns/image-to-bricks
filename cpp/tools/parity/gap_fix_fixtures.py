@@ -16,12 +16,10 @@ import contextlib
 import os
 from dataclasses import replace
 from pathlib import Path
-from typing import NamedTuple
 
 import numpy as np
 from numpy.typing import NDArray
-from parity.fixture_pack import FixturePackWriter
-from parity.stage_encoding import FixtureEncoder
+from parity.case_pack import CaseRecord, write_cases
 
 from image_to_bricks.colours import corner_joins, gap_spurs, pinholes
 from image_to_bricks.mesh import shape_edits
@@ -39,12 +37,6 @@ COLOUR_IDS = (1, 2, 5, 11, 26)  # palette ids drawn for the colour grids
 SLAB = corner_joins.JOIN_SLAB_LAYERS
 
 type BoolGrid = NDArray[np.bool_]
-
-
-class _Record(NamedTuple):
-    function: str
-    inputs: dict[str, object]
-    output: object
 
 
 def _seeded_grid(seed: int, share: float, shape: tuple[int, int, int] = SEEDED_SHAPE) -> BoolGrid:
@@ -69,11 +61,11 @@ TIP = ("##....", "###...", "##....", "......")  # the cell (1, 2) sticks out and
 SPUR_ABOVE = ("......", "......", "..#...", "......")
 
 
-def _open_gaps_record(grid: BoolGrid) -> _Record:
-    return _Record("image_to_bricks.colours.gap_spurs.open_gaps", {"grid": grid}, gap_spurs.open_gaps(grid))
+def _open_gaps_record(grid: BoolGrid) -> CaseRecord:
+    return CaseRecord("image_to_bricks.colours.gap_spurs.open_gaps", {"grid": grid}, gap_spurs.open_gaps(grid))
 
 
-def _open_gaps_cases() -> dict[str, _Record]:
+def _open_gaps_cases() -> dict[str, CaseRecord]:
     cases = {
         "spur_in_the_only_layer": _open_gaps_record(_grid_from_layers(BOOTS)),
         "spur_in_the_middle_layer": _open_gaps_record(_grid_from_layers(EMPTY_LAYER, BOOTS, EMPTY_LAYER)),
@@ -86,9 +78,9 @@ def _open_gaps_cases() -> dict[str, _Record]:
     return cases | seeded
 
 
-def _fill_pinholes_record(grid: BoolGrid, max_cells: int) -> _Record:
+def _fill_pinholes_record(grid: BoolGrid, max_cells: int) -> CaseRecord:
     output = pinholes.fill_pinholes(grid, max_cells)
-    return _Record("image_to_bricks.colours.pinholes.fill_pinholes", {"grid": grid, "max_cells": max_cells}, output)
+    return CaseRecord("image_to_bricks.colours.pinholes.fill_pinholes", {"grid": grid, "max_cells": max_cells}, output)
 
 
 def _wall_with_hole(hole: Box, shape: tuple[int, int, int] = (5, 6, 7), depth: int = 3) -> BoolGrid:
@@ -127,7 +119,7 @@ def _seeded_sheets(seed: int) -> BoolGrid:
     return grid
 
 
-def _fill_pinholes_cases() -> dict[str, _Record]:
+def _fill_pinholes_cases() -> dict[str, CaseRecord]:
     one_hole: Box = (slice(2, 3), slice(3, 4), slice(3, 4))
     three_holes: Box = (slice(1, 4), slice(3, 4), slice(3, 4))
     square_hole: Box = (slice(1, 4), slice(3, 4), slice(2, 5))
@@ -144,10 +136,10 @@ def _fill_pinholes_cases() -> dict[str, _Record]:
     return cases
 
 
-def _join_corners_record(grid: BoolGrid, max_part_cells: int) -> _Record:
+def _join_corners_record(grid: BoolGrid, max_part_cells: int) -> CaseRecord:
     output = corner_joins.join_corners(grid, max_part_cells)
     inputs = {"grid": grid, "max_part_cells": max_part_cells}
-    return _Record("image_to_bricks.colours.corner_joins.join_corners", inputs, output)
+    return CaseRecord("image_to_bricks.colours.corner_joins.join_corners", inputs, output)
 
 
 def _corner_step(body_layer: int, part_cells: int = 2, top_rows: slice = slice(0, 2)) -> BoolGrid:
@@ -164,7 +156,7 @@ def _corner_step(body_layer: int, part_cells: int = 2, top_rows: slice = slice(0
     return grid
 
 
-def _join_corners_cases() -> dict[str, _Record]:
+def _join_corners_cases() -> dict[str, CaseRecord]:
     cases = {
         "body_at_the_slab_edge": _join_corners_record(_corner_step(SLAB), 3),
         "body_one_layer_too_far": _join_corners_record(_corner_step(SLAB + 1), 3),
@@ -183,10 +175,10 @@ def _join_corners_cases() -> dict[str, _Record]:
     return cases
 
 
-def _fix_record(grid: BoolGrid, colours: NDArray[np.uint8], shape: ShapeOptions) -> _Record:
+def _fix_record(grid: BoolGrid, colours: NDArray[np.uint8], shape: ShapeOptions) -> CaseRecord:
     output = shape_edits.fix_gaps_and_pinholes(grid, colours, shape)
     inputs = {"grid": grid, "lego": colours, "shape": shape}
-    return _Record("image_to_bricks.mesh.shape_edits.fix_gaps_and_pinholes", inputs, output)
+    return CaseRecord("image_to_bricks.mesh.shape_edits.fix_gaps_and_pinholes", inputs, output)
 
 
 def _fix_settings() -> dict[str, ShapeOptions]:
@@ -209,8 +201,8 @@ def _fix_settings() -> dict[str, ShapeOptions]:
     }
 
 
-def _fix_gaps_and_pinholes_cases() -> dict[str, _Record]:
-    cases: dict[str, _Record] = {}
+def _fix_gaps_and_pinholes_cases() -> dict[str, CaseRecord]:
+    cases: dict[str, CaseRecord] = {}
     for seed in SEEDS[:3]:
         grid = _seeded_grid(seed, SHEET_SHARE) | _seeded_sheets(seed)
         colours = np.where(grid, _seeded_colours(seed, grid.shape), 0).astype(np.uint8)
@@ -219,7 +211,7 @@ def _fix_gaps_and_pinholes_cases() -> dict[str, _Record]:
     return cases
 
 
-def cases() -> dict[str, _Record]:
+def cases() -> dict[str, CaseRecord]:
     """Every case by name; the name starts with the ported function."""
     cases_by_function = {
         "open_gaps": _open_gaps_cases(),
@@ -233,18 +225,6 @@ def cases() -> dict[str, _Record]:
 def write_gap_fix_fixtures(parity_data_dir: Path) -> Path:
     """Write parity_data_dir/gap_fixes/ (which must not exist yet); returns that folder."""
     folder = parity_data_dir / GAP_FIXES_FOLDER_NAME
-    folder.mkdir(parents=True)
-    pack = FixturePackWriter(folder)
-    encoder = FixtureEncoder(pack, {})
     with open(os.devnull, "w", encoding="utf-8") as devnull, contextlib.redirect_stdout(devnull):
         recorded = cases()  # fix_gaps_and_pinholes prints a line per fix
-    for name, case in recorded.items():
-        record = {
-            "function": case.function,
-            "inputs": {key: encoder.encode(value, f"{name}.in.{key}") for key, value in case.inputs.items()},
-            "inputs_after": {},
-            "output": encoder.encode(case.output, f"{name}.out"),
-        }
-        encoder.write_stage(name, record)
-    pack.finish()
-    return folder
+    return write_cases(folder, recorded)

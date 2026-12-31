@@ -1,18 +1,19 @@
 #include "parity/golden_build.hpp"
 
 #include <filesystem>
-#include <fstream>
-#include <ios>
 #include <nlohmann/json.hpp>
+#include <optional>
 #include <string>
 #include <string_view>
 
 #include "itb/core/model.hpp"
 #include "itb/core/model_json.hpp"
 #include "itb/core/options.hpp"
+#include "itb/core/stock.hpp"
 #include "itb/mesh/glb_loading.hpp"
 #include "itb/mesh/mesh_edits.hpp"
 #include "itb/mesh/triangle_mesh.hpp"
+#include "parity/file_text.hpp"
 #include "parity/fixture.hpp"
 #include "parity/options_json.hpp"
 
@@ -26,6 +27,8 @@ constexpr std::string_view PARITY_DATA_DIR = ITB_PARITY_DATA_DIR;
 constexpr std::string_view MODEL_FILE_NAME = "build_model.model.json";
 /// The folder of the GLB files (set by CMake).
 constexpr std::string_view TEST_DATA_DIR = ITB_TEST_DATA_DIR;
+/// The stock file of the golden builds with --stock, in the test data folder.
+constexpr std::string_view PUBLIC_STOCK_FILE = "stock.csv";
 
 }  // namespace
 
@@ -34,11 +37,16 @@ Fixture read_golden_stage(std::string_view case_name, std::string_view stage) {
 }
 
 std::string read_golden_model_text(std::string_view case_name) {
-    const std::filesystem::path path = std::filesystem::path(PARITY_DATA_DIR) / case_name / MODEL_FILE_NAME;
-    std::ifstream stream(path, std::ios::binary);
-    std::string text(std::filesystem::file_size(path), '\0');
-    stream.read(text.data(), static_cast<std::streamsize>(text.size()));
-    return text;
+    return read_text_file(std::filesystem::path(PARITY_DATA_DIR) / case_name / MODEL_FILE_NAME);
+}
+
+std::optional<Stock> golden_stock(std::string_view case_name) {
+    const Fixture stage = read_golden_stage(case_name, "build_model");
+    const bool has_stock = stage.inputs().contains("stock") && !stage.inputs().at("stock").is_null();
+    if (!has_stock) {
+        return std::nullopt;
+    }
+    return load_stock_file(std::filesystem::path(TEST_DATA_DIR) / PUBLIC_STOCK_FILE).stock;
 }
 
 LegoModel read_golden_final_model(std::string_view case_name) {

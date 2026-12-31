@@ -34,6 +34,6 @@ itb_add_module(
         text.cpp
         text_file.cpp
         view_sides.cpp
-    DEPENDS itb::analysis itb::core
+    DEPENDS itb::analysis
 )
 target_link_libraries(itb_instructions PRIVATE itb::stb_drawing itb::haru)

@@ -22,5 +22,5 @@ itb_add_module(
         tie_region.cpp
         tie_repair.cpp
         tilings.cpp
-    DEPENDS itb::analysis itb::core itb::numeric
+    DEPENDS itb::analysis itb::numeric itb::core
 )

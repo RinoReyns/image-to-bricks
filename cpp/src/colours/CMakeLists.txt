@@ -23,6 +23,6 @@ itb_add_module(
         trim_rings.cpp
         trim_snap.cpp
         voxel_colours.cpp
-    DEPENDS itb::core itb::mesh itb::numeric
+    DEPENDS itb::mesh itb::numeric itb::core
 )
 target_link_libraries(itb_colours PRIVATE itb::nanoflann)

@@ -18,13 +18,11 @@ make_stage_fixtures.py writes them, so `--check` finds stale ones. Every input i
 
 from collections.abc import Callable
 from pathlib import Path
-from typing import NamedTuple
 
 import numpy as np
 import trimesh
 from numpy.typing import NDArray
-from parity.fixture_pack import FixturePackWriter
-from parity.stage_encoding import FixtureEncoder
+from parity.case_pack import CaseRecord, write_cases
 from scipy.spatial import cKDTree
 
 from image_to_bricks.colours import colour_sampling
@@ -43,22 +41,16 @@ COORDINATE_STEPS = 2**COORDINATE_FRACTION_BITS  # seeded coordinate steps per un
 type FloatArray = NDArray[np.float64]
 
 
-class _Record(NamedTuple):
-    function: str
-    inputs: dict[str, object]
-    output: object
-
-
-def _closest_point_record(triangles: FloatArray, points: FloatArray) -> _Record:
+def _closest_point_record(triangles: FloatArray, points: FloatArray) -> CaseRecord:
     closest = trimesh.triangles.closest_point(triangles, points)
-    return _Record(CLOSEST_POINT_FUNCTION, {"triangles": triangles, "points": points}, closest)
+    return CaseRecord(CLOSEST_POINT_FUNCTION, {"triangles": triangles, "points": points}, closest)
 
 
-def _barycentric_record(triangles: FloatArray, points: FloatArray) -> _Record:
+def _barycentric_record(triangles: FloatArray, points: FloatArray) -> CaseRecord:
     weights = np.array(
         [colour_sampling.barycentric(point, *corners) for point, corners in zip(points, triangles, strict=True)]
     )
-    return _Record(BARYCENTRIC_FUNCTION, {"triangles": triangles, "points": points}, weights)
+    return CaseRecord(BARYCENTRIC_FUNCTION, {"triangles": triangles, "points": points}, weights)
 
 
 def _lattice_triangles(seed: int) -> tuple[FloatArray, FloatArray]:
@@ -126,14 +118,14 @@ def _determinant_limit_triangles() -> tuple[FloatArray, FloatArray]:
     return triangles, points
 
 
-def _closest_point_cases() -> dict[str, _Record]:
+def _closest_point_cases() -> dict[str, CaseRecord]:
     sources: dict[str, Callable[[], tuple[FloatArray, FloatArray]]] = {
         "lattice": lambda: _lattice_triangles(0),
         "unstructured": lambda: _unstructured_triangles(1),
         "collapsed": lambda: _collapsed_triangles(2),
         "zero_limit": _zero_limit_triangles,
     }
-    cases: dict[str, _Record] = {}
+    cases: dict[str, CaseRecord] = {}
     for name, source in sources.items():
         triangles, points = source()
         with np.errstate(divide="ignore", invalid="ignore"):
@@ -166,7 +158,7 @@ def _squared_distances(centres: FloatArray, queries: FloatArray, proxies: NDArra
     return squared
 
 
-def _candidates_record(vertices: FloatArray, faces: NDArray[np.int64], queries: FloatArray) -> _Record:
+def _candidates_record(vertices: FloatArray, faces: NDArray[np.int64], queries: FloatArray) -> CaseRecord:
     """The candidate triangles of each query; fails unless cKDTree finds the same squared distances."""
     mesh = trimesh.Trimesh(vertices, faces, process=False)
     sampler = colour_sampling._surface_sampler(
@@ -181,7 +173,7 @@ def _candidates_record(vertices: FloatArray, faces: NDArray[np.int64], queries: 
     ):
         raise AssertionError("cKDTree found other distances than the canonical candidates")
     output = sampler.proxy_face_ids[canonical]
-    return _Record(CANDIDATES_FUNCTION, {"vertices": vertices, "faces": faces, "points": queries}, output)
+    return CaseRecord(CANDIDATES_FUNCTION, {"vertices": vertices, "faces": faces, "points": queries}, output)
 
 
 def _lattice_mesh() -> tuple[FloatArray, NDArray[np.int64]]:
@@ -199,7 +191,7 @@ def _lattice_mesh() -> tuple[FloatArray, NDArray[np.int64]]:
     return vertices, np.array(faces, dtype=np.int64)
 
 
-def _candidate_cases() -> dict[str, _Record]:
+def _candidate_cases() -> dict[str, CaseRecord]:
     random = np.random.RandomState(7)
     lattice_vertices, lattice_faces = _lattice_mesh()
     lattice_queries = np.asarray(random.randint(-2, 2 * LATTICE_SIDE + 1, (QUERY_COUNT, 3)) * 0.5, np.float64)
@@ -220,7 +212,7 @@ def _candidate_cases() -> dict[str, _Record]:
     }
 
 
-def cases() -> dict[str, _Record]:
+def cases() -> dict[str, CaseRecord]:
     """Every case of the folder, by name."""
     return {**_closest_point_cases(), **_candidate_cases()}
 
@@ -228,16 +220,4 @@ def cases() -> dict[str, _Record]:
 def write_colour_sampling_fixtures(parity_data_dir: Path) -> Path:
     """Write parity_data_dir/colour_sampling/ (which must not exist yet); returns that folder."""
     folder = parity_data_dir / COLOUR_SAMPLING_FOLDER_NAME
-    folder.mkdir(parents=True)
-    pack = FixturePackWriter(folder)
-    encoder = FixtureEncoder(pack, {})
-    for name, case in cases().items():
-        record = {
-            "function": case.function,
-            "inputs": {key: encoder.encode(value, f"{name}.in.{key}") for key, value in case.inputs.items()},
-            "inputs_after": {},
-            "output": encoder.encode(case.output, f"{name}.out"),
-        }
-        encoder.write_stage(name, record)
-    pack.finish()
-    return folder
+    return write_cases(folder, cases())

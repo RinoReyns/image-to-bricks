@@ -33,6 +33,7 @@ endfunction()
 # itb_add_test(name SOURCES ... DEPENDS ...): one GoogleTest program, with assertions on even in Release builds.
 function(itb_add_test name)
     cmake_parse_arguments(PARSE_ARGV 1 ARG "" "" "SOURCES;DEPENDS")
+    itb_check_link_order(${name} ${ARG_DEPENDS})
     add_executable(${name} ${ARG_SOURCES})
     set_target_properties(${name} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${ITB_TEST_PROGRAM_DIR}")
     target_link_libraries(${name} PRIVATE ${ARG_DEPENDS} GTest::gtest_main)

@@ -6,13 +6,12 @@
 
 #include <cstddef>
 #include <filesystem>
-#include <fstream>
-#include <ios>
 #include <nlohmann/json.hpp>
 #include <string>
 #include <string_view>
 
 #include "itb/core/options.hpp"
+#include "parity/file_text.hpp"
 #include "parity/fixture.hpp"
 #include "parity/golden_cases.hpp"
 #include "parity/metric.hpp"
@@ -35,15 +34,8 @@ using Json = nlohmann::json;
 constexpr std::string_view PARITY_DATA_DIR = ITB_PARITY_DATA_DIR;
 constexpr std::string_view PHASE = "P2 options";
 
-Json read_json_file(const std::filesystem::path& path) {
-    std::ifstream stream(path, std::ios::binary);
-    std::string text(std::filesystem::file_size(path), '\0');
-    stream.read(text.data(), static_cast<std::streamsize>(text.size()));
-    return Json::parse(text);
-}
-
 Json read_default_options_file() {
-    return read_json_file(std::filesystem::path(PARITY_DATA_DIR) / "option_defaults.json");
+    return itb::parity::read_json_file(std::filesystem::path(PARITY_DATA_DIR) / "option_defaults.json");
 }
 
 Json read_case_options(std::string_view case_name) {

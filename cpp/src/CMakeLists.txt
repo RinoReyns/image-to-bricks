@@ -1,9 +1,10 @@
+# Lowest module first: itb_add_module checks the order of DEPENDS against the modules defined so far.
 add_subdirectory(core)
-add_subdirectory(mesh)
 add_subdirectory(numeric)
+add_subdirectory(mesh)
 add_subdirectory(colours)
 add_subdirectory(analysis)
-add_subdirectory(instructions)
 add_subdirectory(packing)
 add_subdirectory(base)
+add_subdirectory(instructions)
 add_subdirectory(pipeline)

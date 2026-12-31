@@ -22,12 +22,12 @@
 #include "itb/analysis/build_order.hpp"
 #include "itb/core/grid.hpp"
 #include "itb/core/model.hpp"
-#include "itb/core/model_json.hpp"
 #include "itb/instructions/build_maps.hpp"
 #include "itb/instructions/iso_render.hpp"
 #include "itb/instructions/rgb_image.hpp"
 #include "itb/instructions/step_pictures.hpp"
 #include "itb/instructions/subassembly_pictures.hpp"
+#include "parity/golden_build.hpp"
 #include "picture_fixture.hpp"
 #include "unit/test_font.hpp"
 
@@ -60,8 +60,7 @@ struct GoldenRobot {
 
 const GoldenRobot& golden_robot() {
     static const GoldenRobot ROBOT = [] {
-        LegoModel model =
-            itb::parse_model_json_text(itb::tests::read_text(parity_data() / "robot" / "build_model.model.json"));
+        LegoModel model = itb::parity::read_golden_final_model("robot");
         Build build = itb::analysis::plan_build(model.bricks);
         return GoldenRobot{.model = std::move(model), .build = std::move(build)};
     }();

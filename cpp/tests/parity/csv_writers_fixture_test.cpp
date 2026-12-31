@@ -10,8 +10,6 @@
 #include <array>
 #include <cstddef>
 #include <filesystem>
-#include <fstream>
-#include <ios>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -22,6 +20,7 @@
 #include "itb/instructions/inventory_csv.hpp"
 #include "itb/instructions/stock_report.hpp"
 #include "itb/instructions/text_file.hpp"
+#include "parity/file_text.hpp"
 #include "parity/golden_build.hpp"
 #include "parity/metric.hpp"
 
@@ -38,16 +37,6 @@ constexpr std::string_view PUBLIC_STOCK_FILE = "stock.csv";
 /// The folder of the public test files (set by CMake).
 constexpr std::string_view TEST_DATA_DIR = ITB_TEST_DATA_DIR;
 constexpr std::string_view CRLF = "\r\n";
-
-/// The bytes of a file.
-/// @param path the file.
-/// @return its content.
-std::string read_bytes(const std::filesystem::path& path) {
-    std::ifstream stream(path, std::ios::binary);
-    std::string bytes(std::filesystem::file_size(path), '\0');
-    stream.read(bytes.data(), static_cast<std::streamsize>(bytes.size()));
-    return bytes;
-}
 
 /// A text with its CR LF line ends turned into LF.
 /// @param text the text.
@@ -81,8 +70,8 @@ void expect_file_equals_python(const std::string& written, std::string_view case
     const std::string file_name = std::string(case_name) + "." + std::string(file_kind);
     const std::filesystem::path written_path = std::filesystem::path(testing::TempDir()) / file_name;
     itb::instructions::write_text_file(written_path, written);
-    const std::string file_text = read_bytes(written_path);
-    const std::string expected = read_bytes(std::filesystem::path(TEST_DATA_DIR) / file_name);
+    const std::string file_text = itb::parity::read_text_file(written_path);
+    const std::string expected = itb::parity::read_text_file(std::filesystem::path(TEST_DATA_DIR) / file_name);
     const std::size_t differing = count_differing_bytes(expected, with_lf_line_ends(file_text));
     itb::parity::print_metric_line({
         .phase = PHASE,

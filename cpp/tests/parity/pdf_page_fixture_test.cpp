@@ -19,13 +19,13 @@
 #include "itb/analysis/build_order.hpp"
 #include "itb/analysis/owned_layers.hpp"
 #include "itb/core/model.hpp"
-#include "itb/core/model_json.hpp"
 #include "itb/core/stock.hpp"
 #include "itb/instructions/instruction_pdf.hpp"
 #include "itb/instructions/pdf_fonts.hpp"
 #include "itb/instructions/pdf_page.hpp"
 #include "itb/instructions/step_pictures.hpp"
 #include "itb/instructions/subassembly_pictures.hpp"
+#include "parity/golden_build.hpp"
 #include "picture_fixture.hpp"
 #include "unit/test_font.hpp"
 
@@ -107,9 +107,7 @@ std::vector<std::string> lines_of_pages(const std::string& case_name, const std:
 
 /// The fixture lines of a golden case's laid-out PDF, its pictures drawn as save_outputs draws them.
 std::vector<std::string> page_lines(const std::string& case_name, bool has_stock) {
-    const std::filesystem::path model_file =
-        std::filesystem::path(PARITY_DATA_DIR) / case_name / "build_model.model.json";
-    const itb::LegoModel model = itb::parse_model_json_text(itb::tests::read_text(model_file));
+    const itb::LegoModel model = itb::parity::read_golden_final_model(case_name);
     const itb::analysis::Build plan = itb::analysis::plan_build(model.bricks);
     const auto& font = itb::tests::dejavu_sans();
     const auto layer_maps = itb::instructions::build_layer_pictures(model, plan, true, font);

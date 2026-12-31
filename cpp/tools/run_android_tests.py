@@ -13,11 +13,12 @@ with an error message.
 
 import argparse
 import os
-import subprocess
 import sys
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+
+from console_command import run_in_console
 
 DEFAULT_CPP_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_DATA_DIR = DEFAULT_CPP_DIR.parent / "tests" / "fixtures" / "public"
@@ -150,11 +151,9 @@ def run_test_programs(program_names: Sequence[str], run_command: CommandRunner) 
 
 def run_command_in_console(command: Sequence[str]) -> int:
     """Run a command with its output on the console; returns its exit code."""
-    sys.stdout.flush()  # keeps our lines and the command's lines in order in a CI log
-    try:
-        return subprocess.run(command, check=False).returncode
-    except FileNotFoundError as error:
-        raise AndroidTestError(f"'{command[0]}' not found: put the Android platform-tools on PATH") from error
+    return run_in_console(
+        command, lambda message: AndroidTestError(f"{message}: put the Android platform-tools on PATH")
+    )
 
 
 def main(arguments: Sequence[str] | None = None, run_command: CommandRunner = run_command_in_console) -> int:

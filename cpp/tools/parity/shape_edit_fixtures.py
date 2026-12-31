@@ -12,12 +12,10 @@ with a share, or built from blocks, and the only floats are the distances of `ad
 so the outputs are the same on every platform. make_stage_fixtures.py writes them, so `--check` finds stale ones."""
 
 from pathlib import Path
-from typing import NamedTuple
 
 import numpy as np
 from numpy.typing import NDArray
-from parity.fixture_pack import FixturePackWriter
-from parity.stage_encoding import FixtureEncoder
+from parity.case_pack import CaseRecord, write_cases
 
 from image_to_bricks.mesh import drop_cells, ground_overhangs, shape_edits
 from image_to_bricks.options import Box
@@ -34,12 +32,6 @@ WHOLE_GRID: Box = (slice(0, 6), slice(0, 7), slice(0, 8))
 MAX_JOINT_PART = 24  # the default of widen_joints; the pipeline passes no other
 
 type BoolGrid = NDArray[np.bool_]
-
-
-class _Record(NamedTuple):
-    function: str
-    inputs: dict[str, object]
-    output: object
 
 
 def _seeded_grid(seed: int, share: float, shape: tuple[int, int, int] = SEEDED_SHAPE) -> BoolGrid:
@@ -66,12 +58,12 @@ def _boxes() -> dict[str, Box]:
     }
 
 
-def _thicken_thin_record(grid: BoolGrid, box: Box | None) -> _Record:
+def _thicken_thin_record(grid: BoolGrid, box: Box | None) -> CaseRecord:
     output = shape_edits.thicken_thin(grid, box)
-    return _Record("image_to_bricks.mesh.shape_edits.thicken_thin", {"grid": grid, "box": box}, output)
+    return CaseRecord("image_to_bricks.mesh.shape_edits.thicken_thin", {"grid": grid, "box": box}, output)
 
 
-def _thicken_thin_cases() -> dict[str, _Record]:
+def _thicken_thin_cases() -> dict[str, CaseRecord]:
     sparse = _seeded_grid(0, SPARSE_SHARE)
     with_empty_layer = _seeded_grid(1, DENSE_SHARE)
     with_empty_layer[2] = False
@@ -84,9 +76,9 @@ def _thicken_thin_cases() -> dict[str, _Record]:
     return cases | {f"box_{name}": _thicken_thin_record(sparse, box) for name, box in _boxes().items()}
 
 
-def _widen_joints_record(grid: BoolGrid, box: Box) -> _Record:
+def _widen_joints_record(grid: BoolGrid, box: Box) -> CaseRecord:
     output = shape_edits.widen_joints(grid, box)
-    return _Record("image_to_bricks.mesh.shape_edits.widen_joints", {"grid": grid, "box": box}, output)
+    return CaseRecord("image_to_bricks.mesh.shape_edits.widen_joints", {"grid": grid, "box": box}, output)
 
 
 def _part_size_grid(part: Box, support: Box) -> BoolGrid:
@@ -94,14 +86,14 @@ def _part_size_grid(part: Box, support: Box) -> BoolGrid:
     return _grid_with_blocks((2, 12, 12), part, support)
 
 
-def _part_size_cases() -> dict[str, _Record]:
+def _part_size_cases() -> dict[str, CaseRecord]:
     """A part of exactly the largest size and one stud more, above and below a block that is too large to be a part."""
     whole: Box = (slice(0, 2), slice(0, 12), slice(0, 12))
     parts = {
         MAX_JOINT_PART: (slice(2, 6), slice(0, 6)),
         MAX_JOINT_PART + 1: (slice(1, 6), slice(1, 6)),
     }
-    cases: dict[str, _Record] = {}
+    cases: dict[str, CaseRecord] = {}
     for size, (rows, columns) in parts.items():
         for name, part_layer in (("above", 1), ("below", 0)):
             part = (slice(part_layer, part_layer + 1), rows, columns)
@@ -110,7 +102,7 @@ def _part_size_cases() -> dict[str, _Record]:
     return cases
 
 
-def _widen_joints_cases() -> dict[str, _Record]:
+def _widen_joints_cases() -> dict[str, CaseRecord]:
     lone_stud = _grid_with_blocks((2, 4, 4), (slice(0, 2), slice(1, 2), slice(1, 2)))
     cases = {f"seed_{seed}": _widen_joints_record(_seeded_grid(seed, SPARSE_SHARE), WHOLE_GRID) for seed in WIDEN_SEEDS}
     cases |= {f"box_{name}": _widen_joints_record(_seeded_grid(0, SPARSE_SHARE), box) for name, box in _boxes().items()}
@@ -118,22 +110,22 @@ def _widen_joints_cases() -> dict[str, _Record]:
     return cases | _part_size_cases()
 
 
-def _thicken_sheets_cases() -> dict[str, _Record]:
+def _thicken_sheets_cases() -> dict[str, CaseRecord]:
     grid = _seeded_grid(4, SPARSE_SHARE)
-    cases: dict[str, _Record] = {}
+    cases: dict[str, CaseRecord] = {}
     for direction_name, direction in (("up", 1), ("down", -1)):
         for box_name, box in ({"whole": WHOLE_GRID} | _boxes()).items():
             output = shape_edits.thicken_sheets(grid, box, direction)
             inputs = {"grid": grid, "box": box, "direction": direction}
-            cases[f"{direction_name}_{box_name}"] = _Record(
+            cases[f"{direction_name}_{box_name}"] = CaseRecord(
                 "image_to_bricks.mesh.shape_edits.thicken_sheets", inputs, output
             )
     return cases
 
 
-def _add_prop_record(grid: BoolGrid, box: Box, size: int) -> _Record:
+def _add_prop_record(grid: BoolGrid, box: Box, size: int) -> CaseRecord:
     output = shape_edits.add_prop(grid, box, size)
-    return _Record("image_to_bricks.mesh.shape_edits.add_prop", {"grid": grid, "box": box, "size": size}, output)
+    return CaseRecord("image_to_bricks.mesh.shape_edits.add_prop", {"grid": grid, "box": box, "size": size}, output)
 
 
 def _hanging_grid() -> BoolGrid:
@@ -146,7 +138,7 @@ def _hanging_grid() -> BoolGrid:
     )
 
 
-def _add_prop_cases() -> dict[str, _Record]:
+def _add_prop_cases() -> dict[str, CaseRecord]:
     hanging = _hanging_grid()
     corner: Box = (slice(0, 6), slice(6, 7), slice(7, 8))
     over_a_floating_plate = _grid_with_blocks(
@@ -162,7 +154,7 @@ def _add_prop_cases() -> dict[str, _Record]:
     return cases
 
 
-def _drop_cells_cases() -> dict[str, _Record]:
+def _drop_cells_cases() -> dict[str, CaseRecord]:
     grid = _seeded_grid(5, DENSE_SHARE)
     boxes = _boxes()
     box_lists = {
@@ -171,7 +163,7 @@ def _drop_cells_cases() -> dict[str, _Record]:
         "every_box_reversed": list(reversed(boxes.values())),
     } | {name: [box] for name, box in boxes.items()}
     return {
-        name: _Record(
+        name: CaseRecord(
             "image_to_bricks.mesh.drop_cells.drop_cells_in_boxes",
             {"grid": grid, "boxes": box_list},
             drop_cells.drop_cells_in_boxes(grid, box_list),
@@ -191,21 +183,21 @@ def _columns_grid() -> BoolGrid:
     return grid
 
 
-def _ground_overhangs_cases() -> dict[str, _Record]:
+def _ground_overhangs_cases() -> dict[str, CaseRecord]:
     grids = {"columns": _columns_grid(), "seeded": _seeded_grid(6, DENSE_SHARE)}
     limits = ((0, 3), (1, 1), (2, 3), (3, 2), (9, 0))  # (largest gap, smallest column)
-    cases: dict[str, _Record] = {}
+    cases: dict[str, CaseRecord] = {}
     for grid_name, grid in grids.items():
         for max_gap, min_column in limits:
             output = ground_overhangs.ground_overhangs(grid, max_gap, min_column)
             inputs = {"grid": grid, "max_gap": max_gap, "min_column": min_column}
-            cases[f"{grid_name}_gap_{max_gap}_column_{min_column}"] = _Record(
+            cases[f"{grid_name}_gap_{max_gap}_column_{min_column}"] = CaseRecord(
                 "image_to_bricks.mesh.ground_overhangs.ground_overhangs", inputs, output
             )
     return cases
 
 
-def cases() -> dict[str, _Record]:
+def cases() -> dict[str, CaseRecord]:
     """Every case by name; the name starts with the ported function."""
     cases_by_function = {
         "thicken_thin": _thicken_thin_cases(),
@@ -221,16 +213,4 @@ def cases() -> dict[str, _Record]:
 def write_shape_edit_fixtures(parity_data_dir: Path) -> Path:
     """Write parity_data_dir/shape_edits/ (which must not exist yet); returns that folder."""
     folder = parity_data_dir / SHAPE_EDITS_FOLDER_NAME
-    folder.mkdir(parents=True)
-    pack = FixturePackWriter(folder)
-    encoder = FixtureEncoder(pack, {})
-    for name, case in cases().items():
-        record = {
-            "function": case.function,
-            "inputs": {key: encoder.encode(value, f"{name}.in.{key}") for key, value in case.inputs.items()},
-            "inputs_after": {},
-            "output": encoder.encode(case.output, f"{name}.out"),
-        }
-        encoder.write_stage(name, record)
-    pack.finish()
-    return folder
+    return write_cases(folder, cases())

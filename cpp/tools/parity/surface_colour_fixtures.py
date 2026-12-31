@@ -23,9 +23,8 @@ from typing import NamedTuple
 import numpy as np
 import trimesh
 from numpy.typing import NDArray
+from parity.case_pack import CaseRecord, write_cases
 from parity.colour_sampling_fixtures import canonical_candidates
-from parity.fixture_pack import FixturePackWriter
-from parity.stage_encoding import FixtureEncoder
 from PIL import Image
 from scipy.spatial import cKDTree
 
@@ -81,12 +80,6 @@ EQUAL_DISTANCE_SHIFT = np.ldexp(np.array([5.0, 5.0, 7.0]), -9)
 
 type BoolGrid = NDArray[np.bool_]
 type FloatArray = NDArray[np.float64]
-
-
-class _Record(NamedTuple):
-    function: str
-    inputs: dict[str, object]
-    output: object
 
 
 class _ColouredMesh(NamedTuple):
@@ -161,19 +154,19 @@ def _face_points(grid: BoolGrid, frame: colour_sampling.VoxelFrame) -> tuple[Flo
     return np.asarray(points, np.float64), np.asarray(cells, np.int64)
 
 
-def _face_points_record(grid: BoolGrid, frame: colour_sampling.VoxelFrame) -> _Record:
+def _face_points_record(grid: BoolGrid, frame: colour_sampling.VoxelFrame) -> CaseRecord:
     inputs: dict[str, object] = {
         "grid": grid,
         "surface": surface_mask(grid),
         "origin": frame.origin,
         "pitch": frame.pitch,
     }
-    return _Record(FACE_POINTS_FUNCTION, inputs, _face_points(grid, frame))
+    return CaseRecord(FACE_POINTS_FUNCTION, inputs, _face_points(grid, frame))
 
 
 def _sample_records(
     name: str, coloured: _ColouredMesh, grid: BoolGrid, frame: colour_sampling.VoxelFrame
-) -> dict[str, _Record]:
+) -> dict[str, CaseRecord]:
     """The face points and the sampled RGB of one grid and mesh."""
     face_points = _face_points_record(grid, frame)
     points, _ = _face_points(grid, frame)
@@ -184,7 +177,7 @@ def _sample_records(
     with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
         colours = colour_sampling._sample_surface_rgb(grid, surface, sampler, frame)
     sample_inputs = {**face_points.inputs, **coloured._asdict()}
-    return {f"face_points_{name}": face_points, f"sample_{name}": _Record(SAMPLE_FUNCTION, sample_inputs, colours)}
+    return {f"face_points_{name}": face_points, f"sample_{name}": CaseRecord(SAMPLE_FUNCTION, sample_inputs, colours)}
 
 
 def _distance_to_triangle(corners: FloatArray, point: FloatArray) -> float:
@@ -215,7 +208,7 @@ def _float32_distance_mesh() -> _ColouredMesh:
     raise AssertionError("no tilt puts the nearer face within float32 rounding of the first")
 
 
-def _sample_cases() -> dict[str, _Record]:
+def _sample_cases() -> dict[str, CaseRecord]:
     random = np.random.RandomState(11)
     box_vertices, box_faces = _box_mesh(subdivisions=2)
     vertex_count = len(box_vertices)
@@ -237,7 +230,7 @@ def _sample_cases() -> dict[str, _Record]:
             _moved(few_vertices, random), few_faces, vertex_colours=rgba[: len(few_vertices)]
         ),
     }
-    cases: dict[str, _Record] = {}
+    cases: dict[str, CaseRecord] = {}
     for name, coloured in meshes.items():
         cases.update(_sample_records(name, coloured, _block_with_holes(random), _frame()))
     unmoved = _ColouredMesh(box_vertices, box_faces, vertex_colours=rgba)
@@ -310,17 +303,17 @@ def _found_points(
     return np.concatenate(corner_uv), np.array(weights)
 
 
-def _colour_at_record(coloured: _ColouredMesh, weights: FloatArray) -> _Record:
+def _colour_at_record(coloured: _ColouredMesh, weights: FloatArray) -> CaseRecord:
     """colour_at of triangle i = vertices (3i, 3i + 1, 3i + 2) at weights[i]."""
     mesh = _trimesh_of(coloured)
     mesh_colours = colour_sampling._prepare_visual_data(mesh)
     output = np.array(
         [mesh_colours.colour_at(face, point) for face, point in zip(coloured.faces, weights, strict=True)]
     ).astype(np.uint8)
-    return _Record(COLOUR_AT_FUNCTION, {**coloured._asdict(), "weights": weights}, output)
+    return CaseRecord(COLOUR_AT_FUNCTION, {**coloured._asdict(), "weights": weights}, output)
 
 
-def _colour_at_cases() -> dict[str, _Record]:
+def _colour_at_cases() -> dict[str, CaseRecord]:
     random = np.random.RandomState(14)
     seam_uv, seam_weights = _found_points(random, _seam_point, SEAM_POINT_COUNT)
     wrap_uv, wrap_weights = _found_points(random, _wrap_point, WRAP_POINT_COUNT)
@@ -351,14 +344,16 @@ def _seeded_mask(random: np.random.RandomState, shape: tuple[int, ...], share_pe
     return mask
 
 
-def _missing_record(colours: NDArray[np.uint8], surface: BoolGrid, missing_rgb: tuple[int, int, int] | None) -> _Record:
+def _missing_record(
+    colours: NDArray[np.uint8], surface: BoolGrid, missing_rgb: tuple[int, int, int] | None
+) -> CaseRecord:
     options = ColourOptions(missing_rgb=missing_rgb)
     with contextlib.redirect_stdout(io.StringIO()):
         output = colour_sampling._fill_missing_data(colours, surface, options, colour_sampling.ColourDebug())
-    return _Record(MISSING_FUNCTION, {"colours": colours, "surface": surface, "missing_rgb": missing_rgb}, output)
+    return CaseRecord(MISSING_FUNCTION, {"colours": colours, "surface": surface, "missing_rgb": missing_rgb}, output)
 
 
-def _missing_cases() -> dict[str, _Record]:
+def _missing_cases() -> dict[str, CaseRecord]:
     random = np.random.RandomState(12)
     surface = _seeded_mask(random, FILL_SHAPE, MISSING_SURFACE_PER_MILLE)
     colours = random.randint(0, 256, (*FILL_SHAPE, 3)).astype(np.uint8)
@@ -373,12 +368,12 @@ def _missing_cases() -> dict[str, _Record]:
     }
 
 
-def _fill_record(values: NDArray[np.uint8], source: BoolGrid, target: BoolGrid) -> _Record:
+def _fill_record(values: NDArray[np.uint8], source: BoolGrid, target: BoolGrid) -> CaseRecord:
     output = colour_sampling.fill_from_nearest(values, source, target)
-    return _Record(FILL_FUNCTION, {"values": values, "source_mask": source, "target_mask": target}, output)
+    return CaseRecord(FILL_FUNCTION, {"values": values, "source_mask": source, "target_mask": target}, output)
 
 
-def _fill_cases() -> dict[str, _Record]:
+def _fill_cases() -> dict[str, CaseRecord]:
     random = np.random.RandomState(13)
     rgb = random.randint(0, 256, (*FILL_SHAPE, 3)).astype(np.uint8)
     ids = random.randint(1, 30, FILL_SHAPE).astype(np.uint8)
@@ -395,7 +390,7 @@ def _fill_cases() -> dict[str, _Record]:
     }
 
 
-def cases() -> dict[str, _Record]:
+def cases() -> dict[str, CaseRecord]:
     """Every case of the folder, by name."""
     return {**_colour_at_cases(), **_sample_cases(), **_missing_cases(), **_fill_cases()}
 
@@ -403,16 +398,4 @@ def cases() -> dict[str, _Record]:
 def write_surface_colour_fixtures(parity_data_dir: Path) -> Path:
     """Write parity_data_dir/surface_colours/ (which must not exist yet); returns that folder."""
     folder = parity_data_dir / SURFACE_COLOURS_FOLDER_NAME
-    folder.mkdir(parents=True)
-    pack = FixturePackWriter(folder)
-    encoder = FixtureEncoder(pack, {})
-    for name, case in cases().items():
-        record = {
-            "function": case.function,
-            "inputs": {key: encoder.encode(value, f"{name}.in.{key}") for key, value in case.inputs.items()},
-            "inputs_after": {},
-            "output": encoder.encode(case.output, f"{name}.out"),
-        }
-        encoder.write_stage(name, record)
-    pack.finish()
-    return folder
+    return write_cases(folder, cases())

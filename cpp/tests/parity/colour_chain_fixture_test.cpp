@@ -1,31 +1,23 @@
 // The colour steps of build_model in image_to_bricks/pipeline.py, chained in C++ for the golden models (Gate P4): the
-// GLB file is loaded, turned, scaled and voxelised, then assign_voxel_colors runs (surface sampling, --missing-rgb,
-// the colour boost and the k-means palette groups, the trim rings, smoothing and the clean-up rules, _finish_colours),
-// then the cape gap and fix_gaps_and_pinholes, each step on the output of the C++ step before it. The colours are
-// compared with the stage files of the Python build (parity_data/<case>/), so a step that passes on Python's recorded
-// input but is called with the wrong value in the chain fails here. Everything is exact (PLAN.md 4.2.1, "P4 colours").
+// GLB file is loaded, turned, scaled and voxelised, then the colours are sampled and mapped to the palette (compared
+// on their own), assign_voxel_colours runs the whole of assign_voxel_colors (compared), then the cape gap and
+// fix_gaps_and_pinholes, each step on the output of the C++ step before it. The colours are compared with the stage
+// files of the Python build (parity_data/<case>/), so a step that passes on Python's recorded input but is called with
+// the wrong value in the chain fails here. Everything is exact (PLAN.md 4.2.1, "P4 colours").
 
 #include <gtest/gtest.h>
 
-#include <algorithm>
 #include <cstddef>
 #include <cstdint>
-#include <optional>
 #include <string_view>
-#include <utility>
-#include <vector>
 
 #include "itb/colours/cape_carve.hpp"
 #include "itb/colours/fill_from_nearest.hpp"
 #include "itb/colours/gap_fixes.hpp"
-#include "itb/colours/hand_edits.hpp"
 #include "itb/colours/mesh_colours.hpp"
 #include "itb/colours/palette_lab.hpp"
-#include "itb/colours/palette_matching.hpp"
-#include "itb/colours/surface_cleanup.hpp"
 #include "itb/colours/surface_sampling.hpp"
-#include "itb/colours/trim_rings.hpp"
-#include "itb/colours/trim_snap.hpp"
+#include "itb/colours/voxel_colours.hpp"
 #include "itb/core/consts.hpp"
 #include "itb/core/grid.hpp"
 #include "itb/core/options.hpp"
@@ -41,10 +33,8 @@
 namespace {
 
 using itb::BuildOptions;
-using itb::ColourOptions;
 using itb::Grid3D;
 using itb::colours::SampledRgb;
-using itb::colours::TrimRings;
 using itb::parity::check_cells;
 using itb::parity::Fixture;
 using itb::parity::GoldenBuild;
@@ -60,12 +50,6 @@ constexpr std::size_t FIXED_GRID_OUTPUT = 0;
 /// The colours in the output of fix_gaps_and_pinholes.
 constexpr std::size_t FIXED_COLOURS_OUTPUT = 1;
 
-/// The palette ids after the trim rings, and the rings that later steps keep.
-struct TrimmedColours {
-    CellGrid lego;   ///< palette id per cell
-    TrimRings trim;  ///< the rings and strays of every trim colour
-};
-
 /// The Lab converter and the palette, built once.
 /// @return the shared matcher.
 const itb::colours::PaletteMatcher& matcher() {
@@ -80,110 +64,6 @@ const itb::colours::PaletteMatcher& matcher() {
 /// @return true when the chain runs every step the build turns on.
 bool chains_every_colour_step(const BuildOptions& options) {
     return !itb::parity::uses_shape_edits(options.shape) && options.colour.colour_groups > 0;
-}
-
-/// The cells of a mask set to one colour (Python's `lego[mask] = colour_id`).
-/// @param lego palette id per cell.
-/// @param mask 1 for a cell to set; the shape of lego.
-/// @param colour_id the colour.
-/// @return the new ids.
-CellGrid with_cells_set(const CellGrid& lego, const CellGrid& mask, int colour_id) {
-    std::vector<std::uint8_t> values(lego.values().size());
-    std::ranges::transform(lego.values(), mask.values(), values.begin(),
-                           [colour_id](std::uint8_t lego_id, std::uint8_t masked) {
-                               return masked != 0 ? static_cast<std::uint8_t>(colour_id) : lego_id;
-                           });
-    return {lego.shape(), std::move(values)};
-}
-
-/// Every ring cell set to its trim colour (the loops of `_trim_rings` and `_smooth_and_clean` that keep the rings).
-/// @param lego palette id per cell.
-/// @param trim the rings of every trim colour.
-/// @return the new ids.
-CellGrid with_rings_set(const CellGrid& lego, const TrimRings& trim) {
-    CellGrid painted = lego;
-    for (const itb::colours::TrimRing& ring : trim) {
-        painted = with_cells_set(painted, ring.rings, ring.colour_id);
-    }
-    return painted;
-}
-
-/// `_sample_surface_rgb` and `_fill_missing_data` of colour_sampling.py.
-/// @param voxelized the voxel grid and where its cells sit.
-/// @param surface 1 for a surface cell.
-/// @param mesh the mesh that was voxelised, with its colours.
-/// @param colour the colour options.
-/// @return the sampled colour of each cell, the "no data" grey filled.
-Grid3D<SampledRgb> sample_colours(const itb::mesh::VoxelizedMesh& voxelized, const CellGrid& surface,
-                                  const itb::mesh::TriangleMesh& mesh, const ColourOptions& colour) {
-    const Grid3D<SampledRgb> sampled = itb::colours::sample_surface_rgb(
-        voxelized.grid, surface, mesh, {.origin = voxelized.origin, .pitch = voxelized.pitch});
-    return itb::colours::fill_missing_data(sampled, surface, colour.missing_rgb);
-}
-
-/// `_map_to_palette` of colour_sampling.py with --color-groups: the colour boost, then the k-means palette groups.
-/// @param colours the sampled colour of each cell.
-/// @param surface 1 for a surface cell.
-/// @param colour the colour options.
-/// @return the palette id of each surface cell.
-CellGrid map_to_palette(const Grid3D<SampledRgb>& colours, const CellGrid& surface, const ColourOptions& colour) {
-    const itb::colours::ClusterSettings settings{
-        .colour_groups = static_cast<std::size_t>(colour.colour_groups),
-        .allowed_colour_ids = colour.allowed_colour_ids.value_or(std::vector<int>{}),
-        .max_colours = static_cast<std::size_t>(colour.max_colours),
-    };
-    return itb::colours::cluster_to_lego(itb::colours::enhance_colours(colours, surface, matcher()), surface, settings,
-                                         matcher());
-}
-
-/// `_trim_rings` of colour_sampling.py: with --trim-colors one ring per trim feature (snapped with --trim-snap), its
-/// strays recoloured from their neighbours.
-/// @param lego palette id per cell.
-/// @param grid 1 for a filled cell.
-/// @param surface 1 for a surface cell.
-/// @param colour the colour options.
-/// @return the new ids and the rings.
-TrimmedColours trim_rings(const CellGrid& lego, const CellGrid& grid, const CellGrid& surface,
-                          const ColourOptions& colour) {
-    if (colour.trim_colour_ids.empty()) {
-        return {.lego = lego, .trim = {}};
-    }
-    TrimmedColours trimmed{
-        .lego = lego,
-        .trim = itb::colours::trim_ring_mask(
-            lego, grid, colour.trim_colour_ids,
-            {.min_fraction = colour.trim_min_fraction, .min_cells = itb::colours::TRIM_MIN_CELLS}),
-    };
-    if (colour.trim_snap_layers > 0 && !trimmed.trim.empty()) {
-        itb::colours::SnappedTrimRings snapped =
-            itb::colours::snap_trim_to_rings(trimmed.lego, grid, surface, trimmed.trim, colour);
-        trimmed = {.lego = std::move(snapped.colours), .trim = std::move(snapped.trim)};
-    }
-    for (const itb::colours::TrimRing& ring : trimmed.trim) {
-        trimmed.lego =
-            itb::colours::recolour_from_neighbours(trimmed.lego, surface, ring.strays, colour.trim_colour_ids);
-        trimmed.lego = with_cells_set(trimmed.lego, ring.rings, ring.colour_id);
-    }
-    return trimmed;
-}
-
-/// `_smooth_and_clean` of colour_sampling.py: smoothing, absorbing small regions, the rings set again, the automatic
-/// clean-up rules, then with --trim-snap the trim cells spread off the rings recoloured.
-/// @param trimmed the ids and rings of trim_rings.
-/// @param surface 1 for a surface cell.
-/// @param colour the colour options.
-/// @return the new ids.
-CellGrid smooth_and_clean(const TrimmedColours& trimmed, const CellGrid& surface, const ColourOptions& colour) {
-    const CellGrid smoothed = itb::colours::smooth_lego_colours(
-        trimmed.lego, surface, {.iterations = colour.smooth_iterations, .majority = itb::colours::SMOOTH_MAJORITY});
-    const CellGrid absorbed = itb::colours::absorb_small_colour_regions(smoothed, surface, colour.absorb_min_region,
-                                                                        itb::colours::RegionConnectivity::FACE);
-    CellGrid cleaned = itb::colours::apply_automatic_colour_cleanup(with_rings_set(absorbed, trimmed.trim), surface,
-                                                                    colour.trim_colour_ids, colour);
-    if (colour.trim_snap_layers > 0 && !trimmed.trim.empty()) {
-        cleaned = itb::colours::clear_strays(cleaned, surface, trimmed.trim).colours;
-    }
-    return cleaned;
 }
 
 /// Compares a chained grid of sampled colours with the recorded one and prints its metric line.
@@ -214,25 +94,25 @@ CellGrid recorded_ids(std::string_view case_name, std::string_view stage) {
     return fixture.read_grid<std::uint8_t>(fixture.output());
 }
 
-/// assign_voxel_colors of colour_sampling.py on the chained grid, with its stages compared on the way.
+/// The colours of the chained voxel grid at the two stages that are compared on the way, then assign_voxel_colors.
 /// @param check the phase and case.
 /// @param build the golden build.
 /// @param voxelized the chained voxel grid and where its cells sit.
 /// @return the palette id of every filled cell.
 CellGrid assign_voxel_colours(const VoxelCheck& check, const GoldenBuild& build,
                               const itb::mesh::VoxelizedMesh& voxelized) {
-    const ColourOptions& colour = build.options.colour;
+    const itb::mesh::TriangleMesh mesh = itb::parity::load_turned_scaled_mesh(build);
+    const itb::colours::VoxelFrame frame{.origin = voxelized.origin, .pitch = voxelized.pitch};
     const CellGrid surface = itb::mesh::surface_mask(voxelized.grid);
     const Grid3D<SampledRgb> sampled =
-        sample_colours(voxelized, surface, itb::parity::load_turned_scaled_mesh(build), colour);
+        itb::colours::fill_missing_data(itb::colours::sample_surface_rgb(voxelized.grid, surface, mesh, frame), surface,
+                                        build.options.colour.missing_rgb);
     const Fixture sampled_stage = read_golden_stage(check.case_name, "_sample_surface_rgb");
     check_sampled_colours(check, "chained colours of _sample_surface_rgb",
                           itb::parity::read_colour_grid(sampled_stage, sampled_stage.output()), sampled);
-    const CellGrid mapped = map_to_palette(sampled, surface, colour);
     check_cells(check, "chained palette ids of cluster_to_lego", recorded_ids(check.case_name, "cluster_to_lego"),
-                mapped);
-    const CellGrid cleaned = smooth_and_clean(trim_rings(mapped, voxelized.grid, surface, colour), surface, colour);
-    const CellGrid finished = itb::colours::finish_colours(cleaned, voxelized.grid, surface, build.options);
+                itb::colours::map_to_palette(sampled, surface, build.options.colour, matcher()));
+    const CellGrid finished = itb::colours::assign_voxel_colours(voxelized.grid, mesh, frame, build.options);
     check_cells(check, "chained palette ids of assign_voxel_colors",
                 recorded_ids(check.case_name, "assign_voxel_colors"), finished);
     return finished;
