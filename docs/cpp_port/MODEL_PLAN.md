@@ -67,6 +67,25 @@ It is never changed for this work.
   Android version) runs the real-size memory plan of each stage, to catch out-of-memory crashes before M8.
 - The real phones are only for what the emulator cannot show: speed, heat, OpenCL, Hexagon, real weights.
 
+### 2.2 Prior art: TRELLIS.2 on Apple MLX (noted 2026-12-31, user)
+Others have already run TRELLIS.2 without CUDA or PyTorch, so the model step can run on other hardware. It is worth
+reading at M0 (inventory), M6.2 (Metal) and M7 (precision). The facts come from the project pages, as read on 2026-12-31.
+- [`appautomaton/mlx-spatial`](https://github.com/appautomaton/mlx-spatial) (code MIT;
+  [TRELLIS.2 guide](https://github.com/appautomaton/mlx-spatial/blob/main/docs/trellis2.md)) with the 8-bit weights
+  [`appautomaton/trellis2-mlx-8bit`](https://huggingface.co/appautomaton/trellis2-mlx-8bit). Affine 8-bit, group size
+  64, **only the large matrices** (attention QKV / output, cross-attention, DiT / ConvNeXt MLP, DINOv3, RMBG). **All
+  dense and sparse convolutions**, norms, embeddings, biases and the input / output layers stay BF16 / FP16 / FP32. The
+  bundle is 11.2 GB instead of 18.5 GB. One 512-resolution run with 12 steps took 152 s with a 3.5 GB peak (one run,
+  not a benchmark). This matches the plan of M7: quantise the matrices and keep the first / last layers and norms higher.
+- [`lyonsno/trellis2mlx`](https://github.com/lyonsno/trellis2mlx) (code MIT): the whole chain in MLX (DINOv3,
+  sparse structure, shape flow, optional cascade, mesh extraction and clean-up, texture, UV, GLB). Its numbers:
+  M2 Pro 16 GB, textured shoe with cascade 21 min, 6.75 GB peak RSS. 4-bit cut the flow weights about 6.4x but was
+  not faster.
+- What it does not answer for us: how sparse convolution is done (neither page says), and nothing runs on a phone
+  (both need a Mac with 16 GB or more). Licences: the RMBG-2.0 weights in the 8-bit bundle are CC BY-NC 4.0
+  (non-commercial). We use u2net (Apache-2.0) for the background, so we take ideas and the quantisation scheme from
+  these projects, not their weights. DINOv3 keeps its own licence (section 2).
+
 ## 3. Metrics and tolerances
 
 **Noise floor first (M1.3).** Before setting any threshold, measure how much the original differs from itself: two

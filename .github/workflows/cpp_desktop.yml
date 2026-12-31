@@ -29,8 +29,9 @@ jobs:
           - target: linux-clang-arm64
             runner: ubuntu-24.04-arm  # arm64: the tests keep running on arm64 while macos-latest is off
             preset: linux-clang
-          # Off while GitHub has too few macOS arm64 runners (user's decision 2026-12-04). To run it again add
-          # `macos-arm64` to `target` above and an entry here with runner macos-latest (arm64) and preset macos.
+          # Off while GitHub has too few macOS arm64 runners (user's decision 2026-12-04; tried again at Gate P8 on
+          # 2026-12-31: no runner picked the job up, off again). To run it again add `macos-arm64` to `target` above
+          # and an entry here with runner macos-latest (arm64), preset macos, -DCMAKE_OSX_ARCHITECTURES=arm64.
           - target: macos-intel
             runner: macos-15-intel  # x86_64
             preset: macos
