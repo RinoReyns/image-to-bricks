@@ -4,7 +4,7 @@ import argparse
 import os
 import sys
 from collections.abc import Sequence
-from typing import TextIO, cast
+from typing import Any, TextIO, cast
 
 from image_to_bricks.analysis import stability
 from image_to_bricks.base import base_layout, base_packer, base_ties
@@ -33,6 +33,7 @@ from image_to_bricks.stock import Stock
 
 DEFAULTS = BuildOptions()  # argparse shows and uses these defaults
 RANGE_ENDS = 2  # a box range is START:STOP
+LARGEST_BASE_SEED = 2**31 - 1  # the largest --base-seed
 
 
 def _color_id(name: str) -> int:
@@ -68,6 +69,18 @@ def _non_negative_int(text: str) -> int:
         raise argparse.ArgumentTypeError(f"must be a whole number, got {text!r}") from None
     if value < 0:
         raise argparse.ArgumentTypeError(f"must be 0 or more, got {value}")
+    return value
+
+
+def _base_seed(text: str) -> int:
+    """argparse type for --base-seed: a whole number from 0 to 2^31 - 1 (the largest value of the C++ port's int seed;
+    numpy takes less than 2^32 and fails on a bigger one only when the zones are drawn)."""
+    try:
+        value = int(text)
+    except ValueError:
+        value = -1
+    if not 0 <= value <= LARGEST_BASE_SEED:
+        raise argparse.ArgumentTypeError(f"expected a whole number from 0 to {LARGEST_BASE_SEED}, got {text!r}")
     return value
 
 
@@ -465,22 +478,69 @@ def run_pipeline(
         write_stock_report(model, outdir, model_name, stock)
 
 
-def _add_input_arguments(parser: argparse.ArgumentParser) -> None:
+COMMON_OPTIONS = frozenset(
+    {
+        "--outdir",
+        "--target-studs",
+        "--hollow",
+        "--rotate-x",
+        "--rotate-y",
+        "--rotate-z",
+        "--colors",
+        "--color-alias",
+        "--paint",
+        "--front",
+        "--base",
+        "--base-color",
+        "--base-shape",
+        "--base-margin",
+        "--stock",
+        "--pdf",
+        "--no-views",
+        "--no-log",
+        "--save-model",
+        "--debug",
+    }
+)  # the options of everyday use; every other option is listed under "expert options" in --help
+COMMON_GROUP_TITLE = "common options"
+EXPERT_GROUP_TITLE = "expert options (rarely needed: the defaults suit most models)"
+
+
+class _OptionGroups:
+    """Adds each option to the "common options" or the "expert options" part of --help (COMMON_OPTIONS decides);
+    the positional input stays with the parser. The group only changes the help text, never what an option does."""
+
+    def __init__(self, parser: argparse.ArgumentParser) -> None:
+        self._parser = parser
+        self._common = parser.add_argument_group(COMMON_GROUP_TITLE)
+        self._expert = parser.add_argument_group(EXPERT_GROUP_TITLE)
+
+    def add_argument(self, name: str, **settings: Any) -> None:  # noqa: ANN401 (argparse's own keyword settings)
+        """Adds one option (or the positional input) with argparse's own settings."""
+        if not name.startswith("--"):
+            self._parser.add_argument(name, **settings)
+        elif name in COMMON_OPTIONS:
+            self._common.add_argument(name, **settings)
+        else:
+            self._expert.add_argument(name, **settings)
+
+
+def _add_input_arguments(groups: _OptionGroups) -> None:
     """Input model, size, rotation and voxelisation."""
-    parser.add_argument("input", help="Path to Untitled.glb")
-    parser.add_argument("--outdir", default="lego_output", help="Output directory")
-    parser.add_argument("--target-studs", type=int, default=32, help="Target horizontal size in studs (default: 32)")
-    parser.add_argument("--hollow", action="store_true", help="Hollow out fully interior cells to save pieces")
-    parser.add_argument(
+    groups.add_argument("input", help="Path to Untitled.glb")
+    groups.add_argument("--outdir", default="lego_output", help="Output directory")
+    groups.add_argument("--target-studs", type=int, default=32, help="Target horizontal size in studs (default: 32)")
+    groups.add_argument("--hollow", action="store_true", help="Hollow out fully interior cells to save pieces")
+    groups.add_argument(
         "--rotate-x", type=float, default=0.0, help="Rotate the imported model around X by this many degrees"
     )
-    parser.add_argument(
+    groups.add_argument(
         "--rotate-y", type=float, default=0.0, help="Rotate the imported model around Y by this many degrees"
     )
-    parser.add_argument(
+    groups.add_argument(
         "--rotate-z", type=float, default=0.0, help="Rotate the imported model around Z by this many degrees"
     )
-    parser.add_argument(
+    groups.add_argument(
         "--voxel-box",
         default=None,
         metavar="Z0:Z1,Y0:Y1,X0:X1",
@@ -488,13 +548,13 @@ def _add_input_arguments(parser: argparse.ArgumentParser) -> None:
         "threshold, to keep a very thin part such as a rapier blade (~0.04 of a cell) "
         "without speckles from whiskers/hair elsewhere. Needs --voxel-supersample.",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--voxel-box-threshold",
         type=float,
         default=0.02,
         help="Thin threshold inside --voxel-box (default %(default)s)",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--voxel-supersample",
         type=int,
         default=1,
@@ -504,21 +564,21 @@ def _add_input_arguments(parser: argparse.ArgumentParser) -> None:
         "per side (legs fuse, thin tail / sword blobs); N=3 gives the true volume, "
         "roughly 40%% fewer cells. Slower (about N^2 more surface points). Default 1 = off",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--voxel-threshold",
         type=float,
         default=DEFAULTS.voxel.threshold,
         help="--voxel-supersample: fraction of a cell that must be inside to keep it "
         "(0.5 = half; lower = fatter, default %(default)s)",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--voxel-thin-threshold",
         type=float,
         default=DEFAULTS.voxel.thin_threshold,
         help="--voxel-supersample: same for thin parts (tail, blade, brim edge) that would "
         "otherwise break up; the result is reconnected through them (default %(default)s)",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--boxes-for-studs",
         type=int,
         default=None,
@@ -529,33 +589,33 @@ def _add_input_arguments(parser: argparse.ArgumentParser) -> None:
     )
 
 
-def _add_colour_arguments(parser: argparse.ArgumentParser) -> None:
+def _add_colour_arguments(groups: _OptionGroups) -> None:
     """Palette, colour clean-up, accents and paint."""
-    parser.add_argument(
+    groups.add_argument(
         "--colors",
         default=None,
         help='Comma-separated LEGO colour names to allow, e.g. "Orange,Black,Dark Red". Default: whole palette.',
     )
-    parser.add_argument(
+    groups.add_argument(
         "--color-alias",
         default=None,
         help='Classify with one colour, build with another: "Dark Red=Red,Orange=Dark Orange". '
         "The first colour must be in --colors; the second is what is built (e.g. one you own).",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--trim-colors",
         default=None,
         help="Thin trim colours: each trim feature (hat band, one boot cuff) becomes ONE full ring in "
         'the layer where it has most cells; its other cells are recoloured from the neighbours, e.g. "Dark Red". '
         "Applied before --color-alias.",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--trim-min-fraction",
         type=float,
         default=DEFAULTS.colour.trim_min_fraction,
         help="Share of the ring the trim cluster must already cover to complete it (default %(default)s)",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--accent",
         action="append",
         default=[],
@@ -564,16 +624,16 @@ def _add_colour_arguments(parser: argparse.ArgumentParser) -> None:
         '"44:48,10:13,17:22=Chrome Silver:1x2:P121 plate with ball". It is listed on the cover and '
         "on its step page. Repeatable. Box coordinates as --thicken-box.",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--prop-box",
         default=None,
         metavar="Z0:Z1,Y0:Y1,X0:X1",
         help="Add a post under the lowest hanging cell inside this box (e.g. a tail tip) down to "
         "the ground, so the part can be built bottom-up. Same coordinates as --thicken-box.",
     )
-    parser.add_argument("--prop-size", type=int, default=2, help="Post is N x N studs (default %(default)s)")
-    parser.add_argument("--prop-color", default=None, help="Colour of the post (default Black)")
-    parser.add_argument(
+    groups.add_argument("--prop-size", type=int, default=2, help="Post is N x N studs (default %(default)s)")
+    groups.add_argument("--prop-color", default=None, help="Colour of the post (default Black)")
+    groups.add_argument(
         "--color-groups",
         type=int,
         default=DEFAULTS.colour.colour_groups,
@@ -581,32 +641,32 @@ def _add_colour_arguments(parser: argparse.ArgumentParser) -> None:
         "each group gets one LEGO colour; more groups keep small details such as a nose "
         "(0 = off, default %(default)s)",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--smooth-iters",
         type=int,
         default=DEFAULTS.colour.smooth_iterations,
         help="Speckle clean-up passes (majority vote of the 6 neighbours); 0 = off, keeps 1-2 cell "
         "details such as eyes and nose (default %(default)s)",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--absorb-min-region",
         type=int,
         default=DEFAULTS.colour.absorb_min_region,
         help="Colour regions smaller than this many cells are absorbed by their neighbours; "
         "1 = off (default %(default)s)",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--max-colors",
         type=int,
         default=DEFAULTS.colour.max_colours,
         help="Keep only the N most-used colours (0 = no limit, default %(default)s)",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--missing-rgb",
         default=None,
         help='RGB of "no data" grey in the input mesh to fill from neighbours, e.g. 192,196,205',
     )
-    parser.add_argument(
+    groups.add_argument(
         "--fill-pinholes",
         type=_non_negative_int,
         default=0,
@@ -614,7 +674,7 @@ def _add_colour_arguments(parser: argparse.ArgumentParser) -> None:
         help="Close see-through holes of up to N cells in thin parts (a 1-cell hat brim that lost a "
         "cell when voxelised); bigger gaps (between legs, under an arm) stay. 0 = off; 3 suits an 18-stud figure",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--trim-snap",
         type=_non_negative_int,
         default=0,
@@ -624,7 +684,7 @@ def _add_colour_arguments(parser: argparse.ArgumentParser) -> None:
         "right below / above it; every other trim cell takes its neighbours' colour, so each ring "
         "is exactly one layer. 0 = off; 12 suits an 18-stud figure",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--trim-snap-similarity",
         type=_ratio_from_zero_to_one,
         default=DEFAULTS.colour.trim_snap_min_area_ratio,
@@ -634,7 +694,7 @@ def _add_colour_arguments(parser: argparse.ArgumentParser) -> None:
         "smaller tail beside it); the trim must also sit on the same body. 0 = no size check. "
         "Default %(default)s",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--open-gaps",
         action="store_true",
         help="Remove single stray cells that stick into a gap and touch the part on the other side "
@@ -642,7 +702,7 @@ def _add_colour_arguments(parser: argparse.ArgumentParser) -> None:
         "side neighbour, and the only link between two parts of its layer. Runs before "
         "--fill-pinholes",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--despeckle",
         type=_non_negative_int,
         default=0,
@@ -651,7 +711,7 @@ def _add_colour_arguments(parser: argparse.ArgumentParser) -> None:
         "neighbours share) take the neighbours' most common colour. Paints, accents and trim "
         "colours (--trim-colors) stay. 0 = off",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--dark-enclaves",
         type=_non_negative_int,
         default=0,
@@ -660,7 +720,7 @@ def _add_colour_arguments(parser: argparse.ArgumentParser) -> None:
         "(border mostly Black, e.g. feather colour on a hat crown) becomes Black. Paints, accents "
         "and trim colours stay. 0 = off; 5 suits an 18-stud figure",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--join-corners",
         type=_non_negative_int,
         default=0,
@@ -670,13 +730,13 @@ def _add_colour_arguments(parser: argparse.ArgumentParser) -> None:
         "<= N cells and they are one body nearby (two boots touching at a corner stay apart). "
         "Runs after --open-gaps / --fill-pinholes. 0 = off; 3 suits an 18-stud figure",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--neutral-enclaves",
         action="store_true",
         help="Colour clean-up: a light grey / white region whose border is (almost) all colourful "
         "(e.g. a highlight on orange fur matched to Light Bluish Gray) takes the border colours",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--paint",
         action="append",
         default=[],
@@ -686,7 +746,7 @@ def _add_colour_arguments(parser: argparse.ArgumentParser) -> None:
         "--boxes-for-studs) with COLOUR, e.g. eyes and a nose. Applied after the colour "
         "clean-up, so 1-cell details survive. Later paints cover earlier ones",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--front-oval",
         action="append",
         default=[],
@@ -698,7 +758,7 @@ def _add_colour_arguments(parser: argparse.ArgumentParser) -> None:
         "cape stay); the wall behind each front cell gets the same colour. Real figure size like "
         "--paint; applied before --paint.",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--paint-deep",
         action="append",
         default=[],
@@ -709,9 +769,9 @@ def _add_colour_arguments(parser: argparse.ArgumentParser) -> None:
     )
 
 
-def _add_shape_arguments(parser: argparse.ArgumentParser) -> None:
+def _add_shape_arguments(groups: _OptionGroups) -> None:
     """Shape changes: thickening, carving, shell, grounding, dropped parts."""
-    parser.add_argument(
+    groups.add_argument(
         "--thicken-box",
         default=None,
         metavar="Z0:Z1,Y0:Y1,X0:X1",
@@ -720,7 +780,7 @@ def _add_shape_arguments(parser: argparse.ArgumentParser) -> None:
         "Coordinates are the figure's own grid (layer, y, x), ends exclusive; a whole "
         "figure has many 1-wide edges, so always give a box.",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--carve-gap",
         type=float,
         nargs=2,
@@ -728,16 +788,16 @@ def _add_shape_arguments(parser: argparse.ArgumentParser) -> None:
         default=None,
         help="Separate a fused cape/coat between these height fractions (0=bottom, 1=top)",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--carve-color", default="Black", help="Colour of the layer to separate with --carve-gap (default Black)"
     )
-    parser.add_argument(
+    groups.add_argument(
         "--shell",
         type=int,
         default=1,
         help="With --hollow: wall thickness in studs (default 1; 2 = sturdier, bigger bricks)",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--ground-overhangs",
         type=_non_negative_int,
         default=0,
@@ -747,14 +807,14 @@ def _add_shape_arguments(parser: argparse.ArgumentParser) -> None:
         "brick from the bottom). Only columns at least --ground-min-column plates tall; hat "
         "brims, tail tips and boot folds (bigger gaps) stay. 0 = off; 2 suits an 18-stud figure",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--ground-min-column",
         type=_non_negative_int,
         default=DEFAULTS.shape.ground_min_column_plates,
         metavar="R",
         help="--ground-overhangs: smallest column height (plates) that is extended (default %(default)s)",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--drop-box",
         action="append",
         default=[],
@@ -763,7 +823,7 @@ def _add_shape_arguments(parser: argparse.ArgumentParser) -> None:
         "exclusive, real figure size like --paint; read the numbers off the flat views), e.g. a "
         "one-cell bump that would hang in the air. Applied after all other shape fixes.",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--thicken-sheet-box",
         action="append",
         default=[],
@@ -772,7 +832,7 @@ def _add_shape_arguments(parser: argparse.ArgumentParser) -> None:
         "one-plate-thick sheet (hat brim, cape edge: nothing above or below) gets a second plate, "
         "so its pieces overlap and no longer float (tie repair would otherwise remove them)",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--sheet-dir",
         choices=["up", "down"],
         default="up",
@@ -780,26 +840,26 @@ def _add_shape_arguments(parser: argparse.ArgumentParser) -> None:
     )
 
 
-def _add_packing_arguments(parser: argparse.ArgumentParser) -> None:
+def _add_packing_arguments(groups: _OptionGroups) -> None:
     """Packing, tie repair, re-tiling, clean-up and L pieces."""
-    parser.add_argument(
+    groups.add_argument(
         "--strict-hidden",
         action="store_true",
         help="Hidden (never visible) cells keep their colour instead of matching any colour",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--harmonize",
         action="store_true",
         help="Unify colours inside each 3-plate band so more 3-plate bricks fit (fewer pieces, thin details may shift)",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--prefer-bricks",
         action="store_true",
         help="Use as many 3-plate bricks as possible and as few plates: bricks are placed first over "
         "the whole figure, wherever 3 layers in a row agree in colour (not only on fixed 3-layer "
         "bands), and are bought even when owned plates of that colour are left",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--merge-plates",
         action="store_true",
         help="After all other steps: 2-3 neighbouring plates that fill a standard plate exactly "
@@ -807,7 +867,7 @@ def _add_packing_arguments(parser: argparse.ArgumentParser) -> None:
         "changes (hidden cells may take the neighbours' colour), nothing more must be bought "
         "and the stability checks are not worse",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--anchor-floating",
         type=int,
         choices=(0, 1, 2),
@@ -819,7 +879,7 @@ def _add_packing_arguments(parser: argparse.ArgumentParser) -> None:
         "split a neighbouring brick into plates (more pieces, more anchored). Cells, colours "
         "and strength checks unchanged. 0 = off",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--cleanup-small",
         action="store_true",
         help="Lossless clean-up after packing: re-tile same-colour groups around 1x1 pieces to cut "
@@ -827,27 +887,27 @@ def _add_packing_arguments(parser: argparse.ArgumentParser) -> None:
         "is not weaker (see --cleanup-stacks / --cleanup-seams), the structure is not worse and, "
         "with --stock, nothing more has to be bought",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--cleanup-stacks",
         type=int,
         default=0,
         help="--cleanup-small: extra exact stacks (a piece on an identical piece) allowed per group "
         "(default 0 = never; 1-2 = fewer 1x1 pieces, straighter columns)",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--cleanup-seams",
         type=int,
         default=0,
         help="--cleanup-small: extra aligned joint segments allowed per group (default 0)",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--use-l-pieces",
         action="store_true",
         help="Last pass (needs --stock): swap small pieces that cover exactly an L-shaped area for one of "
         "your owned L pieces (corner plate / brick 2x2, 3 studs). Visible cells keep their colour, "
         "hidden cells take any owned colour; kept only if the structure does not get worse",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--l-skip-box",
         action="append",
         default=[],
@@ -855,47 +915,47 @@ def _add_packing_arguments(parser: argparse.ArgumentParser) -> None:
         help="Repeatable. --use-l-pieces never swaps pieces that touch this box (figure grid, ends "
         "exclusive, real figure size like --paint), e.g. to keep the eyes as 2x1 plates",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--no-ties", action="store_true", help="Skip the tie repair that makes loose / single-stud parts hold together"
     )
-    parser.add_argument(
+    groups.add_argument(
         "--tie-recolor",
         type=int,
         default=DEFAULTS.repair.tie_max_recoloured_cells,
         help="Tie repair: max visible cells recoloured per tie, 0 = never (default %(default)s)",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--tie-min-hang",
         type=int,
         default=DEFAULTS.repair.tie_min_hanging_pieces,
         help="Tie repair: fix single-stud joints that hang at least this many pieces (default %(default)s)",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--tie-drop",
         type=int,
         default=DEFAULTS.repair.tie_drop_max_pieces,
         help="Tie repair: remove floating groups of at most this many pieces that "
         "cannot be tied to anything, 0 = keep them (default %(default)s)",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--no-retile",
         action="store_true",
         help="Skip the re-tiling around single-stud joints that the ties could not fix",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--retile-box",
         default=None,
         metavar="Z0:Z1,Y0:Y1,X0:X1",
         help="Re-tile only joints whose root piece starts inside this box (figure grid, ends "
         "exclusive, same coordinates as --thicken-box); default = every weak joint",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--retile-reach",
         type=int,
         default=DEFAULTS.repair.retile_reach_studs,
         help="Re-tiling: largest window (studs around the joint) whose pieces are re-tiled (default %(default)s)",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--retile-drop",
         type=int,
         default=DEFAULTS.repair.retile_drop_max_pieces,
@@ -904,9 +964,9 @@ def _add_packing_arguments(parser: argparse.ArgumentParser) -> None:
     )
 
 
-def _add_base_arguments(parser: argparse.ArgumentParser) -> None:
+def _add_base_arguments(groups: _OptionGroups) -> None:
     """The stand (base plates) and the owned-piece stock."""
-    parser.add_argument(
+    groups.add_argument(
         "--base",
         type=int,
         nargs="?",
@@ -915,7 +975,7 @@ def _add_base_arguments(parser: argparse.ArgumentParser) -> None:
         metavar="PLATES",
         help="Build the figure on a stand of N plates (default 2 when given without a number)",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--base-bricks",
         type=int,
         default=0,
@@ -923,7 +983,7 @@ def _add_base_arguments(parser: argparse.ArgumentParser) -> None:
         help="Build the lowest N bands of 3 base layers from 3-plate bricks (the plates above tie "
         "them together, so --base must be at least 3N+1, e.g. --base 4 --base-bricks 1)",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--base-hidden-layers",
         type=int,
         default=0,
@@ -933,7 +993,7 @@ def _add_base_arguments(parser: argparse.ArgumentParser) -> None:
         "and zones; each layer spans the joints of the one above. --base must be at least N+1, "
         "e.g. --base 3 --base-hidden-layers 2. Default 0 = the plate / brick base packer",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--base-sparse-layers",
         type=int,
         default=0,
@@ -943,14 +1003,14 @@ def _add_base_arguments(parser: argparse.ArgumentParser) -> None:
         "one every --base-tie-every studs, plus feet at the corners of the bottom layer. "
         "Default 0 = full layers",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--base-tie-every",
         type=int,
         default=base_ties.BASE_TIE_EVERY,
         metavar="STUDS",
         help="--base-sparse-layers: studs of seam per tie (default %(default)s; smaller = stiffer)",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--base-max-plate",
         type=_plate_size,
         default=None,
@@ -958,30 +1018,30 @@ def _add_base_arguments(parser: argparse.ArgumentParser) -> None:
         help="With --base-hidden-layers: largest plate the base may use, owned or bought "
         "(default 16x16; bought plates are the sizes in base_packer.BASE_BUY_SIZES)",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--base-margin",
         default="auto",
         help='Studs of base around the footprint, or "auto" (default): the smallest margin '
         "that keeps the tip angle at or above --min-tip-angle",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--base-shape",
         choices=["rect", "rounded"],
         default=DEFAULTS.base.shape,
         help="Base outline (default %(default)s)",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--base-radius",
         type=int,
         default=DEFAULTS.base.corner_radius_studs,
         help="Corner radius in studs for --base-shape rounded (default %(default)s)",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--base-color",
         default=COLOR_NAMES[DEFAULTS.base.colour_id],
         help='LEGO colour of the base (default "%(default)s")',
     )
-    parser.add_argument(
+    groups.add_argument(
         "--base-layout",
         default="",
         metavar="FILE",
@@ -990,7 +1050,7 @@ def _add_base_arguments(parser: argparse.ArgumentParser) -> None:
         "base corner as on the PDF base maps. Placed where the figure tips least; seams the "
         "layer below does not tie are listed. --base must equal the number of layers",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--base-fill-colors",
         default="",
         metavar="COLOURS",
@@ -999,13 +1059,13 @@ def _add_base_arguments(parser: argparse.ArgumentParser) -> None:
         'Reddish Brown"; spare = owned minus what the whole build uses, so no other layer '
         "loses a piece. Empty = off",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--base-from-layers",
         type=int,
         default=DEFAULTS.base.footprint_layers,
         help="Base footprint = projection of the lowest N figure layers (0 = whole figure, default %(default)s)",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--stock",
         default=None,
         metavar="CSV",
@@ -1015,20 +1075,20 @@ def _add_base_arguments(parser: argparse.ArgumentParser) -> None:
         "requirement (colours you do not own are built and listed as 'not owned'). "
         "Writes <name>_stock_report.csv (have / used / still need) and <name>_buy_list.csv",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--base-strict",
         action="store_true",
         help="With --stock: the whole base keeps --base-color (default: base cells nobody sees - "
         "inside the rim and under the figure - may use any owned colour)",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--min-tip-angle",
         type=float,
         default=DEFAULTS.base.min_tip_angle_degrees,
         help="Stability check: the model may tilt this many degrees about the base edge "
         "before it tips (default %(default)s)",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--base-zone",
         action="append",
         default=[],
@@ -1039,47 +1099,47 @@ def _add_base_arguments(parser: argparse.ArgumentParser) -> None:
         "middle of the figure out to SIDE. E.g. --base-color Green --base-zone "
         '"Dark Azure=pond:right:18" --base-zone "Reddish Brown=path:down:3"',
     )
-    parser.add_argument(
+    groups.add_argument(
         "--base-seed",
-        type=int,
+        type=_base_seed,
         default=DEFAULTS.base.zone_seed,
         help="Random seed for the shape of the base zones (default %(default)s)",
     )
 
 
-def _add_output_arguments(parser: argparse.ArgumentParser) -> None:
+def _add_output_arguments(groups: _OptionGroups) -> None:
     """What is written: PDF, log, views, debug images, saved model, FRONT arrow."""
-    parser.add_argument("--pdf", action="store_true", help="Also generate an instruction PDF")
-    parser.add_argument(
+    groups.add_argument("--pdf", action="store_true", help="Also generate an instruction PDF")
+    groups.add_argument(
         "--no-log",
         action="store_true",
         help="Do not copy the console output to <outdir>/run_log.txt (default: it is copied)",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--no-layer-below",
         action="store_true",
         help="Layer maps (PNG + PDF) without the layer below (default: the pieces of the layer below "
         "are drawn hatched where the new layer leaves them uncovered, with a legend row)",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--no-views",
         action="store_true",
         help="Do not write the flat front / back / left / right views (<name>_view_*.png, axes in the "
         "figure grid used by --paint / --thicken-box / --accent)",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--debug",
         action="store_true",
         help="Extra diagnostics for developers: <name>_voxelized.png (raw voxel grid) and a check that "
         "the placed pieces cover the voxel grid exactly (<name>_placed_bricks.png, "
         "_missing_from_bricks.png, _extra_from_bricks.png; a WARNING if they differ)",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--save-model",
         action="store_true",
         help="Also save the placed-brick model (<name>_model.pkl) for later analysis",
     )
-    parser.add_argument(
+    groups.add_argument(
         "--front",
         choices=["down", "up", "left", "right"],
         default=None,
@@ -1091,13 +1151,16 @@ def _add_output_arguments(parser: argparse.ArgumentParser) -> None:
 
 def build_argument_parser() -> argparse.ArgumentParser:
     """The command-line options (defaults from options.BuildOptions), grouped by topic."""
-    parser = argparse.ArgumentParser(description="Convert an STL mesh into a LEGO brick model.")
-    _add_input_arguments(parser)
-    _add_colour_arguments(parser)
-    _add_shape_arguments(parser)
-    _add_packing_arguments(parser)
-    _add_base_arguments(parser)
-    _add_output_arguments(parser)
+    parser = argparse.ArgumentParser(
+        usage="%(prog)s [options] input", description="Convert an STL mesh into a LEGO brick model."
+    )
+    groups = _OptionGroups(parser)
+    _add_input_arguments(groups)
+    _add_colour_arguments(groups)
+    _add_shape_arguments(groups)
+    _add_packing_arguments(groups)
+    _add_base_arguments(groups)
+    _add_output_arguments(groups)
     return parser
 
 

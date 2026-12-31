@@ -16,6 +16,11 @@ list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 include(ItbModule)
 include(ItbThirdParty)
 
+# The repository folder, and the font of the instruction pictures that `itb` and the tests draw text with. Android
+# builds name the font folder on the device instead (CMakePresets.json), where cpp/tools/run_android_tests.py copies it.
+cmake_path(GET PROJECT_SOURCE_DIR PARENT_PATH ITB_REPOSITORY_DIR)
+set(ITB_FONT_DIR "${ITB_REPOSITORY_DIR}/assets/fonts" CACHE PATH "Folder of the font file the pictures are drawn with")
+
 add_subdirectory(src)
 add_subdirectory(apps/itb)
 

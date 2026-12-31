@@ -1,6 +1,8 @@
 #include "itb/mesh/drop_cells.hpp"
 
 #include <cstdint>
+#include <format>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -24,6 +26,10 @@ DroppedCells drop_cells_in_boxes(const Grid3D<std::uint8_t>& grid, const std::ve
         dropped.removed_per_box.push_back(std::move(removed));
     }
     return dropped;
+}
+
+std::string format_box(const Box& box) {
+    return std::format("{}:{},{}:{},{}:{}", box.z.start, box.z.stop, box.y.start, box.y.stop, box.x.start, box.x.stop);
 }
 
 }  // namespace itb::mesh

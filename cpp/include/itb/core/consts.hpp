@@ -91,6 +91,11 @@ inline constexpr std::array<PaletteColour, PALETTE_SIZE> PALETTE = std::to_array
 /// @return the entry in PALETTE (static storage), or nullptr for an id outside the palette.
 [[nodiscard]] const PaletteColour* find_palette_colour(int colour_id) noexcept;
 
+/// Looks a colour up by name, as the command line does: case does not matter and spaces around the name are ignored.
+/// @param name a palette name such as "Dark Azure" or " dark azure ".
+/// @return the palette id, or no value for a name that is not in the palette.
+[[nodiscard]] std::optional<int> find_colour_id(std::string_view name);
+
 /// Palette name of a colour id. Reports never fail on an unknown id.
 /// @param colour_id palette id, or no value for a cell without a colour.
 /// @return the name, "Color<id>" for an id outside the palette, "ColorNone" without a value.

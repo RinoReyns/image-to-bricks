@@ -116,7 +116,9 @@ def test_check_finds_a_stale_or_missing_defaults_file() -> None:
     committed = Path(support.make_temp_dir("option_defaults_committed"))
     assert describe_stale_fixtures(committed, fresh) == [f"missing (not committed): {OPTION_DEFAULTS_FILE_NAME}"]
     (committed / OPTION_DEFAULTS_FILE_NAME).write_text('{"build_options": {}}\n', encoding="utf-8")
-    assert describe_stale_fixtures(committed, fresh) == [f"differs: {OPTION_DEFAULTS_FILE_NAME}"]
+    assert [line.split("\n")[0] for line in describe_stale_fixtures(committed, fresh)] == [
+        f"differs: {OPTION_DEFAULTS_FILE_NAME}"
+    ]
     write_option_defaults_file(committed)
     assert describe_stale_fixtures(committed, fresh) == []
 

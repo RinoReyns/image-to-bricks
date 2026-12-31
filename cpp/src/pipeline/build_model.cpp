@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <functional>
 #include <optional>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -29,6 +30,7 @@
 #include "itb/packing/accents.hpp"
 #include "itb/packing/placement.hpp"
 #include "itb/pipeline/placement.hpp"
+#include "itb/pipeline/shape_edit_log.hpp"
 
 namespace itb::pipeline {
 namespace {
@@ -73,19 +75,42 @@ mesh::TriangleMesh load_turned_scaled_mesh(const BuildInput& input) {
     return mesh::scale_mesh(is_turned ? mesh::rotate_mesh(loaded, rotation) : loaded, input.target_studs);
 }
 
-/// `_thicken` of pipeline.py: --thicken-thin (with joint widening inside --thicken-box) and --thicken-sheet-box.
+/// The number of filled cells of a grid.
+/// @param grid 1 for a filled cell.
+/// @return the count.
+std::size_t count_filled(const CellGrid& grid) {
+    return static_cast<std::size_t>(std::ranges::count_if(grid.values(), [](std::uint8_t cell) { return cell != 0; }));
+}
+
+/// The cells a step added to a grid, and its lines.
+/// @param before the grid before.
+/// @param after the grid after.
+/// @return the cells in `after` that `before` did not have.
+std::size_t added_cells(const CellGrid& before, const CellGrid& after) {
+    return count_filled(after) - count_filled(before);
+}
+
+/// `_thicken` of pipeline.py: --thicken-thin (with joint widening inside --thicken-box) and --thicken-sheet-box; every
+/// step says what it added.
 /// @param grid 1 for a filled cell.
 /// @param shape the shape options.
+/// @param log takes the console lines.
 /// @return the new grid.
-CellGrid thicken(CellGrid grid, const ShapeOptions& shape) {
+CellGrid thicken(CellGrid grid, const ShapeOptions& shape, const LogSink& log) {
     if (shape.thicken_thin) {
-        grid = mesh::thicken_thin(grid, shape.thicken_box);
+        CellGrid thickened = mesh::thicken_thin(grid, shape.thicken_box);
+        log(thicken_thin_line(added_cells(grid, thickened)));
+        grid = std::move(thickened);
         if (shape.thicken_box.has_value()) {
-            grid = mesh::widen_joints(grid, *shape.thicken_box);
+            CellGrid widened = mesh::widen_joints(grid, *shape.thicken_box);
+            log(widen_joints_line(added_cells(grid, widened)));
+            grid = std::move(widened);
         }
     }
     for (const Box& sheet_box : shape.thicken_sheet_boxes) {
-        grid = mesh::thicken_sheets(grid, sheet_box, shape.sheet_direction);
+        CellGrid thickened = mesh::thicken_sheets(grid, sheet_box, shape.sheet_direction);
+        log(thicken_sheets_line(sheet_box, shape.sheet_direction, added_cells(grid, thickened)));
+        grid = std::move(thickened);
     }
     return grid;
 }
@@ -93,13 +118,15 @@ CellGrid thicken(CellGrid grid, const ShapeOptions& shape) {
 /// `_edit_shape` of pipeline.py: thickening and the --prop-box post.
 /// @param grid 1 for a filled cell.
 /// @param shape the shape options.
+/// @param log takes the console lines.
 /// @return the grid and the post's cells.
-EditedShape edit_shape(const CellGrid& grid, const ShapeOptions& shape) {
-    CellGrid thickened = thicken(grid, shape);
+EditedShape edit_shape(const CellGrid& grid, const ShapeOptions& shape, const LogSink& log) {
+    CellGrid thickened = thicken(grid, shape, log);
     if (!shape.prop_box.has_value()) {
         return {.grid = std::move(thickened), .prop_cells = std::nullopt};
     }
     mesh::ProppedGrid propped = mesh::add_prop(thickened, *shape.prop_box, shape.prop_size_studs);
+    log(prop_line(count_filled(propped.prop_cells)));
     return {.grid = std::move(propped.grid), .prop_cells = std::move(propped.prop_cells)};
 }
 
@@ -126,9 +153,10 @@ CellGrid with_prop_colour(CellGrid colours, const EditedShape& edited, const Sha
 /// @param mesh the mesh that was voxelised.
 /// @param voxelized where the cells sit in mesh space.
 /// @param options the build options.
+/// @param log takes the console lines of the gap fixes.
 /// @return the grid and colours after the fixes.
 ColouredFigure colour_figure(const EditedShape& edited, const mesh::TriangleMesh& mesh,
-                             const mesh::VoxelizedMesh& voxelized, const BuildOptions& options) {
+                             const mesh::VoxelizedMesh& voxelized, const BuildOptions& options, const LogSink& log) {
     const colours::VoxelFrame frame{.origin = voxelized.origin, .pitch = voxelized.pitch};
     CellGrid lego =
         with_prop_colour(colours::assign_voxel_colours(edited.grid, mesh, frame, options), edited, options.shape);
@@ -139,6 +167,9 @@ ColouredFigure colour_figure(const EditedShape& edited, const mesh::TriangleMesh
         lego = std::move(carved.colours);
     }
     colours::FixedShape fixed = colours::fix_gaps_and_pinholes(grid, lego, options.shape);
+    for (const std::string& line : gap_fix_lines(options.shape, fixed)) {
+        log(line);
+    }
     return {.grid = std::move(fixed.grid), .colours = std::move(fixed.colours)};
 }
 
@@ -217,10 +248,11 @@ void finish_model(LegoModel& model, const BuildOptions& options, Stock* stock) {
 
 }  // namespace
 
-LegoModel build_model(const BuildInput& input, const BuildOptions& options, Stock* stock) {
+LegoModel build_model(const BuildInput& input, const BuildOptions& options, Stock* stock, const LogSink& log) {
     const mesh::TriangleMesh mesh = load_turned_scaled_mesh(input);
     const mesh::VoxelizedMesh voxelized = mesh::voxelize_mesh(mesh, STUD_MM, options.voxel);
-    const ColouredFigure figure = colour_figure(edit_shape(voxelized.grid, options.shape), mesh, voxelized, options);
+    const ColouredFigure figure =
+        colour_figure(edit_shape(voxelized.grid, options.shape, log), mesh, voxelized, options, log);
     packing::PackingCells cells = hollow_figure(figure, options.shape, input.is_hollow);
     BuildOptions used = options;
     if (used.base.plates > 0) {

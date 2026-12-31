@@ -11,6 +11,7 @@ from image_to_bricks.consts import COLOR_NAMES
 
 COLOUR_ID_BY_NAME = {name: colour_id for colour_id, name in COLOR_NAMES.items()}
 MISSING_INPUT_FILE = "does_not_exist.glb"
+EXPECTED_OPTION_COUNT = 88  # the options of model_to_bricks.py besides the input and --help
 
 
 def assert_raises(expected_error: type, call, *arguments, message_part: str = ""):
@@ -144,6 +145,58 @@ def test_cli_rejects_an_invalid_front_side():
 def test_cli_rejects_a_missing_input_file_with_an_error():
     output = run_cli_expecting_error()
     assert MISSING_INPUT_FILE in output, output[-1000:]
+
+
+def test_base_seed_takes_whole_numbers_from_zero_to_two_to_the_31_minus_one():
+    assert cli._base_seed("0") == 0
+    assert cli._base_seed("2147483647") == cli.LARGEST_BASE_SEED
+
+
+def test_base_seed_refuses_a_negative_a_too_large_and_a_non_numeric_value():
+    for text in ("-1", "2147483648", "seven", "1.5"):
+        assert_raises(
+            argparse.ArgumentTypeError,
+            cli._base_seed,
+            text,
+            message_part=f"expected a whole number from 0 to 2147483647, got {text!r}",
+        )
+
+
+def groups_of_options() -> dict[str, set[str]]:
+    """The long options of each group of the parser: group title -> option names."""
+    parser = cli.build_argument_parser()
+    return {
+        group.title: {option for action in group._group_actions for option in action.option_strings}
+        for group in parser._action_groups
+        if group.title
+    }
+
+
+def test_help_lists_the_everyday_options_apart_from_the_expert_ones():
+    groups = groups_of_options()
+    assert groups[cli.COMMON_GROUP_TITLE] == cli.COMMON_OPTIONS
+    expert = groups[cli.EXPERT_GROUP_TITLE]
+    assert "--voxel-box" in expert and "--outdir" not in expert
+    assert not expert & cli.COMMON_OPTIONS
+
+
+def test_every_option_is_in_exactly_one_group_and_none_was_lost():
+    groups = groups_of_options()
+    every_option = {
+        option
+        for action in cli.build_argument_parser()._actions
+        for option in action.option_strings
+        if option.startswith("--") and option != "--help"
+    }
+    assert groups[cli.COMMON_GROUP_TITLE] | groups[cli.EXPERT_GROUP_TITLE] == every_option
+    assert len(every_option) == EXPECTED_OPTION_COUNT
+
+
+def test_the_usage_line_is_short_instead_of_listing_every_option():
+    assert (
+        cli.build_argument_parser().format_usage().strip()
+        == f"usage: {cli.build_argument_parser().prog} [options] input"
+    )
 
 
 if __name__ == "__main__":

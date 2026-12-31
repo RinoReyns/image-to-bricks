@@ -133,6 +133,22 @@ def _read_pack_file(root: Path, name: str) -> FixturePack:
     return parse_pack_text(path.parent, path.read_bytes())
 
 
+FIRST_DIFFERING_LINES_SHOWN = 3  # how many differing lines of a plain file the report quotes
+
+
+def _first_differing_lines(committed: bytes, fresh: bytes) -> list[str]:
+    """The first lines (as repr, so line ends show) where two plain files differ."""
+    committed_lines = committed.decode("utf-8", errors="replace").splitlines(keepends=True)
+    fresh_lines = fresh.decode("utf-8", errors="replace").splitlines(keepends=True)
+    lines = [f"    {len(committed_lines)} committed lines, {len(fresh_lines)} fresh lines"]
+    shown = 0
+    for number, (old_line, new_line) in enumerate(zip(committed_lines, fresh_lines, strict=False), start=1):
+        if old_line != new_line and shown < FIRST_DIFFERING_LINES_SHOWN:
+            lines += [f"    line {number} committed: {old_line!r}", f"    line {number} fresh:     {new_line!r}"]
+            shown += 1
+    return lines
+
+
 def describe_stale_fixtures(committed_root: Path, fresh_root: Path) -> list[str]:
     """One line per difference between the committed fixtures and freshly recorded ones ([] = up to date)."""
     committed = list_fixture_files(committed_root)
@@ -147,5 +163,6 @@ def describe_stale_fixtures(committed_root: Path, fresh_root: Path) -> list[str]
                 name, _read_pack_file(committed_root, name), _read_pack_file(fresh_root, name)
             )
         elif (committed_root / name).read_bytes() != (fresh_root / name).read_bytes():
-            problems.append(f"differs: {name}")
+            details = _first_differing_lines((committed_root / name).read_bytes(), (fresh_root / name).read_bytes())
+            problems.append("\n".join([f"differs: {name}", *details]))
     return problems

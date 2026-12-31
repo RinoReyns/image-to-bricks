@@ -736,8 +736,7 @@ any platform (Python opens its CSV files with `newline=""`).
 Tests: `CsvWritersFixture.*` (`csv_writers_fixture_test.cpp`) writes the inventory of robot, frog and bear and the stock
 report and buy list of robot and frog from their committed model files and the public `stock.csv`; the unit tests use
 one scene (`report_scene.hpp`) whose expected texts the Python package wrote. The two expected buy lists are new files
-of `tests/fixtures/public` (they join `TEST_DATA_FILE_NAMES` of the Android runner, with the other expected CSV files
-the test reads); `tests/test_cpp_csv_writers_fixtures.py` checks that they are what Python writes.
+of `tests/fixtures/public` (the Android runner pushes every file of the folder that Python alone does not read); `tests/test_cpp_csv_writers_fixtures.py` checks that they are what Python writes.
 
 ## Test data
 
@@ -747,12 +746,11 @@ the Python tests) and `ITB_PARITY_DATA_DIR` (the parity fixtures).
 | Platform | The tests read | How the files get there |
 |---|---|---|
 | Windows, Linux, macOS | `tests/fixtures/public` and `cpp/tests/parity_data` of the checkout | already there |
-| Android | `/data/local/tmp/itb_tests/data` and `.../itb_tests/parity_data` (set by the presets) | `run_android_tests.py` copies the files of `TEST_DATA_FILE_NAMES` and the whole folder `parity_data` with `adb push` |
+| Android | `/data/local/tmp/itb_tests/data` and `.../itb_tests/parity_data` (set by the presets) | `run_android_tests.py` copies the files of `tests/fixtures/public` (not the Python-only ones) and the whole folder `parity_data` with `adb push` |
 | iOS simulator | the folders of the checkout | nothing to copy: the simulator shares the Mac's file system |
 
-A test that reads a new file of `tests/fixtures/public` needs its name in `TEST_DATA_FILE_NAMES` (now `robot.glb`,
-`frog.glb`, `bear.glb`, `model_json_example.json`, `stock.csv` and the expected CSV files `robot` / `frog` (inventory,
-stock report, buy list) and `bear` (inventory)).
+A test that reads a new file of `tests/fixtures/public` needs no list entry: the runner pushes every file of the folder except `*.py`, `*.expected_environment.json` and
+`*.expected_fingerprint.txt`.
 
 ## Model file
 
@@ -1507,17 +1505,16 @@ runs) and reads it with a small PDF operator interpreter, so the file follows th
 How the whole P7 output of a C++ build is put next to Python's (STATUS.md "Gate P7 review"). Nothing it makes is
 committed (FX2): both builds and the review pictures go to a new folder of the user's choice.
 
-- **`itb_golden_outputs`** (`cpp/tests/gate/golden_outputs.cpp`): test code, built with the tests on the build machine
-  only (not in Android or iOS builds), into `<build>/tools` so `run_android_tests.py` never runs it.
-  `itb_golden_outputs <case> <folder>` builds a golden case with `itb::pipeline::build_model` from its GLB file and the
-  settings and stock of its recorded `build_model` call, then writes what `run_pipeline` writes in P7's scope, with
-  Python's names and folders (`layers/`, `layers/subassemblies/`, `layers/cumulative/`). Until P8.1's command line it is
-  the only way to get a whole C++ build on disk.
+- **`itb`** (`cpp/apps/itb`, module `itb::cli`): the program with the options of `model_to_bricks.py`; the C++ side of
+  the side-by-side run (`itb <model> <golden arguments>`). `itb::pipeline::run_build` builds and `write_outputs` writes
+  what `run_pipeline` writes in P7's scope, with Python's names and folders (`layers/`, `layers/subassemblies/`,
+  `layers/cumulative/`). Dependencies: `cli` -> `pipeline` -> `instructions`, `base`, `colours`, `packing`, `analysis`,
+  `mesh` -> `numeric` -> `core`; CLI11 (`itb::cli11`, header only) is used by `cli` only.
 - **`itb_golden_builds`** (static library of `cpp/tests/parity`): `fixture.cpp`, `golden_build.cpp`, `options_json.cpp`,
-  the reading of the recorded golden builds, shared by `itb_parity_tests` and the program. `itb_add_test_data_folders`
+  the reading of the recorded golden builds, shared by the parity tests. `itb_add_test_data_folders`
   (`cpp/tests/CMakeLists.txt`) gives a target the macros of the test data, parity data and font folders.
 - **`cpp/tools/parity/side_by_side.py`**: runs `model_to_bricks.py` (the case's arguments from `golden_cases.json`) and
-  the newest `itb_golden_outputs` under `cpp/build/*/tools`, then compares the CSV files byte for byte, the pictures by
+  the newest `itb` under `cpp/build/*/apps`, then compares the CSV files byte for byte, the pictures by
   name and size, and the PDF by page count and page text (PDFium, `pypdfium2`), rendering every page for the review.
   `side_by_side_pictures.py` draws each pair as Python | C++ | differing pixels (red over the faded Python picture) and
   writes `index.html`. Differing pixels and SSIM are information only (E2); the exit code says whether the E0 / E2

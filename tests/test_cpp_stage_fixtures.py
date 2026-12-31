@@ -235,6 +235,11 @@ def test_pack_refuses_a_case_or_array_twice_and_values_that_are_not_json() -> No
     assert _is_refused(lambda: writer.add_case("other", {"output": float("nan")}))
 
 
+def _headlines(problems: list[str]) -> list[str]:
+    """The first line of each problem (a plain file adds the lines where it differs)."""
+    return [problem.split("\n")[0] for problem in problems]
+
+
 def _write_tree(files: dict[str, bytes]) -> Path:
     root = Path(support.make_temp_dir("tree"))
     for name, content in files.items():
@@ -265,7 +270,7 @@ def test_equal_trees_are_up_to_date() -> None:
 def test_missing_extra_and_changed_files_are_reported() -> None:
     committed = _write_tree({"robot/a.json": b"1", "robot/old.glb": b"\0"})
     fresh = _write_tree({"robot/a.json": b"2", "robot/new.glb": b"\0"})
-    assert describe_stale_fixtures(committed, fresh) == [
+    assert _headlines(describe_stale_fixtures(committed, fresh)) == [
         "missing (not committed): robot/new.glb",
         "stale (no longer recorded): robot/old.glb",
         "differs: robot/a.json",
@@ -351,7 +356,7 @@ def test_a_stale_missing_or_extra_model_file_is_reported() -> None:
     up_to_date = {"robot/build_model.json": b"{}\n", model_file: b"{\n}\n"}
     assert describe_stale_fixtures(_write_tree(up_to_date), _write_tree(up_to_date)) == []
     stale = _write_tree({**up_to_date, model_file: b'{\n "base_margin": 2\n}\n'})
-    assert describe_stale_fixtures(stale, _write_tree(up_to_date)) == [f"differs: {model_file}"]
+    assert _headlines(describe_stale_fixtures(stale, _write_tree(up_to_date))) == [f"differs: {model_file}"]
     without_model_file = _write_tree({"robot/build_model.json": b"{}\n"})
     assert describe_stale_fixtures(without_model_file, _write_tree(up_to_date)) == [
         f"missing (not committed): {model_file}"
@@ -364,7 +369,9 @@ def test_a_stale_missing_or_extra_model_file_is_reported() -> None:
 def test_model_file_with_other_line_ends_is_reported() -> None:
     model_file = "robot/build_model.model.json"
     committed = _write_tree({model_file: b"{\r\n}\r\n"})
-    assert describe_stale_fixtures(committed, _write_tree({model_file: b"{\n}\n"})) == [f"differs: {model_file}"]
+    assert _headlines(describe_stale_fixtures(committed, _write_tree({model_file: b"{\n}\n"}))) == [
+        f"differs: {model_file}"
+    ]
 
 
 if __name__ == "__main__":

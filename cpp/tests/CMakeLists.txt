@@ -9,15 +9,10 @@ set(ITB_TEST_PROGRAM_DIR "${PROJECT_BINARY_DIR}/test_programs")
 
 # The public test files of the Python tests. Android builds name the folder on the device instead (CMakePresets.json),
 # where cpp/tools/run_android_tests.py copies them. The iOS simulator reads the Mac's own folder.
-cmake_path(GET PROJECT_SOURCE_DIR PARENT_PATH ITB_REPOSITORY_DIR)
 set(ITB_TEST_DATA_DIR "${ITB_REPOSITORY_DIR}/tests/fixtures/public" CACHE PATH "Folder the tests read their files from")
 
 # The stage fixtures of the parity tests, found the same way (ARCHITECTURE.md "Test data").
 set(ITB_PARITY_DATA_DIR "${CMAKE_CURRENT_SOURCE_DIR}/parity_data" CACHE PATH "Folder of the parity fixtures")
-
-# The font of the pictures. Android builds name the folder on the device instead (CMakePresets.json), where
-# cpp/tools/run_android_tests.py copies it.
-set(ITB_FONT_DIR "${ITB_REPOSITORY_DIR}/assets/fonts" CACHE PATH "Folder of the font file the tests draw text with")
 
 # itb_add_test_data_folders(target): the folders of the test files, the parity fixtures and the font, as macros.
 function(itb_add_test_data_folders target)
@@ -44,10 +39,21 @@ endfunction()
 
 add_subdirectory(unit)
 add_subdirectory(parity)
-add_subdirectory(gate)
 
-# The program itself, where it can run on the build machine; the other platforms test its code in the unit tests.
+# The program itself, where it can run on the build machine; the other platforms test its code in the unit tests. The
+# bear is built with the options of its golden case (tests/fixtures/public/golden_cases.json), PDF included.
 if(NOT CMAKE_CROSSCOMPILING)
-    add_test(NAME itb_program.PrintsTheTrianglesOfTheRobot COMMAND itb "${ITB_TEST_DATA_DIR}/robot.glb")
-    set_tests_properties(itb_program.PrintsTheTrianglesOfTheRobot PROPERTIES PASS_REGULAR_EXPRESSION "Triangles: 33404")
+    add_test(
+        NAME itb_program.BuildsTheBearWithItsInstructions
+        COMMAND
+            itb "${ITB_TEST_DATA_DIR}/bear.glb" --rotate-x 90 --target-studs 12 --voxel-supersample 3 --hollow --shell 2
+            --colors "Nougat,Light Nougat,Dark Azure,Black,White" --trim-colors "Dark Azure" --trim-snap 12 --base 2
+            --base-shape rounded --base-color Green --base-zone "Dark Azure=pond:right:18" --front down --tie-recolor 10
+            --cleanup-small --fill-pinholes 3 --anchor-floating 2 --merge-plates --pdf --outdir
+            "${CMAKE_CURRENT_BINARY_DIR}/bear_outputs"
+    )
+    set_tests_properties(
+        itb_program.BuildsTheBearWithItsInstructions
+        PROPERTIES PASS_REGULAR_EXPRESSION "bear_instructions\\.pdf.*Done\\."
+    )
 endif()

@@ -9,6 +9,7 @@ itb_add_module(
         base_stand.cpp
         base_tie_layer.cpp
         base_ties.cpp
+        layout_file.cpp
         stand.cpp
         stand_zones.cpp
     DEPENDS itb::packing itb::analysis itb::numeric itb::core

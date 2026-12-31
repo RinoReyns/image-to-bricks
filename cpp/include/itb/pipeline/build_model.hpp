@@ -11,6 +11,7 @@
 #include "itb/core/options.hpp"
 #include "itb/core/stock.hpp"
 #include "itb/mesh/mesh_edits.hpp"
+#include "itb/pipeline/shape_edit_log.hpp"
 
 namespace itb::pipeline {
 
@@ -29,9 +30,11 @@ struct BuildInput {
 /// @param input the mesh file, turn, size and hollow flag.
 /// @param options the build options.
 /// @param stock the stock whose ledger follows every placed piece, or null.
+/// @param log takes the console lines of the shape edits (shape_edit_log.hpp); nothing is printed without one.
 /// @return the model.
 /// @throws itb::Error as the steps (an unreadable GLB file, a mesh without colours, ...).
-[[nodiscard]] LegoModel build_model(const BuildInput& input, const BuildOptions& options, Stock* stock);
+[[nodiscard]] LegoModel build_model(const BuildInput& input, const BuildOptions& options, Stock* stock,
+                                    const LogSink& log = discard_log_line);
 
 }  // namespace itb::pipeline
 

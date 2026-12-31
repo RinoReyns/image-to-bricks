@@ -16,6 +16,7 @@ using itb::Grid3D;
 using itb::GridIndex;
 using itb::mesh::drop_cells_in_boxes;
 using itb::mesh::DroppedCells;
+using itb::mesh::format_box;
 using itb::test::make_mask;
 
 /// Some columns of every layer and row.
@@ -46,6 +47,12 @@ TEST(DropCells, WithoutBoxesTheGridStays) {
     const DroppedCells dropped = drop_cells_in_boxes(grid, {});
     EXPECT_EQ(dropped.grid, grid);
     EXPECT_TRUE(dropped.removed_per_box.empty());
+}
+
+TEST(DropCells, FormatsABoxAsOnTheCommandLine) {
+    EXPECT_EQ(
+        format_box({.z = {.start = 10, .stop = 34}, .y = {.start = -2, .stop = 25}, .x = {.start = 0, .stop = 1}}),
+        "10:34,-2:25,0:1");
 }
 
 }  // namespace

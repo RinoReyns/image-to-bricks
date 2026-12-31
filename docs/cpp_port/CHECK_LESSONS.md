@@ -129,9 +129,10 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
 - **A new fixture type needs a `.gitignore` exception** (P3.1a): `*.glb` is ignored except under `tests/fixtures/**`,
   so `git add -A` skipped the 12 synthetic GLB files; CI then failed with "missing (not committed)". After recording
   fixtures run `git status` and check that every new fixture file is listed; `git check-ignore -v <file>` names the rule.
-- **A test that reads a new file of `tests/fixtures/public` needs its name in `TEST_DATA_FILE_NAMES`** of
-  `cpp/tools/run_android_tests.py` (the device has only the listed files): the golden `frog.glb` and `bear.glb` were
-  missing on Android. `tests/test_cpp_android_tests.py` builds the expected push order from that list.
+- **The Android runner pushes every file of `tests/fixtures/public` except the ones only Python reads** (`*.py`,
+  `*.expected_environment.json`, `*.expected_fingerprint.txt`, no list of names): a new test file there needs no change in
+  `cpp/tools/run_android_tests.py`. Before, a list of names was kept by hand and `golden_cases.json` (read by a
+  new parity test) was missing on the device.
 
 ## CMake link order (FX3, CL1)
 
@@ -693,3 +694,11 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
   `clang-format` then puts the closing brace on its own line; also `pro-bounds-avoid-unchecked-container-access` for
   `operator[]` on a span, `bugprone-signed-bitwise` for `unsigned char & unsigned char` (it promotes to `int`: use
   `std::uint32_t`) and `modernize-use-string-view` for a function that returns only literals).
+- **Reading a whole file with `std::string(std::istreambuf_iterator<char>(file), {})` fails GCC 13's
+  `-Werror=null-dereference`**: use `itb::read_file_text(path, what)` (also in tests).
+- **`std::format("{}", 15.0)` gives `15`, Python's `str(15.0)` gives `15.0`**: texts that must equal Python's go through
+  `python_float_repr`. A defaults table is only as good as its parity test (`cli_options.json`).
+- **`0 in (None, False, [])` is true in Python** (0 == False): test "unset" with `is None`, `is False`, `== []`.
+- **The user's choice 2026-12-31: clang-tidy, MSVC and the cross builds are left to CI** (the local run is long): read
+  the new code for the known findings above (trailing commas, unchecked `operator[]`, `unsigned char` bit operations)
+  and fix what CI reports in the next push.

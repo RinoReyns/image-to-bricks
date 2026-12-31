@@ -1,6 +1,6 @@
 # The parity tests: the C++ code against the stage fixtures recorded from the Python pipeline (PLAN.md 4.1).
 
-# The recorded stages and settings of the golden builds, shared with the Gate P7 output writer (tests/gate).
+# The recorded stages and settings of the golden builds, shared by the parity tests.
 add_library(itb_golden_builds STATIC file_text.cpp fixture.cpp golden_build.cpp options_json.cpp)
 target_include_directories(itb_golden_builds PUBLIC "${PROJECT_SOURCE_DIR}/tests")
 set(ITB_GOLDEN_BUILD_DEPENDS itb::mesh itb::numeric itb::core itb::json)
@@ -16,6 +16,7 @@ itb_add_test(
         assembly_fixture_test.cpp
         base_layout_fixture_test.cpp
         build_order_fixture_test.cpp
+        cli_options_fixture_test.cpp
         colour_chain_fixture_test.cpp
         colour_cleanup_fixture_test.cpp
         colour_fixture_test.cpp
@@ -59,6 +60,7 @@ itb_add_test(
         voxel_fixture_test.cpp
         voxel_grid_fixture_test.cpp
     DEPENDS
+        itb::cli
         itb_golden_builds
         itb::pipeline
         itb::base
