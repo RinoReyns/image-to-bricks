@@ -69,8 +69,10 @@ in the same commit as the step.
 | CL1 | done | #100, `main` `f4d71ef`; branch `cpp/cl1-fx3-clean-up` | Sonnet (Sonnet 5.5) | `golden_stock` and the file readers shared, the chain tests of Gates P4 and P5 call the library (`map_to_palette`, `pack_figure_with_stand` / `finish_placement`), `voxelize.cpp` and `convolve.cpp` use `is_filled` / `offset_cell`, one case-writing helper for 7 fixture tools, one console runner; docs cut: STATUS.md 192 -> 18 KB, PLAN.md 157 -> 90 KB, old text in `archive/` |
 | CL2 + P8.1 | done | #101, `main` `96d0511`; branch `cpp/p8-1-itb-cli` (one PR, user's choice 2026-12-31) | Sonnet (Sonnet 5.5) | the program `itb` with all 88 options of `model_to_bricks.py` (+ C++-only `--save-model-json`), CLI11 v2.7.2 as a submodule; `--help` of Python and C++ lists ~20 common options first and the rest under "expert options" (nothing removed: the private Puss in Boots runs use nearly all); `--base-seed` 0 .. 2^31 - 1 in both; shape-edit log lines, `--boxes-for-studs`, `--stock`, run_log.txt; `side_by_side.py` runs `itb`; `itb_golden_outputs` is gone; small fixture `cli_options.json` (8 KB, generated) |
 | P8.2 | done | #102, `main` `6a29871`; branch `cpp/p8-2-compare-builds` (one PR, user's choice 2026-12-31) | Opus (Opus 5.5) | `compare_builds.py --itb`: the 4 golden cases and the 9 option sets built by Python and by `itb`, pieces, CSV files, logs, picture files and PDF text all equal (13 of 13); every log line of Python in `itb` (listed exceptions in ARCHITECTURE.md, "Log comparison"), the stability CSV and report; canonical fingerprint test (picosha2) on all platforms; `report.py --require`; CI job `builds` in `cpp_parity.yml` |
-| P8.3 | done | branch `cpp/p8-3-gate-p8` (one PR with Gate P8, user's override 2026-12-31) | Opus (Opus 5.5) | `benchmark.py` (+ `process_measure.py`): median of 5 runs and peak memory, Python and `itb`, robot, frog, bear and the bear at 16 studs; info only (cloud: bear 3.6x, 16-stud bear 319 MB) |
-| Gate P8 | in progress | branch `cpp/p8-3-gate-p8` (with P8.3) | Opus (Opus 5.5) | 13 of 13 builds equal (E0, pictures / PDF E2), logs equal except the listed exceptions, fingerprints 0 on linux-gcc; `macos-arm64` tried and off again (no GitHub runner, user's decision 2026-12-31); passes when the PR's CI is green on the five platforms (macOS on x86_64) |
+| P8.3 | done | #103, `main` `9e0d751`; branch `cpp/p8-3-gate-p8` (one PR with Gate P8, user's override 2026-12-31) | Opus (Opus 5.5) | `benchmark.py` (+ `process_measure.py`): median of 5 runs and peak memory, Python and `itb`, robot, frog, bear and the bear at 16 studs; info only (cloud: bear 3.6x, 16-stud bear 319 MB) |
+| Gate P8 | done | #103, `main` `9e0d751`; branch `cpp/p8-3-gate-p8` (with P8.3) | Opus (Opus 5.5) | 13 of 13 builds equal (E0, pictures / PDF E2), logs equal except the listed exceptions, fingerprints 0 on linux-gcc; `macos-arm64` tried and off again (no GitHub runner, user's decision 2026-12-31); CI of #103 green on the five platforms (macOS on x86_64) |
+| P9.1 | in progress | branch `cpp/p9-1-c-api` | Sonnet (Sonnet 5.5) | `itb_capi.h`: `itb_build`, `itb_last_error`; module `itb::capi` (`apps/capi`) and the shared library `itb_capi` (desktop) for Python's ctypes (`cpp/tools/itb_capi.py`); options JSON read by the command line's own code; `run_build` returns the model's size |
+| P11 | not started | after Gate P10, only on the user's go | Sonnet (P11.1-P11.3), Opus (Gate P11) | Python removal: one engine (`itb` and the C API), see section 6 |
 | M0.1 | not started | | Opus | Part B, tracked in MODEL_PLAN.md |
 
 Allowed states: `not started`, `in progress`, `done`, `blocked (see Notes)`. Model: the model that did the step
@@ -106,7 +108,8 @@ step) does not wait for Part B.
   (CI, optionally a local Mac), without app signing. Nothing is claimed about real iOS hardware, speed or memory.
 
 **Python is the reference.** Do not change the behaviour of the Python package to make the port easier. New Python
-code is allowed only under `cpp/tools/` (parity tools) and must pass the project's strict ruff + mypy rules.
+code is allowed only under `cpp/tools/` (parity tools) and must pass the project's strict ruff + mypy rules. This holds
+until P11 (Python removal, the last step), when the C++ build becomes the only engine.
 
 ## 2. Rules for the agent
 
@@ -197,8 +200,8 @@ required model:
 
 | Model | Steps |
 |---|---|
-| **Sonnet** | P0.1-P0.7, P0 checks bite, P1.1-P1.4, P2.1, P2.2, P3.1, P3.3, P6 (except stability), P7.1-P7.3, P8.1, P8.3, P9.1-P9.4, P10, CI1, FX1, FX2, FX3; MODEL_PLAN M3, M8 |
-| **Opus** | P2.3-P2.5 (SciPy, random and OpenCV replicas), P3.2 (voxelising), P4.1-P4.3 (colours, k-means), P5 (all packing steps), P6 stability, P7.4 (step pictures, PLAN said PDF), P7.5 (PDF), P8.2 (full parity), every gate review (end of each phase), every entry in `DEVIATIONS.md`; MODEL_PLAN M0-M2, M4-M7, M9 |
+| **Sonnet** | P0.1-P0.7, P0 checks bite, P1.1-P1.4, P2.1, P2.2, P3.1, P3.3, P6 (except stability), P7.1-P7.3, P8.1, P8.3, P9.1-P9.4, P10, P11.1-P11.3, CI1, FX1, FX2, FX3; MODEL_PLAN M3, M8 |
+| **Opus** | P2.3-P2.5 (SciPy, random and OpenCV replicas), P3.2 (voxelising), P4.1-P4.3 (colours, k-means), P5 (all packing steps), P6 stability, P7.4 (step pictures, PLAN said PDF), P7.5 (PDF), P8.2 (full parity), every gate review (end of each phase, Gate P11 included), every entry in `DEVIATIONS.md`; MODEL_PLAN M0-M2, M4-M7, M9 |
 
 Rules:
 1. **Before any other action in a step,** compare your own model (the model name your system information gives you)
@@ -775,13 +778,18 @@ inclusion tests), `build_order`, `owned_layers`.
   from Python's output, comes from the recorded log lines (the P8 log comparison) instead.
 - **P8.3** (done 2026-12-31, STATUS.md "Gate P8 review"; the text below is the task as planned) Benchmarks:
   `cpp/tools/parity/benchmark.py` times Python and C++ on the three cases (5 runs, median).
-- **Gate P8:** every case E0 (pictures / PDF E2), logs equal except the listed exceptions. Cross-platform fingerprint
+- **Gate P8** (done 2026-12-31, STATUS.md "Gate P8 review"): every case E0 (pictures / PDF E2), logs equal except the listed exceptions. Cross-platform fingerprint
   test green on all five platforms. **Reel R7** (same bear, five platforms, identical pieces).
 
 ### P9 Android and iOS (5–6 days)
 - **P9.1** C API (`itb_capi.h`): `itb_build(const char* glb_path, const char* options_json, const char* outdir)` ->
   result JSON (piece count, layer count, files written, warnings) and `itb_last_error()`. Options JSON uses the CLI
   option names, parsed by the same code as the CLI (no second option list). Unit tests on desktop.
+  Done as planned, with these choices (user, 2026-12-31): the strings the library returns belong to it and stay valid
+  until the next call of the same thread (no `itb_free_string`); the JSON keys are the option names with or without the
+  leading dashes, `true` is a flag, an array is a list option or a pair; `--outdir` is the third argument. The user also
+  wants the C API to run Python (ctypes), so P9.1 builds a shared library `itb_capi` on the desktop and
+  `cpp/tools/itb_capi.py` (its test is skipped when the library is not built); `CMAKE_POSITION_INDEPENDENT_CODE` is on.
 - **P9.2** Android: `cpp/platforms/android` Gradle project: library module (CMake through `externalNativeBuild`,
   JNI wrapper, Kotlin API `ImageToBricks.build(...)`) + test app (bundled robot / frog / bear GLB, build button, piece
   count, first layer map, open the PDF). Instrumentation test builds the robot and checks the canonical fingerprint.
@@ -888,6 +896,23 @@ A full CI run sometimes takes about 20 minutes. Not part of any gate; it must no
   and `compare_builds.py --itb`, write the result to STATUS.md. Repeat from time to time (after a toolchain or
   dependency update, before a release) and whenever GitHub has arm64 runners again, turn the CI job back on.
 - **Gate P10:** everything is on `main`, CI green on all platforms. **Reel R8** (the whole journey).
+
+### P11 Python removal (last step of the port; user, 2026-12-31)
+Goal: one engine. After Gate P10 the brick step runs only in C++; Python calls it through the C API
+(`cpp/tools/itb_capi.py`) where it still needs it. The step starts only when the user says go, and only after the
+user has run the real builds they care about (the private Puss in Boots runs) with `itb` and found them equal.
+- **P11.1** List what depends on the Python brick step: the parity tools (`compare_builds.py`, `side_by_side.py`,
+  `benchmark.py`, the fixture recorders), the Python tests (`tests/run_all.py`, `test_golden_builds.py`), `CLAUDE.md`,
+  the README, CI (`ci.yml`, `cpp_parity.yml`). Decide with the user which golden files and fixtures stay (the recorded
+  `parity_data` and the public expected CSV / fingerprint files stay: they are the reference after Python is gone).
+- **P11.2** Move what is still needed (`tools/colorize_mesh.py`, `my_bricks_catalog/`, the model step of Part B) so
+  that it does not import `image_to_bricks` brick code; `model_to_bricks.py` becomes a thin script that calls `itb`.
+- **P11.3** Delete the Python brick pipeline (`image_to_bricks/` modules that `itb` replaces) and its tests, the
+  parity jobs that need Python to record or compare, and the dead options; keep `git` history as the reference (tag
+  `python-reference` before the deletion).
+- **Gate P11:** `itb` and the C API are the only brick engine; CI green on all platforms; the golden builds still
+  match the committed expected files; README and `CLAUDE.md` describe the C++ layout. Model: Sonnet for P11.1-P11.3,
+  Opus for the gate review (2.6). Not started before the user's go.
 
 ---
 
