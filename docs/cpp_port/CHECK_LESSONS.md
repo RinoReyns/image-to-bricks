@@ -787,3 +787,6 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
 - **`xcodebuild -list -json` names the scheme of a package**: take `<name>-Package` when it exists, else the library
   product's scheme, instead of guessing.
 - **Do not commit an `.xcodeproj`**: XcodeGen makes it from `project.yml`.
+- **Foundation writes a `Double` with all its digits**: `0.05` becomes `0.050000000000000003` in `JSONSerialization`; the C++
+  parser reads the same double back (the robot fingerprint matches), but a test that compares the JSON text must use
+  exact values such as 0.5.

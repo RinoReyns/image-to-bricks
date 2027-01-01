@@ -302,6 +302,8 @@ Still open from the archived step logs; each is also in the PLAN or a decision a
 - CI: `cpp_ios.yml` job `swift` (Intel runner, simulator half x86_64 only): XCFramework, package tests, app build and tests.
 - PLAN clean-up (user's request): section 3.2 (CrossPlatformVstHost) dropped and 3.3 / 3.4 renumbered with their
   references; section 8 lost the k-means / EDT row (settled by `DEVIATIONS.md`) and the `std::format` row (iOS 16.3).
+- First CI run (simulator, x86_64): the robot fingerprint test passed on iOS; one options test compared JSON text with
+  `0.05` (Foundation writes `0.050000000000000003`), fixed in the test.
 - Not run in the cloud: Swift, Xcode and XcodeGen are Mac-only, so everything Swift was written without a compiler; the
   first CI run of the PR is the first build. Run in the cloud: the script's Python tests, ruff, mypy, vulture, gersemi,
   `check_source_rules.py`.
