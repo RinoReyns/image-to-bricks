@@ -23,6 +23,7 @@ struct BuildSettings {
     std::optional<std::filesystem::path> stock_path;  ///< --stock
     bool write_log = true;                            ///< false with --no-log
     bool save_model_json = false;                     ///< --save-model-json
+    std::optional<std::filesystem::path> font_dir;    ///< --font-dir
 };
 
 /// The settings of a run.

@@ -80,6 +80,10 @@ jobs:
     needs: changes
     if: needs.changes.outputs.build == 'true'
     uses: ./.github/workflows/cpp_android.yml
+  android-app:
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
+    uses: ./.github/workflows/cpp_android_app.yml
   ios:
     needs: changes
     if: needs.changes.outputs.build == 'true'
@@ -90,7 +94,7 @@ jobs:
     uses: ./.github/workflows/cpp_parity.yml
 
   cpp-passed:
-    needs: [changes, desktop, quality, android, ios, parity]  # every reusable workflow above belongs in this list
+    needs: [changes, desktop, quality, android, android-app, ios, parity]  # every reusable workflow above belongs in this list
     if: always()  # without it a failed `needs` would skip this job, and a skipped required check counts as passed
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -104,11 +108,12 @@ jobs:
           DESKTOP: ${{ needs.desktop.result }}
           QUALITY: ${{ needs.quality.result }}
           ANDROID: ${{ needs.android.result }}
+          ANDROID_APP: ${{ needs.android-app.result }}
           IOS: ${{ needs.ios.result }}
           PARITY_RESULT: ${{ needs.parity.result }}
         run: |
           echo "changes=$CHANGES build=$BUILD parity=$PARITY"
-          echo "desktop=$DESKTOP quality=$QUALITY android=$ANDROID ios=$IOS parity=$PARITY_RESULT"
+          echo "desktop=$DESKTOP quality=$QUALITY android=$ANDROID android-app=$ANDROID_APP ios=$IOS parity=$PARITY_RESULT"
           [ "$CHANGES" = success ] || exit 1
           # A job the filter selected must have succeeded; a job it did not select must be skipped, nothing else.
           expect() {
@@ -118,5 +123,6 @@ jobs:
           expect "$DESKTOP" "$BUILD" desktop
           expect "$QUALITY" "$BUILD" quality
           expect "$ANDROID" "$BUILD" android
+          expect "$ANDROID_APP" "$BUILD" android-app
           expect "$IOS" "$BUILD" ios
           expect "$PARITY_RESULT" "$PARITY" parity

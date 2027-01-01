@@ -28,7 +28,7 @@
 namespace itb::cli {
 namespace {
 
-/// The folder of the font of the pictures (set by CMake).
+/// The folder of the font of the pictures when `--font-dir` is not given (set by CMake).
 constexpr std::string_view FONT_DIR = ITB_FONT_DIR;
 constexpr std::string_view FONT_FILE_NAME = "DejaVuSans.ttf";
 constexpr std::string_view LOG_FILE_NAME = "run_log.txt";
@@ -143,8 +143,8 @@ pipeline::RunSummary run_checked(const ParsedArguments& arguments, RunLines& lin
         stock = load_stock(*settings.stock_path, settings.options.base, lines);
     }
     scale_boxes_of(settings, lines);
-    const instructions::Font font =
-        instructions::Font::from_file(std::filesystem::path(FONT_DIR) / std::string(FONT_FILE_NAME));
+    const std::filesystem::path font_dir = settings.font_dir.value_or(std::filesystem::path(FONT_DIR));
+    const instructions::Font font = instructions::Font::from_file(font_dir / std::string(FONT_FILE_NAME));
     return pipeline::run_build(
         {
             .input = settings.input,

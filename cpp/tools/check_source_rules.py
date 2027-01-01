@@ -27,8 +27,10 @@ CMAKE_SUFFIX = ".cmake"
 CMAKE_LISTS_NAME = "CMakeLists.txt"
 CMAKE_PRESETS_NAME = "CMakePresets.json"
 PYTHON_SUFFIX = ".py"
-SKIPPED_FOLDERS = frozenset({"build", "third_party", "tests/parity_data"})  # relative to cpp/: not our sources
-SKIPPED_FOLDER_NAMES = frozenset({"__pycache__", ".cache"})  # caches, at any depth
+SKIPPED_FOLDERS = frozenset(  # relative to cpp/: not our sources
+    {"build", "third_party", "tests/parity_data", "platforms/android/app/build", "platforms/android/library/build"}
+)
+SKIPPED_FOLDER_NAMES = frozenset({"__pycache__", ".cache", ".cxx", ".gradle"})  # caches and Gradle / CMake work folders
 OUTPUT_CODE_FOLDERS = frozenset({"src", "include", "apps"})  # top folders of cpp/ whose code produces the output
 # Files that may use unordered containers: path relative to cpp/ -> why their iteration order cannot reach the output.
 # A new entry is a new check exception and needs the user's yes (PLAN.md 5.6).

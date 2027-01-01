@@ -4,6 +4,8 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
+#include <array>
 #include <cstddef>
 #include <filesystem>
 #include <nlohmann/json.hpp>
@@ -37,7 +39,7 @@ constexpr std::string_view PARITY_DATA_DIR = ITB_PARITY_DATA_DIR;
 constexpr std::string_view TEST_DATA_DIR = ITB_TEST_DATA_DIR;
 constexpr std::string_view PHASE = "P8.1 command line";
 constexpr std::string_view INPUT_FILE = "model.glb";
-constexpr std::string_view C_PLUS_PLUS_ONLY_OPTION = "--save-model-json";
+constexpr std::array<std::string_view, 2> C_PLUS_PLUS_ONLY_OPTIONS{"--save-model-json", "--font-dir"};
 constexpr int EXIT_FAILED = 1;
 constexpr int EXIT_WRONG_USAGE = 2;
 
@@ -159,11 +161,15 @@ std::vector<std::string_view> command_line_of(const Json& argv) {
     return words;
 }
 
+bool is_c_plus_plus_only(std::string_view option_name) {
+    return std::ranges::find(C_PLUS_PLUS_ONLY_OPTIONS, option_name) != C_PLUS_PLUS_ONLY_OPTIONS.end();
+}
+
 TEST(CliOptionsParity, EveryOptionHasTheKindDefaultAndChoicesOfPython) {
     const Json expected = read_fixture().at("options");
     std::vector<Json> actual;
     for (const OptionSpec& spec : itb::cli::option_specs()) {
-        if (spec.name != C_PLUS_PLUS_ONLY_OPTION) {
+        if (!is_c_plus_plus_only(spec.name)) {
             actual.push_back(fixture_form(spec));
         }
     }
@@ -180,10 +186,12 @@ TEST(CliOptionsParity, EveryOptionHasTheKindDefaultAndChoicesOfPython) {
     report_and_expect_no_difference("model_to_bricks", "options of the command line", differing);
 }
 
-TEST(CliOptionsParity, OnlyTheOptionToSaveTheModelAsJsonIsNotInPython) {
+TEST(CliOptionsParity, OnlyTheOptionsToSaveTheModelAsJsonAndToNameTheFontFolderAreNotInPython) {
     const Json expected = read_fixture().at("options");
-    EXPECT_EQ(itb::cli::option_specs().size(), expected.size() + 1);
-    EXPECT_NE(itb::cli::find_option_spec(std::string(C_PLUS_PLUS_ONLY_OPTION)), nullptr);
+    EXPECT_EQ(itb::cli::option_specs().size(), expected.size() + C_PLUS_PLUS_ONLY_OPTIONS.size());
+    for (const std::string_view name : C_PLUS_PLUS_ONLY_OPTIONS) {
+        EXPECT_NE(itb::cli::find_option_spec(std::string(name)), nullptr) << name;
+    }
 }
 
 TEST(CliOptionsParity, EveryCommandLineSetsTheBuildOptionsOfPython) {

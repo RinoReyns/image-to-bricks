@@ -257,6 +257,9 @@ void add_output_options(std::vector<OptionSpec>& specs) {
     specs.push_back(flag("--no-views", "Do not write the flat front, back, left and right views"));
     specs.push_back(
         flag("--save-model-json", "Also write <name>_model.json, the model file (not in model_to_bricks.py)"));
+    specs.push_back(value("--font-dir", ValueType::TEXT, "DIR", std::nullopt,
+                          "Folder of DejaVuSans.ttf, the font of the pictures (not in model_to_bricks.py; default: the "
+                          "folder set when itb was built)"));
     specs.push_back(flag("--debug", "Accepted for compatibility; the debug images are not written by itb"));
     specs.push_back(flag("--save-model", "Accepted for compatibility; itb has no pickle file (see --save-model-json)"));
     specs.push_back(

@@ -742,3 +742,20 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
   is ON at the top of `cpp/CMakeLists.txt`.
 - **`extern "C"` header with `(void)`**: a header also read by C needs `(void)`, which tidy's
   `modernize-redundant-void-arg` rejects in C++; the header carries a `NOLINTNEXTLINE` with the reason.
+
+## P9.2
+- **An `internal` Kotlin member is name-mangled** (`build$library_debug`), so a JNI function `Java_..._build` is not
+  found: the JNI object keeps its members public (the object itself is `internal`).
+- **JNI parameters are fixed**, so three `jstring`s in a row trigger `bugprone-easily-swappable-parameters`: one
+  `NOLINTBEGIN` / `NOLINTEND` pair with the reason.
+- **Do not use `std::getenv`**: MSVC warns (C4996) and clang-tidy has `concurrency-mt-unsafe`; a setting that the
+  caller must pass is an option (`--font-dir`), which also works through the C API and is tested.
+- **Compose needs a new `compileSdk`**: `checkDebugAarMetadata` names the minimum (37.1 for Compose 1.13). The minor
+  level is written `compileSdk { version = release(37) { minorApiLevel = 2 } }` and the SDK folder is `android-37.2`.
+- **The NDK toolchain adds `-g`**: a Release library of this size is 100 MB with it; `-DCMAKE_C_FLAGS=-g0` (and CXX)
+  comes after and wins.
+- **Gradle 9 needs declared task outputs for generated assets**: a task with a `DirectoryProperty` output goes to
+  `variant.sources.assets.addGeneratedSourceDirectory`; a plain `srcDir` of a generated folder fails the implicit
+  dependency check.
+- **Maven Central answers 429 when many files load at once**: re-run the Gradle command (the cloud shares an address).
+- **A Java thread has a small native stack**: the build runs on its own thread with 64 MB.

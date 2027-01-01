@@ -38,6 +38,18 @@ def test_a_file_over_the_line_limit_fails() -> None:
     assert flagged == ["src/long.cpp:601"], flagged
 
 
+def test_the_work_folders_of_the_android_build_are_not_checked() -> None:
+    long_text = "int x;\n" * 601
+    paths = [
+        "platforms/android/library/.cxx/Release/a/CompilerId.cpp",
+        "platforms/android/library/build/generated/b.cpp",
+        "platforms/android/.gradle/c.cpp",
+        "platforms/android/library/src/main/cpp/own.cpp",
+    ]
+    flagged = list_flagged_lines(dict.fromkeys(paths, long_text))
+    assert flagged == ["platforms/android/library/src/main/cpp/own.cpp:601"], flagged
+
+
 def test_the_line_limit_covers_cmake_and_python_but_not_presets() -> None:
     long_text = "\n" * 601
     paths = ["cmake/A.cmake", "CMakeLists.txt", "tools/a.py", "CMakePresets.json"]

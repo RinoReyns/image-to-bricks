@@ -1,0 +1,74 @@
+# Security scans: CodeQL (C++, Kotlin, Python) and known vulnerabilities in the dependencies. They look for bugs that the
+# tests and the sanitizer job (cpp_quality.yml) do not: unsafe calls, injection, vulnerable packages. Results appear
+# under Security > Code scanning. These checks are not part of `cpp-passed`.
+name: Security
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 3 * * 1"  # Mondays: a new CodeQL query or a new advisory finds something without a change of ours
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  codeql:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    name: codeql-${{ matrix.language }}
+    permissions:
+      contents: read
+      security-events: write  # uploads the results
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [c-cpp, java-kotlin, python]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none  # reads the source, no build: the C++ needs the submodules and the NDK only to compile
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: /language:${{ matrix.language }}
+
+  dependency-review:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    name: dependency-review
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@v5.0.1
+        with:
+          fail-on-severity: high  # a pull request that adds a dependency with a known high or critical advisory fails
+
+  python-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    name: pip-audit
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Known vulnerabilities in the pinned packages
+        run: |
+          python -m pip install pip-audit
+          pip-audit --requirement requirements.txt --requirement requirements-dev.txt
