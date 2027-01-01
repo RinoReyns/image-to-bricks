@@ -1359,6 +1359,35 @@ The script picks an iPhone of the newest installed iOS, boots it and runs the te
 the simulator shares the Mac's file system and stays booted. On an Apple silicon Mac it runs the arm64 half of the
 build.
 
+## iOS package and app (P9.3)
+
+`cpp/platforms/ios` holds the Swift package `ImageToBricks` and the SwiftUI test app; both sit on the C API
+(`itb_capi.h`), like the Android library.
+
+| Part | What it is |
+|---|---|
+| `ItbCapi.xcframework` | Not in git. `cpp/tools/build_ios_packages.py xcframework` configures the presets `ios-device` and `ios-simulator` in `cpp/build/xcframework/<preset>` (tests off), builds the target `itb_capi_bundle` (`apps/capi/CMakeLists.txt`: `libtool -static` over `itb::capi` and every static library it links) and packs both libraries with the header `itb_capi.h` and the module map (`cpp/platforms/ios/xcframework/module.modulemap`, module `ItbCapi`). |
+| `ImageToBricks` | The Swift package (binary target `ItbCapi`, links `c++`). `ImageToBricks.build(glbFile:outDir:options:fontDirectory:)` is `async`: it runs on a thread of its own with a 64 MB stack (the build recurses), one build at a time; a failed build throws `ImageToBricksError` with the message of `itb_last_error`. Options are `[String: OptionValue]` (literals: `"target-studs": 12`, `"hollow": true`). `BuildResult` finds the first layer map, the PDF and the model file; `ModelFingerprint` is the canonical fingerprint. |
+| `App` | `project.yml` for XcodeGen (the `.xcodeproj` is not in git); one screen in three steps: choose (load a GLB with the file picker, robot / frog / bear as samples, stepper for the target studs, switches for hollow and the PDF, Build), building, result (piece and layer counts, first layer map, Open PDF through the share sheet, back). A failed build shows its message above the options. The samples and the font come from the repository into the bundle. |
+
+The font folder is a parameter of the package (the app passes its bundle, where `DejaVuSans.ttf` lies in the root); the
+package has no resources of its own.
+
+The tests of the package read the repository files (robot, `stock.csv`, golden fingerprint, font) through the path of
+their own source file (`#filePath`): the tests are compiled on the Mac and the simulator reads the Mac's file system.
+
+On a Mac with Xcode, CMake and XcodeGen (`brew install xcodegen`), from the repo root:
+
+```
+python3 cpp/tools/build_ios_packages.py xcframework
+python3 cpp/tools/build_ios_packages.py test-package
+python3 cpp/tools/build_ios_packages.py test-app
+```
+
+`--simulator-architectures x86_64` builds the simulator half for an Intel Mac only (CI does; the default is
+`arm64;x86_64`). The app can then be opened in Xcode: `cd cpp/platforms/ios/App`, `xcodegen generate`, open
+`ImageToBricksApp.xcodeproj`. CI: the job `swift` of `cpp_ios.yml`.
+
 ## Format and lint
 
 | Check | Settings | Runs |
@@ -1426,7 +1455,7 @@ Shared library (desktop, not Android or iOS): the target `itb_capi_shared` (`lib
 `itb_capi.dll`) compiles the same three files; `CMAKE_POSITION_INDEPENDENT_CODE` is ON for every target so that the
 static modules link into it. `cpp/tools/itb_capi.py` loads it with `ctypes` (`find_library`, `load_library`, `build`);
 `tests/test_cpp_capi.py` is skipped when the library is not built (`ITB_CAPI_BUILD_DIR` names another build folder).
-Android and iOS link the static module `itb::capi` into their own library (P9.2, P9.3).
+Android links the static module `itb::capi` into its own library (P9.2); iOS merges it with everything it links into one static library for the XCFramework (P9.3).
 
 The font of the pictures is a file that the C++ code reads; its folder is compiled in (`ITB_FONT_DIR`). The C++-only
 option `--font-dir DIR` (not in `model_to_bricks.py`) names another folder at run time: an Android app knows its files

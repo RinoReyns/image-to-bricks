@@ -1,0 +1,8 @@
+# Made by cpp/tools/build_ios_packages.py and XcodeGen
+ImageToBricks/ItbCapi.xcframework/
+ImageToBricks/.build/
+App/*.xcodeproj/
+App/Generated/
+build/
+DerivedData/
+xcuserdata/

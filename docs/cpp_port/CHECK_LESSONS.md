@@ -774,3 +774,15 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
 - **mypy 2.5 `no-any-return`**: scipy / numpy results typed `Any` are returned through a local variable annotated with
   the array type; no `type: ignore` and no rule switched off.
 - **Run `ruff format` before judging `ruff check`**: a reformatted line shows as an E501 until formatted.
+
+## iOS package and app (2027-01-01)
+- **Swift, Xcode and XcodeGen run on a Mac only**: everything Swift written in the cloud is checked by the first CI run.
+  Keep the Swift small and plain, and put everything that can be tested without a Mac into the Python script.
+- **A Swift package links one binary**: merge the static modules with `libtool -static` into one library and pack that
+  in the XCFramework; the simulator half is built for the architectures of the runner only (x86_64 on Intel), or the
+  link of the tests fails on the missing slice.
+- **Tests read repository files through `#filePath`**: the simulator reads the Mac's file system, so no fixture is
+  copied into a resource bundle.
+- **`xcodebuild -list -json` names the scheme of a package**: take `<name>-Package` when it exists, else the library
+  product's scheme, instead of guessing.
+- **Do not commit an `.xcodeproj`**: XcodeGen makes it from `project.yml`.
