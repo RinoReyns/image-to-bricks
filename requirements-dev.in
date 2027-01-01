@@ -5,11 +5,11 @@
 clang-format==23.1.8  # C++ formatter (cpp/.clang-format)
 clang-tidy==23.1.8  # C++ static analysis (cpp/.clang-tidy, preset linux-tidy)
 gersemi==0.30.1  # CMake formatter (cpp/.gersemirc)
-mypy==2.4.1
+mypy==2.5.0
 pip-tools==7.7.0
 pre-commit==4.7.0
 pre-commit-hooks==6.0.0
 pypdfium2==5.16.1  # cpp/tools/parity/side_by_side.py (renders the PDF pages of the Gate P7 review)
-ruff==0.17.6
+ruff==0.17.8
 scikit-image==0.26.0  # tests/fixtures/public/make_public_fixtures.py (the public test models), side_by_side.py (SSIM)
 vulture==2.16  # dead code check (pre-commit)
