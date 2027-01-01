@@ -254,8 +254,13 @@ Still open from the archived step logs; each is also in the PLAN or a decision a
   algorithm: same fingerprint as `golden/robot.fingerprint.txt` (9ee53672...).
 - `check_source_rules.py` skips `.cxx`, `.gradle` and the Gradle `build` folders of the Android project (new test).
 - Both ABIs (arm64-v8a, x86_64) compile and the debug APK and test APKs assemble in the cloud.
-- CI: `cpp_android_app.yml` (called from `cpp_ci.yml`, x86_64 `connectedCheck`, arm64-v8a compile only), `security.yml`
+- CI: `cpp_android.yml` rebuilt as one Gradle build per ABI (C++ compiled once: library, app and the C++ test programs,
+  `-Pitb.buildTests=true`; emulator: C++ tests through `run_android_tests.py --build-dir`, then `connectedCheck`), `security.yml`
   (CodeQL c-cpp / java-kotlin / python, dependency review on pull requests, pip-audit; weekly), Dependabot `gradle`.
   The workflow files are copied from the private folder (user's rule).
+- Found by the first CI run of the PR and fixed: `OptionsJson.kt` had not been copied; `itb_capi_shared` on Windows wrote
+  its import library `itb_capi.lib` over the static module of the same name (P9.1, LNK2019 in the unit tests; now
+  `ARCHIVE_OUTPUT_NAME itb_capi_import`); `BuildReport` tests shared one temp folder and raced under parallel CTest
+  (P9.1); libharu's Clang warning is switched off for that third-party target only.
 - Not run in the cloud: instrumentation tests, clang-tidy 23, MSVC, macOS, iOS (CI).
 - Next: P9.3 iOS (Sonnet).

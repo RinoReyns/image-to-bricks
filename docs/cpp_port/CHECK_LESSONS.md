@@ -759,3 +759,9 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
   dependency check.
 - **Maven Central answers 429 when many files load at once**: re-run the Gradle command (the cloud shares an address).
 - **A Java thread has a small native stack**: the build runs on its own thread with 64 MB.
+- **A shared library and a static module of one name collide on Windows**: the DLL's import library `itb_capi.lib` overwrote
+  the static `itb_capi.lib` in the same folder (LNK2019 in the unit tests); give the import library its own name
+  (`ARCHIVE_OUTPUT_NAME`).
+- **CTest runs the tests of one program in parallel**: two tests must not use the same temp folder, each names its own.
+- **Check that every new file was copied**: after copying, list the untracked files of the repository and compare them
+  with the list of the files written (a forgotten file failed the first CI run with an unresolved reference).

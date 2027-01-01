@@ -6,6 +6,19 @@ plugins {
 // (`FontInstaller`), because the C++ code reads the font of the pictures from a normal file.
 val repositoryFontFolder = rootDir.resolve("../../../assets/fonts")
 
+// `-Pitb.buildTests=true` also builds the C++ test programs in this CMake tree, so that CI compiles the C++ once for both
+// the app and the tests: cpp/tools/run_android_tests.py --build-dir pushes them to the emulator. The folders are the ones
+// of the android presets in cpp/CMakePresets.json, where that script copies the test files.
+val buildNativeTests = providers.gradleProperty("itb.buildTests").map(String::toBoolean).getOrElse(false)
+val nativeTestArguments = listOf(
+    "-DITB_BUILD_TESTS=ON",
+    "-DITB_TEST_DATA_DIR=/data/local/tmp/itb_tests/data",
+    "-DITB_PARITY_DATA_DIR=/data/local/tmp/itb_tests/parity_data",
+    "-DITB_FONT_DIR=/data/local/tmp/itb_tests/fonts",
+    "-DCMAKE_GTEST_DISCOVER_TESTS_DISCOVERY_MODE=PRE_TEST",
+)
+val nativeTestTargets = listOf("itb_android", "itb_unit_tests", "itb_parity_tests")
+
 // `-Pitb.abis=x86_64` builds one ABI only (CI: the emulator runs x86_64, and arm64-v8a is a job of its own).
 val nativeAbis = providers.gradleProperty("itb.abis").orNull?.split(",") ?: listOf("arm64-v8a", "x86_64")
 
@@ -34,6 +47,10 @@ android {
                     "-DCMAKE_C_FLAGS=-g0",
                     "-DCMAKE_CXX_FLAGS=-g0",
                 )
+                if (buildNativeTests) {
+                    arguments += nativeTestArguments
+                    targets += nativeTestTargets
+                }
             }
         }
     }

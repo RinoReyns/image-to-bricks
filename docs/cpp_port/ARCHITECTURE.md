@@ -1310,7 +1310,11 @@ cd cpp/platforms/android
 Tests: Kotlin unit tests on the JVM (option JSON, report reading, fingerprint, settings, file names), instrumentation
 tests on a device: `RobotFingerprintTest` builds the robot with the options of its golden case and compares the
 canonical fingerprint with `golden/robot.fingerprint.txt`; `ImageToBricksErrorTest` checks the errors and the font.
-CI: `cpp_android_app.yml` (x86_64: unit tests, `connectedCheck` on the API 28 emulator; arm64-v8a: compile only).
+CI (`cpp_android.yml`, one job per ABI): Gradle compiles the C++ once (`-Pitb.buildTests=true` adds the GoogleTest
+programs to the same CMake tree), builds the app and the test APKs and runs the Kotlin unit tests; x86_64 then runs on the
+API 28 emulator the C++ test programs (`cpp/tools/run_android_tests.py --build-dir <that tree>`, with the parity report)
+and `connectedCheck`; arm64-v8a is compiled only. The presets `android-arm64` / `android-x86_64` stay for building by
+hand (`run_android_tests.py --preset ...` as above), they are not run in CI any more.
 
 ### The screen (mock-up approved by the user, 2027-01-01)
 
@@ -1375,7 +1379,7 @@ The tools come from `requirements-dev.txt`. `requirements-dev.txt` is compiled o
 | CMake | >= 3.28, presets schema 6 |
 | Windows | Visual Studio 2022 generator, x64 |
 | Linux | tested with GCC 13.3.0, Clang 18.1.3, Ninja 1.11.1 |
-| Android NDK (LTS) | r30 (30.0.16248370), pinned in `cpp_android.yml`, `cpp_android_app.yml` and `libs.versions.toml` |
+| Android NDK (LTS) | r30 (30.0.16248370), pinned in `cpp_android.yml` and `libs.versions.toml` |
 | Android Gradle plugin / Gradle / Kotlin | 9.5.3 / 9.9.4 (`gradle-wrapper.properties`) / 2.5.0 (P9.2, `cpp/platforms/android/gradle/libs.versions.toml`) |
 | Android project | compileSdk 37.2 (Compose 1.13 needs 37.1 or later), minSdk 28, JDK 21, CMake 3.31.6 |
 | Android minimum | API 28 (`ANDROID_PLATFORM` of the presets; the CI emulator runs this level) |
