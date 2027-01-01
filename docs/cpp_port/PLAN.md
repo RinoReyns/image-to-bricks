@@ -74,7 +74,8 @@ in the same commit as the step.
 | P9.1 | done | #104, `main` `8bc3f24`; branch `cpp/p9-1-c-api` | Sonnet (Sonnet 5.5) | `itb_capi.h`: `itb_build`, `itb_last_error`; module `itb::capi` (`apps/capi`) and the shared library `itb_capi` (desktop) for Python's ctypes (`cpp/tools/itb_capi.py`); options JSON read by the command line's own code; `run_build` returns the model's size |
 | P9.2 | done | #105, `main` `389cd8c`; branch `cpp/p9-2-android` | Sonnet (Sonnet 5.5) | `cpp/platforms/android`: Gradle project with the library module (CMake, JNI over `itb_capi.h`, Kotlin `ImageToBricks.build`) and a Compose test app (layout approved by the user as a mock-up before the code); instrumentation test: robot fingerprint; `cpp_android.yml` now builds through Gradle once per ABI (C++ tests and `connectedCheck` on the emulator), `security.yml` (CodeQL for C++ and Python, dependency review, pip-audit off until the pillow and filelock bump); C++-only option `--font-dir` |
 | P9.2b | done | #110, `main` `37a13a4`; branch `deps/bump-pillow-audit` (one PR, user's request 2027-01-01) | Sonnet (Sonnet 5.5) | pillow 12.3.0 -> 13.0.0, filelock 4.2.12 -> 4.3.0 (`requirements*.txt`, `lock/images_to_model`), mypy 2.4.1 -> 2.5.0, ruff 0.17.6 -> 0.17.8; golden outputs re-frozen (only the pillow version in the environment files changed, every piece list and CSV identical); pip-audit job of `security.yml` on again |
-| P9.3 | in progress | branch `cpp/p9-3-ios` | Sonnet (Sonnet 5.5) | `cpp/platforms/ios`: XCFramework `ItbCapi` (one merged static library, presets `ios-device` + `ios-simulator`, `cpp/tools/build_ios_packages.py`), Swift package `ImageToBricks` (`ImageToBricks.build`, `OptionValue`, `ModelFingerprint`; XCTest: robot fingerprint), SwiftUI test app from an XcodeGen `project.yml` (layout approved as a mock-up before the code); new job `swift` in `cpp_ios.yml`; PLAN clean-up: section 3.2 (CrossPlatformVstHost) dropped, risks of section 8 that are settled removed |
+| P9.3 | done | #111, `main` `cd1079d`; branch `cpp/p9-3-ios` | Sonnet (Sonnet 5.5) | `cpp/platforms/ios`: XCFramework `ItbCapi` (one merged static library, presets `ios-device` + `ios-simulator`, `cpp/tools/build_ios_packages.py`), Swift package `ImageToBricks` (`ImageToBricks.build`, `OptionValue`, `ModelFingerprint`; XCTest: robot fingerprint), SwiftUI test app from an XcodeGen `project.yml` (layout approved as a mock-up before the code); new job `swift` in `cpp_ios.yml`; PLAN clean-up: section 3.2 (CrossPlatformVstHost) dropped, risks of section 8 that are settled removed |
+| P9.2c | in progress | branch `cpp/p9-2c-android-look` (one PR, user's request 2027-01-01) | Sonnet (Sonnet 5.5) | Android test app after the first run on the Nothing Phone (2): dark brick-coloured theme, app icon, the warning text, four drawn and four flat views instead of the first layer map, a line of help under every option, a Stand switch, the Pieces / Layers counts apart (mock-up approved first) |
 | P11 | not started | after Gate P10, only on the user's go | Sonnet (P11.1-P11.3), Opus (Gate P11) | Python removal: one engine (`itb` and the C API), see section 6 |
 | M0.1 | not started | | Opus | Part B, tracked in MODEL_PLAN.md |
 
@@ -106,7 +107,8 @@ step) does not wait for Part B.
 - `tools/colorize_mesh.py`, `my_bricks_catalog/` (catalogue tools, `check_cost.py`).
 - `--debug` matplotlib images (`analysis/debug_images.py`) and the colour images of `--debug`: not ported (user,
   2026-12-29: dropped from P7, nobody debugs with them on the C++ side).
-- A polished mobile app (real UI, 3D viewer, instruction browser). **User decision**, after P9.
+- A polished mobile app (real UI, 3D viewer, instruction browser). **User decision**, after P9. Idea noted by the
+  user (2027-01-01): change the brick colours from the app.
 - Running on a real iOS device (decision 2026-12-05): iOS is compiled for device and tested in the simulator only
   (CI, optionally a local Mac), without app signing. Nothing is claimed about real iOS hardware, speed or memory.
 
@@ -783,6 +785,13 @@ inclusion tests), `build_order`, `owned_layers`.
 - **P9.4** Real device (user): Android phone over USB (`./gradlew installDebug`). iOS stays in the simulator
   (section 1). Write the exact steps into `ARCHITECTURE.md`; the user runs them. **Reel R6** (the bear built on an
   Android phone).
+  The user ran it on a Nothing Phone (2) on 2027-01-01: the robot built in 1.8 s, 392 pieces, 46 layers (steps in
+  `ARCHITECTURE.md`, "Android app on a real phone"). Reel R6 (the bear) is still to film.
+- **P9.2c** Android app look, after that first run (user, 2027-01-01): the warning text instead of "1 warnings", four
+  drawn and four flat views (front, back, left, right) instead of the first layer map, a dark theme, a line of help
+  under each option, an app icon (an adaptive icon: a corgi whose right half is built of bricks, on teal, user's idea), a Stand switch (the robot warned "unstable without a base" and the app had no way to add one) and
+  the Pieces / Layers counts side by side (they ran together as "39246"). Layout drawn as a mock-up first and approved.
+  Idea for later, not in this step (user): an option to change the brick colours from the app.
 - **Gate P9:** both test apps build in CI; instrumentation / XCTest green; the user has run one build on a real
   Android phone.
 

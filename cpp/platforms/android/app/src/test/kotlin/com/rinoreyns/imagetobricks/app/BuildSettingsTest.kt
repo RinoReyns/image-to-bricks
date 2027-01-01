@@ -7,13 +7,24 @@ import org.junit.Test
 
 class BuildSettingsTest {
     @Test
-    fun theDefaultsBuildAHollowFigureWithAPdf() {
+    fun theDefaultsBuildAHollowFigureOnAStandWithAPdf() {
         val options = BuildSettings().toOptions(rotateXDegrees = 90)
         assertEquals(BuildSettings.DEFAULT_TARGET_STUDS, options["target-studs"])
         assertEquals(90, options["rotate-x"])
         assertEquals(true, options["hollow"])
         assertEquals(BuildSettings.HOLLOW_SHELL_STUDS, options["shell"])
+        assertEquals(BuildSettings.STAND_PLATES, options["base"])
         assertEquals(true, options["pdf"])
+    }
+
+    @Test
+    fun withoutAStandThereIsNoBaseOption() {
+        assertFalse(BuildSettings(stand = false).toOptions(rotateXDegrees = 0).containsKey("base"))
+    }
+
+    @Test
+    fun theBuildWritesTheFlatViewsBecauseNoViewsIsNeverSet() {
+        assertFalse(BuildSettings().toOptions(rotateXDegrees = 0).containsKey("no-views"))
     }
 
     @Test

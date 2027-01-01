@@ -6,6 +6,7 @@ data class ScreenActions(
     val selectSample: (SampleModel) -> Unit,
     val changeTargetStuds: (Int) -> Unit,
     val setHollow: (Boolean) -> Unit,
+    val setStand: (Boolean) -> Unit,
     val setMakePdf: (Boolean) -> Unit,
     val build: () -> Unit,
     val backToModelChoice: () -> Unit,

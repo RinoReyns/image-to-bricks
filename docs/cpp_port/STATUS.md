@@ -307,4 +307,25 @@ Still open from the archived step logs; each is also in the PLAN or a decision a
 - Not run in the cloud: Swift, Xcode and XcodeGen are Mac-only, so everything Swift was written without a compiler; the
   first CI run of the PR is the first build. Run in the cloud: the script's Python tests, ruff, mypy, vulture, gersemi,
   `check_source_rules.py`.
+- CI green, merged (#111, `main` `cd1079d`).
 - Next: P9.4 (user: Android phone over USB; the steps go into ARCHITECTURE.md), then Gate P9.
+
+## P9.2c Android app look (2027-01-01, Sonnet 5.5)
+
+- P9.3 is merged (#111, `main` `cd1079d`). P9.4 ran on a Nothing Phone (2): robot 1.8 s, 392 pieces, 46 layers; the
+  steps are in ARCHITECTURE.md ("Android app on a real phone"). The user's four findings from that run, plus a request
+  for help text next to the options, make this step (one PR, separate from the iOS work).
+- Layout first: the user approved the mock-up (start, result in 3D, result flat with a warning); the brick colour
+  editor they suggested is for later.
+- Library: `BuildResult.isometricViews` and `flatViews` (`AngleView`: label, file, picture style and the border to cut
+  off). The app no longer sets `no-views`; the flat views come from `save_elevations`, the drawn ones were always written.
+- App: `BrickTheme` (dark, yellow / teal), `BrickTitle`, `ChoiceRow` (one choice row for samples, 3D / Flat and the angle),
+  options with a help line and a new Stand switch (`base` 2 plates; with it the three samples build without the
+  stability warning: robot 424, frog 589, bear 624 pieces), `WarningText` (the text of the log line; the base warning
+  names the switch, not `--base`), counts in equal columns.
+- App icon (user's idea): an adaptive icon, a corgi whose right half is built of bricks, on teal, as vector drawables (`ic_launcher_foreground`,
+  `_monochrome` for the themed icon of Android 13+), no PNG files; the built APK contains it.
+- Tests: Kotlin unit tests 32 of 32 (`AngleViewTest`, `WarningTextTest`, `BuildSettingsTest` extended); a new
+  instrumentation test for the views. Not run in the cloud: the instrumentation tests and the screens (no emulator with
+  KVM here); the APK and the test APKs were built. The pictures of the mock-up are real `itb` output of the robot.
+- Next: P9.4 for the bear (reel R6), Gate P9.

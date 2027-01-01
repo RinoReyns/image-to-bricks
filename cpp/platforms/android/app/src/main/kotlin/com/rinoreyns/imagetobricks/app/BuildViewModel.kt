@@ -40,6 +40,8 @@ class BuildViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setHollow(hollow: Boolean) = updateSettings { it.copy(hollow = hollow) }
 
+    fun setStand(stand: Boolean) = updateSettings { it.copy(stand = stand) }
+
     fun setMakePdf(makePdf: Boolean) = updateSettings { it.copy(makePdf = makePdf) }
 
     fun backToModelChoice() = mutableState.update { it.copy(phase = BuildPhase.Idle) }

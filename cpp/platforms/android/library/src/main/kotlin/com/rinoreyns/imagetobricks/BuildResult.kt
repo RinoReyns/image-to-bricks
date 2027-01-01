@@ -20,6 +20,12 @@ data class BuildResult(
     val warnings: List<String>,
     val outDir: File,
 ) {
+    /** The four drawn views of the model (front left, front right, back left, back right); empty before a build. */
+    val isometricViews: List<AngleView> get() = AngleView.isometricViewsOf(files, outDir)
+
+    /** The flat views of the four sides (front, back, left, right); empty when the build was made with `no-views`. */
+    val flatViews: List<AngleView> get() = AngleView.flatViewsOf(files, outDir)
+
     /** The picture of the lowest layer, or null when the build wrote no layer maps. */
     val firstLayerMap: File? get() = fileNamed { it == FIRST_LAYER_MAP_PATH }
 

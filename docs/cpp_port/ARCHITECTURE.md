@@ -1304,7 +1304,7 @@ Build and test (JDK 21, Android SDK with platform 37.2, NDK r30, CMake 3.31.6, `
 cd cpp/platforms/android
 ./gradlew testDebugUnitTest assembleDebug          (gradlew.bat on Windows; the APK: app/build/outputs/apk/debug)
 ./gradlew connectedCheck                           (an emulator or a phone in `adb devices`)
-./gradlew installDebug                             (P9.4: the app on a real phone)
+./gradlew installDebug                             (P9.4: the app on a real phone, steps below)
 ```
 
 Tests: Kotlin unit tests on the JVM (option JSON, report reading, fingerprint, settings, file names), instrumentation
@@ -1340,6 +1340,45 @@ Robot, frog and bear are bundled and turned 90 degrees round x as in the golden 
 The bar of screen 2 has no end because the C API reports no progress. Open PDF hands the file to an external viewer
 through a `FileProvider` (a toast says so when no viewer is installed); a failed build shows the message above the
 options.
+
+### The look after the first phone run (P9.2c, mock-up approved by the user, 2027-01-01)
+
+The screens are the same three; the look and the result screen changed.
+
+```
+1. Start                        3. Result (3D, or Flat with Front / Back / Left / Right)
++---------------------------+   +---------------------------+
+| Image to Bricks           |   | Image to Bricks           |
+| [red][yellow][teal]... strip|  | [ strip of coloured bricks ]|
+| [ Load model (.glb)... ]  |   | Model  Robot  Pieces Layers|
+| Selected: Robot           |   |               424    48    |
+| [Robot][ Frog ][ Bear ]   |   | [  3D  ][ Flat ]           |
+| Width in studs     - 12 + |   | +-----------------------+ |
+|  (what it means)          |   | |  picture, white       | |
+| Hollow               [x]  |   | +-----------------------+ |
+|  (what it means)          |   | [Front left][Front right]  |
+| Stand                [x]  |   | [Back left][Back right]    |
+| Instruction PDF      [x]  |   | 1 warning: (its text)      |
+| [ Build ]                 |   | [ Open PDF ]               |
++---------------------------+   +---------------------------+
+```
+
+Dark theme (night blue, yellow buttons, teal choices). The app icon is an adaptive vector icon: a corgi whose right half is built of bricks, on teal. Every option has a line under its name. The result shows the
+pictures the C++ build writes anyway: four drawn views and four flat views, each cropped of its axis numbers and title.
+A warning shows its text; the "unstable without a base" line names the Stand switch (on by default, a 2 plate base).
+The first layer map is no longer shown (`BuildResult.firstLayerMap` stays in the library).
+
+### Android app on a real phone (P9.4)
+
+Done by the user on a Nothing Phone (2), 2027-01-01 (robot: 1.8 s, 392 pieces, 46 layers).
+
+1. On the phone: Settings, About phone, Nothing OS; tap "Build number" seven times; then Settings, System, Developer
+   options, switch on "USB debugging".
+2. Connect the phone with a USB cable and allow "USB debugging" for this computer on the phone.
+3. `adb devices` shows the phone as `device` (`adb` is in the SDK's `platform-tools`).
+4. From the repository root: `cd cpp\platforms\android`, then `gradlew.bat installDebug -Pitb.abis=arm64-v8a` (Linux and
+   macOS: `./gradlew ...`). The app "Image to Bricks" appears on the phone.
+5. Choose Robot (or any .glb), keep the options, tap Build, then Open PDF for the instructions.
 
 ## iOS
 

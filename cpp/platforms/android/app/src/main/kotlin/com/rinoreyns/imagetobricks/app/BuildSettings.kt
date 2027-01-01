@@ -4,6 +4,7 @@ package com.rinoreyns.imagetobricks.app
 data class BuildSettings(
     val targetStuds: Int = DEFAULT_TARGET_STUDS,
     val hollow: Boolean = true,
+    val stand: Boolean = true,
     val makePdf: Boolean = true,
 ) {
     /** A copy with the width changed by [step] studs, kept between [MIN_TARGET_STUDS] and [MAX_TARGET_STUDS]. */
@@ -21,8 +22,8 @@ data class BuildSettings(
             put("rotate-x", rotateXDegrees)
             put("hollow", hollow)
             if (hollow) put("shell", HOLLOW_SHELL_STUDS)
+            if (stand) put("base", STAND_PLATES)
             put("pdf", makePdf)
-            put("no-views", true)
         }
 
     companion object {
@@ -31,5 +32,8 @@ data class BuildSettings(
         const val MAX_TARGET_STUDS = 48
         const val STEP_STUDS = 1
         const val HOLLOW_SHELL_STUDS = 2
+
+        /** The height of the stand in plates: the command line's default for `--base`. */
+        const val STAND_PLATES = 2
     }
 }
