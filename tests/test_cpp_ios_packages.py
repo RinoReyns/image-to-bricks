@@ -60,9 +60,9 @@ def test_the_device_preset_keeps_the_architecture_of_the_preset() -> None:
     assert not [part for part in packages.configure_command("ios-device", None) if "ARCHITECTURES" in part]
 
 
-def test_the_build_names_the_bundle_target_in_the_presets_own_tree() -> None:
+def test_the_build_names_the_c_interface_target_in_the_presets_own_tree() -> None:
     command = packages.build_command("ios-device")
-    assert command[command.index("--target") + 1] == "itb_capi_bundle"
+    assert command[command.index("--target") + 1] == "itb_capi"
     assert str(packages.BUILD_ROOT / "ios-device") in command
 
 
@@ -73,20 +73,39 @@ def test_the_xcframework_command_pairs_each_library_with_the_headers() -> None:
     assert command.count("-headers") == 2 and command[-2:] == ["-output", "Out.xcframework"]
 
 
-def test_exactly_one_bundle_library_is_found_in_a_build_tree() -> None:
-    tree = Path(support.make_temp_dir("ios_bundle"))
-    for folder in ("apps/capi/Release-iphoneos",):
-        (tree / folder).mkdir(parents=True)
-        (tree / folder / packages.BUNDLE_LIBRARY_NAME).write_bytes(b"")
-    assert packages.find_bundle_library(tree).name == packages.BUNDLE_LIBRARY_NAME
-    for other in ("one", "two"):
-        (tree / other).mkdir()
+def make_build_tree(*library_paths: str) -> Path:
+    """New synthetic build tree holding empty files at the given relative paths."""
+    tree = Path(support.make_temp_dir("ios_libraries"))
+    for relative_path in library_paths:
+        (tree / relative_path).parent.mkdir(parents=True, exist_ok=True)
+        (tree / relative_path).write_bytes(b"")
+    return tree
+
+
+def test_the_static_libraries_of_the_configuration_folders_are_found() -> None:
+    tree = make_build_tree(
+        "apps/capi/Release-iphoneos/libitb_capi.a",
+        "src/core/Release-iphoneos/libitb_core.a",
+        "CMakeFiles/CompilerIdC/libprobe.a",
+        "Release-iphoneos/libitb_capi_all.a",
+    )
+    names = [library.name for library in packages.find_static_libraries(tree)]
+    assert names == ["libitb_capi.a", "libitb_core.a"], names
+
+
+def test_a_build_tree_without_the_c_interface_library_is_refused() -> None:
+    tree = make_build_tree("src/core/Release-iphoneos/libitb_core.a")
     try:
-        packages.find_bundle_library(tree / "one")
+        packages.find_static_libraries(tree)
     except packages.IosPackageError as error:
-        assert "found 0" in str(error), error
+        assert "libitb_capi.a" in str(error), error
     else:
-        raise AssertionError("an empty build tree was accepted")
+        raise AssertionError("a tree without the C interface was accepted")
+
+
+def test_the_merge_command_writes_one_library_from_all_of_them() -> None:
+    command = packages.merge_command([Path("a.a"), Path("b.a")], Path("out.a"))
+    assert command == ["xcrun", "libtool", "-static", "-o", "out.a", "a.a", "b.a"]
 
 
 def test_the_headers_hold_the_c_header_and_the_module_map() -> None:

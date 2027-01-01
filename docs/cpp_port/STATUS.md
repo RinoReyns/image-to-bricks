@@ -292,9 +292,10 @@ Still open from the archived step logs; each is also in the PLAN or a decision a
     `BuildResult`, `ModelFingerprint` (CryptoKit). `ItbCapi.xcframework` is a binary target, not in git.
   - `App`: SwiftUI app from `project.yml` (XcodeGen): `MainView` with `StartView`, `RunningView`, `ResultView`; robot, frog
     and bear GLB and the font are copied from the repository into the bundle by Xcode, nothing is committed twice.
-- `apps/capi`: on iOS the target `itb_capi_bundle` merges `itb::capi` and every static library it links with
-  `libtool -static`; `cpp/tools/build_ios_packages.py` builds it for both presets (own build trees, tests off) and packs
-  the two libraries with `xcodebuild -create-xcframework` (headers and the module map `ItbCapi`).
+- `cpp/tools/build_ios_packages.py` builds the target `itb_capi` of both presets (own build trees, tests off), merges the
+  static libraries of the build with `xcrun libtool -static` and packs the two results with `xcodebuild -create-xcframework`
+  (headers and the module map `ItbCapi`). No CMake change: a CMake custom target could not name the library folder, see
+  CHECK_LESSONS.
 - Tests: XCTest of the package (options JSON, fingerprint, `runBuild` on a fake C interface, the robot fingerprint
   against `golden/robot.fingerprint.txt`, a missing model) and of the app (`BuildSettings`); 12 Python tests for the
   script (`tests/test_cpp_ios_packages.py`).

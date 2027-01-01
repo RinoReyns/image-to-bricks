@@ -28,27 +28,3 @@ if(NOT ANDROID AND NOT IOS)
     target_link_libraries(itb_capi_shared PRIVATE ${ITB_CAPI_DEPENDS})
     itb_apply_target_rules(itb_capi_shared)
 endif()
-
-if(IOS)
-    # One static library with the C interface and everything it links, for the XCFramework of the Swift package
-    # (cpp/platforms/ios): a Swift package can link one binary, not the forty static modules. Build it with
-    # `--target itb_capi_bundle`.
-    itb_linked_targets(bundle_targets itb::capi)
-    set(bundle_libraries "")
-    set(bundle_static_targets "")
-    foreach(bundle_target IN LISTS bundle_targets)
-        get_target_property(bundle_target_type ${bundle_target} TYPE)
-        if(bundle_target_type STREQUAL "STATIC_LIBRARY")
-            list(APPEND bundle_static_targets ${bundle_target})
-            list(APPEND bundle_libraries "$<TARGET_FILE:${bundle_target}>")
-        endif()
-    endforeach()
-    add_custom_target(
-        itb_capi_bundle
-        COMMAND xcrun libtool -static -o "$<TARGET_FILE_DIR:itb_capi>/libitb_capi_bundle.a" ${bundle_libraries}
-        COMMENT "Merging the static libraries of the C interface into libitb_capi_bundle.a"
-        COMMAND_EXPAND_LISTS
-        VERBATIM
-    )
-    add_dependencies(itb_capi_bundle ${bundle_static_targets})
-endif()

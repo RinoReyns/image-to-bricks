@@ -30,8 +30,9 @@ APP_DIR = IOS_DIR / "App"
 XCFRAMEWORK_DIR = PACKAGE_DIR / "ItbCapi.xcframework"
 MODULE_MAP = IOS_DIR / "xcframework" / "module.modulemap"
 C_HEADER = CPP_DIR / "include" / "itb" / "capi" / "itb_capi.h"
-BUNDLE_TARGET = "itb_capi_bundle"  # apps/capi/CMakeLists.txt
-BUNDLE_LIBRARY_NAME = "libitb_capi_bundle.a"
+CAPI_TARGET = "itb_capi"  # apps/capi/CMakeLists.txt: the C interface; CMake builds everything it links first
+MERGED_LIBRARY_NAME = "libitb_capi_all.a"
+CONFIGURATION_FOLDER_PREFIX = "Release-"  # Xcode: Release-iphoneos, Release-iphonesimulator
 BUILD_ROOT = CPP_DIR / "build" / "xcframework"  # one build tree per preset; the presets' own trees stay untouched
 DEVICE_PRESET = "ios-device"
 SIMULATOR_PRESET = "ios-simulator"
@@ -94,7 +95,7 @@ def configure_command(preset: str, architectures: str | None) -> list[str]:
 
 
 def build_command(preset: str) -> list[str]:
-    """The CMake build of the one library with the C interface and everything it links."""
+    """The CMake build of the C interface, which builds everything it links first."""
     return [
         "cmake",
         "--build",
@@ -102,17 +103,34 @@ def build_command(preset: str) -> list[str]:
         "--config",
         "Release",
         "--target",
-        BUNDLE_TARGET,
+        CAPI_TARGET,
         "--parallel",
     ]
 
 
-def find_bundle_library(build_tree: Path) -> Path:
-    """The merged static library below a build tree (Xcode puts it in a folder named for the configuration and SDK)."""
-    found = sorted(build_tree.rglob(BUNDLE_LIBRARY_NAME))
-    if len(found) != 1:
-        raise IosPackageError(f"{build_tree}: expected one {BUNDLE_LIBRARY_NAME}, found {len(found)}")
-    return found[0]
+def find_static_libraries(build_tree: Path) -> list[Path]:
+    """Every static library that the build of the C interface made (its own and those of the modules and third-party
+    code it links): the `.a` files in the folders Xcode names for the configuration and the SDK."""
+    found = sorted(
+        library
+        for library in build_tree.rglob("*.a")
+        if library.parent.name.startswith(CONFIGURATION_FOLDER_PREFIX) and library.name != MERGED_LIBRARY_NAME
+    )
+    if not any(library.name == f"lib{CAPI_TARGET}.a" for library in found):
+        raise IosPackageError(f"{build_tree}: no lib{CAPI_TARGET}.a below a {CONFIGURATION_FOLDER_PREFIX}* folder")
+    return found
+
+
+def merge_command(libraries: Sequence[Path], output: Path) -> list[str]:
+    """`libtool -static`: the libraries as one (a Swift package links one binary, not forty static modules)."""
+    return ["xcrun", "libtool", "-static", "-o", str(output), *map(str, libraries)]
+
+
+def merge_libraries(tools: Tools, build_tree: Path) -> Path:
+    """Merge the static libraries of a build tree into one file in the tree; returns it."""
+    output = build_tree / MERGED_LIBRARY_NAME
+    run_or_raise(tools, merge_command(find_static_libraries(build_tree), output))
+    return output
 
 
 def create_xcframework_command(libraries: Sequence[Path], headers: Path, output: Path) -> list[str]:
@@ -138,7 +156,7 @@ def build_xcframework(tools: Tools, simulator_architectures: str) -> None:
     for preset, architectures in architectures_by_preset.items():
         run_or_raise(tools, configure_command(preset, architectures))
         run_or_raise(tools, build_command(preset))
-        libraries.append(find_bundle_library(BUILD_ROOT / preset))
+        libraries.append(merge_libraries(tools, BUILD_ROOT / preset))
     shutil.rmtree(XCFRAMEWORK_DIR, ignore_errors=True)
     with tempfile.TemporaryDirectory() as temporary:
         headers = stage_headers(Path(temporary) / "Headers")

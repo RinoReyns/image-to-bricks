@@ -1366,7 +1366,7 @@ build.
 
 | Part | What it is |
 |---|---|
-| `ItbCapi.xcframework` | Not in git. `cpp/tools/build_ios_packages.py xcframework` configures the presets `ios-device` and `ios-simulator` in `cpp/build/xcframework/<preset>` (tests off), builds the target `itb_capi_bundle` (`apps/capi/CMakeLists.txt`: `libtool -static` over `itb::capi` and every static library it links) and packs both libraries with the header `itb_capi.h` and the module map (`cpp/platforms/ios/xcframework/module.modulemap`, module `ItbCapi`). |
+| `ItbCapi.xcframework` | Not in git. `cpp/tools/build_ios_packages.py xcframework` configures the presets `ios-device` and `ios-simulator` in `cpp/build/xcframework/<preset>` (tests off), builds the target `itb_capi` (CMake builds everything it links first), merges the static libraries it finds in the `Release-<sdk>` folders with `xcrun libtool -static` and packs both results with the header `itb_capi.h` and the module map (`cpp/platforms/ios/xcframework/module.modulemap`, module `ItbCapi`). |
 | `ImageToBricks` | The Swift package (binary target `ItbCapi`, links `c++`). `ImageToBricks.build(glbFile:outDir:options:fontDirectory:)` is `async`: it runs on a thread of its own with a 64 MB stack (the build recurses), one build at a time; a failed build throws `ImageToBricksError` with the message of `itb_last_error`. Options are `[String: OptionValue]` (literals: `"target-studs": 12`, `"hollow": true`). `BuildResult` finds the first layer map, the PDF and the model file; `ModelFingerprint` is the canonical fingerprint. |
 | `App` | `project.yml` for XcodeGen (the `.xcodeproj` is not in git); one screen in three steps: choose (load a GLB with the file picker, robot / frog / bear as samples, stepper for the target studs, switches for hollow and the PDF, Build), building, result (piece and layer counts, first layer map, Open PDF through the share sheet, back). A failed build shows its message above the options. The samples and the font come from the repository into the bundle. |
 
@@ -1455,7 +1455,7 @@ Shared library (desktop, not Android or iOS): the target `itb_capi_shared` (`lib
 `itb_capi.dll`) compiles the same three files; `CMAKE_POSITION_INDEPENDENT_CODE` is ON for every target so that the
 static modules link into it. `cpp/tools/itb_capi.py` loads it with `ctypes` (`find_library`, `load_library`, `build`);
 `tests/test_cpp_capi.py` is skipped when the library is not built (`ITB_CAPI_BUILD_DIR` names another build folder).
-Android links the static module `itb::capi` into its own library (P9.2); iOS merges it with everything it links into one static library for the XCFramework (P9.3).
+Android links the static module `itb::capi` into its own library (P9.2); for iOS, `build_ios_packages.py` merges it with everything it links into one static library for the XCFramework (P9.3).
 
 The font of the pictures is a file that the C++ code reads; its folder is compiled in (`ITB_FONT_DIR`). The C++-only
 option `--font-dir DIR` (not in `model_to_bricks.py`) names another folder at run time: an Android app knows its files

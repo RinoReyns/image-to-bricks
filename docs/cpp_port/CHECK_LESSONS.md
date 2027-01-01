@@ -779,7 +779,8 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
 - **Swift, Xcode and XcodeGen run on a Mac only**: everything Swift written in the cloud is checked by the first CI run.
   Keep the Swift small and plain, and put everything that can be tested without a Mac into the Python script.
 - **A Swift package links one binary**: merge the static modules with `libtool -static` into one library and pack that
-  in the XCFramework; the simulator half is built for the architectures of the runner only (x86_64 on Intel), or the
+  in the XCFramework. Do the merge in the script, not in a CMake custom target: with the Xcode generator
+  `$<TARGET_FILE:...>` holds the literal `${EFFECTIVE_PLATFORM_NAME}`, the file is not found and `libtool` fails; the simulator half is built for the architectures of the runner only (x86_64 on Intel), or the
   link of the tests fails on the missing slice.
 - **Tests read repository files through `#filePath`**: the simulator reads the Mac's file system, so no fixture is
   copied into a resource bundle.
