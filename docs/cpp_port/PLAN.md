@@ -72,8 +72,9 @@ in the same commit as the step.
 | P8.3 | done | #103, `main` `9e0d751`; branch `cpp/p8-3-gate-p8` (one PR with Gate P8, user's override 2026-12-31) | Opus (Opus 5.5) | `benchmark.py` (+ `process_measure.py`): median of 5 runs and peak memory, Python and `itb`, robot, frog, bear and the bear at 16 studs; info only (cloud: bear 3.6x, 16-stud bear 319 MB) |
 | Gate P8 | done | #103, `main` `9e0d751`; branch `cpp/p8-3-gate-p8` (with P8.3) | Opus (Opus 5.5) | 13 of 13 builds equal (E0, pictures / PDF E2), logs equal except the listed exceptions, fingerprints 0 on linux-gcc; `macos-arm64` tried and off again (no GitHub runner, user's decision 2026-12-31); CI of #103 green on the five platforms (macOS on x86_64) |
 | P9.1 | done | #104, `main` `8bc3f24`; branch `cpp/p9-1-c-api` | Sonnet (Sonnet 5.5) | `itb_capi.h`: `itb_build`, `itb_last_error`; module `itb::capi` (`apps/capi`) and the shared library `itb_capi` (desktop) for Python's ctypes (`cpp/tools/itb_capi.py`); options JSON read by the command line's own code; `run_build` returns the model's size |
-| P9.2 | in progress | branch `cpp/p9-2-android` | Sonnet (Sonnet 5.5) | `cpp/platforms/android`: Gradle project with the library module (CMake, JNI over `itb_capi.h`, Kotlin `ImageToBricks.build`) and a Compose test app (layout approved by the user as a mock-up before the code); instrumentation test: robot fingerprint; `cpp_android.yml` now builds through Gradle once per ABI (C++ tests and `connectedCheck` on the emulator), `security.yml` (CodeQL for C++ and Python, dependency review, pip-audit off until the pillow and filelock bump); C++-only option `--font-dir` |
-| P9.2b | in progress | branch `deps/bump-pillow-audit` (one PR, user's request 2027-01-01) | Sonnet (Sonnet 5.5) | pillow 12.3.0 -> 13.0.0, filelock 4.2.12 -> 4.3.0 (`requirements*.txt`, `lock/images_to_model`), mypy 2.4.1 -> 2.5.0, ruff 0.17.6 -> 0.17.8; golden outputs re-frozen (only the pillow version in the environment files changed, every piece list and CSV identical); pip-audit job of `security.yml` on again |
+| P9.2 | done | #105, `main` `389cd8c`; branch `cpp/p9-2-android` | Sonnet (Sonnet 5.5) | `cpp/platforms/android`: Gradle project with the library module (CMake, JNI over `itb_capi.h`, Kotlin `ImageToBricks.build`) and a Compose test app (layout approved by the user as a mock-up before the code); instrumentation test: robot fingerprint; `cpp_android.yml` now builds through Gradle once per ABI (C++ tests and `connectedCheck` on the emulator), `security.yml` (CodeQL for C++ and Python, dependency review, pip-audit off until the pillow and filelock bump); C++-only option `--font-dir` |
+| P9.2b | done | #110, `main` `37a13a4`; branch `deps/bump-pillow-audit` (one PR, user's request 2027-01-01) | Sonnet (Sonnet 5.5) | pillow 12.3.0 -> 13.0.0, filelock 4.2.12 -> 4.3.0 (`requirements*.txt`, `lock/images_to_model`), mypy 2.4.1 -> 2.5.0, ruff 0.17.6 -> 0.17.8; golden outputs re-frozen (only the pillow version in the environment files changed, every piece list and CSV identical); pip-audit job of `security.yml` on again |
+| P9.3 | in progress | branch `cpp/p9-3-ios` | Sonnet (Sonnet 5.5) | `cpp/platforms/ios`: XCFramework `ItbCapi` (one merged static library, presets `ios-device` + `ios-simulator`, `cpp/tools/build_ios_packages.py`), Swift package `ImageToBricks` (`ImageToBricks.build`, `OptionValue`, `ModelFingerprint`; XCTest: robot fingerprint), SwiftUI test app from an XcodeGen `project.yml` (layout approved as a mock-up before the code); new job `swift` in `cpp_ios.yml`; PLAN clean-up: section 3.2 (CrossPlatformVstHost) dropped, risks of section 8 that are settled removed |
 | P11 | not started | after Gate P10, only on the user's go | Sonnet (P11.1-P11.3), Opus (Gate P11) | Python removal: one engine (`itb` and the C API), see section 6 |
 | M0.1 | not started | | Opus | Part B, tracked in MODEL_PLAN.md |
 
@@ -175,7 +176,7 @@ until P11 (Python removal, the last step), when the C++ build becomes the only e
 - A gate (end of each phase) fails and you cannot fix it within the time box written in the step.
 - Exact parity with Python looks impossible for an algorithm (see 4.3). Write what you found to
   `docs/cpp_port/DEVIATIONS.md` first, then ask.
-- Anything needs a new dependency that is not in section 3.3, a new check exception, a licence question, or a
+- Anything needs a new dependency that is not in section 3.2, a new check exception, a licence question, or a
   change to the Python package.
 - Apple signing, a real phone, or anything that needs the user's accounts.
 
@@ -224,7 +225,7 @@ Rules:
 ```
 cpp/
   CMakeLists.txt              top level: project(), options, add_subdirectory(...)
-  CMakePresets.json           every platform and check as a preset (section 3.4)
+  CMakePresets.json           every platform and check as a preset (section 3.3)
   .clang-format  .clang-tidy  .clangd
   cmake/
     ItbCompilerWarnings.cmake   itb_set_warnings(target): the warning flags of 5.2 as errors
@@ -234,7 +235,7 @@ cpp/
     ItbStaticAnalysis.cmake     CMAKE_CXX_CLANG_TIDY for the tidy preset
     ItbThirdParty.cmake         adds third_party/ targets as SYSTEM (their warnings never fail our build)
     ItbModule.cmake             itb_add_module(name SOURCES ... DEPENDS ...): one call per library module
-  third_party/                 git submodules, pinned to release tags (3.3)
+  third_party/                 git submodules, pinned to release tags (3.2)
   include/itb/                 public headers, one folder per module (mirrors the Python packages)
   src/
     core/        consts (palette), grid (Grid3D<T>, [z, y, x]), model (PlacedBrick, LegoModel), options, stock, log
@@ -269,38 +270,7 @@ assets/fonts/DejaVuSans.ttf    + its licence file, at the repository root (Pytho
 Names: `.gitignore` already ignores `build/`, `lib/`, `target/` and `*.so`: never name a source folder `lib` or
 `build`. Build trees go to `cpp/build/<preset>/` (ignored).
 
-### 3.2 What to take from CrossPlatformVstHost, and what to do better
-Source: the sibling project CrossPlatformVstHost (read its `VstHost_VisualC++/CMakeLists.txt`,
-`modules/CMakeLists.txt`, `cmake/andorid_toolchain.cmake`, `.github/workflows/*.yml`, `VstHost_Android/`).
-
-Keep:
-- One CMake target per module, each in its own folder with its own `CMakeLists.txt`; third-party code in a separate
-  folder with its own, weaker warning level.
-- Dependencies as **git submodules** pinned to tags; Dependabot keeps them up to date.
-- GoogleTest; tests run in CI on every desktop platform; **gcovr with `fail-under-line`** in the Linux job.
-- CI split into **reusable workflows per platform** (`workflow_call`) called from one main workflow.
-- Android: NDK build per ABI in CI, then the Gradle project's `connectedCheck` on an emulator
-  (`reactivecircus/android-emulator-runner`, KVM enabled).
-- macOS: arm64 (`macos-latest`) and Intel (`macos-15-intel`) runners. Since 2026-12-04 the arm64 job is commented out
-  (too few runners, user's decision) and `ubuntu-24.04-arm` runs the tests on arm64. Tried again at Gate P8
-  (2026-12-31): GitHub cancelled the job (no runner), so it stays off (user's decision); turn it on when runners allow.
-  Until then a local Mac checks arm64 from time to time (P10.1).
-- Dependency check job, Doxygen docs.
-
-Do better (and do not copy these):
-- `elseif (UNIX AND !${ANDROID_BUILD})` is not valid CMake logic (`!` is not an operator), so the warning flags do not
-  apply where intended. Use **one `itb_set_warnings(target)` function** applied to every own target, never
-  directory-wide `add_compile_options` and never `CMAKE_CXX_FLAGS` edits.
-- `-Werror -Wextra` without `-Wall` / `-Wpedantic` / conversion warnings is too weak: use the full list in 5.2.
-- Android through a custom `ANDROID_BUILD` flag and an `ANDROID_NDK_PATH` env variable: use **CMake presets with the
-  NDK's own toolchain file** (`$env{ANDROID_NDK_HOME}/build/cmake/android.toolchain.cmake`) instead.
-- Hard-coded `-j 8`, `cd` chains and copying test data with POST_BUILD commands: use `cmake --build --preset X` and
-  `ctest --preset X`, and give tests their data path through a compile definition.
-- clang-tidy commented out in CI: here it runs on every push and **fails on any finding**.
-- Only build 64-bit Android ABIs (`arm64-v8a`, `x86_64`); 32-bit is not needed for a new app.
-- No iOS in VstHost: add it (6.3).
-
-### 3.3 Toolchain and dependencies
+### 3.2 Toolchain and dependencies
 Check the newest stable version of each at P0.1 and pin it; write the chosen versions into
 `docs/cpp_port/ARCHITECTURE.md`.
 
@@ -335,7 +305,7 @@ the file's header comment): trimesh `subdivide_to_size` / `voxelize_subdivide` /
 label / binary morphology / `distance_transform_edt` / `gaussian_filter` (BSD-3), OpenCV `cvtColor` RGB<->Lab with its
 softfloat `cbrt` / `exp` / `log` / `pow` and `kmeans` + its RNG (Apache-2.0), numpy pairwise summation and `RandomState` (BSD-3), CPython `random.Random` (PSF).
 
-### 3.4 Presets (`cpp/CMakePresets.json`)
+### 3.3 Presets (`cpp/CMakePresets.json`)
 Configure + build + test presets with the same names. Android and iOS have no test presets: CTest runs on the build
 machine, so `cpp/tools/run_android_tests.py` and `cpp/tools/run_ios_simulator_tests.py` run the test programs on the
 device or simulator:
@@ -501,7 +471,7 @@ and the Python ones stay the reference for every other case.
   Rejected: more than one mesh part or triangle list, JPEG / 16-bit / WebP textures, specular-glossiness materials.
   cgltf 1.15 has published CVEs: never call `cgltf_validate()` or `cgltf_accessor_unpack_floats()`, and check every
   accessor before reading it (`glb_loading.cpp`). stb_image is pinned to one commit (no release tags): the one
-  exception to "submodules pinned to release tags" (3.1, 3.3), decided with the user 2026-12-20.
+  exception to "submodules pinned to release tags" (3.1, 3.2), decided with the user 2026-12-20.
 - **trimesh `voxelized(pitch).fill()`**: `subdivide_to_size` until every edge <= pitch / 2, vertices -> `round(v /
   pitch)`, unique, then `fill` = `binary_fill_holes`. Port the float operations in the same order.
 - **Log lines with numpy arrays** (`Voxel origin ... [0. 1. 2.]`): reproduce numpy's print format for these few
@@ -627,7 +597,7 @@ Each step below is one PR. Platforms join CI one at a time, so every PR is green
   push / PR when `cpp/**`, `docs/cpp_port/**` or the C++ tool pins change; `concurrency` like `ci.yml`) calling the
   reusable `cpp_desktop.yml` (windows-msvc, linux-gcc, linux-clang, macos on `macos-latest` and `macos-15-intel`).
   Dependabot: `gitsubmodule` ecosystem.
-- **P0.4 quality CI** `cpp_quality.yml`: `linux-tidy`, `linux-sanitize`, `linux-coverage` (gcovr thresholds of 3.4),
+- **P0.4 quality CI** `cpp_quality.yml`: `linux-tidy`, `linux-sanitize`, `linux-coverage` (gcovr thresholds of 3.3),
   format check, Doxygen with warnings as errors, `check_source_rules`. Presets and `ItbSanitizers` / `ItbCoverage`
   cmake files in the same PR (`ItbStaticAnalysis` and `linux-tidy` came with P0.2). `cpp_ci.yml` gets the job
   `cpp-passed` (`if: always()`, fails unless every workflow in its `needs` succeeded) and runs on every pull request;
@@ -805,6 +775,11 @@ inclusion tests), `build_order`, `owned_layers`.
 - **P9.3** iOS: XCFramework from the `ios-device` + `ios-simulator` presets, Swift package wrapper, SwiftUI test app
   with the same screens, XCTest that checks the robot fingerprint on the simulator. CI: `xcodebuild test` on a
   simulator, `CODE_SIGNING_ALLOWED=NO`.
+  Done as planned, with these choices (user, 2027-01-01): the layout was drawn as a mock-up first and approved (the same
+  screens as Android: model and samples, options, running, result, error); the Xcode project of the app is made by
+  XcodeGen from `project.yml` (no `.pbxproj` in git); the library is one merged static library (`libtool -static`, in the script) in the
+  XCFramework, because a Swift package links one binary; the tests of the package read the repository files through
+  `#filePath` (the simulator reads the Mac's files), so no fixture is copied or added.
 - **P9.4** Real device (user): Android phone over USB (`./gradlew installDebug`). iOS stays in the simulator
   (section 1). Write the exact steps into `ARCHITECTURE.md`; the user runs them. **Reel R6** (the bear built on an
   Android phone).
@@ -900,7 +875,7 @@ A full CI run sometimes takes about 20 minutes. Not part of any gate; it must no
 - CI: every C++ workflow is in the `needs` of `cpp-passed`, which is a required check (since P0.4).
 - Update `CLAUDE.md` (C++ layout, commands, checks) and `docs/cpp_port/STATUS.md`.
 - **P10.1** macOS arm64 on a local Mac (user, 2026-12-31; after everything else of Part A, because the CI job stays
-  off for lack of GitHub runners, section 3.2): build with the `macos` preset (arm64), run ctest, `report.py --require`
+  off for lack of GitHub runners, user's decision at Gate P8): build with the `macos` preset (arm64), run ctest, `report.py --require`
   and `compare_builds.py --itb`, write the result to STATUS.md. Repeat from time to time (after a toolchain or
   dependency update, before a release) and whenever GitHub has arm64 runners again, turn the CI job back on.
 - **Gate P10:** everything is on `main`, CI green on all platforms. **Reel R8** (the whole journey).
@@ -971,8 +946,6 @@ Windows file locks), a check that found a real bug. Keep each entry to 3 lines p
 
 | Risk | Sign | Action |
 |---|---|---|
-| Exact k-means / EDT tie order not reproducible | parity test fails on a few cells | Time box 1 day, write `DEVIATIONS.md`, ask: accept C++'s own goldens + invariants for that stage, or keep trying |
-| `std::format` missing on a platform | P0 build fails | Ask before adding {fmt} |
 | Float results differ on arm64 only | Android / iOS parity fails, desktop passes | Check `-ffp-contract=off` reached the target, look for `std::pow` / `std::exp` differences, replace by the exact formula Python uses |
 | Python goldens re-frozen after a library bump | parity CI fails after a Dependabot PR | Re-run `make_stage_fixtures.py`, port the behaviour change, never edit expected files by hand |
 | Phase runs over its estimate by more than 50 % | Status table | Tell the user with the reason and a new estimate |

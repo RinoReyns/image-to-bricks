@@ -1,0 +1,53 @@
+# The Xcode project of the test app, made by `xcodegen generate` (cpp/tools/build_ios_packages.py does it); the
+# .xcodeproj is not in git. Paths are relative to this file; the repository is four folders up.
+name: ImageToBricksApp
+options:
+  bundleIdPrefix: com.rinoreyns.imagetobricks
+  deploymentTarget:
+    iOS: "16.3"
+packages:
+  ImageToBricks:
+    path: ../ImageToBricks
+targets:
+  ImageToBricksApp:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+      # The samples and the font of the pictures come from the repository, as they do for the Android app.
+      - path: ../../../../tests/fixtures/public/robot.glb
+        buildPhase: resources
+      - path: ../../../../tests/fixtures/public/frog.glb
+        buildPhase: resources
+      - path: ../../../../tests/fixtures/public/bear.glb
+        buildPhase: resources
+      - path: ../../../../assets/fonts/DejaVuSans.ttf
+        buildPhase: resources
+    dependencies:
+      - package: ImageToBricks
+    info:
+      path: Generated/Info.plist
+      properties:
+        CFBundleDisplayName: Image to Bricks
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.rinoreyns.imagetobricks.app
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+    scheme:
+      testTargets:
+        - ImageToBricksAppTests
+  ImageToBricksAppTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests
+    dependencies:
+      - target: ImageToBricksApp
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.rinoreyns.imagetobricks.app.tests
+        GENERATE_INFOPLIST_FILE: YES

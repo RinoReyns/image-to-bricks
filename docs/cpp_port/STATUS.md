@@ -141,7 +141,7 @@ the next gate or clean-up step archives it._
 ## Decisions (2026-12-12, P2.5)
 - Scope of P2.5 (user, 2026-12-12, all as recommended): port all three conversions the package calls, also the uint8
   RGB->Lab of `denoise_voxel_colors` that only the constant `USE_DENOISE = False` reaches; add picosha2 v1.0.1 now
-  (PLAN 3.3); test the 511^3 half-step colours (medians) as a full table, falling back to samples only if CI time
+  (PLAN 3.2); test the 511^3 half-step colours (medians) as a full table, falling back to samples only if CI time
   hurts (it did: 607 s in MSVC Debug on the PC; user chose 1 000 000 seeded samples, drawn with numpy's
   `RandomState` / `LegacyRandomState`, stored as seed + sha256); split into P2.5a (soft maths, RGB->Lab table, float RGB->Lab) and P2.5b (float Lab->RGB, uint8 RGB->Lab);
   write the Windows `powf` check script for P4.2 now (`notes/cpp_port/powf_check_windows.py`, local only).
@@ -263,7 +263,7 @@ Still open from the archived step logs; each is also in the PLAN or a decision a
   `ARCHIVE_OUTPUT_NAME itb_capi_import`); `BuildReport` tests shared one temp folder and raced under parallel CTest
   (P9.1); libharu's Clang warning is switched off for that third-party target only.
 - Not run in the cloud: instrumentation tests, clang-tidy 23, MSVC, macOS, iOS (CI).
-- Next: P9.3 iOS (Sonnet).
+- Next: P9.3 iOS (Sonnet), done below.
 
 ## Dependency bump after P9.2 (2027-01-01)
 - pillow 12.3.0 -> 13.0.0 and dev-only filelock 4.2.12 -> 4.3.0 (`requirements.in/.txt`, `requirements-dev.txt`,
@@ -280,3 +280,31 @@ Still open from the archived step logs; each is also in the PLAN or a decision a
 - Open: Dependabot lists 157 alerts (user, 2027-01-01). The list needs the repository's security tab; the agent could
   not read it. Next step: the user exports or pastes it and the alerts are sorted by package (most are probably the
   Python packages of the GPU lock files and the Gradle / npm trees).
+
+## P9.3 iOS package and test app (2027-01-01, Sonnet 5.5)
+
+- P9.2 (#105) and P9.2b (#110) are done and merged (`main` `37a13a4`, read from `git log` of a fresh clone); the Status
+  table says so.
+- Layout first: the user approved the mock-up of the screens (ARCHITECTURE.md, "iOS package and app").
+- `cpp/platforms/ios`:
+  - `ImageToBricks`: the Swift package (tools 5.9, iOS 16.3). `ImageToBricks.build(glbFile:outDir:options:fontDirectory:)`
+    runs the C API on a thread with a 64 MB stack, one build at a time; `OptionValue` (literals) and `optionsToJson`,
+    `BuildResult`, `ModelFingerprint` (CryptoKit). `ItbCapi.xcframework` is a binary target, not in git.
+  - `App`: SwiftUI app from `project.yml` (XcodeGen): `MainView` with `StartView`, `RunningView`, `ResultView`; robot, frog
+    and bear GLB and the font are copied from the repository into the bundle by Xcode, nothing is committed twice.
+- `cpp/tools/build_ios_packages.py` builds the target `itb_capi` of both presets (own build trees, tests off), merges the
+  static libraries of the build with `xcrun libtool -static` and packs the two results with `xcodebuild -create-xcframework`
+  (headers and the module map `ItbCapi`). No CMake change: a CMake custom target could not name the library folder, see
+  CHECK_LESSONS.
+- Tests: XCTest of the package (options JSON, fingerprint, `runBuild` on a fake C interface, the robot fingerprint
+  against `golden/robot.fingerprint.txt`, a missing model) and of the app (`BuildSettings`); 12 Python tests for the
+  script (`tests/test_cpp_ios_packages.py`).
+- CI: `cpp_ios.yml` job `swift` (Intel runner, simulator half x86_64 only): XCFramework, package tests, app build and tests.
+- PLAN clean-up (user's request): section 3.2 (CrossPlatformVstHost) dropped and 3.3 / 3.4 renumbered with their
+  references; section 8 lost the k-means / EDT row (settled by `DEVIATIONS.md`) and the `std::format` row (iOS 16.3).
+- First CI run (simulator, x86_64): the robot fingerprint test passed on iOS; one options test compared JSON text with
+  `0.05` (Foundation writes `0.050000000000000003`), fixed in the test.
+- Not run in the cloud: Swift, Xcode and XcodeGen are Mac-only, so everything Swift was written without a compiler; the
+  first CI run of the PR is the first build. Run in the cloud: the script's Python tests, ruff, mypy, vulture, gersemi,
+  `check_source_rules.py`.
+- Next: P9.4 (user: Android phone over USB; the steps go into ARCHITECTURE.md), then Gate P9.

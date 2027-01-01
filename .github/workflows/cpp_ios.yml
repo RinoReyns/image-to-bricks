@@ -1,5 +1,7 @@
 # Builds the C++ port for iOS with the presets of cpp/CMakePresets.json and runs the tests on a simulated iPhone. The
-# device build is compiled only, without signing: the runners have no iPhone. Called by cpp_ci.yml.
+# device build is compiled only, without signing: the runners have no iPhone. The job `swift` packs both presets into
+# an XCFramework and tests the Swift package and the SwiftUI test app (cpp/platforms/ios) on the simulator. Called by
+# cpp_ci.yml.
 name: C++ iOS
 
 on:
@@ -66,4 +68,42 @@ jobs:
           ls -d /Applications/Xcode*.app
           xcodebuild -version
           cmake --version
+          xcrun simctl list runtimes
+
+  swift:
+    # The XCFramework of the C interface, the Swift package over it (XCTest: the robot fingerprint) and the SwiftUI
+    # test app, all through cpp/tools/build_ios_packages.py. Intel like the job above, so the simulator half of the
+    # XCFramework is x86_64 only; the device half is arm64.
+    runs-on: macos-26-intel
+    timeout-minutes: 60
+    name: swift package and app
+    env:
+      SIMULATOR_ARCHITECTURES: x86_64
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive  # cpp/third_party
+          persist-credentials: false
+      # The release zip, not `brew install`: Homebrew has no bottles for Intel macOS any more and builds XcodeGen from
+      # source (over 2 minutes and more). The zip keeps its folder layout (bin/ next to share/).
+      - name: Install XcodeGen
+        env:
+          XCODEGEN_VERSION: "2.49.1"
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" \
+            "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN_VERSION/xcodegen.zip"
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
+      - name: XCFramework
+        run: python3 cpp/tools/build_ios_packages.py xcframework --simulator-architectures "$SIMULATOR_ARCHITECTURES"
+      - name: Swift package tests
+        run: python3 cpp/tools/build_ios_packages.py test-package --simulator-architectures "$SIMULATOR_ARCHITECTURES"
+      - name: Test app build and tests
+        run: python3 cpp/tools/build_ios_packages.py test-app --simulator-architectures "$SIMULATOR_ARCHITECTURES"
+      - name: Tool versions
+        if: failure()
+        run: |
+          xcodebuild -version
+          cmake --version
+          xcodegen --version
           xcrun simctl list runtimes
