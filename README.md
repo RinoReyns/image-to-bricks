@@ -195,6 +195,56 @@ python tools/colorize_mesh.py model.glb photo1.png photo2.png photo3.png --outdi
 It calibrates a camera per photo by silhouette matching and projects the photo colours onto the vertices. It needs
 OpenGL (pyrender); see the script's help for the options.
 
+## C++ version
+
+The brick step is also written in C++20 (`cpp/`, library `itb`, command `itb`), for Windows, Linux, macOS, Android and
+iOS. It takes the same options as `model_to_bricks.py` and gives the same pieces, CSV files and instruction content
+(tests compare both, see `docs/cpp_port/ARCHITECTURE.md`). The model step (pictures -> GLB) stays Python.
+
+**Build.** Needs CMake 3.28 or newer and a C++20 compiler (MSVC 2022, GCC 13, Clang 18, Xcode). From the project folder:
+
+```
+git submodule update --init --recursive
+cd cpp
+cmake --preset linux-gcc
+cmake --build --preset linux-gcc
+ctest --preset linux-gcc
+```
+
+Presets: `windows-msvc`, `linux-gcc`, `linux-clang`, `macos` (Debug builds: the same name with `-debug`), `android-arm64`,
+`android-x86_64`, `ios-device`, `ios-simulator`. The build goes to `cpp/build/<preset>/`.
+
+**Run the `itb` command.** The program is `cpp/build/<preset>/apps/itb/itb` (Windows: `cpp\build\windows-msvc\apps\itb\Release\itb.exe`).
+Use a NEW `--outdir` for every run. The bear of the example above:
+
+```
+cpp/build/linux-gcc/apps/itb/itb tests/fixtures/public/bear.glb --rotate-x 90 --target-studs 16 --voxel-supersample 3 --hollow --shell 2 --colors "Nougat,Light Nougat,Dark Azure,Black,White" --trim-colors "Dark Azure" --trim-snap 12 --base 2 --base-shape rounded --base-color Green --base-zone "Dark Azure=pond:right:18" --front down --tie-recolor 10 --cleanup-small --fill-pinholes 3 --anchor-floating 2 --merge-plates --pdf --outdir lego_output_bear_cpp
+```
+
+`itb --help` lists every option.
+
+**Run the tests.** `ctest --preset <preset>` runs the unit and parity tests. `python cpp/tools/parity/report.py cpp/build/<preset>`
+writes `parity_report.md`, the table of all Python-versus-C++ metrics. `python cpp/tools/parity/compare_builds.py --itb
+cpp/build/linux-gcc/apps/itb/itb --workdir parity_builds` builds every test case with Python and with `itb` and compares
+the results; `cpp/tools/parity/benchmark.py` measures the speed.
+
+**From Python.** The shared library `itb_capi` (target `itb_capi_shared`) has a plain C interface
+(`cpp/include/itb/capi/itb_capi.h`); `cpp/tools/itb_capi.py` calls it with `ctypes`.
+
+**Android and iOS test apps.** Both call the C interface; their tests check the robot's fingerprint.
+- Android (Android Studio or the SDK, JDK 21, a phone with USB debugging or an emulator): from `cpp/platforms/android`,
+  `gradlew.bat installDebug -Pitb.abis=arm64-v8a` (Linux and macOS: `./gradlew ...`). Open "Image to Bricks", choose
+  Robot or a .glb, tap Build, then Open PDF. Tests on a running emulator: `gradlew connectedCheck -Pitb.abis=x86_64`;
+  the C++ test programs on a device: `python cpp/tools/run_android_tests.py --preset android-x86_64`.
+- iOS (a Mac with Xcode, CMake and `brew install xcodegen`): from the project folder,
+  `python3 cpp/tools/build_ios_packages.py xcframework`, then `test-package` and `test-app` to run the tests on the
+  simulator. To open the app: `cd cpp/platforms/ios/App`, `xcodegen generate`, open `ImageToBricksApp.xcodeproj`.
+  The C++ test programs alone: `cmake -S cpp --preset ios-simulator`, `cmake --build cpp/build/ios-simulator --config Release`,
+  `python3 cpp/tools/run_ios_simulator_tests.py`.
+
+More: `docs/cpp_port/ARCHITECTURE.md` (modules, data flow, parity levels), `docs/cpp_port/DEVIATIONS.md`,
+`docs/cpp_port/STATUS.md`.
+
 ## Tests
 
 ```

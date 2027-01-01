@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Ported from Qhull 2020.2 (Qhull licence, see qhull_COPYING.txt); not linked. Credit: THIRD_PARTY_NOTICES.md.
+
 // The 2-D qhull port: one point added to the hull (libqhull_r.c qh_addpoint, qh_findhorizon, qh_partitionvisible,
 // qh_partitionpoint; poly_r.c qh_makenewfacets, qh_makenew_simplicial, qh_makenew_nonsimplicial, qh_makenewfacet;
 // poly2_r.c qh_deletevisible, qh_resetlists; poly_r.c qh_getreplacement).

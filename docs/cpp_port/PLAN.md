@@ -78,7 +78,7 @@ in the same commit as the step.
 | P9.2c | done | #112, `main` `444cce9`; branch `cpp/p9-2c-android-look` (one PR, user's request 2027-01-01) | Sonnet (Sonnet 5.5) | Android test app after the first run on the Nothing Phone (2): dark brick-coloured theme, app icon, the warning text, four drawn and four flat views instead of the first layer map, a line of help under every option, a Stand switch, the Pieces / Layers counts apart (mock-up approved first) |
 | P9.4 | done | no commit (the user's run; steps in ARCHITECTURE.md "Android app on a real phone") | user | robot built on a Nothing Phone (2), 2027-01-01: 1.8 s, 392 pieces, 46 layers; Reel R6 (the bear) still to film |
 | Gate P9 | done | branch `cpp/gate-p9` (docs only) | Opus (Opus 5.5) | both test apps build in CI (`cpp_android.yml` `assembleDebug` + test APKs, `cpp_ios.yml` job `swift`); instrumentation (`connectedCheck`, robot fingerprint) and XCTest (package and app, robot fingerprint) green in the CI of #111 and #112 (user's word); the user ran the robot on a real Android phone (P9.4); the model rule caught a Sonnet start (user switched to Opus) |
-| P10 | not started | next step | Sonnet (P10), user (P10.1), Opus (Gate P10) | finish: README "C++ version", ARCHITECTURE final, third-party notices, CLAUDE.md, macOS arm64 on a local Mac (P10.1) |
+| P10 | done (P10.1 open) | branch `cpp/p10-finish` (docs, one PR, user's request 2027-01-01) | Sonnet (Sonnet 5.5) | README "C++ version" (build and run), ARCHITECTURE final (diagram with the C API and apps, data flow, parity levels), `THIRD_PARTY_NOTICES.md` (CLI11, stb, nanoflann, Qhull, ported algorithms), SPDX + origin line on 33 ported files, CLAUDE.md; `cpp-passed` needs checked; P10.1 macOS arm64 on a local Mac stays with the user |
 | P11 | not started | after Gate P10, only on the user's go | Sonnet (P11.1-P11.3), Opus (Gate P11) | Python removal: one engine (`itb` and the C API), see section 6 |
 | M0.1 | not started | | Opus | Part B, tracked in MODEL_PLAN.md |
 
@@ -886,6 +886,9 @@ A full CI run sometimes takes about 20 minutes. Not part of any gate; it must no
 - `THIRD_PARTY_NOTICES.md` complete; licence headers on ported algorithm files.
 - CI: every C++ workflow is in the `needs` of `cpp-passed`, which is a required check (since P0.4).
 - Update `CLAUDE.md` (C++ layout, commands, checks) and `docs/cpp_port/STATUS.md`.
+- **Done in P10 (2027-01-01):** all items above except P10.1. Licence headers (user's choice): ported files only, a two-line
+  comment (`SPDX-License-Identifier: GPL-3.0-or-later` and the origin with its licence); `cpp-passed` already needed
+  `changes, desktop, quality, android, ios, parity`.
 - **P10.1** macOS arm64 on a local Mac (user, 2026-12-31; after everything else of Part A, because the CI job stays
   off for lack of GitHub runners, user's decision at Gate P8): build with the `macos` preset (arm64), run ctest, `report.py --require`
   and `compare_builds.py --itb`, write the result to STATUS.md. Repeat from time to time (after a toolchain or

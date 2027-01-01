@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Ported from trimesh 5.2.2 (MIT); not linked. Credit: THIRD_PARTY_NOTICES.md.
+
 #include "itb/mesh/glb_loading.hpp"
 
 #include <cgltf.h>

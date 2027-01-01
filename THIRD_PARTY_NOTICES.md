@@ -49,6 +49,29 @@ instant-ngp parts; it is built but never loaded (checked at every run and record
 | jsmn (inside cgltf), Copyright (c) 2010 Serge A. Zaitsev | JSON parser of cgltf | MIT | https://github.com/zserge/jsmn |
 | picosha2 v1.0.1, Copyright (C) 2017 okdshin | sha256 of the full colour tables in the parity tests (git submodule, header only, not shipped yet) | MIT | https://github.com/okdshin/PicoSHA2 |
 | OpenCV 5.1.0, ported (not linked): `color_lab.cpp` (RGB2Lab_f, Lab2RGBfloat, RGB2Lab_b, splineBuild, the Lab tables; its RGB->Lab conversion is based on RGB2Lab.m by Mark Ruzon from C code by Yossi Rubner) and the `cbrt` / `exp` / `log` / `pow` of `softfloat.cpp` with their tables | `cpp/src/numeric/colour/` (compiled in) | Apache-2.0 | https://github.com/opencv/opencv |
+| CLI11 v2.7.2, Copyright (c) 2017-2026 University of Cincinnati, developed by Henry Schreiner under NSF AWARD 1414736 | the command line of `itb` (git submodule, header only, compiled in) | BSD-3-Clause | https://github.com/CLIUtils/CLI11 |
+| stb (stb_image, stb_image_write, stb_truetype; commit 21866938), Copyright (c) 2017 Sean Barrett | reads PNG textures, writes PNG pictures, draws the letters (git submodule, header only, compiled in) | MIT or public domain (user's choice) | https://github.com/nothings/stb |
+| nanoflann v1.10.0, Copyright 2008-2009 Marius Muja, 2008-2009 David G. Lowe, 2011 Jose L. Blanco | k-d tree of the colour sampling (git submodule, header only, compiled in) | BSD-2-Clause (its COPYING: "BSD License", two conditions) | https://github.com/jlblancoc/nanoflann |
 | libharu v2.4.6, Copyright (C) 1999-2006 Takeshi Kanno, Copyright (C) 2007-2009 Antony Dovgal | writes the instruction PDF (git submodule, compiled in) | zlib | https://github.com/libharu/libharu |
 | zlib v1.4, Copyright (C) 1995-2026 Jean-loup Gailly and Mark Adler | compression of the instruction PDF (git submodule, compiled in) | zlib | https://github.com/madler/zlib |
 | DejaVu Sans 2.37 (`assets/fonts/DejaVuSans.ttf`), Copyright (c) 2003 Bitstream, Inc. (Bitstream Vera; DejaVu changes public domain) | the letters of every picture, in Python and C++; the PDF cover credits it; licence text in `assets/fonts/DejaVuSans.LICENSE.txt` | Bitstream Vera licence | https://dejavu-fonts.github.io/ |
+
+## Ported algorithms (C++ port)
+
+Not linked and not copied as a library: these algorithms were re-implemented in C++ to give the same numbers as the
+Python reference. The top of each such file in `cpp/src` names its origin and carries
+`SPDX-License-Identifier: GPL-3.0-or-later` for our code; the licence of the original applies to what was taken over.
+
+| Origin | Ported into | Licence |
+|---|---|---|
+| Qhull 2020.2 (as used by scipy's `ConvexHull`), Copyright (c) 1993-2020 C.B. Barber and The Geometry Center; licence text in `cpp/src/analysis/qhull_COPYING.txt` | `cpp/src/analysis/qhull_*` (2-D only) | Qhull licence (BSD-style) |
+| OpenCV 5.1.0 (see the OpenCV row above): `cvtColor` Lab tables and `softfloat`, `kmeans` with k-means++, `RNG` | `cpp/src/numeric/colour/`, `opencv_kmeans.cpp`, `random/opencv_rng.cpp` | Apache-2.0 |
+| SciPy 1.18.1: `ndimage` label, binary morphology, `distance_transform_edt`, `gaussian_filter`, `convolve` | `cpp/src/numeric/` | BSD-3-Clause |
+| NumPy 2.2.6: pairwise summation, legacy `RandomState` (MT19937) | `pairwise_sum.cpp`, `random/legacy_random_state.cpp`, `random/random_double.cpp` | BSD-3-Clause |
+| CPython 3.12 and 3.13: `set` iteration order and hashes, `random.Random` | `python_set.cpp`, `random/python_random.cpp`, `random/random_double.cpp` | PSF-2.0 |
+| trimesh 5.2.2: glTF loading, transforms, rotation matrix, centroid, `subdivide_to_size`, `voxelized` + `fill`, `closest_point` | `cpp/src/mesh/`, `cpp/src/colours/closest_point.cpp` | MIT |
+
+The full licence texts of all the origins above are in `licenses/` (Apache-2.0 for OpenCV, BSD, MIT, PSF, Qhull); ship
+them with every distributed build.
+
+The Python packages of the brick step (numpy, scipy, trimesh, OpenCV, Pillow, reportlab) are in `requirements.txt`.

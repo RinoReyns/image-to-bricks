@@ -191,3 +191,21 @@ Still open from the archived step logs; each is also in the PLAN or a decision a
   from Gate P8 to P9.2c moved to `archive/STATUS_history.md` unchanged), CHECK_LESSONS ("Gate P9"). No code, no
   fixture, so no test was run.
 - Next: P10 Finish (Sonnet; P10.1 macOS arm64 on a local Mac by the user), then Gate P10 (Opus). Reel R6 any time.
+
+## P10 Finish (2027-01-01, Sonnet 5.5)
+
+- Docs and headers only; no fixture, no test changed, so no test was run here (CI runs the C++ suite on the PR).
+- README "C++ version": build with the presets, run `itb` (bear command), tests and parity tools, the C API from Python,
+  the Android and iOS test apps (how to build, install and run them).
+- ARCHITECTURE.md final: module diagram now shows the C API and the apps; new "Data flow" and "Parity levels"
+  (E0 / E1 / E2 and D1-D4); stale lines fixed (`itb` sentence, Android row); CLI11 and stb added to the pinned versions.
+- `THIRD_PARTY_NOTICES.md`: CLI11, stb, nanoflann added (licence files read at the pinned tags); new table "Ported
+  algorithms" (Qhull, OpenCV, SciPy, NumPy, CPython, trimesh).
+- Licence headers (user's choice: ported files only): 33 files of `cpp/src` start with `SPDX-License-Identifier:
+  GPL-3.0-or-later` and "Ported from <origin> (<licence>)". `check_source_rules.py`: 609 files, 0 findings.
+- `licenses/`: the full licence texts of the ported origins and the header-only libraries (user's "go", 2027-01-01), read at the
+  pinned versions. Not done: bundling them into the Android and iOS apps (a small later step).
+- CI: `cpp-passed` needs `changes, desktop, quality, android, ios, parity`: every C++ workflow is in it.
+- CLAUDE.md: C++ layout, commands, checks.
+- Open: P10.1 (macOS arm64 on the user's Mac: `macos` preset, ctest, `report.py --require`, `compare_builds.py --itb`;
+  write the result here); Reel R6; the open items above. Next: Gate P10 (Opus).

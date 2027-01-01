@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Ported from Qhull 2020.2 (Qhull licence, see qhull_COPYING.txt); not linked. Credit: THIRD_PARTY_NOTICES.md.
+
 // The 2-D qhull port: the facet a point is above (geom_r.c qh_findbest, qh_findbestnew, qh_findbesthorizon;
 // geom2_r.c qh_sharpnewfacets).
 // Derived from Qhull 2020.2, Copyright (c) 1993-2020 C.B. Barber and The Geometry Center; see qhull_COPYING.txt.

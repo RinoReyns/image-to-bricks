@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Ported from Qhull 2020.2 (Qhull licence, see qhull_COPYING.txt); not linked. Credit: THIRD_PARTY_NOTICES.md.
+
 #ifndef ITB_ANALYSIS_QHULL_FACET_LIST_HPP
 #define ITB_ANALYSIS_QHULL_FACET_LIST_HPP
 

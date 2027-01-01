@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Ported from Qhull 2020.2 (Qhull licence, see qhull_COPYING.txt); not linked. Credit: THIRD_PARTY_NOTICES.md.
+
 // The 2-D qhull port: a new facet merged into its coplanar horizon facet (merge_r.c qh_mergecycle_all,
 // qh_mergefacet, qh_mergefacet2d, qh_mergeridges, qh_willdelete; poly_r.c qh_makeridges). The kept facet keeps its
 // hyperplane, so its equation depends on the build's history.
