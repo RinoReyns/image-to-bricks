@@ -790,3 +790,15 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
 - **Foundation writes a `Double` with all its digits**: `0.05` becomes `0.050000000000000003` in `JSONSerialization`; the C++
   parser reads the same double back (the robot fingerprint matches), but a test that compares the JSON text must use
   exact values such as 0.5.
+
+## Android app look (2027-01-01)
+- **A `Row` with `SpaceBetween` needs `fillMaxWidth`**: without it the row is as wide as its content and the gap is
+  gone (Pieces 392 and Layers 46 read "39246"). Give the columns `weight(1f)`.
+- **Log lines talk to the command line**: a warning names `--base`; the app shows the same advice as its Stand switch
+  (`WarningText`). A new warning that names an option needs a line there.
+- **The C++ pictures have borders made for the PDF** (axis numbers, a title row): the app cuts them off with the
+  margins of `elevation.cpp` and `iso_render.cpp`, copied into `AngleView.kt`. Change them together.
+- **`no-views` decides the flat views only**: the drawn views (`layers/*_isometric_*.png`) are always written.
+- **The cloud has no KVM**: the Android emulator cannot start, so the instrumentation tests and the screens are only
+  built there. The Android SDK for Gradle comes from `dl.google.com` (allowed): `cmdline-tools`, then `sdkmanager
+  "platforms;android-37.2" "ndk;30.0.16248370" "cmake;3.31.6"`, `ANDROID_HOME=/opt/android-sdk`.

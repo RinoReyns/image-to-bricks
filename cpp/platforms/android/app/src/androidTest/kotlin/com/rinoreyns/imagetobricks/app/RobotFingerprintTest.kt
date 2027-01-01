@@ -39,6 +39,14 @@ class RobotFingerprintTest {
         assertTrue(result.instructionsPdf?.length() ?: 0 > 0)
     }
 
+    @Test
+    fun aBuildWithoutTheNoViewsOptionWritesFourDrawnAndFourFlatViews() {
+        val result = buildRobot(extraOptions = mapOf("no-views" to false))
+        assertEquals(4, result.isometricViews.size)
+        assertEquals(4, result.flatViews.size)
+        assertTrue(result.flatViews.all { it.file.length() > 0 })
+    }
+
     private fun assertNotNull(file: File?): File {
         assertNotNull("the build wrote no model file", file)
         return file!!

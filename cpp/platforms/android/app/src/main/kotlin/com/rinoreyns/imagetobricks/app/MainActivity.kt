@@ -1,12 +1,14 @@
 package com.rinoreyns.imagetobricks.app
 
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
@@ -16,8 +18,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
         setContent {
-            MaterialTheme {
+            BrickTheme {
                 val state by viewModel.state.collectAsStateWithLifecycle()
                 val pickModel = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
                     uri?.let(viewModel::loadModel)
@@ -33,6 +36,7 @@ class MainActivity : ComponentActivity() {
             selectSample = viewModel::selectSample,
             changeTargetStuds = viewModel::changeTargetStuds,
             setHollow = viewModel::setHollow,
+            setStand = viewModel::setStand,
             setMakePdf = viewModel::setMakePdf,
             build = viewModel::build,
             backToModelChoice = viewModel::backToModelChoice,
