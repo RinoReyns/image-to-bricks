@@ -6,8 +6,10 @@ itb_add_test(
         base_layout_test.cpp
         base_packer_test.cpp
         build_log_test.cpp
+        build_report_test.cpp
         build_maps_test.cpp
         build_order_test.cpp
+        capi_test.cpp
         cell_range_test.cpp
         centroid_test.cpp
         closest_point_test.cpp
@@ -57,6 +59,7 @@ itb_add_test(
         opencv_lab_test.cpp
         opencv_soft_math_test.cpp
         opencv_spline_test.cpp
+        option_arguments_test.cpp
         ordered_counter_test.cpp
         owned_layers_test.cpp
         ownership_csv_test.cpp
@@ -105,6 +108,7 @@ itb_add_test(
         voxel_matrix_test.cpp
         voxelize_test.cpp
     DEPENDS
+        itb::capi
         itb::cli
         itb::pipeline
         itb::instructions

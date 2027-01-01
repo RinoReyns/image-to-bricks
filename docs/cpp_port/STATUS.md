@@ -166,7 +166,7 @@ Still open from the archived step logs; each is also in the PLAN or a decision a
 - Local golden model: `tests/test_golden_builds.py::test_local_cases_exist` fails on a machine without
   `tests/fixtures/local/` (the cloud container); on the user's PC it passes.
 
-## Gate P8 review (2026-12-31, Opus 5.5): with P8.3, one PR (the user's override of the separate steps)
+## Gate P8 review (2026-12-31, Opus 5.5): PASSED, with P8.3, one PR (the user's override of the separate steps)
 
 - Model rule PLAN 2.6: the gate review is Opus; the session ran Opus 5.5. P8.2 merged before the gate (#102, `main`
   `6a29871`, read from `git log` of a fresh clone). Plan agreed with the user ("go"): P8.3 and the gate in one PR,
@@ -185,7 +185,7 @@ Still open from the archived step logs; each is also in the PLAN or a decision a
   this PR (desktop Windows, Linux x86_64 and arm64, macOS x86_64; Android x86_64 emulator; iOS simulator), result in
   the line below.
 - CI of PR #103 (user's screenshot, 2026-12-31): windows-msvc, linux-gcc, linux-clang, linux-clang arm64,
-  macos-15-intel, quality and android green; iOS _waiting for the user's report_.
+  macos-15-intel, quality, android and ios green (iOS: user's report, 2026-12-31). Gate P8 passed.
 - macOS arm64: `macos-arm64` (`macos-latest`, preset `macos`, `-DCMAKE_OSX_ARCHITECTURES=arm64`) was put back into
   `cpp_desktop.yml`; GitHub cancelled the job ("not acquired by Runner of type hosted even after multiple attempts",
   "capacity constraints" for macOS arm64). **Decision (user, 2026-12-31): off again**; the gate counts macOS on
@@ -212,3 +212,24 @@ Still open from the archived step logs; each is also in the PLAN or a decision a
 - Checks (cloud): ruff, ruff format, mypy (also `--platform win32` and `darwin` on `process_measure.py`), vulture
   clean. No C++ changed. Not run in the cloud (the user's decision: CI does it): MSVC, macOS, Android, iOS builds.
 - Next: Reel R7 (user, same bear on five platforms), then P9.1.
+
+## P9.1 C API (2026-12-31, Sonnet 5.5)
+
+- Gate P8 is done: #103 merged, `main` `9e0d751` (read from `git log` of a fresh clone); the Status table now has the
+  merge commit.
+- `cpp/include/itb/capi/itb_capi.h` (plain C): `itb_build(glb_path, options_json, outdir)` returns the report JSON
+  `{"pieces", "layers", "files", "warnings"}` or NULL, and `itb_last_error()`. Returned strings belong to the library and
+  stay valid until the thread's next call (no free function). Module `itb::capi` in `cpp/apps/capi` next to `itb_cli`.
+- Options: the JSON keys are the option names of the command line (dashes optional); `option_words` turns them into
+  command-line words using `option_specs()` (flag, value, list, optional value, pair) and `run_command_line` reads
+  them, so there is no second option list and the messages for a wrong value are the command line's.
+- `run_build` returns `RunSummary` (pieces, plate layers) and `CommandResult` carries it; nothing printed or written
+  changed (ctest 1029 of 1029 in the cloud, 20 new tests).
+- User's request: the C API also runs Python. The shared library `itb_capi` (desktop only) and
+  `cpp/tools/itb_capi.py` (ctypes); `tests/test_cpp_capi.py` is skipped when the library is not built.
+  `CMAKE_POSITION_INDEPENDENT_CODE` is ON so that static modules link into the shared library.
+- PLAN.md got a last step, P11 Python removal (user's request), not started.
+- Checks (cloud): clang-tidy and clang-format 23.1.8 clean on the changed files, ruff, mypy, vulture, source rules.
+  Not run in the cloud: MSVC, macOS, Android, iOS (CI). Windows: the DLL exports through `__declspec(dllexport)`
+  (`ITB_CAPI_SHARED`), untested until CI.
+- Next: P9.2 Android (Sonnet).

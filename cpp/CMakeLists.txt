@@ -12,6 +12,9 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+# Position-independent code everywhere: the shared library of the C interface (apps/capi) links the static modules.
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 include(ItbModule)
 include(ItbThirdParty)
@@ -23,6 +26,7 @@ set(ITB_FONT_DIR "${ITB_REPOSITORY_DIR}/assets/fonts" CACHE PATH "Folder of the 
 
 add_subdirectory(src)
 add_subdirectory(apps/itb)
+add_subdirectory(apps/capi)
 
 if(ITB_BUILD_TESTS)
     include(CTest)

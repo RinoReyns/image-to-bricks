@@ -135,7 +135,8 @@ void scale_boxes_of(BuildSettings& settings, RunLines& lines) {
 /// One run, from the checked arguments to the files.
 /// @param arguments the checked command line.
 /// @param lines takes the lines.
-void run_checked(const ParsedArguments& arguments, RunLines& lines) {
+/// @return the size of the built model.
+pipeline::RunSummary run_checked(const ParsedArguments& arguments, RunLines& lines) {
     BuildSettings settings = settings_from_arguments(arguments);
     std::optional<Stock> stock;
     if (settings.stock_path.has_value()) {
@@ -144,7 +145,7 @@ void run_checked(const ParsedArguments& arguments, RunLines& lines) {
     scale_boxes_of(settings, lines);
     const instructions::Font font =
         instructions::Font::from_file(std::filesystem::path(FONT_DIR) / std::string(FONT_FILE_NAME));
-    pipeline::run_build(
+    return pipeline::run_build(
         {
             .input = settings.input,
             .options = settings.options,
@@ -165,26 +166,34 @@ std::string trimmed_line_end(std::string text) {
     return text;
 }
 
+/// What a run ends with.
+/// @param exit_code one of the EXIT_ constants.
+/// @param lines the lines printed so far.
+/// @param errors the text for standard error.
+/// @param summary the size of the built model; zero when nothing was built.
+/// @return the result.
+CommandResult make_result(int exit_code, const RunLines& lines, std::string errors,
+                          const pipeline::RunSummary& summary) {
+    return {.exit_code = exit_code, .output = lines.output(), .errors = std::move(errors), .summary = summary};
+}
+
 /// Runs a build whose command line is read and checked; an error of the build ends it with the exit code.
 CommandResult run_checked_command(const ParsedArguments& checked, std::span<const std::string_view> arguments,
                                   RunLines& lines) {
     if (!checked.flag("--no-log")) {
         lines.start_log_file(checked.text("--outdir").value_or(""), arguments);
     }
+    pipeline::RunSummary summary;
     try {
-        run_checked(checked, lines);
+        summary = run_checked(checked, lines);
     } catch (const OptionError& error) {
         lines.log_error(error.what());
-        return {.exit_code = EXIT_FAILED, .output = lines.output(), .errors = std::format("{}\n", error.what())};
+        return make_result(EXIT_FAILED, lines, std::format("{}\n", error.what()), {});
     } catch (const Error& error) {
         lines.log_error(std::format("error: {}", error.what()));
-        return {
-            .exit_code = EXIT_FAILED,
-            .output = lines.output(),
-            .errors = std::format("error: {}\n", error.what()),
-        };
+        return make_result(EXIT_FAILED, lines, std::format("error: {}\n", error.what()), {});
     }
-    return {.exit_code = EXIT_SUCCEEDED, .output = lines.output(), .errors = ""};
+    return make_result(EXIT_SUCCEEDED, lines, "", summary);
 }
 
 }  // namespace
@@ -200,16 +209,13 @@ CommandResult run_command_line(std::span<const std::string_view> arguments, cons
         CommandWords words = read_command_words(arguments);
         if (words.wants_help) {
             lines.print(trimmed_line_end(words.help));
-            return {.exit_code = EXIT_SUCCEEDED, .output = lines.output(), .errors = ""};
+            return make_result(EXIT_SUCCEEDED, lines, "", {});
         }
         const ParsedArguments checked(std::move(words.input), std::move(words.given));
         return run_checked_command(checked, arguments, lines);
     } catch (const UsageError& error) {
-        return {
-            .exit_code = EXIT_WRONG_USAGE,
-            .output = lines.output(),
-            .errors = std::format("{}\n{}: error: {}\n", usage_line(), PROGRAM_NAME, error.what()),
-        };
+        return make_result(EXIT_WRONG_USAGE, lines,
+                           std::format("{}\n{}: error: {}\n", usage_line(), PROGRAM_NAME, error.what()), {});
     }
 }
 

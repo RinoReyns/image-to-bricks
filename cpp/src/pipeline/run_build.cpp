@@ -38,7 +38,7 @@ void report_stability(const LegoModel& model, const RunRequest& request, const s
 
 }  // namespace
 
-void run_build(const RunRequest& request, std::optional<Stock>& stock, const LogSink& log) {
+RunSummary run_build(const RunRequest& request, std::optional<Stock>& stock, const LogSink& log) {
     std::filesystem::create_directories(request.outdir);
     const std::string model_name = request.input.glb_path.stem().string();
     const LegoModel model = build_model(request.input, request.options, stock.has_value() ? &*stock : nullptr, log);
@@ -58,6 +58,7 @@ void run_build(const RunRequest& request, std::optional<Stock>& stock, const Log
             .font = request.font,
         },
         log);
+    return {.piece_count = model.bricks.size(), .layer_count = model.grid.shape().layers};
 }
 
 }  // namespace itb::pipeline

@@ -10,6 +10,7 @@
 #include <string_view>
 
 #include "itb/cli/build_settings.hpp"
+#include "itb/pipeline/run_build.hpp"
 #include "itb/pipeline/shape_edit_log.hpp"
 
 namespace itb::cli {
@@ -23,6 +24,7 @@ struct CommandResult {
     int exit_code = EXIT_SUCCEEDED;  ///< one of the EXIT_ constants
     std::string output;              ///< everything the run printed, for standard output
     std::string errors;              ///< usage or error message, for standard error
+    pipeline::RunSummary summary;    ///< the size of the built model; zero when nothing was built
 };
 
 /// The settings that a command line asks for, without running anything.

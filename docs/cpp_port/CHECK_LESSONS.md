@@ -727,3 +727,18 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
 - **A venv's `python.exe` on Windows is a launcher** that starts the real interpreter as its child: measuring the
   process `Popen` started measures the launcher (a few MB). Measure the whole tree: start it suspended
   (`CREATE_SUSPENDED`), put it into a new job object, resume it, read the job's `PeakProcessMemoryUsed`.
+
+## P9.1
+- **GCC's `-Wmissing-field-initializers` also fires for designated initializers**: a new member of a result struct
+  (`CommandResult::summary`) must be set at every `return {.a = ..., .b = ...}`; one `make_result` helper does it once.
+- **`std::string::contains` is C++23**: with C++20 use `find(...) != std::string::npos`.
+- **`bugprone-suspicious-stringview-data-usage`**: do not pass `std::string_view::data()` to a C function; keep C
+  strings as `const char*` constants.
+- **`cppcoreguidelines-pro-bounds-avoid-unchecked-container-access` also covers `json["key"] = ...`**: build the
+  `ordered_json` from a braced list (with a trailing comma), read with `.at()`.
+- **A `thread_local` result string** is a function-local object (`thread_state()`), because a non-const namespace
+  variable is `cppcoreguidelines-avoid-non-const-global-variables`.
+- **A shared library links static modules only when they are position independent**: `CMAKE_POSITION_INDEPENDENT_CODE`
+  is ON at the top of `cpp/CMakeLists.txt`.
+- **`extern "C"` header with `(void)`**: a header also read by C needs `(void)`, which tidy's
+  `modernize-redundant-void-arg` rejects in C++; the header carries a `NOLINTNEXTLINE` with the reason.

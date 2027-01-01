@@ -60,6 +60,7 @@ flowchart TB
 | `itb::instructions` | `cpp/src/instructions`, `cpp/include/itb/instructions` | `model.py` (`export_inventory_csv`), `stock.py` (`Stock.rows`, `write_report`), `instructions/owned_layers.py` (`write_ownership_csv`) (P7.1), the `PIL` calls of `fast_render.py` / `elevation.py` (P7.2), `view_sides.py`, `elevation.py`, `fast_render.py`, `build_maps.py` (P7.3), the picture functions of `outputs_handler.py`, `subassembly_pages.py` and `instruction_parts.py` (P7.4) | `CsvText`, `inventory_csv_text`, `report_rows` / `stock_report_csv_text` / `buy_list_csv_text`, `ownership_csv_text`, `write_text_file`; see "CSV writers (P7.1)"; `RgbImage`, `draw_rectangle`, `draw_line`, `draw_polyline`, `fill_polygon`, `Font`, `encode_png` / `write_png`, `write_binary_file`; see "Raster (P7.2)"; `view_sides`, `colour_rgb`, `render_view` / `save_elevations`, `iso_render`, `layer_map`, `draw_layer_below`, `draw_map_legend`, `draw_build_layer_map`; see "Views and maps (P7.3)"; `cells_coloured_by_pieces`, `layer_label`, `build_layer_pictures`, `isometric_view_pictures`, `cumulative_layer_pictures`, `subassembly_pictures`, `write_pictures`; see "Step pictures (P7.4)"; `Paragraph`, `Table`, `BlockRow`, `KeepTogether`, `lay_out_pages`, `parts_table`, `describe_build_plan`, `layer_page_flowables`, `pages_before_layer`, `instruction_story`, `write_instruction_pdf`, `write_pdf`; see "Instruction PDF (P7.5)" |
 | `itb::pipeline` | `cpp/src/pipeline`, `cpp/include/itb/pipeline` | `pipeline.py` (`build_model`), `optimize_brick_placement` of `packing/placement.py` (Gate P6) | `BuildInput`, `build_model` (`build_model.hpp`), `optimize_brick_placement` (`placement.hpp`; above `packing` and `base`, which it calls both); `shape_edit_log`, `write_outputs`, `run_build` (P8.1); the console log lines of a build (`build_log.hpp`, P8.2, see "Build comparison and log comparison"); see "The whole build (Gate P6)" |
 | `itb::cli` | `cpp/apps/itb`, `cpp/include/itb/cli` | `cli.py` (part) | the code of the program `itb` |
+| `itb::capi` | `cpp/apps/capi`, `cpp/include/itb/capi` | none (new, P9.1) | the C interface `itb_capi.h`: `itb_build`, `itb_last_error`; `option_words`, `build_report_json` |
 
 ### Library dependencies (FX3, CL1)
 
@@ -1338,6 +1339,33 @@ The tools come from `requirements-dev.txt`. `requirements-dev.txt` is compiled o
 |---|---|---|
 | CLI11 | v2.7.2 | P8.1 |
 | Android Gradle plugin / Gradle / Kotlin | 9.5.0 / 9.9.3 / check at P9.2 | P9.2 |
+
+## C API (P9.1)
+
+`cpp/include/itb/capi/itb_capi.h` is plain C, so Kotlin (JNI), Swift and Python (`ctypes`) can call it. Two functions:
+
+- `const char* itb_build(glb_path, options_json, outdir)`: does what `itb <glb_path> <options> --outdir <outdir>` does and
+  returns `{"pieces": N, "layers": N, "files": [...], "warnings": [...]}` (`files`: paths below `outdir`, sorted, with
+  "/"; `warnings`: the run's lines that contain "WARNING"). NULL on failure.
+- `const char* itb_last_error()`: the message of the thread's last failed call, "" otherwise.
+
+How it works, in four small steps (each a function of its own): `option_words` turns the JSON object into command-line
+words with `option_specs()` (flag: `true` adds it, `false` / `null` leave it out; value: number or string; list: array,
+one word group per element; pair: array of two; `--outdir` is refused because it is the third argument); `itb_capi.cpp`
+puts the model file first and `--outdir` last; `itb::cli::run_command_line` reads, checks and runs it (the same code as
+the program, so a wrong value gets the command line's message); `build_report_json` writes the report from
+`CommandResult::summary` (`RunSummary` of `run_build`), the files of the folder and the printed lines. No exception
+leaves the C functions.
+
+Memory: the returned strings live in a per-thread `ThreadState` (`thread_local`, a function-local object so that no
+non-const global exists) and stay valid until the thread's next call, so there is nothing to free and no ownership to
+get wrong; Kotlin, Swift and ctypes copy them at once. One process should build one model at a time.
+
+Shared library (desktop, not Android or iOS): the target `itb_capi_shared` (`libitb_capi.so`, `libitb_capi.dylib`,
+`itb_capi.dll`) compiles the same three files; `CMAKE_POSITION_INDEPENDENT_CODE` is ON for every target so that the
+static modules link into it. `cpp/tools/itb_capi.py` loads it with `ctypes` (`find_library`, `load_library`, `build`);
+`tests/test_cpp_capi.py` is skipped when the library is not built (`ITB_CAPI_BUILD_DIR` names another build folder).
+Android and iOS link the static module `itb::capi` into their own library (P9.2, P9.3).
 
 ## Platforms
 
