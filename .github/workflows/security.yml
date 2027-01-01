@@ -1,4 +1,4 @@
-# Security scans: CodeQL (C++, Kotlin, Python) and known vulnerabilities in the dependencies. They look for bugs that the
+# Security scans: CodeQL (C++, Python) and known vulnerabilities in the dependencies. They look for bugs that the
 # tests and the sanitizer job (cpp_quality.yml) do not: unsafe calls, injection, vulnerable packages. Results appear
 # under Security > Code scanning. These checks are not part of `cpp-passed`.
 name: Security
@@ -29,7 +29,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        language: [c-cpp, java-kotlin, python]
+        # No java-kotlin: CodeQL cannot read Kotlin-only code without a build ("no source code seen"), and the Kotlin is thin
+        language: [c-cpp, python]
     steps:
       - uses: actions/checkout@v7
         with:

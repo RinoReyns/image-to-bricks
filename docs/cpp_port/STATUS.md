@@ -256,7 +256,7 @@ Still open from the archived step logs; each is also in the PLAN or a decision a
 - Both ABIs (arm64-v8a, x86_64) compile and the debug APK and test APKs assemble in the cloud.
 - CI: `cpp_android.yml` rebuilt as one Gradle build per ABI (C++ compiled once: library, app and the C++ test programs,
   `-Pitb.buildTests=true`; emulator: C++ tests through `run_android_tests.py --build-dir`, then `connectedCheck`), `security.yml`
-  (CodeQL c-cpp / java-kotlin / python, dependency review on pull requests, pip-audit; weekly), Dependabot `gradle`.
+  (CodeQL c-cpp / python (java-kotlin fails without a build: "no source code seen"), dependency review on pull requests, pip-audit (off until the pillow and filelock bump); weekly), Dependabot `gradle`.
   The workflow files are copied from the private folder (user's rule).
 - Found by the first CI run of the PR and fixed: `OptionsJson.kt` had not been copied; `itb_capi_shared` on Windows wrote
   its import library `itb_capi.lib` over the static module of the same name (P9.1, LNK2019 in the unit tests; now
