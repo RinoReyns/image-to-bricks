@@ -73,6 +73,7 @@ in the same commit as the step.
 | Gate P8 | done | #103, `main` `9e0d751`; branch `cpp/p8-3-gate-p8` (with P8.3) | Opus (Opus 5.5) | 13 of 13 builds equal (E0, pictures / PDF E2), logs equal except the listed exceptions, fingerprints 0 on linux-gcc; `macos-arm64` tried and off again (no GitHub runner, user's decision 2026-12-31); CI of #103 green on the five platforms (macOS on x86_64) |
 | P9.1 | done | #104, `main` `8bc3f24`; branch `cpp/p9-1-c-api` | Sonnet (Sonnet 5.5) | `itb_capi.h`: `itb_build`, `itb_last_error`; module `itb::capi` (`apps/capi`) and the shared library `itb_capi` (desktop) for Python's ctypes (`cpp/tools/itb_capi.py`); options JSON read by the command line's own code; `run_build` returns the model's size |
 | P9.2 | in progress | branch `cpp/p9-2-android` | Sonnet (Sonnet 5.5) | `cpp/platforms/android`: Gradle project with the library module (CMake, JNI over `itb_capi.h`, Kotlin `ImageToBricks.build`) and a Compose test app (layout approved by the user as a mock-up before the code); instrumentation test: robot fingerprint; `cpp_android.yml` now builds through Gradle once per ABI (C++ tests and `connectedCheck` on the emulator), `security.yml` (CodeQL for C++ and Python, dependency review, pip-audit off until the pillow and filelock bump); C++-only option `--font-dir` |
+| P9.2b | in progress | branch `deps/bump-pillow-audit` (one PR, user's request 2027-01-01) | Sonnet (Sonnet 5.5) | pillow 12.3.0 -> 13.0.0, filelock 4.2.12 -> 4.3.0 (`requirements*.txt`, `lock/images_to_model`), mypy 2.4.1 -> 2.5.0, ruff 0.17.6 -> 0.17.8; golden outputs re-frozen (only the pillow version in the environment files changed, every piece list and CSV identical); pip-audit job of `security.yml` on again |
 | P11 | not started | after Gate P10, only on the user's go | Sonnet (P11.1-P11.3), Opus (Gate P11) | Python removal: one engine (`itb` and the C API), see section 6 |
 | M0.1 | not started | | Opus | Part B, tracked in MODEL_PLAN.md |
 
@@ -798,7 +799,7 @@ inclusion tests), `build_order`, `owned_layers`.
   Done as planned, with these choices (user, 2027-01-01): the layout was drawn as a mock-up first and approved; the app
   loads any GLB (system file picker) and has robot / frog / bear bundled as ready samples; the PDF opens in an external
   viewer; the Android code keeps the C API (JNI could call C++ directly, the C API is shared with iOS and Python); CodeQL
-  (C++ and Python), a dependency review and pip-audit (off for now) are added to this PR (`security.yml`), and Dependabot gets the `gradle` ecosystem.
+  (C++ and Python), a dependency review and pip-audit (on again since P9.2b) are added to this PR (`security.yml`), and Dependabot gets the `gradle` ecosystem.
   The font of the pictures is read from a file, so the C++-only option `--font-dir` names its folder (the library copies
   the bundled font to the app's files folder).
 - **P9.3** iOS: XCFramework from the `ios-device` + `ios-simulator` presets, Swift package wrapper, SwiftUI test app

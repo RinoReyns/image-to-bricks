@@ -765,3 +765,12 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
 - **CTest runs the tests of one program in parallel**: two tests must not use the same temp folder, each names its own.
 - **Check that every new file was copied**: after copying, list the untracked files of the repository and compare them
   with the list of the files written (a forgotten file failed the first CI run with an unresolved reference).
+
+## Dependency bumps (2027-01-01)
+- **Freeze the golden files with the Python version of CI (3.12)**: the environment files record `python`; a venv of
+  3.13 changed it and would have failed CI. After `--update-golden` the diff must show only the bumped package.
+- **A new advisory can have no fixed version**: pip-audit then fails after the bump. Check that the package's function
+  is unused, then `--ignore-vuln <id>` with a comment naming the id and when to remove it. Never drop the job.
+- **mypy 2.5 `no-any-return`**: scipy / numpy results typed `Any` are returned through a local variable annotated with
+  the array type; no `type: ignore` and no rule switched off.
+- **Run `ruff format` before judging `ruff check`**: a reformatted line shows as an E501 until formatted.

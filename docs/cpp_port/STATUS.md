@@ -256,7 +256,7 @@ Still open from the archived step logs; each is also in the PLAN or a decision a
 - Both ABIs (arm64-v8a, x86_64) compile and the debug APK and test APKs assemble in the cloud.
 - CI: `cpp_android.yml` rebuilt as one Gradle build per ABI (C++ compiled once: library, app and the C++ test programs,
   `-Pitb.buildTests=true`; emulator: C++ tests through `run_android_tests.py --build-dir`, then `connectedCheck`), `security.yml`
-  (CodeQL c-cpp / python (java-kotlin fails without a build: "no source code seen"), dependency review on pull requests, pip-audit (off until the pillow and filelock bump); weekly), Dependabot `gradle`.
+  (CodeQL c-cpp / python (java-kotlin fails without a build: "no source code seen"), dependency review on pull requests, pip-audit (on since the pillow and filelock bump, see "Dependency bump"); weekly), Dependabot `gradle`.
   The workflow files are copied from the private folder (user's rule).
 - Found by the first CI run of the PR and fixed: `OptionsJson.kt` had not been copied; `itb_capi_shared` on Windows wrote
   its import library `itb_capi.lib` over the static module of the same name (P9.1, LNK2019 in the unit tests; now
@@ -264,3 +264,19 @@ Still open from the archived step logs; each is also in the PLAN or a decision a
   (P9.1); libharu's Clang warning is switched off for that third-party target only.
 - Not run in the cloud: instrumentation tests, clang-tidy 23, MSVC, macOS, iOS (CI).
 - Next: P9.3 iOS (Sonnet).
+
+## Dependency bump after P9.2 (2027-01-01)
+- pillow 12.3.0 -> 13.0.0 and dev-only filelock 4.2.12 -> 4.3.0 (`requirements.in/.txt`, `requirements-dev.txt`,
+  `lock/images_to_model/requirements-gpu.txt`), mypy 2.4.1 -> 2.5.0, ruff 0.17.6 -> 0.17.8 (`requirements-dev.in/.txt`;
+  `.pre-commit-config.yaml` and `pyproject.toml` hold no versions).
+- Golden builds re-frozen with Python 3.12 (`--update-golden`): only `"pillow"` in the four `*.expected_environment.json`
+  files changed; pieces, inventories and stock reports are byte-identical. The C++ parity fixtures are recorded from the
+  same pipeline and did not change (the whole suite and the stale-fixture tests pass).
+- mypy 2.5.0 reported four `no-any-return` findings (scipy / numpy results); fixed with typed local variables, no rule
+  disabled. ruff check and ruff format: clean.
+- pip-audit: the bump clears the pillow and filelock findings. One new pillow 13.0.0 advisory has no fixed release:
+  GHSA-rr9w-vmjp-9cg9 (ImageMath divide / modulo by -1 crashes; the project never uses ImageMath). `security.yml` passes
+  `--ignore-vuln GHSA-rr9w-vmjp-9cg9`; remove it when a fixed pillow is out.
+- Open: Dependabot lists 157 alerts (user, 2027-01-01). The list needs the repository's security tab; the agent could
+  not read it. Next step: the user exports or pastes it and the alerts are sorted by package (most are probably the
+  Python packages of the GPU lock files and the Gradle / npm trees).
