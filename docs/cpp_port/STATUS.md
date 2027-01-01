@@ -7,8 +7,8 @@ step sections below only say which step found what). Private notes of the port (
 git-ignored `private/project_docs/cpp_port_status_private.md` on the user's PC. Until 2026-12-12 this file was the
 claude.ai Project doc `claude/cpp-port-status.md`; it lives here now (CLAUDE.md: no Project docs)._
 
-_CL1 (2026-12-30) moved the per-step logs of P0 to Gate P7, and Gate P8 (2026-12-31) those of Gate P7 to P8.2, to
-`docs/cpp_port/archive/STATUS_history.md`; this file keeps
+_CL1 (2026-12-30) moved the per-step logs of P0 to Gate P7, Gate P8 (2026-12-31) those of Gate P7 to P8.2, and Gate P9
+(2027-01-01) those of Gate P8 to P9.2c, to `docs/cpp_port/archive/STATUS_history.md`; this file keeps
 the decisions that still bind, the open items and the latest gate review. A step adds its own section at the end and
 the next gate or clean-up step archives it._
 
@@ -148,7 +148,7 @@ the next gate or clean-up step archives it._
 - E0 for all three conversions, no deviation: OpenCV builds its Lab tables with its own softfloat and runs integer /
   IEEE float operations per pixel.
 
-## Open items (2026-12-31)
+## Open items (2026-12-31, updated at Gate P9 2027-01-01)
 
 Still open from the archived step logs; each is also in the PLAN or a decision above.
 - Dependabot: `.github/dependabot.yml` should ignore `cpp/third_party/*`, and "update all dependencies" is one planned
@@ -163,169 +163,31 @@ Still open from the archived step logs; each is also in the PLAN or a decision a
 - Licence (model step, before Part B ships weights): check the terms of the u2net background weights; if they do
   not fit, find another background-removal model.
 - Speed (P8.3, information): the C++ speed-up on the bear is 3.6x in the cloud, below the 5x target; not a gate.
+- Reel R6 (P9.4): the bear built on the Android phone is still to film (user).
+- Android app, later (user, P9.2c): an option to change the brick colours from the app.
 - Local golden model: `tests/test_golden_builds.py::test_local_cases_exist` fails on a machine without
   `tests/fixtures/local/` (the cloud container); on the user's PC it passes.
 
-## Gate P8 review (2026-12-31, Opus 5.5): PASSED, with P8.3, one PR (the user's override of the separate steps)
+## Gate P9 review (2027-01-01, Opus 5.5): PASSED
 
-- Model rule PLAN 2.6: the gate review is Opus; the session ran Opus 5.5. P8.2 merged before the gate (#102, `main`
-  `6a29871`, read from `git log` of a fresh clone). Plan agreed with the user ("go"): P8.3 and the gate in one PR,
-  nothing generated is committed (FX2), the user's PC runs no command of the session.
-- The gate (PLAN.md, P8): every case E0 (pictures and PDF E2), logs equal except the listed exceptions, the canonical
-  fingerprint test green on Windows, Linux, macOS, Android and iOS; the macOS arm64 desktop job on again; Reel R7.
-- Every case E0 (cloud, linux-gcc Release, Python 3.13 with the pinned packages): `compare_builds.py --itb` built the 4
-  golden cases and the 9 option sets with `model_to_bricks.py` and `itb`: 13 of 13 equal, 65 metric lines, each 0
-  (pieces, CSV files, logs, picture files, PDF page count and text). The pixels of the pictures and PDF pages are E2,
-  reviewed by the user at Gate P7 (`side_by_side.py`); nothing that draws them changed since.
-- Log exceptions: `log_compare.py` skips exactly the lines that ARCHITECTURE.md "Build comparison and log comparison"
-  lists (the command line, tqdm's colouring bar, "saved colour debug", the six `--debug` verification lines, a tie
-  repair phase's time, the output folder and the model file's extension); nothing else differs.
-- Fingerprints: `canonical_fingerprint.py --check` up to date; ctest 1009/1009 (linux-gcc), robot, frog and bear
-  "P8 fingerprint" 0; `report.py --require` 3002 metrics, 0 outside, 0 missing. On the five platforms: the CI run of
-  this PR (desktop Windows, Linux x86_64 and arm64, macOS x86_64; Android x86_64 emulator; iOS simulator), result in
-  the line below.
-- CI of PR #103 (user's screenshot, 2026-12-31): windows-msvc, linux-gcc, linux-clang, linux-clang arm64,
-  macos-15-intel, quality, android and ios green (iOS: user's report, 2026-12-31). Gate P8 passed.
-- macOS arm64: `macos-arm64` (`macos-latest`, preset `macos`, `-DCMAKE_OSX_ARCHITECTURES=arm64`) was put back into
-  `cpp_desktop.yml`; GitHub cancelled the job ("not acquired by Runner of type hosted even after multiple attempts",
-  "capacity constraints" for macOS arm64). **Decision (user, 2026-12-31): off again**; the gate counts macOS on
-  x86_64. arm64 stays covered by `ubuntu-24.04-arm` (tests) and `ios-device` (compile); only Apple's libc++ on arm64 is
-  untested. The comment in `cpp_desktop.yml` says how to turn it on.
-- P8.3 (`cpp/tools/parity/benchmark.py`, `process_measure.py`; ARCHITECTURE.md "Benchmark (P8.3)"): 5 runs per case
-  and side, taking turns, median wall clock with process start, highest peak memory (resident on Linux and macOS;
-  on Windows committed, of the largest process of the tree, because a venv's `python.exe` is a launcher; the user's
-  first Windows run measured only the launcher and the test caught it). Cloud (4 cores,
-  linux-gcc Release, not the reel's numbers):
-
-  | Case | Python s | C++ s | Speed-up | Python MB | C++ MB |
-  |---|---|---|---|---|---|
-  | robot | 5.54 | 1.66 | 3.3x | 287 | 164 |
-  | frog | 5.97 | 3.31 | 1.8x | 332 | 164 |
-  | bear | 8.08 | 2.23 | 3.6x | 327 | 164 |
-  | bear, 16 studs | 19.32 | 4.94 | 3.9x | 491 | 319 |
-
-  Both are information (PLAN.md 4.2.1): the bear's 3.6x is below the 5x target and the 16-stud bear's 319 MB is within
-  the 500 MB mobile budget. Not in CI (runner times are noisy).
-- Tests: `tests/test_cpp_benchmark.py` 7/7 (the timed cases, median and peak, metric lines read by `report.py`, the
-  peak memory of a child that fills 200 MB, the command line); `test_cpp_build_comparison.py` 9/9,
-  `test_cpp_parity_report.py` 16/16, `test_cpp_canonical_fingerprint.py` 2/2.
-- Checks (cloud): ruff, ruff format, mypy (also `--platform win32` and `darwin` on `process_measure.py`), vulture
-  clean. No C++ changed. Not run in the cloud (the user's decision: CI does it): MSVC, macOS, Android, iOS builds.
-- Next: Reel R7 (user, same bear on five platforms), then P9.1.
-
-## P9.1 C API (2026-12-31, Sonnet 5.5)
-
-- Gate P8 is done: #103 merged, `main` `9e0d751` (read from `git log` of a fresh clone); the Status table now has the
-  merge commit.
-- `cpp/include/itb/capi/itb_capi.h` (plain C): `itb_build(glb_path, options_json, outdir)` returns the report JSON
-  `{"pieces", "layers", "files", "warnings"}` or NULL, and `itb_last_error()`. Returned strings belong to the library and
-  stay valid until the thread's next call (no free function). Module `itb::capi` in `cpp/apps/capi` next to `itb_cli`.
-- Options: the JSON keys are the option names of the command line (dashes optional); `option_words` turns them into
-  command-line words using `option_specs()` (flag, value, list, optional value, pair) and `run_command_line` reads
-  them, so there is no second option list and the messages for a wrong value are the command line's.
-- `run_build` returns `RunSummary` (pieces, plate layers) and `CommandResult` carries it; nothing printed or written
-  changed (ctest 1029 of 1029 in the cloud, 20 new tests).
-- User's request: the C API also runs Python. The shared library `itb_capi` (desktop only) and
-  `cpp/tools/itb_capi.py` (ctypes); `tests/test_cpp_capi.py` is skipped when the library is not built.
-  `CMAKE_POSITION_INDEPENDENT_CODE` is ON so that static modules link into the shared library.
-- PLAN.md got a last step, P11 Python removal (user's request), not started.
-- Checks (cloud): clang-tidy and clang-format 23.1.8 clean on the changed files, ruff, mypy, vulture, source rules.
-  Not run in the cloud: MSVC, macOS, Android, iOS (CI). Windows: the DLL exports through `__declspec(dllexport)`
-  (`ITB_CAPI_SHARED`), untested until CI.
-- Next: P9.2 Android (Sonnet), done below.
-
-## P9.2 Android library and test app (2027-01-01, Sonnet 5.5)
-
-- Gate P8 and P9.1 are done: #104 merged, `main` `8bc3f24` (read from `git log` of a fresh clone); the Status table has
-  them.
-- Layout first: the user approved the mock-up of the three screens (ARCHITECTURE.md, "Android app"); the app loads any
-  GLB and has robot / frog / bear as bundled samples (user's change to the first mock-up).
-- `cpp/platforms/android` (Gradle 9.9.4, AGP 9.5.3, Kotlin 2.5.0, compileSdk 37.2, minSdk 28, NDK r30):
-  - `library`: CMake through `externalNativeBuild` (`itb_android.so` = `itb::capi` + `itb_jni.cpp`), Kotlin
-    `ImageToBricks.build(context, glbFile, outDir, options)`, `BuildResult`, `ModelFingerprint`, `ImageToBricksException`.
-  - `app`: one Compose screen (model card, samples, options, Build, result with counts, first layer map, Open PDF).
-  - Bundled files are copied from the repository at build time (`copySampleModels`, `copyGoldenFingerprints`, the font):
-    nothing is committed twice, no fixture was added.
-- New C++-only option `--font-dir DIR` (5 new tests): the font of the pictures was read from a path that CMake compiled
-  in, which an Android app cannot know. The library copies the bundled DejaVu font to the files folder and passes it.
-- Tests: 23 Kotlin unit tests (JVM) pass in the cloud; the C++ tests `CommandLine.*`, `CApi.*`, `CliOptionsParity.*`
-  pass (linux-gcc). Instrumentation tests (`RobotFingerprintTest`, `ImageToBricksErrorTest`) run on the CI emulator
-  only: the cloud has no KVM. The robot options of the test were run through the desktop C API with the test's own
-  algorithm: same fingerprint as `golden/robot.fingerprint.txt` (9ee53672...).
-- `check_source_rules.py` skips `.cxx`, `.gradle` and the Gradle `build` folders of the Android project (new test).
-- Both ABIs (arm64-v8a, x86_64) compile and the debug APK and test APKs assemble in the cloud.
-- CI: `cpp_android.yml` rebuilt as one Gradle build per ABI (C++ compiled once: library, app and the C++ test programs,
-  `-Pitb.buildTests=true`; emulator: C++ tests through `run_android_tests.py --build-dir`, then `connectedCheck`), `security.yml`
-  (CodeQL c-cpp / python (java-kotlin fails without a build: "no source code seen"), dependency review on pull requests, pip-audit (on since the pillow and filelock bump, see "Dependency bump"); weekly), Dependabot `gradle`.
-  The workflow files are copied from the private folder (user's rule).
-- Found by the first CI run of the PR and fixed: `OptionsJson.kt` had not been copied; `itb_capi_shared` on Windows wrote
-  its import library `itb_capi.lib` over the static module of the same name (P9.1, LNK2019 in the unit tests; now
-  `ARCHIVE_OUTPUT_NAME itb_capi_import`); `BuildReport` tests shared one temp folder and raced under parallel CTest
-  (P9.1); libharu's Clang warning is switched off for that third-party target only.
-- Not run in the cloud: instrumentation tests, clang-tidy 23, MSVC, macOS, iOS (CI).
-- Next: P9.3 iOS (Sonnet), done below.
-
-## Dependency bump after P9.2 (2027-01-01)
-- pillow 12.3.0 -> 13.0.0 and dev-only filelock 4.2.12 -> 4.3.0 (`requirements.in/.txt`, `requirements-dev.txt`,
-  `lock/images_to_model/requirements-gpu.txt`), mypy 2.4.1 -> 2.5.0, ruff 0.17.6 -> 0.17.8 (`requirements-dev.in/.txt`;
-  `.pre-commit-config.yaml` and `pyproject.toml` hold no versions).
-- Golden builds re-frozen with Python 3.12 (`--update-golden`): only `"pillow"` in the four `*.expected_environment.json`
-  files changed; pieces, inventories and stock reports are byte-identical. The C++ parity fixtures are recorded from the
-  same pipeline and did not change (the whole suite and the stale-fixture tests pass).
-- mypy 2.5.0 reported four `no-any-return` findings (scipy / numpy results); fixed with typed local variables, no rule
-  disabled. ruff check and ruff format: clean.
-- pip-audit: the bump clears the pillow and filelock findings. One new pillow 13.0.0 advisory has no fixed release:
-  GHSA-rr9w-vmjp-9cg9 (ImageMath divide / modulo by -1 crashes; the project never uses ImageMath). `security.yml` passes
-  `--ignore-vuln GHSA-rr9w-vmjp-9cg9`; remove it when a fixed pillow is out.
-- Open: Dependabot lists 157 alerts (user, 2027-01-01). The list needs the repository's security tab; the agent could
-  not read it. Next step: the user exports or pastes it and the alerts are sorted by package (most are probably the
-  Python packages of the GPU lock files and the Gradle / npm trees).
-
-## P9.3 iOS package and test app (2027-01-01, Sonnet 5.5)
-
-- P9.2 (#105) and P9.2b (#110) are done and merged (`main` `37a13a4`, read from `git log` of a fresh clone); the Status
-  table says so.
-- Layout first: the user approved the mock-up of the screens (ARCHITECTURE.md, "iOS package and app").
-- `cpp/platforms/ios`:
-  - `ImageToBricks`: the Swift package (tools 5.9, iOS 16.3). `ImageToBricks.build(glbFile:outDir:options:fontDirectory:)`
-    runs the C API on a thread with a 64 MB stack, one build at a time; `OptionValue` (literals) and `optionsToJson`,
-    `BuildResult`, `ModelFingerprint` (CryptoKit). `ItbCapi.xcframework` is a binary target, not in git.
-  - `App`: SwiftUI app from `project.yml` (XcodeGen): `MainView` with `StartView`, `RunningView`, `ResultView`; robot, frog
-    and bear GLB and the font are copied from the repository into the bundle by Xcode, nothing is committed twice.
-- `cpp/tools/build_ios_packages.py` builds the target `itb_capi` of both presets (own build trees, tests off), merges the
-  static libraries of the build with `xcrun libtool -static` and packs the two results with `xcodebuild -create-xcframework`
-  (headers and the module map `ItbCapi`). No CMake change: a CMake custom target could not name the library folder, see
-  CHECK_LESSONS.
-- Tests: XCTest of the package (options JSON, fingerprint, `runBuild` on a fake C interface, the robot fingerprint
-  against `golden/robot.fingerprint.txt`, a missing model) and of the app (`BuildSettings`); 12 Python tests for the
-  script (`tests/test_cpp_ios_packages.py`).
-- CI: `cpp_ios.yml` job `swift` (Intel runner, simulator half x86_64 only): XCFramework, package tests, app build and tests.
-- PLAN clean-up (user's request): section 3.2 (CrossPlatformVstHost) dropped and 3.3 / 3.4 renumbered with their
-  references; section 8 lost the k-means / EDT row (settled by `DEVIATIONS.md`) and the `std::format` row (iOS 16.3).
-- First CI run (simulator, x86_64): the robot fingerprint test passed on iOS; one options test compared JSON text with
-  `0.05` (Foundation writes `0.050000000000000003`), fixed in the test.
-- Not run in the cloud: Swift, Xcode and XcodeGen are Mac-only, so everything Swift was written without a compiler; the
-  first CI run of the PR is the first build. Run in the cloud: the script's Python tests, ruff, mypy, vulture, gersemi,
-  `check_source_rules.py`.
-- CI green, merged (#111, `main` `cd1079d`).
-- Next: P9.4 (user: Android phone over USB; the steps go into ARCHITECTURE.md), then Gate P9.
-
-## P9.2c Android app look (2027-01-01, Sonnet 5.5)
-
-- P9.3 is merged (#111, `main` `cd1079d`). P9.4 ran on a Nothing Phone (2): robot 1.8 s, 392 pieces, 46 layers; the
-  steps are in ARCHITECTURE.md ("Android app on a real phone"). The user's four findings from that run, plus a request
-  for help text next to the options, make this step (one PR, separate from the iOS work).
-- Layout first: the user approved the mock-up (start, result in 3D, result flat with a warning); the brick colour
-  editor they suggested is for later.
-- Library: `BuildResult.isometricViews` and `flatViews` (`AngleView`: label, file, picture style and the border to cut
-  off). The app no longer sets `no-views`; the flat views come from `save_elevations`, the drawn ones were always written.
-- App: `BrickTheme` (dark, yellow / teal), `BrickTitle`, `ChoiceRow` (one choice row for samples, 3D / Flat and the angle),
-  options with a help line and a new Stand switch (`base` 2 plates; with it the three samples build without the
-  stability warning: robot 424, frog 589, bear 624 pieces), `WarningText` (the text of the log line; the base warning
-  names the switch, not `--base`), counts in equal columns.
-- App icon (user's idea): an adaptive icon, a corgi whose right half is built of bricks, on teal, as vector drawables (`ic_launcher_foreground`,
-  `_monochrome` for the themed icon of Android 13+), no PNG files; the built APK contains it.
-- Tests: Kotlin unit tests 32 of 32 (`AngleViewTest`, `WarningTextTest`, `BuildSettingsTest` extended); a new
-  instrumentation test for the views. Not run in the cloud: the instrumentation tests and the screens (no emulator with
-  KVM here); the APK and the test APKs were built. The pictures of the mock-up are real `itb` output of the robot.
-- Next: P9.4 for the bear (reel R6), Gate P9.
+- Model rule PLAN 2.6: the gate review is Opus. The thread started on Sonnet 5.5, stopped before any change, and the
+  user switched it to Opus 5.5 ("Opus it is"). Every P9 step is merged: P9.1 #104, P9.2 #105, P9.2b #110, P9.3 #111,
+  P9.2c #112 (`main` `444cce9`, read from `git log` of a fresh clone); P9.4 is the user's run.
+- The gate (PLAN.md, P9), each criterion against the repository and CI:
+  - Both test apps build in CI: met. `cpp_android.yml` runs `assembleDebug assembleDebugAndroidTest` (and the Kotlin
+    unit tests) for arm64-v8a and x86_64; `cpp_ios.yml` job `swift` builds the XCFramework, the Swift package and the
+    app from `project.yml` (`build_ios_packages.py test-package`, `test-app`). Both are in the `needs` of `cpp-passed`.
+  - Instrumentation / XCTest green: met. Android x86_64 runs `connectedCheck` on the emulator
+    (`RobotFingerprintTest`: the robot's canonical fingerprint equals `golden/robot.fingerprint.txt`, the PDF and the
+    four drawn and four flat views are written; `ImageToBricksErrorTest`). iOS runs the package XCTest
+    (`RobotFingerprintTests` against the same golden file, a missing model) and the app's tests on the simulator. CI of
+    #111 green (iOS first run, robot fingerprint passed) and of #112 green (user's word, 2027-01-01, "CI passed, code
+    merged"). The run ids were not read: this session has no GitHub account linked.
+  - The user ran one build on a real Android phone: met. Nothing Phone (2), 2027-01-01, robot 1.8 s, 392 pieces, 46
+    layers; the steps are in ARCHITECTURE.md "Android app on a real phone".
+- Not part of the gate, still open: Reel R6 (the bear on the phone, user); no iPhone (simulator only, decision
+  2026-12-05); macOS arm64 desktop job off (decision 2026-12-31, P10.1); the brick colour editor in the app (later).
+- Docs only: PLAN Status table (P9.2c done, rows P9.4, Gate P9, P10), STATUS (this section, open items; the sections
+  from Gate P8 to P9.2c moved to `archive/STATUS_history.md` unchanged), CHECK_LESSONS ("Gate P9"). No code, no
+  fixture, so no test was run.
+- Next: P10 Finish (Sonnet; P10.1 macOS arm64 on a local Mac by the user), then Gate P10 (Opus). Reel R6 any time.
