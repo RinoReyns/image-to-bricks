@@ -802,3 +802,9 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
 - **The cloud has no KVM**: the Android emulator cannot start, so the instrumentation tests and the screens are only
   built there. The Android SDK for Gradle comes from `dl.google.com` (allowed): `cmdline-tools`, then `sdkmanager
   "platforms;android-37.2" "ndk;30.0.16248370" "cmake;3.31.6"`, `ANDROID_HOME=/opt/android-sdk`.
+
+## Gate P9
+- **Check the model before the first change, also when a thread is started for you**: the Gate P9 thread was started
+  on Sonnet; PLAN 2.6 stopped it before any file changed, and the user switched to Opus.
+- **A cloud session without a linked GitHub account cannot read the check runs** of a public repository (`gh api`
+  answers 403): the gate records the user's word for CI and names the PRs, as Gates P4 and P8 did.

@@ -75,7 +75,10 @@ in the same commit as the step.
 | P9.2 | done | #105, `main` `389cd8c`; branch `cpp/p9-2-android` | Sonnet (Sonnet 5.5) | `cpp/platforms/android`: Gradle project with the library module (CMake, JNI over `itb_capi.h`, Kotlin `ImageToBricks.build`) and a Compose test app (layout approved by the user as a mock-up before the code); instrumentation test: robot fingerprint; `cpp_android.yml` now builds through Gradle once per ABI (C++ tests and `connectedCheck` on the emulator), `security.yml` (CodeQL for C++ and Python, dependency review, pip-audit off until the pillow and filelock bump); C++-only option `--font-dir` |
 | P9.2b | done | #110, `main` `37a13a4`; branch `deps/bump-pillow-audit` (one PR, user's request 2027-01-01) | Sonnet (Sonnet 5.5) | pillow 12.3.0 -> 13.0.0, filelock 4.2.12 -> 4.3.0 (`requirements*.txt`, `lock/images_to_model`), mypy 2.4.1 -> 2.5.0, ruff 0.17.6 -> 0.17.8; golden outputs re-frozen (only the pillow version in the environment files changed, every piece list and CSV identical); pip-audit job of `security.yml` on again |
 | P9.3 | done | #111, `main` `cd1079d`; branch `cpp/p9-3-ios` | Sonnet (Sonnet 5.5) | `cpp/platforms/ios`: XCFramework `ItbCapi` (one merged static library, presets `ios-device` + `ios-simulator`, `cpp/tools/build_ios_packages.py`), Swift package `ImageToBricks` (`ImageToBricks.build`, `OptionValue`, `ModelFingerprint`; XCTest: robot fingerprint), SwiftUI test app from an XcodeGen `project.yml` (layout approved as a mock-up before the code); new job `swift` in `cpp_ios.yml`; PLAN clean-up: section 3.2 (CrossPlatformVstHost) dropped, risks of section 8 that are settled removed |
-| P9.2c | in progress | branch `cpp/p9-2c-android-look` (one PR, user's request 2027-01-01) | Sonnet (Sonnet 5.5) | Android test app after the first run on the Nothing Phone (2): dark brick-coloured theme, app icon, the warning text, four drawn and four flat views instead of the first layer map, a line of help under every option, a Stand switch, the Pieces / Layers counts apart (mock-up approved first) |
+| P9.2c | done | #112, `main` `444cce9`; branch `cpp/p9-2c-android-look` (one PR, user's request 2027-01-01) | Sonnet (Sonnet 5.5) | Android test app after the first run on the Nothing Phone (2): dark brick-coloured theme, app icon, the warning text, four drawn and four flat views instead of the first layer map, a line of help under every option, a Stand switch, the Pieces / Layers counts apart (mock-up approved first) |
+| P9.4 | done | no commit (the user's run; steps in ARCHITECTURE.md "Android app on a real phone") | user | robot built on a Nothing Phone (2), 2027-01-01: 1.8 s, 392 pieces, 46 layers; Reel R6 (the bear) still to film |
+| Gate P9 | done | branch `cpp/gate-p9` (docs only) | Opus (Opus 5.5) | both test apps build in CI (`cpp_android.yml` `assembleDebug` + test APKs, `cpp_ios.yml` job `swift`); instrumentation (`connectedCheck`, robot fingerprint) and XCTest (package and app, robot fingerprint) green in the CI of #111 and #112 (user's word); the user ran the robot on a real Android phone (P9.4); the model rule caught a Sonnet start (user switched to Opus) |
+| P10 | not started | next step | Sonnet (P10), user (P10.1), Opus (Gate P10) | finish: README "C++ version", ARCHITECTURE final, third-party notices, CLAUDE.md, macOS arm64 on a local Mac (P10.1) |
 | P11 | not started | after Gate P10, only on the user's go | Sonnet (P11.1-P11.3), Opus (Gate P11) | Python removal: one engine (`itb` and the C API), see section 6 |
 | M0.1 | not started | | Opus | Part B, tracked in MODEL_PLAN.md |
 
@@ -787,12 +790,12 @@ inclusion tests), `build_order`, `owned_layers`.
   Android phone).
   The user ran it on a Nothing Phone (2) on 2027-01-01: the robot built in 1.8 s, 392 pieces, 46 layers (steps in
   `ARCHITECTURE.md`, "Android app on a real phone"). Reel R6 (the bear) is still to film.
-- **P9.2c** Android app look, after that first run (user, 2027-01-01): the warning text instead of "1 warnings", four
+- **P9.2c** (done 2027-01-01, #112, `main` `444cce9`) Android app look, after that first run (user, 2027-01-01): the warning text instead of "1 warnings", four
   drawn and four flat views (front, back, left, right) instead of the first layer map, a dark theme, a line of help
   under each option, an app icon (an adaptive icon: a corgi whose right half is built of bricks, on teal, user's idea), a Stand switch (the robot warned "unstable without a base" and the app had no way to add one) and
   the Pieces / Layers counts side by side (they ran together as "39246"). Layout drawn as a mock-up first and approved.
   Idea for later, not in this step (user): an option to change the brick colours from the app.
-- **Gate P9:** both test apps build in CI; instrumentation / XCTest green; the user has run one build on a real
+- **Gate P9** (done 2027-01-01, STATUS.md "Gate P9 review"): both test apps build in CI; instrumentation / XCTest green; the user has run one build on a real
   Android phone.
 
 ### Fixture packing (FX1, after Gate P3, before P4)
