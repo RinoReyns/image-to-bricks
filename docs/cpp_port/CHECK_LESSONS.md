@@ -808,3 +808,10 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
   on Sonnet; PLAN 2.6 stopped it before any file changed, and the user switched to Opus.
 - **A cloud session without a linked GitHub account cannot read the check runs** of a public repository (`gh api`
   answers 403): the gate records the user's word for CI and names the PRs, as Gates P4 and P8 did.
+
+## P10 Finish
+- **Read the licence file of a library at its pinned tag before writing its notice**: the PLAN listed nanoflann as
+  BSD-2 and CLI11's copyright years from memory; the files (raw.githubusercontent.com is reachable) gave the exact
+  text. The submodules are not checked out in a cloud clone: fetch the one file, do not guess.
+- A header comment before the include guard or the own-header include is fine for the checks (`check_source_rules.py`,
+  clang-format); add ported-file headers with a script and re-run `check_source_rules.py` (600-line limit).

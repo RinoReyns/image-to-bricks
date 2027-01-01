@@ -32,7 +32,9 @@ flowchart TB
         pipeline --> base
         pipeline --> colours
     end
-    lib --> cli["itb command<br/>loads a GLB"]
+    lib --> cli["itb command<br/>GLB to pieces, CSV, pictures, PDF"]
+    lib --> capi["C API itb_capi.h<br/>itb_build, itb_last_error"]
+    capi --> apps["Android app (Kotlin, JNI)<br/>iOS package and app (Swift)<br/>Python ctypes wrapper"]
     lib --> unit["Unit tests<br/>synthetic data"]
     lib --> parity["Parity tests<br/>Python vs C++, 0 differing<br/>(gaussian filter within 1e-12, D1;<br/>CIEDE2000 within 1e-5, D4)"]
     fixtures -.-> parity
@@ -96,7 +98,8 @@ every library it checks.
 `itb`. Sub-packages of Python get their own namespace (`itb::mesh`, `itb::colours`, ...).
 
 The program `itb` (`cpp/apps/itb/main.cpp`) only prints what `itb::cli::run_command_line` returns, so the unit tests
-run the program's code on every platform. So far: `itb MODEL.glb` prints the triangle count and the bounding box.
+run the program's code on every platform. `itb MODEL.glb [options]` builds the model the way `model_to_bricks.py` does
+(README "C++ version").
 
 ## GLB loading and cgltf
 
@@ -1165,6 +1168,36 @@ It prints info-only metric lines `PARITY|P8|<case>|speed|...` and `...|memory|..
 and a Markdown table; it fails (exit code 2) only when a build fails. Not run in CI: runner times are noisy and the
 numbers are information (PLAN.md 4.2.1: speed-up target >= 5x on the bear, mobile budget <= 500 MB at 16 studs).
 
+## Data flow
+
+One build, from the model to the files (the steps of `optimize_brick_placement` and `write_outputs`):
+
+1. **mesh**: load the GLB, rotate, scale, voxelise (supersampling, thin parts, hollowing), shape edits.
+2. **colours**: sample the surface colours, match them to the LEGO palette, clean up the colour regions.
+3. **packing**: pack every layer into bricks and plates, repair loose or weak joints, anchor floating pieces, merge
+   plates, swap in L pieces, add accents.
+4. **base**: the stand (`--base`), packed with the same ledger.
+5. **analysis**: contact graph, stability check, build order, owned layers.
+6. **instructions**: inventory, stock report and buy list as CSV, layer maps and step pictures, the instruction PDF.
+
+`numeric` (replicas of numpy, scipy, OpenCV and CPython calls) and `core` (options, palette, grid, model, stock) sit
+under every step. The same function `itb::pipeline::run_build` serves the `itb` command and the C API.
+
+## Parity levels
+
+Every stage was recorded from the Python reference and compared in a test (levels in PLAN.md 4.2):
+
+| Level | Meaning | Where it applies |
+|---|---|---|
+| E0 | identical | cells, colours, piece lists, CSV text, fingerprints, counts; the default |
+| E1 | identical when printed | floats that reach the output only as log text |
+| E2 | same content, not same pixels | PNG pictures and the PDF (structure dump, page text) |
+| Deviation | not identical, with the user's yes | `DEVIATIONS.md`: D1 `gaussian_filter` weights (1e-12), D2 `sin` / `cos` of a rotation (1e-9 mm), D3 equal distances in the k-d tree, D4 CIEDE2000 (1e-5) |
+
+Three checks keep it that way on every platform: stage fixtures (`cpp/tests/parity_data`), golden builds (robot, frog,
+bear, textured robot), and the canonical fingerprint of the golden builds on all five platforms. `report.py` collects
+the metrics (see "Parity metrics").
+
 ## Build
 
 - `itb_add_module` (`cpp/cmake/ItbModule.cmake`) creates every library module with the warnings of PLAN.md 5.2 as
@@ -1460,14 +1493,10 @@ The tools come from `requirements-dev.txt`. `requirements-dev.txt` is compiled o
 | nanoflann | v1.10.0 (submodule; single header; target `itb::nanoflann`, used by `itb::colours` only, P4.1a) |
 | libharu | v2.4.6 (submodule; target `itb::haru`, our `hpdf_config.h` in `third_party/libharu_config`; used by `itb::instructions` only, P7.5) |
 | zlib | v1.4 (submodule; target `itb::zlib`, libharu's compression, P7.5) |
+| CLI11 | v2.7.2 (submodule; single header; target `itb::cli11`, used by `itb::cli` only, P8.1) |
+| stb | submodule at commit 21866938 (no releases; `stb_image`, `stb_image_write`, `stb_truetype`; targets `itb::stb` and `itb::stb_drawing`) |
 | clang-format, clang-tidy, gersemi (PyPI wheels) | the pins are in `requirements-dev.in` (compiled to `requirements-dev.txt`); this document does not repeat them |
 | gcovr, Doxygen | the Ubuntu 24.04 packages (CI only, not pinned here) |
-
-## Versions checked on 2026-12-03, pinned by the step that adds them
-
-| Item | Newest found | Step |
-|---|---|---|
-| CLI11 | v2.7.2 | P8.1 |
 
 ## C API (P9.1)
 
@@ -1507,7 +1536,7 @@ folder only when it runs. `itb_build` takes it like every option (`{"font-dir": 
 | Linux (GCC, Clang; x86_64 and arm64) | built and tested, in CI with clang-tidy, sanitizers and coverage (x86_64); arm64 with Clang, Release and Debug |
 | Windows (MSVC) | built and tested by the user, in CI |
 | macOS (arm64, x86_64) | in CI on x86_64 (`macos-15-intel`); the arm64 job stays off (no GitHub runners; tried at Gate P8, cancelled) |
-| Android (arm64-v8a, x86_64) | in CI; tests run on the x86_64 emulator only, no real phone yet (P9.4) |
+| Android (arm64-v8a, x86_64) | in CI; tests run on the x86_64 emulator; the test app built the robot on a real phone (P9.4) |
 | iOS (device arm64, simulator) | in CI; tests run on the x86_64 simulator only; no real iOS device (PLAN.md section 1) |
 
 ## Raster (P7.2)

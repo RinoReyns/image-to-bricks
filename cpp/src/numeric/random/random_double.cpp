@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Ported from NumPy 2.2.6 (BSD-3-Clause); not linked. Credit: THIRD_PARTY_NOTICES.md.
+
 #include "itb/numeric/random/random_double.hpp"
 
 #include <cstdint>

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Ported from Qhull 2020.2 (Qhull licence, see qhull_COPYING.txt); not linked. Credit: THIRD_PARTY_NOTICES.md.
+
 // The 2-D qhull port: the initial hull and the build loop (libqhull_r.c qh_qhull, qh_buildhull, qh_partitionall,
 // qh_furthestnext, qh_nextfurthest; geom2_r.c qh_maxmin, qh_detroundoff, qh_maxsimplex; poly2_r.c qh_createsimplex;
 // libqhull_r.c qh_initialhull) and its geometry (geom_r.c qh_distplane, qh_sethyperplane_det).

@@ -21,7 +21,14 @@ Layout:
 - `docs/images_to_model/QUALITY_PLAN.md`: plan and status of the model-step quality steps (`--shape-view`, `--shape-views`, ...); read it, and its model rule, before changing `images_to_model/`.
 - `tools/colorize_mesh.py`: colour a plain mesh from photos. `my_bricks_catalog/`: the user's bricks + catalogue scripts.
 - `tests/` (`python tests/run_all.py`, see `tests/README.txt`), `docs/` (plans and the clean-code rules).
-- `cpp/` (planned; one small PR per step, see the plan): the C++ port of the brick step for Windows, Linux, macOS, Android and iOS.
+- `cpp/`: the C++20 port of the brick step for Windows, Linux, macOS, Android and iOS (one small PR per step, see the plan).
+  Layout: `include/itb/<module>` + `src/<module>` (core, mesh, numeric, colours, analysis, packing, base, instructions,
+  pipeline), `apps/itb` (command) and `apps/capi` (C interface), `platforms/android` and `platforms/ios` (test apps),
+  `tests/unit`, `tests/parity` + `tests/parity_data`, `tools/parity` (fixture recorder, `report.py`, `compare_builds.py`),
+  `third_party` (git submodules). Commands, from `cpp/`: `cmake --preset <preset>`, `cmake --build --preset <preset>`,
+  `ctest --preset <preset>` (presets: README "C++ version"); checks: `python cpp/tools/check_source_rules.py`, pinned
+  clang-tidy / clang-format (CHECK_LESSONS.md). Ported algorithm files start with an SPDX line and name their origin
+  (`THIRD_PARTY_NOTICES.md`).
   Plan and rules: `docs/cpp_port/PLAN.md` (read it before any C++ work), traps the checks found:
   `docs/cpp_port/CHECK_LESSONS.md` (read it before writing C++ or parity tools); fixture files (`cpp/tests/parity_data/*/cases.json`) are written compactly by `cpp/tools/parity/compact_json.py` (ARCHITECTURE.md "Parity fixtures"): never edit them by hand or write them with `json.dumps(indent=...)`, and store only what cannot be read or computed (CHECK_LESSONS.md "Fixture size"; `MAX_PACK_LINES` in `tests/test_cpp_compact_json.py`), reel material: `docs/cpp_port/REEL_LOG.md`.
 History: `git log` (one commit per step). Plan and current state: `docs/cpp_port/STATUS.md` (C++ port, public) and the

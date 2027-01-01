@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Ported from CPython 3.12 and 3.13 (PSF-2.0); not linked. Credit: THIRD_PARTY_NOTICES.md.
+
 #include "itb/numeric/random/python_random.hpp"
 
 #include <algorithm>
