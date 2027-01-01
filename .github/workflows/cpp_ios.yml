@@ -84,8 +84,16 @@ jobs:
         with:
           submodules: recursive  # cpp/third_party
           persist-credentials: false
+      # The release zip, not `brew install`: Homebrew has no bottles for Intel macOS any more and builds XcodeGen from
+      # source (over 2 minutes and more). The zip keeps its folder layout (bin/ next to share/).
       - name: Install XcodeGen
-        run: brew install xcodegen
+        env:
+          XCODEGEN_VERSION: "2.49.1"
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" \
+            "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN_VERSION/xcodegen.zip"
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
       - name: XCFramework
         run: python3 cpp/tools/build_ios_packages.py xcframework --simulator-architectures "$SIMULATOR_ARCHITECTURES"
       - name: Swift package tests
