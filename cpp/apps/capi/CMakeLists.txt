@@ -18,7 +18,10 @@ itb_add_module(capi SOURCES ${ITB_CAPI_SOURCES} DEPENDS ${ITB_CAPI_DEPENDS})
 
 if(NOT ANDROID AND NOT IOS)
     add_library(itb_capi_shared SHARED ${ITB_CAPI_SOURCES})
-    set_target_properties(itb_capi_shared PROPERTIES OUTPUT_NAME itb_capi)
+    # The library file is itb_capi.dll / libitb_capi.so (the name Python looks for). On Windows the DLL also has an import
+    # library, which would be itb_capi.lib: the file name of the static module itb::capi in the same folder, so that one
+    # overwrites the other and the tests that link the module lose its functions (LNK2019). Its own name for it.
+    set_target_properties(itb_capi_shared PROPERTIES OUTPUT_NAME itb_capi ARCHIVE_OUTPUT_NAME itb_capi_import)
     target_compile_definitions(itb_capi_shared PRIVATE ITB_CAPI_SHARED)
     target_include_directories(itb_capi_shared PRIVATE "${PROJECT_SOURCE_DIR}/include")
     target_compile_features(itb_capi_shared PRIVATE cxx_std_20)

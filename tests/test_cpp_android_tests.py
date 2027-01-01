@@ -51,7 +51,9 @@ def make_android_tree(program_names: Sequence[str]) -> tuple[Path, Path]:
     return ndk_dir, cpp_dir
 
 
-def run_main(ndk_text: str, cpp_dir: Path, adb: FakeAdb, data_dir: Path | None = None) -> tuple[int, str]:
+def run_main(
+    ndk_text: str, cpp_dir: Path, adb: FakeAdb, data_dir: Path | None = None, build_dir: Path | None = None
+) -> tuple[int, str]:
     """Exit code and printed text (stdout and stderr) of one run with ANDROID_NDK_HOME = ndk_text."""
     previous_ndk_text = os.environ.get("ANDROID_NDK_HOME")
     os.environ["ANDROID_NDK_HOME"] = ndk_text
@@ -61,6 +63,8 @@ def run_main(ndk_text: str, cpp_dir: Path, adb: FakeAdb, data_dir: Path | None =
             arguments = ["--preset", PRESET, "--cpp-dir", str(cpp_dir)]
             if data_dir is not None:
                 arguments += ["--data-dir", str(data_dir)]
+            if build_dir is not None:
+                arguments += ["--build-dir", str(build_dir)]
             exit_code = run_android_tests.main(arguments, adb)
     except SystemExit as exit_request:
         exit_code = int(str(exit_request.code))
@@ -151,6 +155,28 @@ def test_the_android_presets_read_their_test_data_where_the_runner_puts_it() -> 
     assert cache_variables["ITB_TEST_DATA_DIR"] == run_android_tests.DEVICE_DATA_DIR
     assert cache_variables["ITB_PARITY_DATA_DIR"] == run_android_tests.DEVICE_PARITY_DATA_DIR
     assert cache_variables["ITB_FONT_DIR"] == run_android_tests.DEVICE_FONT_DIR
+
+
+def test_a_given_build_tree_replaces_the_build_tree_of_the_preset() -> None:
+    ndk_dir, cpp_dir = make_android_tree([])
+    gradle_tree = cpp_dir.parent / "gradle_tree"
+    write_file(gradle_tree / "test_programs" / "itb_gradle_tests")
+    adb = FakeAdb()
+    exit_code, printed = run_main(str(ndk_dir), cpp_dir, adb, build_dir=gradle_tree)
+    assert exit_code == 0, printed
+    assert any(command[-1].endswith("/itb_gradle_tests") for command in adb.commands if command[1] == "push")
+
+
+def test_the_gradle_build_of_the_tests_reads_its_test_data_where_the_runner_puts_it() -> None:
+    gradle_text = Path(support.PROJECT_DIR, "cpp", "platforms", "android", "library", "build.gradle.kts").read_text(
+        encoding="utf-8"
+    )
+    for device_folder in (
+        run_android_tests.DEVICE_DATA_DIR,
+        run_android_tests.DEVICE_PARITY_DATA_DIR,
+        run_android_tests.DEVICE_FONT_DIR,
+    ):
+        assert f'"{device_folder}"' in gradle_text or device_folder in gradle_text, device_folder
 
 
 def test_a_folder_that_is_not_an_ndk_is_rejected() -> None:

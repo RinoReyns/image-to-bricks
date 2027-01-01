@@ -1,5 +1,8 @@
-# Builds the C++ port for Android with the presets of cpp/CMakePresets.json and runs the x86_64 tests on an emulator.
-# The arm64 build is compiled only: the x86_64 runners cannot run an arm64 emulator. Called by cpp_ci.yml.
+# Builds the C++ port for Android once, through Gradle (cpp/platforms/android), and tests it. Called by cpp_ci.yml.
+# The Gradle build compiles the C++ for the app's library and, with -Pitb.buildTests=true, the GoogleTest programs too
+# (the presets android-arm64 / android-x86_64 of cpp/CMakePresets.json stay for building by hand).
+# x86_64 runs on an emulator: the C++ test programs (cpp/tools/run_android_tests.py) and the app's tests (`connectedCheck`:
+# the robot fingerprint). arm64-v8a is compiled only: the x86_64 runners cannot run an arm64 emulator.
 name: C++ Android
 
 on:
@@ -9,8 +12,10 @@ permissions:
   contents: read
 
 env:
-  NDK_VERSION: "30.0.16248370"  # r30, the LTS release (docs/cpp_port/ARCHITECTURE.md)
-  EMULATOR_API_LEVEL: "28"  # the oldest Android we support: ANDROID_PLATFORM of the presets
+  NDK_VERSION: "30.0.16248370"  # r30, the LTS release (docs/cpp_port/ARCHITECTURE.md), libs.versions.toml
+  CMAKE_VERSION: "3.31.6"  # libs.versions.toml
+  PLATFORM_PACKAGE: "platforms;android-37.2"  # compileSdk of the modules
+  EMULATOR_API_LEVEL: "28"  # the oldest Android we support: minSdk of the modules
 
 jobs:
   build:
@@ -19,23 +24,33 @@ jobs:
       matrix:
         include:
           - preset: android-arm64
+            abi: arm64-v8a
             run_on_emulator: false
           - preset: android-x86_64
+            abi: x86_64
             run_on_emulator: true
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 75
     name: ${{ matrix.preset }}
     steps:
       - uses: actions/checkout@v7
         with:
           submodules: recursive  # cpp/third_party
           persist-credentials: false
-      # The runner image has this NDK already; sdkmanager downloads it if a later image drops it.
-      - name: NDK
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      # The runner image has an NDK already; sdkmanager downloads the pinned one and the SDK platform of the modules.
+      - name: Android SDK packages
         run: |
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK_VERSION" > /dev/null
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "$PLATFORM_PACKAGE" "ndk;$NDK_VERSION" \
+            "cmake;$CMAKE_VERSION" > /dev/null
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
-      # Compiler cache: the Ninja build recompiles only the files a push changed (restored from main for a pull request).
+      - uses: gradle/actions/setup-gradle@v6
+      # Compiler cache: CMake reads the launcher from the environment, the Ninja build of Gradle recompiles only the
+      # files a push changed (restored from main for a pull request).
       - name: ccache
         uses: hendrikmuhs/ccache-action@v1.2
         with:
@@ -45,14 +60,18 @@ jobs:
         run: echo "CMAKE_CXX_COMPILER_LAUNCHER=ccache" >> "$GITHUB_ENV"
       - name: CMake version
         run: cmake --version
-      - name: Configure
-        run: cmake --preset ${{ matrix.preset }}
-        working-directory: cpp
-      - name: Build
-        run: cmake --build --preset ${{ matrix.preset }} --parallel
-        working-directory: cpp
+      - name: Build the C++ (library and test programs), the app and its test APKs; Kotlin unit tests
+        run: ./gradlew testDebugUnitTest assembleDebug assembleDebugAndroidTest -Pitb.abis=${{ matrix.abi }} -Pitb.buildTests=true
+        working-directory: cpp/platforms/android
       - name: ccache statistics
         run: ccache --show-stats
+      # The CMake build tree of Gradle holds test_programs (its folder has a hash in its name).
+      - name: Find the C++ build tree
+        id: tree
+        run: |
+          programs=$(find cpp/platforms/android/library/.cxx -type d -name test_programs -path "*/${{ matrix.abi }}/*" | head -n 1)
+          test -n "$programs"
+          echo "dir=$(dirname "$programs")" >> "$GITHUB_OUTPUT"
       - name: Enable KVM (hardware acceleration of the emulator)
         if: matrix.run_on_emulator
         run: |
@@ -67,20 +86,31 @@ jobs:
         with:
           api-level: ${{ env.EMULATOR_API_LEVEL }}
           arch: x86_64
-          # One line (the runner starts each line in its own sh): the output goes to a file for report.py, then to the
-          # log, and the step ends with the exit code of the tests.
+          # One line (the runner starts each line in its own sh). The C++ test output goes to a file for report.py, then to
+          # the log; the app's tests run after them whatever the C++ tests did, and the step fails if either failed.
           script: >-
-            python3 cpp/tools/run_android_tests.py --preset ${{ matrix.preset }} > "$RUNNER_TEMP/device_tests.log" 2>&1;
-            status=$?; cat "$RUNNER_TEMP/device_tests.log"; exit $status
+            python3 cpp/tools/run_android_tests.py --preset ${{ matrix.preset }} --build-dir "${{ steps.tree.outputs.dir }}"
+            > "$RUNNER_TEMP/device_tests.log" 2>&1; cpp_status=$?; cat "$RUNNER_TEMP/device_tests.log";
+            (cd cpp/platforms/android && ./gradlew connectedCheck -Pitb.abis=${{ matrix.abi }} -Pitb.buildTests=true);
+            app_status=$?; [ $cpp_status -eq 0 ] && [ $app_status -eq 0 ]
       # The metric lines of the parity tests as a table in the job summary (docs/cpp_port/ARCHITECTURE.md, "Parity
       # metrics"). No metric line at all fails the step.
       - name: Parity report
         if: matrix.run_on_emulator && (success() || failure()) && steps.device_tests.outcome != 'skipped'
         run: |
           status=0
-          python3 cpp/tools/parity/report.py "cpp/build/${{ matrix.preset }}" --log "$RUNNER_TEMP/device_tests.log" \
+          python3 cpp/tools/parity/report.py "${{ steps.tree.outputs.dir }}" --log "$RUNNER_TEMP/device_tests.log" \
             || status=$?
-          if [ -f "cpp/build/${{ matrix.preset }}/parity_report.md" ]; then
-            cat "cpp/build/${{ matrix.preset }}/parity_report.md" >> "$GITHUB_STEP_SUMMARY"
+          if [ -f "${{ steps.tree.outputs.dir }}/parity_report.md" ]; then
+            cat "${{ steps.tree.outputs.dir }}/parity_report.md" >> "$GITHUB_STEP_SUMMARY"
           fi
           exit "$status"
+      - name: App test reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-app-reports-${{ matrix.abi }}
+          path: |
+            cpp/platforms/android/*/build/reports
+            cpp/platforms/android/*/build/outputs/androidTest-results
+          if-no-files-found: ignore

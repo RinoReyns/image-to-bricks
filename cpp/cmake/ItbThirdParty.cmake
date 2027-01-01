@@ -71,6 +71,9 @@ if(MSVC)
     target_compile_definitions(itb_haru PRIVATE _CRT_SECURE_NO_WARNINGS _CRT_SECURE_NO_DEPRECATE)
 else()
     target_link_libraries(itb_haru PRIVATE m)
+    # libharu's own C code (a submodule we cannot edit) warns under Clang (-Wimplicit-enum-enum-cast in hpdf_pdfa.c);
+    # the warnings are for our code.
+    target_compile_options(itb_haru PRIVATE -w)
 endif()
 
 # nlohmann/json is header-only: the single header, without its CMake files.

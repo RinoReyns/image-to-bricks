@@ -232,4 +232,35 @@ Still open from the archived step logs; each is also in the PLAN or a decision a
 - Checks (cloud): clang-tidy and clang-format 23.1.8 clean on the changed files, ruff, mypy, vulture, source rules.
   Not run in the cloud: MSVC, macOS, Android, iOS (CI). Windows: the DLL exports through `__declspec(dllexport)`
   (`ITB_CAPI_SHARED`), untested until CI.
-- Next: P9.2 Android (Sonnet).
+- Next: P9.2 Android (Sonnet), done below.
+
+## P9.2 Android library and test app (2027-01-01, Sonnet 5.5)
+
+- Gate P8 and P9.1 are done: #104 merged, `main` `8bc3f24` (read from `git log` of a fresh clone); the Status table has
+  them.
+- Layout first: the user approved the mock-up of the three screens (ARCHITECTURE.md, "Android app"); the app loads any
+  GLB and has robot / frog / bear as bundled samples (user's change to the first mock-up).
+- `cpp/platforms/android` (Gradle 9.9.4, AGP 9.5.3, Kotlin 2.5.0, compileSdk 37.2, minSdk 28, NDK r30):
+  - `library`: CMake through `externalNativeBuild` (`itb_android.so` = `itb::capi` + `itb_jni.cpp`), Kotlin
+    `ImageToBricks.build(context, glbFile, outDir, options)`, `BuildResult`, `ModelFingerprint`, `ImageToBricksException`.
+  - `app`: one Compose screen (model card, samples, options, Build, result with counts, first layer map, Open PDF).
+  - Bundled files are copied from the repository at build time (`copySampleModels`, `copyGoldenFingerprints`, the font):
+    nothing is committed twice, no fixture was added.
+- New C++-only option `--font-dir DIR` (5 new tests): the font of the pictures was read from a path that CMake compiled
+  in, which an Android app cannot know. The library copies the bundled DejaVu font to the files folder and passes it.
+- Tests: 23 Kotlin unit tests (JVM) pass in the cloud; the C++ tests `CommandLine.*`, `CApi.*`, `CliOptionsParity.*`
+  pass (linux-gcc). Instrumentation tests (`RobotFingerprintTest`, `ImageToBricksErrorTest`) run on the CI emulator
+  only: the cloud has no KVM. The robot options of the test were run through the desktop C API with the test's own
+  algorithm: same fingerprint as `golden/robot.fingerprint.txt` (9ee53672...).
+- `check_source_rules.py` skips `.cxx`, `.gradle` and the Gradle `build` folders of the Android project (new test).
+- Both ABIs (arm64-v8a, x86_64) compile and the debug APK and test APKs assemble in the cloud.
+- CI: `cpp_android.yml` rebuilt as one Gradle build per ABI (C++ compiled once: library, app and the C++ test programs,
+  `-Pitb.buildTests=true`; emulator: C++ tests through `run_android_tests.py --build-dir`, then `connectedCheck`), `security.yml`
+  (CodeQL c-cpp / python (java-kotlin fails without a build: "no source code seen"), dependency review on pull requests, pip-audit (off until the pillow and filelock bump); weekly), Dependabot `gradle`.
+  The workflow files are copied from the private folder (user's rule).
+- Found by the first CI run of the PR and fixed: `OptionsJson.kt` had not been copied; `itb_capi_shared` on Windows wrote
+  its import library `itb_capi.lib` over the static module of the same name (P9.1, LNK2019 in the unit tests; now
+  `ARCHIVE_OUTPUT_NAME itb_capi_import`); `BuildReport` tests shared one temp folder and raced under parallel CTest
+  (P9.1); libharu's Clang warning is switched off for that third-party target only.
+- Not run in the cloud: instrumentation tests, clang-tidy 23, MSVC, macOS, iOS (CI).
+- Next: P9.3 iOS (Sonnet).

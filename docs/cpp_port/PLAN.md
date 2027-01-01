@@ -71,7 +71,8 @@ in the same commit as the step.
 | P8.2 | done | #102, `main` `6a29871`; branch `cpp/p8-2-compare-builds` (one PR, user's choice 2026-12-31) | Opus (Opus 5.5) | `compare_builds.py --itb`: the 4 golden cases and the 9 option sets built by Python and by `itb`, pieces, CSV files, logs, picture files and PDF text all equal (13 of 13); every log line of Python in `itb` (listed exceptions in ARCHITECTURE.md, "Log comparison"), the stability CSV and report; canonical fingerprint test (picosha2) on all platforms; `report.py --require`; CI job `builds` in `cpp_parity.yml` |
 | P8.3 | done | #103, `main` `9e0d751`; branch `cpp/p8-3-gate-p8` (one PR with Gate P8, user's override 2026-12-31) | Opus (Opus 5.5) | `benchmark.py` (+ `process_measure.py`): median of 5 runs and peak memory, Python and `itb`, robot, frog, bear and the bear at 16 studs; info only (cloud: bear 3.6x, 16-stud bear 319 MB) |
 | Gate P8 | done | #103, `main` `9e0d751`; branch `cpp/p8-3-gate-p8` (with P8.3) | Opus (Opus 5.5) | 13 of 13 builds equal (E0, pictures / PDF E2), logs equal except the listed exceptions, fingerprints 0 on linux-gcc; `macos-arm64` tried and off again (no GitHub runner, user's decision 2026-12-31); CI of #103 green on the five platforms (macOS on x86_64) |
-| P9.1 | in progress | branch `cpp/p9-1-c-api` | Sonnet (Sonnet 5.5) | `itb_capi.h`: `itb_build`, `itb_last_error`; module `itb::capi` (`apps/capi`) and the shared library `itb_capi` (desktop) for Python's ctypes (`cpp/tools/itb_capi.py`); options JSON read by the command line's own code; `run_build` returns the model's size |
+| P9.1 | done | #104, `main` `8bc3f24`; branch `cpp/p9-1-c-api` | Sonnet (Sonnet 5.5) | `itb_capi.h`: `itb_build`, `itb_last_error`; module `itb::capi` (`apps/capi`) and the shared library `itb_capi` (desktop) for Python's ctypes (`cpp/tools/itb_capi.py`); options JSON read by the command line's own code; `run_build` returns the model's size |
+| P9.2 | in progress | branch `cpp/p9-2-android` | Sonnet (Sonnet 5.5) | `cpp/platforms/android`: Gradle project with the library module (CMake, JNI over `itb_capi.h`, Kotlin `ImageToBricks.build`) and a Compose test app (layout approved by the user as a mock-up before the code); instrumentation test: robot fingerprint; `cpp_android.yml` now builds through Gradle once per ABI (C++ tests and `connectedCheck` on the emulator), `security.yml` (CodeQL for C++ and Python, dependency review, pip-audit off until the pillow and filelock bump); C++-only option `--font-dir` |
 | P11 | not started | after Gate P10, only on the user's go | Sonnet (P11.1-P11.3), Opus (Gate P11) | Python removal: one engine (`itb` and the C API), see section 6 |
 | M0.1 | not started | | Opus | Part B, tracked in MODEL_PLAN.md |
 
@@ -633,7 +634,7 @@ Each step below is one PR. Platforms join CI one at a time, so every PR is green
   Every later platform workflow (P0.5, P0.6, `cpp_parity.yml`) is added to the `needs` of `cpp-passed`.
 - **P0.5 Android** presets `android-arm64` / `android-x86_64`, `cpp_android.yml`: NDK setup, both ABIs, emulator
   runner (KVM), `adb push` the GoogleTest binaries + test data, run them with `adb shell`. Dependabot: `gradle` comes
-  later with the Gradle project (P9.2).
+  with the Gradle project (P9.2, done).
 - **P0.6 iOS** presets `ios-device` / `ios-simulator`, `cpp_ios.yml` (`macos-26-intel`): build both, boot a simulator,
   run the test binaries with `xcrun simctl spawn` (`cpp/tools/run_ios_simulator_tests.py`).
 - **P0.7 thin slice** submodule cgltf; `itb` CLI that loads a GLB and prints the triangle count and bounding box; test
@@ -794,6 +795,12 @@ inclusion tests), `build_order`, `owned_layers`.
   JNI wrapper, Kotlin API `ImageToBricks.build(...)`) + test app (bundled robot / frog / bear GLB, build button, piece
   count, first layer map, open the PDF). Instrumentation test builds the robot and checks the canonical fingerprint.
   CI: `connectedCheck` on the emulator.
+  Done as planned, with these choices (user, 2027-01-01): the layout was drawn as a mock-up first and approved; the app
+  loads any GLB (system file picker) and has robot / frog / bear bundled as ready samples; the PDF opens in an external
+  viewer; the Android code keeps the C API (JNI could call C++ directly, the C API is shared with iOS and Python); CodeQL
+  (C++ and Python), a dependency review and pip-audit (off for now) are added to this PR (`security.yml`), and Dependabot gets the `gradle` ecosystem.
+  The font of the pictures is read from a file, so the C++-only option `--font-dir` names its folder (the library copies
+  the bundled font to the app's files folder).
 - **P9.3** iOS: XCFramework from the `ios-device` + `ios-simulator` presets, Swift package wrapper, SwiftUI test app
   with the same screens, XCTest that checks the robot fingerprint on the simulator. CI: `xcodebuild test` on a
   simulator, `CODE_SIGNING_ALLOWED=NO`.
@@ -901,6 +908,11 @@ A full CI run sometimes takes about 20 minutes. Not part of any gate; it must no
 Goal: one engine. After Gate P10 the brick step runs only in C++; Python calls it through the C API
 (`cpp/tools/itb_capi.py`) where it still needs it. The step starts only when the user says go, and only after the
 user has run the real builds they care about (the private Puss in Boots runs) with `itb` and found them equal.
+- **P11.0** (before anything is deleted, while Python still runs) Three-way benchmark for a reel: the same cases built by the
+  Python pipeline, by `itb`, and by Python through the C API (`cpp/tools/itb_capi.py`). Add the C API side to
+  `benchmark.py` (a third column: time, peak memory, and the build equal to `itb`), info only, not in CI. The C API and
+  `itb` run the same code, so they should be about equal; both should beat Python (bear 3.6x in the cloud). Write the
+  table to STATUS.md. **Reel R9** ("Python vs C++ vs C++ from Python").
 - **P11.1** List what depends on the Python brick step: the parity tools (`compare_builds.py`, `side_by_side.py`,
   `benchmark.py`, the fixture recorders), the Python tests (`tests/run_all.py`, `test_golden_builds.py`), `CLAUDE.md`,
   the README, CI (`ci.yml`, `cpp_parity.yml`). Decide with the user which golden files and fixtures stay (the recorded
@@ -944,6 +956,7 @@ output, the required credits in every caption, text above y = 1650, about 45 s, 
 | R6 | P9.4 | "The bear built on my phone" (Android) | Phone screen recording of the test app |
 | R7 | Gate P8 | "Same bear, five platforms, identical pieces" | Fingerprint printed on each platform |
 | R8 | Gate P10 | "Porting my LEGO tool to C++: the journey" | Clips from R1-R7, counts of tests and commits |
+| R9 | P11.0 | "Python vs C++ vs C++ called from Python" | Table of time and memory, same bear, three ways |
 | R11-R14 | Part B | The model rewrite (see `MODEL_PLAN.md` section 7) | Cosine numbers, CPU timer, phone recording, precision side by side |
 
 ### 7.3 Running log of errors and surprises

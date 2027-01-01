@@ -408,6 +408,9 @@ BuildSettings settings_from_arguments(const ParsedArguments& arguments) {
     }
     settings.write_log = !arguments.flag("--no-log");
     settings.save_model_json = arguments.flag("--save-model-json");
+    if (const auto font_dir = non_empty_text(arguments, "--font-dir"); font_dir.has_value()) {
+        settings.font_dir = *font_dir;
+    }
     return settings;
 }
 

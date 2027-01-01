@@ -1281,6 +1281,66 @@ python cpp/tools/run_android_tests.py --preset android-arm64
 The script copies the test programs, `libc++_shared.so`, the test data and the parity fixtures to
 `/data/local/tmp/itb_tests` and runs the programs there.
 
+## Android app (P9.2)
+
+`cpp/platforms/android` is a Gradle project (Kotlin DSL, version catalog `gradle/libs.versions.toml`, wrapper 9.9.4):
+
+| Module | What it is |
+|---|---|
+| `library` | The AAR. `src/main/cpp/CMakeLists.txt` (started by `externalNativeBuild`) adds `cpp/` as a subdirectory and builds `libitb_android.so` = `itb::capi` + `itb_jni.cpp` (Release, `c++_shared`, no debug information, arm64-v8a and x86_64; `-Pitb.abis=x86_64` builds one). Kotlin: `ImageToBricks.build(context, glbFile, outDir, options)` (options as the C API's JSON: `"target-studs" to 12`, `"hollow" to true`), `BuildResult` (pieces, layers, files, warnings, `firstLayerMap`, `instructionsPdf`, `modelJson`), `ModelFingerprint`, `ImageToBricksException` (the command line's own message). |
+| `app` | The test app: one activity with a Compose screen. The robot, frog and bear GLB and `stock.csv` are copied from `tests/fixtures/public` into the assets at build time, the golden robot fingerprint from `cpp/tests/parity_data/golden` into the test assets; the font comes from `assets/fonts` through the library. |
+
+How a build runs: `ImageToBricks.build` installs the font (`FontInstaller`: assets to `filesDir/itb_fonts`), adds
+`font-dir`, and runs `NativeBridge.build` on a thread of its own with a 64 MB stack (the build recurses, a Java thread
+has about 1 MB; the thread is also the one that builds, so builds never overlap). `NativeBridge` is the JNI side: two
+functions over `itb_build` / `itb_last_error`, which keep their strings per thread, so both are called on that thread.
+`NativeBridge` is an internal object with public members, because Kotlin mangles the names of `internal` members and
+JNI finds them by name (`Java_com_rinoreyns_imagetobricks_NativeBridge_build`). Strings cross JNI as modified UTF-8
+(fine for file names in the basic plane). A failed build returns NULL, which becomes an `ImageToBricksException`.
+
+Build and test (JDK 21, Android SDK with platform 37.2, NDK r30, CMake 3.31.6, `ANDROID_HOME` or `local.properties`):
+
+```
+cd cpp/platforms/android
+./gradlew testDebugUnitTest assembleDebug          (gradlew.bat on Windows; the APK: app/build/outputs/apk/debug)
+./gradlew connectedCheck                           (an emulator or a phone in `adb devices`)
+./gradlew installDebug                             (P9.4: the app on a real phone)
+```
+
+Tests: Kotlin unit tests on the JVM (option JSON, report reading, fingerprint, settings, file names), instrumentation
+tests on a device: `RobotFingerprintTest` builds the robot with the options of its golden case and compares the
+canonical fingerprint with `golden/robot.fingerprint.txt`; `ImageToBricksErrorTest` checks the errors and the font.
+CI (`cpp_android.yml`, one job per ABI): Gradle compiles the C++ once (`-Pitb.buildTests=true` adds the GoogleTest
+programs to the same CMake tree), builds the app and the test APKs and runs the Kotlin unit tests; x86_64 then runs on the
+API 28 emulator the C++ test programs (`cpp/tools/run_android_tests.py --build-dir <that tree>`, with the parity report)
+and `connectedCheck`; arm64-v8a is compiled only. The presets `android-arm64` / `android-x86_64` stay for building by
+hand (`run_android_tests.py --preset ...` as above), they are not run in CI any more.
+
+### The screen (mock-up approved by the user, 2027-01-01)
+
+One screen; the model card stays on top, the lower part changes with the build.
+
+```
+1. Start                     2. Building                   3. Result
++-------------------------+  +-------------------------+  +-------------------------+
+| Image to Bricks         |  | Image to Bricks         |  | Image to Bricks         |
+| [ Load model (.glb)... ]|  | [ Load model (.glb)... ]|  | Selected: my_figure.glb |
+| Selected: my_figure.glb |  | Selected: my_figure.glb |  | Pieces 214   Layers 18  |
+| Samples, ready to use   |  | Building...             |  | First layer map         |
+| [Robot][ Frog ][ Bear ] |  | [=====>               ] |  | +---------------------+ |
+| Options                 |  | [ Building... ] (off)   |  | |   (PNG of layer 1)  | |
+|  Target studs   - 12 +  |  +-------------------------+  | +---------------------+ |
+|  Hollow (shell 2)   [x] |                               | 2 warnings, 9 files, 1.8 s
+|  Instruction PDF    [x] |                               | [ Open PDF ]            |
+| [ Build ]               |                               | [ Back to model choice ]|
++-------------------------+                               +-------------------------+
+```
+
+Robot, frog and bear are bundled and turned 90 degrees round x as in the golden builds; a loaded file is not turned.
+The bar of screen 2 has no end because the C API reports no progress. Open PDF hands the file to an external viewer
+through a `FileProvider` (a toast says so when no viewer is installed); a failed build shows the message above the
+options.
+
 ## iOS
 
 The presets use CMake's Xcode generator with `CMAKE_SYSTEM_NAME=iOS`, Release (assertions on in the tests), plain
@@ -1319,7 +1379,9 @@ The tools come from `requirements-dev.txt`. `requirements-dev.txt` is compiled o
 | CMake | >= 3.28, presets schema 6 |
 | Windows | Visual Studio 2022 generator, x64 |
 | Linux | tested with GCC 13.3.0, Clang 18.1.3, Ninja 1.11.1 |
-| Android NDK (LTS) | r30 (30.0.16248370), pinned in `cpp_android.yml` |
+| Android NDK (LTS) | r30 (30.0.16248370), pinned in `cpp_android.yml` and `libs.versions.toml` |
+| Android Gradle plugin / Gradle / Kotlin | 9.5.3 / 9.9.4 (`gradle-wrapper.properties`) / 2.5.0 (P9.2, `cpp/platforms/android/gradle/libs.versions.toml`) |
+| Android project | compileSdk 37.2 (Compose 1.13 needs 37.1 or later), minSdk 28, JDK 21, CMake 3.31.6 |
 | Android minimum | API 28 (`ANDROID_PLATFORM` of the presets; the CI emulator runs this level) |
 | Xcode (iOS) | 26.6, from the `macos-26-intel` runner image, pinned in `cpp_ios.yml` |
 | iOS deployment target | 16.3 (`CMAKE_OSX_DEPLOYMENT_TARGET` of the presets) |
@@ -1338,7 +1400,6 @@ The tools come from `requirements-dev.txt`. `requirements-dev.txt` is compiled o
 | Item | Newest found | Step |
 |---|---|---|
 | CLI11 | v2.7.2 | P8.1 |
-| Android Gradle plugin / Gradle / Kotlin | 9.5.0 / 9.9.3 / check at P9.2 | P9.2 |
 
 ## C API (P9.1)
 
@@ -1366,6 +1427,10 @@ Shared library (desktop, not Android or iOS): the target `itb_capi_shared` (`lib
 static modules link into it. `cpp/tools/itb_capi.py` loads it with `ctypes` (`find_library`, `load_library`, `build`);
 `tests/test_cpp_capi.py` is skipped when the library is not built (`ITB_CAPI_BUILD_DIR` names another build folder).
 Android and iOS link the static module `itb::capi` into their own library (P9.2, P9.3).
+
+The font of the pictures is a file that the C++ code reads; its folder is compiled in (`ITB_FONT_DIR`). The C++-only
+option `--font-dir DIR` (not in `model_to_bricks.py`) names another folder at run time: an Android app knows its files
+folder only when it runs. `itb_build` takes it like every option (`{"font-dir": "/data/user/0/.../files/itb_fonts"}`).
 
 ## Platforms
 

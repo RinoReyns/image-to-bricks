@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Image to Bricks</string>
+    <string name="load_model">Load model (.glb)…</string>
+    <string name="selected">Selected</string>
+    <string name="no_model_selected">No model selected</string>
+    <string name="samples">Samples, ready to use</string>
+    <string name="options">Options</string>
+    <string name="target_studs">Target studs</string>
+    <string name="hollow">Hollow (shell 2)</string>
+    <string name="instruction_pdf">Instruction PDF</string>
+    <string name="build">Build</string>
+    <string name="building">Building…</string>
+    <string name="open_pdf">Open PDF</string>
+    <string name="back_to_model_choice">Back to model choice</string>
+    <string name="pieces">Pieces</string>
+    <string name="layers">Layers</string>
+    <string name="first_layer_map">First layer map</string>
+    <string name="build_summary">%1$d warnings · %2$d files · %3$.1f s</string>
+    <string name="no_pdf_viewer">No app to show PDF files is installed</string>
+    <string name="no_pdf_written">This build wrote no PDF (the option is off)</string>
+    <string name="build_failed">The build failed</string>
+    <string name="model_unreadable">The model file could not be read</string>
+</resources>

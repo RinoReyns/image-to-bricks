@@ -67,6 +67,18 @@ TEST(CommandLine, AMissingModelFileIsReportedAsAnError) {
     EXPECT_NE(run.errors.find("model.glb"), std::string::npos);
 }
 
+TEST(CommandLine, TheFontIsReadFromTheFolderOfFontDir) {
+    const CommandResult run = run_itb({"/no/such/model.glb", "--no-log", "--font-dir", "/no/such/fonts"});
+    EXPECT_EQ(run.exit_code, itb::cli::EXIT_FAILED);
+    EXPECT_NE(run.errors.find("DejaVuSans.ttf"), std::string::npos);
+    EXPECT_EQ(run.errors.find("model.glb"), std::string::npos);
+}
+
+TEST(CommandLine, WithoutFontDirTheFontFolderOfTheBuildIsUsed) {
+    const CommandResult run = run_itb({"/no/such/model.glb", "--no-log"});
+    EXPECT_NE(run.errors.find("model.glb"), std::string::npos);
+}
+
 TEST(CommandLine, TheRunLogStartsWithTheCommandAndHoldsTheErrorLine) {
     const std::filesystem::path outdir = make_empty_folder("log");
     const std::string outdir_text = outdir.string();

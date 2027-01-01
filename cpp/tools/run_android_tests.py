@@ -1,12 +1,14 @@
 """Run the C++ test programs of an Android build on the connected device or emulator, with adb.
 
-Pushes every program of cpp/build/<preset>/test_programs, the NDK's libc++_shared.so and the files the tests read (from
-tests/fixtures/public, and the folders cpp/tests/parity_data and assets/fonts) to a folder on the device and runs
-the programs there one after another. CTest cannot do this: it runs on the build machine.
+Pushes every program of cpp/build/<preset>/test_programs (or of the build tree named by --build-dir, such as the one
+Gradle makes for cpp/platforms/android with -Pitb.buildTests=true), the NDK's libc++_shared.so and the files the tests
+read (from tests/fixtures/public, and the folders cpp/tests/parity_data and assets/fonts) to a folder on the device and
+runs the programs there one after another. CTest cannot do this: it runs on the build machine.
 
 Usage, from the project folder, after building the preset (ANDROID_NDK_HOME set, one device or emulator in
 `adb devices`):
     python cpp/tools/run_android_tests.py --preset android-x86_64
+    python cpp/tools/run_android_tests.py --preset android-x86_64 --build-dir <build tree with test_programs>
 Exit code: 0 when every test program passed, 1 when one failed. A missing file or a failed adb command ends the run
 with an error message.
 """
@@ -150,6 +152,9 @@ def main(arguments: Sequence[str] | None = None, run_command: CommandRunner = ru
     """Run the tests of one Android build on the device; returns the exit code (0 passed, 1 failed)."""
     parser = argparse.ArgumentParser(description="Run the C++ tests of an Android build with adb.")
     parser.add_argument("--preset", required=True, choices=sorted(NDK_TRIPLE_BY_PRESET), help="the preset built")
+    parser.add_argument(
+        "--build-dir", type=Path, default=None, help="build tree that holds test_programs (default: cpp/build/<preset>)"
+    )
     parser.add_argument("--cpp-dir", type=Path, default=DEFAULT_CPP_DIR, help="C++ folder (default: cpp/)")
     parser.add_argument(
         "--data-dir", type=Path, default=DEFAULT_DATA_DIR, help="test data (default: tests/fixtures/public)"
@@ -161,7 +166,7 @@ def main(arguments: Sequence[str] | None = None, run_command: CommandRunner = ru
     try:
         files = TestFiles(
             cxx_runtime=find_cxx_runtime(Path(ndk_text), options.preset),
-            test_programs=find_test_programs(options.cpp_dir / "build" / options.preset),
+            test_programs=find_test_programs(options.build_dir or options.cpp_dir / "build" / options.preset),
             test_data=find_test_data(options.data_dir),
             parity_data_dir=find_parity_data(options.cpp_dir),
             font_dir=find_font_dir(options.cpp_dir),

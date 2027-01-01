@@ -73,6 +73,15 @@ TEST(CApi, AWrongOptionValueGivesTheCommandLinesOwnMessage) {
     std::filesystem::remove_all(outdir);
 }
 
+TEST(CApi, FontDirNamesTheFolderOfTheFontOfThePictures) {
+    const std::filesystem::path outdir = empty_output_folder("font_dir");
+    EXPECT_EQ(
+        itb_build(robot_path().c_str(), R"({"font-dir": "/no/such/fonts", "no-log": true})", outdir.string().c_str()),
+        nullptr);
+    EXPECT_NE(std::string(itb_last_error()).find("DejaVuSans.ttf"), std::string::npos);
+    std::filesystem::remove_all(outdir);
+}
+
 TEST(CApi, BadOptionsAreReportedAndNothingIsBuilt) {
     const std::filesystem::path outdir = empty_output_folder("bad_options");
     EXPECT_EQ(itb_build(robot_path().c_str(), "{", outdir.string().c_str()), nullptr);
