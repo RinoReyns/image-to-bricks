@@ -74,7 +74,8 @@ def _base_outline(footprint: NDArray[np.bool_], shape: str, radius_studs: int, m
     outline[y0:y1, x0:x1] = True
     if shape == ROUNDED_SHAPE:
         _round_corners(outline, (y0, y1, x0, x1), radius_studs)
-    return outline | footprint
+    combined: NDArray[np.bool_] = outline | footprint
+    return combined
 
 
 def base_visibility(grid: NDArray[np.bool_], base_layers: int) -> NDArray[np.bool_]:
@@ -87,7 +88,8 @@ def base_visibility(grid: NDArray[np.bool_], base_layers: int) -> NDArray[np.boo
     visible[:] = rim
     above = grid[base_layers] if grid.shape[0] > base_layers else np.zeros_like(bottom)
     visible[base_layers - 1] |= grid[base_layers - 1] & ~above
-    return visible & grid[:base_layers]
+    visible_base: NDArray[np.bool_] = visible & grid[:base_layers]
+    return visible_base
 
 
 def _pond_cells(

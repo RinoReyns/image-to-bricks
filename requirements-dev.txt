@@ -18,7 +18,7 @@ click==8.5.1
     # via pip-tools
 distlib==0.4.4
     # via virtualenv
-filelock==4.2.12
+filelock==4.3.0
     # via
     #   python-discovery
     #   virtualenv
@@ -34,7 +34,7 @@ lazy-loader==0.6
     # via scikit-image
 librt==0.17.0
     # via mypy
-mypy==2.4.1
+mypy==2.5.0
     # via -r requirements-dev.in
 mypy-extensions==1.2.0
     # via
@@ -63,7 +63,7 @@ packaging==26.3
     #   wheel
 pathspec==1.1.1
     # via mypy
-pillow==12.3.0
+pillow==13.0.0
     # via
     #   -c requirements.txt
     #   imageio
@@ -90,7 +90,7 @@ pyyaml==6.0.4
     #   pre-commit
 ruamel-yaml==0.19.1
     # via pre-commit-hooks
-ruff==0.17.6
+ruff==0.17.8
     # via -r requirements-dev.in
 scikit-image==0.26.0
     # via -r requirements-dev.in

@@ -100,7 +100,8 @@ def lab_table_sha256(table: _ColourTable) -> str:
 def half_step_colours(samples: _HalfStepSamples) -> NDArray[np.float64]:
     """The drawn half-step colours as RGB rows of 0 .. 255."""
     draws = np.random.RandomState(samples.seed).uniform(0, samples.channel_value_count, CHANNELS * samples.sample_count)
-    return (np.floor(draws) * samples.channel_value_step).reshape(samples.sample_count, CHANNELS)
+    rows: NDArray[np.float64] = np.floor(draws) * samples.channel_value_step
+    return rows.reshape(samples.sample_count, CHANNELS)
 
 
 def half_step_sha256(samples: _HalfStepSamples) -> str:

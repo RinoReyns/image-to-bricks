@@ -30,7 +30,7 @@ def _neighbour_count(grid: NDArray[Any]) -> NDArray[Any]:
 def _silhouette_holes(grid: NDArray[Any], axis: int, max_cells: int) -> NDArray[Any]:
     """bool [projection]: pixels of holes of at most max_cells in the silhouette of `grid` seen along `axis`."""
     seen = grid.any(axis=axis)
-    holes = binary_fill_holes(seen) & ~seen
+    holes: NDArray[np.bool_] = binary_fill_holes(seen) & ~seen
     labels, n = label(holes)
     if not n:
         return np.zeros_like(holes)
