@@ -59,6 +59,8 @@ endif()
 # installed libraries.
 itb_require_submodule(libharu/include/hpdf.h)
 file(GLOB ITB_LIBHARU_SOURCES CONFIGURE_DEPENDS "${ITB_THIRD_PARTY_DIR}/libharu/src/*.c")
+# Without libpng the whole of hpdf_image_png.c is compiled out; its empty object file makes ranlib warn on macOS.
+list(FILTER ITB_LIBHARU_SOURCES EXCLUDE REGEX "hpdf_image_png\\.c$")
 add_library(itb_haru STATIC ${ITB_LIBHARU_SOURCES})
 add_library(itb::haru ALIAS itb_haru)
 target_include_directories(
@@ -109,6 +111,17 @@ itb_require_submodule(googletest/CMakeLists.txt)
 set(BUILD_GMOCK OFF CACHE BOOL "GoogleMock is not used" FORCE)
 set(INSTALL_GTEST OFF CACHE BOOL "GoogleTest is not installed with our targets" FORCE)
 set(gtest_force_shared_crt ON CACHE BOOL "Same MSVC runtime as our targets" FORCE)
+
+# googletest 1.18 chooses its compiler flags by the compiler ID and knows "Clang" but not "AppleClang", so on macOS it
+# reads five variables it never set and CMake warns about each. Setting them empty here (they are visible inside the
+# subdirectory) is what googletest's own branch for an unknown compiler would leave, and silences the warnings.
+if(CMAKE_CXX_COMPILER_ID STREQUAL "AppleClang")
+    set(cxx_base_flags "")
+    set(cxx_exception_flags "")
+    set(cxx_no_exception_flags "")
+    set(cxx_no_rtti_flags "")
+    set(cxx_strict_flags "")
+endif()
 
 # CMake 4.5 reports directory-wide commands as errors under -Werror=dev, and googletest uses include_directories().
 # Ignored while its files are read, and only then (PLAN.md 5.6): our own CMake files keep the check.

@@ -203,7 +203,10 @@ def iso_render(grid_zyx: NDArray[Any], colors_zyx: NDArray[Any], iso: IsoView | 
         faces.fills.append(
             (colours[idx[:, 0], idx[:, 1], idx[:, 2]].astype(float) * _SHADE[name]).clip(0, 255).astype(np.uint8)
         )
-        faces.depths.append(((idx + 0.5) * zs) @ forward)
+        # numpy on macOS (Apple Accelerate) raises spurious divide / overflow / invalid flags for this product of finite
+        # numbers; the values are correct, so the flags are not reported.
+        with np.errstate(divide="ignore", over="ignore", invalid="ignore"):
+            faces.depths.append(((idx + 0.5) * zs) @ forward)
         faces.hidden_edges.append(
             np.zeros((len(idx), 4), bool)
             if padded_ids is None

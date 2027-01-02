@@ -195,7 +195,7 @@ Still open from the archived step logs; each is also in the PLAN or a decision a
 ## P10 Finish (2027-01-01, Sonnet 5.5)
 
 - Docs and headers only; no fixture, no test changed, so no test was run here (CI runs the C++ suite on the PR).
-- README "C++ version": build with the presets, run `itb` (bear command), tests and parity tools, the C API from Python,
+- README "C++ version" (short) and `docs/BUILD_CPP.md` (one section per platform, user's request 2027-01-02): build with the presets, run `itb` (bear command), tests and parity tools, the C API from Python,
   the Android and iOS test apps (how to build, install and run them).
 - ARCHITECTURE.md final: module diagram now shows the C API and the apps; new "Data flow" and "Parity levels"
   (E0 / E1 / E2 and D1-D4); stale lines fixed (`itb` sentence, Android row); CLI11 and stb added to the pinned versions.
@@ -205,6 +205,14 @@ Still open from the archived step logs; each is also in the PLAN or a decision a
   GPL-3.0-or-later` and "Ported from <origin> (<licence>)". `check_source_rules.py`: 609 files, 0 findings.
 - `licenses/`: the full licence texts of the ported origins and the header-only libraries (user's "go", 2027-01-01), read at the
   pinned versions. Not done: bundling them into the Android and iOS apps (a small later step).
+- macOS configure warnings (user, 2027-01-02): googletest does not know `AppleClang`; `cpp/cmake/ItbThirdParty.cmake` presets its
+  flag variables empty on AppleClang. `hpdf_image_png.c` (empty without libpng; ranlib said "has no symbols") is
+  left out of the libharu sources. Not run here (no Mac, no submodules): CI's macOS job checks the configure output.
+- P10.1 first Mac run (user, 2027-01-02): `ctest` green, `report.py --require`: 3002 metrics, 0 outside tolerance, 0 missing.
+  `compare_builds.py --itb`: pieces, CSV files, pictures and PDFs equal in all 13 cases; only the log differed: Python
+  printed three numpy `RuntimeWarning`s (divide by zero / overflow / invalid value in matmul, `fast_render.py`), spurious
+  flags of Apple Accelerate on finite numbers. `fast_render.py` now runs that product under `np.errstate`; no value
+  changes (golden builds identical: 4 of 4 here; the local-model test fails in the cloud as before).
 - CI: `cpp-passed` needs `changes, desktop, quality, android, ios, parity`: every C++ workflow is in it.
 - CLAUDE.md: C++ layout, commands, checks.
 - Open: P10.1 (macOS arm64 on the user's Mac: `macos` preset, ctest, `report.py --require`, `compare_builds.py --itb`;

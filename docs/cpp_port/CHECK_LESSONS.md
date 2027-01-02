@@ -815,3 +815,6 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
   text. The submodules are not checked out in a cloud clone: fetch the one file, do not guess.
 - A header comment before the include guard or the own-header include is fine for the checks (`check_source_rules.py`,
   clang-format); add ported-file headers with a script and re-run `check_source_rules.py` (600-line limit).
+- **A default build must print no warning** (user, 2027-01-02, first macOS configure): googletest 1.18 does not know the
+  compiler ID `AppleClang`, so it used five flag variables it never set and CMake warned five times. `ItbThirdParty.cmake`
+  sets them empty before `add_subdirectory` on `AppleClang`. Read the first configure output of every new platform.
