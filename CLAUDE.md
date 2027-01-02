@@ -26,7 +26,7 @@ Layout:
   pipeline), `apps/itb` (command) and `apps/capi` (C interface), `platforms/android` and `platforms/ios` (test apps),
   `tests/unit`, `tests/parity` + `tests/parity_data`, `tools/parity` (fixture recorder, `report.py`, `compare_builds.py`),
   `third_party` (git submodules). Commands, from `cpp/`: `cmake --preset <preset>`, `cmake --build --preset <preset>`,
-  `ctest --preset <preset>` (presets: README "C++ version"); checks: `python cpp/tools/check_source_rules.py`, pinned
+  `ctest --preset <preset>` (per platform: `docs/BUILD_CPP.md`); checks: `python cpp/tools/check_source_rules.py`, pinned
   clang-tidy / clang-format (CHECK_LESSONS.md). Ported algorithm files start with an SPDX line and name their origin
   (`THIRD_PARTY_NOTICES.md`).
   Plan and rules: `docs/cpp_port/PLAN.md` (read it before any C++ work), traps the checks found:

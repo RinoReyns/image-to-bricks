@@ -99,7 +99,7 @@ every library it checks.
 
 The program `itb` (`cpp/apps/itb/main.cpp`) only prints what `itb::cli::run_command_line` returns, so the unit tests
 run the program's code on every platform. `itb MODEL.glb [options]` builds the model the way `model_to_bricks.py` does
-(README "C++ version").
+(`docs/BUILD_CPP.md`).
 
 ## GLB loading and cgltf
 
