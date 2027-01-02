@@ -61,7 +61,8 @@ README), `build_optimization/` (hand-built bases of local models).
 - Docs live on disk, NEVER in the claude.ai Project (no `project_write`): what may be public goes into the repo
   (`docs/`), the rest into `private/project_docs/` (git-ignored, never committed; list it in its `README.md`); a doc
   with both splits into two files (as the C++ status). Update them when the plan or the current state changes.
-- Nothing is pushed to GitHub until the clean-code refactor is finished.
+- The agent never pushes or merges: it gives the branch, the commit command and the PR text; the user pushes and merges
+  (PLAN.md 2.2).
 
 ## Checks (pre-commit, CI)
 - `pre-commit run --all-files` runs ruff (lint + format), mypy and basic file checks; CI (`.github/workflows/ci.yml`)

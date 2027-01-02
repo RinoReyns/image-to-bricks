@@ -51,7 +51,7 @@ Other presets: `linux-clang`, `linux-gcc-debug`, `linux-clang-debug`, and the ch
 ## macOS
 
 You need Xcode (or its command-line tools: `xcode-select --install`), Homebrew, and then
-`brew install cmake ninja python`. The preset builds for the Mac's own CPU (arm64 on Apple silicon). Clone, fetch the
+`brew install cmake ninja python`. The preset builds one universal binary (arm64 and x86_64); the tests run on the Mac's own CPU. Clone, fetch the
 submodules (the libraries in `cpp/third_party`; without them CMake stops) and run:
 
 ```
@@ -106,7 +106,7 @@ The C++ test programs alone: `cmake -S cpp --preset ios-simulator`,
 
 ## Tests and parity checks
 
-`ctest --preset <preset>` (from `cpp/`) runs the unit and parity tests. The parity tools also need Python 3.12 or newer
+`ctest --preset linux-gcc` (from `cpp/`, with your platform's preset) runs the unit and parity tests. The parity tools also need Python 3.12 or newer
 in a virtual environment. Set it up once, in the project folder:
 
 ```
@@ -121,9 +121,12 @@ python -m pip install -r requirements.txt -r requirements-dev.txt
 project folder with the environment active (Windows: `python` and `cpp\build\...`):
 
 ```
-python3 cpp/tools/parity/report.py cpp/build/<preset> --require cpp/tools/parity/required_metrics.txt
-python3 cpp/tools/parity/compare_builds.py --itb cpp/build/<preset>/apps/itb/itb --workdir parity_builds_new
+python3 cpp/tools/parity/report.py cpp/build/linux-gcc --require cpp/tools/parity/required_metrics.txt
+python3 cpp/tools/parity/compare_builds.py --itb cpp/build/linux-gcc/apps/itb/itb --workdir parity_builds_new
 ```
+
+With another preset, change `linux-gcc` in both lines (Windows: `cpp\build\windows-msvc` and
+`cpp\build\windows-msvc\apps\itb\Release\itb.exe`; macOS: `cpp/build/macos`). Use a new `--workdir` for every run.
 
 `report.py` writes `parity_report.md`, the table of Python-versus-C++ metrics; `compare_builds.py` builds every test
 case with Python and with `itb` and compares the results. `cpp/tools/parity/benchmark.py` measures the speed.

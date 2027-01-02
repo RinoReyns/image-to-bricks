@@ -18,7 +18,7 @@ what happened, the numbers, and what to record.
 | R5 | Gate P7: first PDF made by C++ (+ speed, from R4) | material ready (2026-12-30, Gate P7 passed) | | |
 | R6 | P9.4: bear built on an Android phone | waiting | | |
 | R7 | Gate P8: same bear, five platforms, identical pieces | waiting | | |
-| R8 | Gate P10: the whole journey | waiting | | |
+| R8 | Gate P10: the whole journey | material ready (2027-01-02, Gate P10 passed); needs the R6 clip | | |
 | R11 | Gate M2: rewritten model matches the original | waiting | | |
 | R12 | Gate M5: the model in our C++ on a plain CPU | waiting | | |
 | R13 | Gate M8: pictures to instructions on the phone, no server | waiting | | |
@@ -200,6 +200,53 @@ material stays here and can be reused in a later reel (R7, R8).
   > #lego #moc #legoinstructions
 - Alt text: "Two LEGO instruction PDFs of a brick bear flipping page by page side by side, one made by Python and one
   by a C++ port, then the finished bear."
+
+### 2027-01-02 R8 Porting my LEGO tool to C++: one month, same bricks on five platforms
+- Step: Gate P10 | Commit: `main` `3a0c7a3` + the Gate P10 PR (branch `cpp/gate-p10`)
+- What happened: the brick step of the tool now also runs in C++ on Windows, Linux, macOS, Android and iOS and gives
+  the same pieces as Python on every test model. Gate P10 closed the port (Part A); Python removal (P11) comes next.
+- Real numbers (read 2027-01-02 from the repo and one cloud run; re-read them if filming after more commits):
+  - Time: first C++ commit 2026-12-03 (P0.1, #17), Gate P10 2027-01-02: 31 days.
+  - Commits on `main` in that time: 82 (8 of them Dependabot bumps); PRs #17 to #115.
+  - Tests: 1032 C++ tests (`ctest -N`, linux-gcc; 1032 of 1032 passed in the cloud), 58 Kotlin / Swift app tests,
+    847 Python test functions (`def test_` in `tests/`, not counting parametrised cases).
+  - Parity: 3002 metrics Python vs C++, 0 outside tolerance (`report.py --require`, cloud and the user's Mac);
+    13 of 13 builds equal (pieces, CSV, pictures, PDF text; `compare_builds.py --itb`, user's Mac, P10.1).
+  - Size: about 47 500 lines of C++ in `cpp/src`, `cpp/include`, `cpp/apps`, 24 900 in `cpp/tests`, 2 500 of
+    Kotlin / Swift (`wc -l`, comments included).
+  - From earlier entries: 16 777 216 colours with the same hash (R3); the bear's PDF, 64 pages with the same text
+    (R5); the robot on a Nothing Phone (2) in 1.8 s, 392 pieces, 46 layers (P9.4).
+- Raw material: the `ctest` and `report.py` lines of the Gate P10 review (STATUS.md); clips of R3, R5 and R6 once
+  recorded.
+- Idea check: (1) yes if the numbers sit on pictures, not on a terminal; (2) yes, the phone, the PDF, the bricks;
+  (3) yes with the hook below; (4) yes, a month-long story (want: the tool on a phone; obstacle: make C++ give the
+  very same bricks; end: it does); (5) yes, every number above is from real output; (6) "One month: my LEGO tool
+  rewritten in C++, same bricks on five platforms." A plain counter reel ("tests and commits") would be weak (skill:
+  text only); the counts are the repeated device, the phone and the real bear the payoff.
+- To record (user): the R6 clip first (the bear built in the Android app, screen recording); a phone video of the real
+  brick bear in a hand next to the phone showing the app's result; optional 3 s of the GitHub Actions page of `main`
+  with the job list going green (portrait, zoomed, no user name). No terminal takes are needed.
+- Shot list draft (9:16, about 30 s; cuts on the beat): 0-2 s the real bear in a hand, text "This bear's
+  instructions came from my phone."; 2-4 s "31 days ago the tool only ran in Python."; 4-20 s one beat per clip with a
+  counter pill in the same corner each time: CI page "5 platforms", R3 hash "16,777,216 colours, same answer", R5
+  page flip "64 pages, same text", "1032 C++ tests", "82 commits", "3002 checks vs Python, 0 off"; 20-26 s the phone
+  building (R6) "1.8 s on a phone" only if the R6 clip is the robot, else its own real time; 26-30 s the bear in a
+  hand again, hold 3 s (loops to the first frame).
+- On-screen text idea: "One month. Same bricks. Five platforms."
+- Caption draft:
+  > One month ago my LEGO tool only ran in Python. I created a tool that turns a photo into LEGO build instructions
+  > (photo to LEGO, custom LEGO MOC, a PDF building guide with every layer drawn and a parts list), and in 31 days,
+  > working with an AI coding assistant, its brick step was rewritten in C++: Windows, Linux, macOS, Android and iOS,
+  > 1032 C++ tests, 3002 checks against Python, and the same bricks on every test model. Next the Python version
+  > retires. What should the phone app do first?
+  >
+  > Built with DINOv3.
+  > 3D shape from TRELLIS.2 (Microsoft, MIT licence).
+  > Not affiliated with the LEGO Group. LEGO is a trademark of the LEGO Group.
+  >
+  > #lego #moc #legoinstructions
+- Alt text: "A LEGO bear held next to a phone, then clips of a CI page, matching hashes, two instruction PDFs and a
+  phone app building a LEGO model, with counters of tests and platforms."
 
 ## Potential reel subjects
 
