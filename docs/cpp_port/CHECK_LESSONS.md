@@ -818,3 +818,14 @@ off (`PLAN.md` 5.6). The install is per session: a new session installs it again
 - **A default build must print no warning** (user, 2027-01-02, first macOS configure): googletest 1.18 does not know the
   compiler ID `AppleClang`, so it used five flag variables it never set and CMake warned five times. `ItbThirdParty.cmake`
   sets them empty before `add_subdirectory` on `AppleClang`. Read the first configure output of every new platform.
+
+## Gate P10
+- **A Dependabot submodule bump moves the pin, not the docs**: #84 moved nanoflann from v1.10.0 to 2.1.1 and every
+  doc, and the licence text copied at P10, still named v1.10.0. Before writing a version or copying a licence, map the
+  submodule commit (`git ls-tree HEAD cpp/third_party/`) to its tag (`git ls-remote --tags <url> | grep <commit>`),
+  and when a submodule moves, copy its licence file to `licenses/` again in the same PR.
+- **"Tests only" needs the CMake graph, not memory**: nlohmann/json was noted as test-only while `itb::core` and the C
+  API link it. Before writing whether a library ships, grep the `DEPENDS` / `target_link_libraries` of `cpp/src` and
+  `cpp/apps`.
+- **No `<...>` placeholders in user-facing commands** (CLAUDE.md working style): `docs/BUILD_CPP.md` had
+  `cpp/build/<preset>`, a redirect in cmd.exe. Write a real preset and say which word to change.

@@ -4,7 +4,8 @@ _Moved out of `STATUS.md` by CL1 (2026-12-30): one section per finished step, ga
 list, in their old order and unchanged. Nothing here binds a later step; what does is in `STATUS.md` ("Decisions",
 "Open items") and the PLAN.md Status table. Gate P8 (2026-12-31) moved the Gate P7 review and the sections of CL1,
 P8.1 and P8.2 here, unchanged, at the end of this part; Gate P9 (2027-01-01) the Gate P8 review and the sections of
-P9.1, P9.2, the dependency bump, P9.3 and P9.2c, after them._
+P9.1, P9.2, the dependency bump, P9.3 and P9.2c, after them; Gate P10 (2027-01-02) the Gate P9 review and the
+P10 Finish section (with P10.1), after those._
 
 ## Gate P0 review (2026-12-05, Opus 5.5): PASSED
 - `main` at `8825762` (P0.7, #27); CI on `main` green (user's report).
@@ -2132,3 +2133,56 @@ line per step. The longer story of a step is in `STATUS_history.md` and in git h
   instrumentation test for the views. Not run in the cloud: the instrumentation tests and the screens (no emulator with
   KVM here); the APK and the test APKs were built. The pictures of the mock-up are real `itb` output of the robot.
 - Next: P9.4 for the bear (reel R6), Gate P9.
+
+## Gate P9 review (2027-01-01, Opus 5.5): PASSED
+
+- Model rule PLAN 2.6: the gate review is Opus. The thread started on Sonnet 5.5, stopped before any change, and the
+  user switched it to Opus 5.5 ("Opus it is"). Every P9 step is merged: P9.1 #104, P9.2 #105, P9.2b #110, P9.3 #111,
+  P9.2c #112 (`main` `444cce9`, read from `git log` of a fresh clone); P9.4 is the user's run.
+- The gate (PLAN.md, P9), each criterion against the repository and CI:
+  - Both test apps build in CI: met. `cpp_android.yml` runs `assembleDebug assembleDebugAndroidTest` (and the Kotlin
+    unit tests) for arm64-v8a and x86_64; `cpp_ios.yml` job `swift` builds the XCFramework, the Swift package and the
+    app from `project.yml` (`build_ios_packages.py test-package`, `test-app`). Both are in the `needs` of `cpp-passed`.
+  - Instrumentation / XCTest green: met. Android x86_64 runs `connectedCheck` on the emulator
+    (`RobotFingerprintTest`: the robot's canonical fingerprint equals `golden/robot.fingerprint.txt`, the PDF and the
+    four drawn and four flat views are written; `ImageToBricksErrorTest`). iOS runs the package XCTest
+    (`RobotFingerprintTests` against the same golden file, a missing model) and the app's tests on the simulator. CI of
+    #111 green (iOS first run, robot fingerprint passed) and of #112 green (user's word, 2027-01-01, "CI passed, code
+    merged"). The run ids were not read: this session has no GitHub account linked.
+  - The user ran one build on a real Android phone: met. Nothing Phone (2), 2027-01-01, robot 1.8 s, 392 pieces, 46
+    layers; the steps are in ARCHITECTURE.md "Android app on a real phone".
+- Not part of the gate, still open: Reel R6 (the bear on the phone, user); no iPhone (simulator only, decision
+  2026-12-05); macOS arm64 desktop job off (decision 2026-12-31, P10.1); the brick colour editor in the app (later).
+- Docs only: PLAN Status table (P9.2c done, rows P9.4, Gate P9, P10), STATUS (this section, open items; the sections
+  from Gate P8 to P9.2c moved to `archive/STATUS_history.md` unchanged), CHECK_LESSONS ("Gate P9"). No code, no
+  fixture, so no test was run.
+- Next: P10 Finish (Sonnet; P10.1 macOS arm64 on a local Mac by the user), then Gate P10 (Opus). Reel R6 any time.
+
+## P10 Finish (2027-01-01, Sonnet 5.5)
+
+- Docs and headers only; no fixture, no test changed, so no test was run here (CI runs the C++ suite on the PR).
+- README "C++ version" (short) and `docs/BUILD_CPP.md` (one section per platform, user's request 2027-01-02): build with the presets, run `itb` (bear command), tests and parity tools, the C API from Python,
+  the Android and iOS test apps (how to build, install and run them).
+- ARCHITECTURE.md final: module diagram now shows the C API and the apps; new "Data flow" and "Parity levels"
+  (E0 / E1 / E2 and D1-D4); stale lines fixed (`itb` sentence, Android row); CLI11 and stb added to the pinned versions.
+- `THIRD_PARTY_NOTICES.md`: CLI11, stb, nanoflann added (licence files read at the pinned tags); new table "Ported
+  algorithms" (Qhull, OpenCV, SciPy, NumPy, CPython, trimesh).
+- Licence headers (user's choice: ported files only): 33 files of `cpp/src` start with `SPDX-License-Identifier:
+  GPL-3.0-or-later` and "Ported from <origin> (<licence>)". `check_source_rules.py`: 609 files, 0 findings.
+- `licenses/`: the full licence texts of the ported origins and the header-only libraries (user's "go", 2027-01-01), read at the
+  pinned versions. Not done: bundling them into the Android and iOS apps (a small later step).
+- macOS configure warnings (user, 2027-01-02): googletest does not know `AppleClang`; `cpp/cmake/ItbThirdParty.cmake` presets its
+  flag variables empty on AppleClang. `hpdf_image_png.c` (empty without libpng; ranlib said "has no symbols") is
+  left out of the libharu sources. Not run here (no Mac, no submodules): CI's macOS job checks the configure output.
+- P10.1 first Mac run (user, 2027-01-02): `ctest` green, `report.py --require`: 3002 metrics, 0 outside tolerance, 0 missing.
+  `compare_builds.py --itb`: pieces, CSV files, pictures and PDFs equal in all 13 cases; only the log differed: Python
+  printed three numpy `RuntimeWarning`s (divide by zero / overflow / invalid value in matmul, `fast_render.py`), spurious
+  flags of Apple Accelerate on finite numbers. `fast_render.py` now runs that product under `np.errstate`; no value
+  changes (golden builds identical: 4 of 4 here; the local-model test fails in the cloud as before).
+- CI: `cpp-passed` needs `changes, desktop, quality, android, ios, parity`: every C++ workflow is in it.
+- CLAUDE.md: C++ layout, commands, checks.
+- **P10.1 done (user, 2027-01-02, Mac with arm64, `macos` preset, branch `cpp/p10-finish-2`):** `ctest` 100 % of 1032 tests
+  passed (18.7 s); `report.py --require` 3002 metrics, 0 outside tolerance, 0 missing; `compare_builds.py --itb`: 13 builds
+  compared: equal (pieces, CSV files, log, pictures, PDF; 0 differing in every case). The configure and build print no
+  warning. The arm64 CI job stays off for lack of runners; repeat this run after a toolchain update and before a release.
+- Open: Reel R6; the open items above. Next: Gate P10 (Opus).

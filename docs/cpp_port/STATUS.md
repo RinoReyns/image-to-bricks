@@ -8,7 +8,8 @@ git-ignored `private/project_docs/cpp_port_status_private.md` on the user's PC. 
 claude.ai Project doc `claude/cpp-port-status.md`; it lives here now (CLAUDE.md: no Project docs)._
 
 _CL1 (2026-12-30) moved the per-step logs of P0 to Gate P7, Gate P8 (2026-12-31) those of Gate P7 to P8.2, and Gate P9
-(2027-01-01) those of Gate P8 to P9.2c, to `docs/cpp_port/archive/STATUS_history.md`; this file keeps
+(2027-01-01) those of Gate P8 to P9.2c, Gate P10 (2027-01-02) those of Gate P9 and P10, to
+`docs/cpp_port/archive/STATUS_history.md`; this file keeps
 the decisions that still bind, the open items and the latest gate review. A step adds its own section at the end and
 the next gate or clean-up step archives it._
 
@@ -148,7 +149,7 @@ the next gate or clean-up step archives it._
 - E0 for all three conversions, no deviation: OpenCV builds its Lab tables with its own softfloat and runs integer /
   IEEE float operations per pixel.
 
-## Open items (2026-12-31, updated at Gate P9 2027-01-01)
+## Open items (2026-12-31, updated at Gate P10 2027-01-02)
 
 Still open from the archived step logs; each is also in the PLAN or a decision above.
 - Dependabot: `.github/dependabot.yml` should ignore `cpp/third_party/*`, and "update all dependencies" is one planned
@@ -164,56 +165,54 @@ Still open from the archived step logs; each is also in the PLAN or a decision a
   not fit, find another background-removal model.
 - Speed (P8.3, information): the C++ speed-up on the bear is 3.6x in the cloud, below the 5x target; not a gate.
 - Reel R6 (P9.4): the bear built on the Android phone is still to film (user).
+- Reel R8 (Gate P10): material and counts in REEL_LOG.md; it needs the R6 phone clip and, best, real bricks (user).
+- Licence texts in the apps: `licenses/` is complete since Gate P10 (every ported origin and every compiled-in
+  library), but the Android and iOS apps do not bundle it yet (a small later step, before any app is shared).
+- macOS arm64: no CI job (no GitHub runners); repeat P10.1 on the user's Mac after a toolchain or dependency update
+  and before a release, and turn the job on when GitHub has arm64 runners again.
 - Android app, later (user, P9.2c): an option to change the brick colours from the app.
 - Local golden model: `tests/test_golden_builds.py::test_local_cases_exist` fails on a machine without
   `tests/fixtures/local/` (the cloud container); on the user's PC it passes.
 
-## Gate P9 review (2027-01-01, Opus 5.5): PASSED
 
-- Model rule PLAN 2.6: the gate review is Opus. The thread started on Sonnet 5.5, stopped before any change, and the
-  user switched it to Opus 5.5 ("Opus it is"). Every P9 step is merged: P9.1 #104, P9.2 #105, P9.2b #110, P9.3 #111,
-  P9.2c #112 (`main` `444cce9`, read from `git log` of a fresh clone); P9.4 is the user's run.
-- The gate (PLAN.md, P9), each criterion against the repository and CI:
-  - Both test apps build in CI: met. `cpp_android.yml` runs `assembleDebug assembleDebugAndroidTest` (and the Kotlin
-    unit tests) for arm64-v8a and x86_64; `cpp_ios.yml` job `swift` builds the XCFramework, the Swift package and the
-    app from `project.yml` (`build_ios_packages.py test-package`, `test-app`). Both are in the `needs` of `cpp-passed`.
-  - Instrumentation / XCTest green: met. Android x86_64 runs `connectedCheck` on the emulator
-    (`RobotFingerprintTest`: the robot's canonical fingerprint equals `golden/robot.fingerprint.txt`, the PDF and the
-    four drawn and four flat views are written; `ImageToBricksErrorTest`). iOS runs the package XCTest
-    (`RobotFingerprintTests` against the same golden file, a missing model) and the app's tests on the simulator. CI of
-    #111 green (iOS first run, robot fingerprint passed) and of #112 green (user's word, 2027-01-01, "CI passed, code
-    merged"). The run ids were not read: this session has no GitHub account linked.
-  - The user ran one build on a real Android phone: met. Nothing Phone (2), 2027-01-01, robot 1.8 s, 392 pieces, 46
-    layers; the steps are in ARCHITECTURE.md "Android app on a real phone".
-- Not part of the gate, still open: Reel R6 (the bear on the phone, user); no iPhone (simulator only, decision
-  2026-12-05); macOS arm64 desktop job off (decision 2026-12-31, P10.1); the brick colour editor in the app (later).
-- Docs only: PLAN Status table (P9.2c done, rows P9.4, Gate P9, P10), STATUS (this section, open items; the sections
-  from Gate P8 to P9.2c moved to `archive/STATUS_history.md` unchanged), CHECK_LESSONS ("Gate P9"). No code, no
-  fixture, so no test was run.
-- Next: P10 Finish (Sonnet; P10.1 macOS arm64 on a local Mac by the user), then Gate P10 (Opus). Reel R6 any time.
+## Gate P10 review (2027-01-02, Opus 5.5): PASSED
 
-## P10 Finish (2027-01-01, Sonnet 5.5)
-
-- Docs and headers only; no fixture, no test changed, so no test was run here (CI runs the C++ suite on the PR).
-- README "C++ version" (short) and `docs/BUILD_CPP.md` (one section per platform, user's request 2027-01-02): build with the presets, run `itb` (bear command), tests and parity tools, the C API from Python,
-  the Android and iOS test apps (how to build, install and run them).
-- ARCHITECTURE.md final: module diagram now shows the C API and the apps; new "Data flow" and "Parity levels"
-  (E0 / E1 / E2 and D1-D4); stale lines fixed (`itb` sentence, Android row); CLI11 and stb added to the pinned versions.
-- `THIRD_PARTY_NOTICES.md`: CLI11, stb, nanoflann added (licence files read at the pinned tags); new table "Ported
-  algorithms" (Qhull, OpenCV, SciPy, NumPy, CPython, trimesh).
-- Licence headers (user's choice: ported files only): 33 files of `cpp/src` start with `SPDX-License-Identifier:
-  GPL-3.0-or-later` and "Ported from <origin> (<licence>)". `check_source_rules.py`: 609 files, 0 findings.
-- `licenses/`: the full licence texts of the ported origins and the header-only libraries (user's "go", 2027-01-01), read at the
-  pinned versions. Not done: bundling them into the Android and iOS apps (a small later step).
-- macOS configure warnings (user, 2027-01-02): googletest does not know `AppleClang`; `cpp/cmake/ItbThirdParty.cmake` presets its
-  flag variables empty on AppleClang. `hpdf_image_png.c` (empty without libpng; ranlib said "has no symbols") is
-  left out of the libharu sources. Not run here (no Mac, no submodules): CI's macOS job checks the configure output.
-- P10.1 first Mac run (user, 2027-01-02): `ctest` green, `report.py --require`: 3002 metrics, 0 outside tolerance, 0 missing.
-  `compare_builds.py --itb`: pieces, CSV files, pictures and PDFs equal in all 13 cases; only the log differed: Python
-  printed three numpy `RuntimeWarning`s (divide by zero / overflow / invalid value in matmul, `fast_render.py`), spurious
-  flags of Apple Accelerate on finite numbers. `fast_render.py` now runs that product under `np.errstate`; no value
-  changes (golden builds identical: 4 of 4 here; the local-model test fails in the cloud as before).
-- CI: `cpp-passed` needs `changes, desktop, quality, android, ios, parity`: every C++ workflow is in it.
-- CLAUDE.md: C++ layout, commands, checks.
-- Open: P10.1 (macOS arm64 on the user's Mac: `macos` preset, ctest, `report.py --require`, `compare_builds.py --itb`;
-  write the result here); Reel R6; the open items above. Next: Gate P10 (Opus).
+- Model rule PLAN 2.6: gate reviews are Opus; this thread runs Opus 5.5. `main` at `3a0c7a3` (fresh clone): P10
+  Finish #114 and its follow-up #115 (per-platform build guide, macOS build fixes) are merged; 99 commits, no
+  open step of Part A.
+- The gate (PLAN.md, P10), each criterion against the repository and CI:
+  - Everything on `main`: met (Status table and `git log`). P10.1 is the user's Mac run (2027-01-02: `ctest` 1032 of
+    1032, 3002 metrics in tolerance, 13 of 13 builds equal); its result was only in the PC's copy of the docs and is
+    committed with this PR (P10 section of the archive).
+  - CI green on all platforms: met on the user's word (2027-01-02, "CI is green"); the run ids were not read, this
+    session has no GitHub account linked (as at Gates P4, P8, P9). Cloud cross-check on `3a0c7a3`, linux-gcc
+    Release: `ctest` 1032 of 1032 passed; `report.py --require`: 3002 metrics, 0 outside tolerance, 0 missing;
+    `check_source_rules.py`: 609 files, 0 findings. macOS arm64: no CI job (no runners), the user's Mac run (P10.1)
+    stands for it, with the same test count.
+  - `cpp-passed` needs every C++ workflow: met. `needs: [changes, desktop, quality, android, ios, parity]` is every
+    reusable workflow `cpp_ci.yml` calls (`ci.yml` and `security.yml` are not C++ workflows).
+  - Docs match the code: met after the fixes below. Checked: presets and build folders, the commands and paths of
+    README and `docs/BUILD_CPP.md` (the `itb` options, `build_ios_packages.py` steps, the Gradle properties
+    `itb.abis` / `itb.buildTests`, the `report.py` / `compare_builds.py` options), the modules of CLAUDE.md and
+    ARCHITECTURE.md, every pinned version (NDK, Gradle, AGP, Kotlin, SDK levels, Xcode, iOS target, CMake), and every
+    submodule commit against its upstream tag (`git ls-remote`).
+- Found and fixed in this PR (docs only):
+  - nanoflann is at 2.1.1 (Dependabot #84, 2026-12), the docs said v1.10.0: ARCHITECTURE.md (two places),
+    `THIRD_PARTY_NOTICES.md`, `licenses/README.md`; `licenses/nanoflann-BSD-2-Clause.txt` was v1.10.0's text, now
+    the 2.1.1 COPYING (same two conditions, new years and disclaimer wording).
+  - nlohmann/json is compiled into `itb` and the apps (model file, glTF JSON, options JSON of the C API); the notice
+    said "tests only, not shipped". Row fixed; its MIT text added to `licenses/`.
+  - `licenses/` also lacked the texts of the other compiled-in libraries: cgltf (MIT), libharu and zlib (zlib
+    licence) added, copied from the submodules at their tags (trailing spaces trimmed for pre-commit).
+  - `docs/BUILD_CPP.md`: the `macos` preset builds a universal binary (arm64 + x86_64), not "the Mac's own CPU"; the
+    parity commands used `<preset>` (cmd.exe reads `<` as a redirect), now `linux-gcc` with a line for the other
+    platforms.
+  - ARCHITECTURE.md: the desktop CI runs Release only since CI1 (three places said Release and Debug); the macOS row
+    names the P10.1 run.
+  - CLAUDE.md: "Nothing is pushed to GitHub until the clean-code refactor is finished" was stale; now the rule of
+    PLAN 2.2 (the agent never pushes or merges).
+- Reel R8: counts and a shot list in REEL_LOG.md (C++ port 2026-12-03 to 2027-01-02: 82 commits on `main`, 1032 C++
+  tests); it waits for the R6 phone clip.
+- Not run here: Windows, macOS, Android and iOS (CI and the user's runs); the Python tests (no Python file changed).
+- Next: P11 (Python removal) only on the user's go; P11.0 (three-way benchmark) has no model in PLAN 2.6 yet, so the
+  thread that starts it asks first (rule 3). Reel R6 and R8 any time.

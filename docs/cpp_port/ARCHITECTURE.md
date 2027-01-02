@@ -296,7 +296,7 @@ asks a scipy `cKDTree` of triangle centres for 16 candidates, gets the closest p
 
 - **Proxy triangles:** every n-th triangle, n = ceil(triangles / 300 000) (at least 1); the centre of each is
   `((a + b) + c) / 3` per axis (numpy's `mean(axis=1)`). Fewer than 16 proxies: as many candidates as proxies.
-- **Candidates (`NearestTriangleFinder`, nanoflann v1.10.0, header-only, target `itb::nanoflann`, linked privately):**
+- **Candidates (`NearestTriangleFinder`, nanoflann 2.1.1, header-only, target `itb::nanoflann`, linked privately):**
   the 16 nearest centres by squared distance, the three squared differences added from x to z as cKDTree adds them;
   equal distances in proxy order (deviation D3). nanoflann keeps the first tied centre its tree reaches, so the finder
   takes the 16th distance from a k-nearest search, then every centre within it plus a slack of 2^-30 x the squared
@@ -1121,7 +1121,7 @@ are `ParityMetric.*` (C++, `metric_test.cpp`) and `tests/test_cpp_parity_report.
 bit-identical" and "draws differing" (P2.4 moved it there from `numeric_fixture_test.cpp`).
 
 In CI (since Gate P2) every job that runs the tests writes this table into its job summary: the desktop jobs after
-each `ctest` run (Release and Debug; `ctest` itself shows the output of failed tests only), the Android and iOS jobs
+each `ctest` run (Release only since CI1; `ctest` itself shows the output of failed tests only), the Android and iOS jobs
 from the saved output of their runner (`--log`). A run without any metric line fails that step. Since P8.2 the desktop jobs pass
 `--require cpp/tools/parity/required_metrics.txt`: the list of (phase, case, what, metric) with how many lines of each a
 run must print, so a test that is filtered out or stops before its metric line fails the step ("Missing metrics" in
@@ -1241,7 +1241,7 @@ fails, the fixtures recorded on the runner are attached to the run as the artifa
 `compare_builds.py --itb`, writes the parity report of its output into the job summary and, on failure, keeps the
 builds as the artifact `p8_builds`.
 
-`cpp_desktop.yml` configures, builds and tests Release and Debug, and after each test run writes the parity report
+`cpp_desktop.yml` configures, builds and tests Release (the Debug presets run in the quality jobs: tidy, sanitizers, coverage), and after each test run writes the parity report
 into the job summary (see "Parity metrics"):
 
 | Runner | Preset |
@@ -1490,7 +1490,7 @@ The tools come from `requirements-dev.txt`. `requirements-dev.txt` is compiled o
 | cgltf | v1.15 (submodule) |
 | nlohmann/json | v3.12.0 (submodule, shallow; single header; `itb::core` writes and reads the model file with it, the tests read the fixtures with it) |
 | picosha2 | v1.0.1 (submodule; single header; target `itb::picosha2`, used by the parity tests only) |
-| nanoflann | v1.10.0 (submodule; single header; target `itb::nanoflann`, used by `itb::colours` only, P4.1a) |
+| nanoflann | 2.1.1 (submodule, Dependabot #84; single header; target `itb::nanoflann`, used by `itb::colours` only, P4.1a) |
 | libharu | v2.4.6 (submodule; target `itb::haru`, our `hpdf_config.h` in `third_party/libharu_config`; used by `itb::instructions` only, P7.5) |
 | zlib | v1.4 (submodule; target `itb::zlib`, libharu's compression, P7.5) |
 | CLI11 | v2.7.2 (submodule; single header; target `itb::cli11`, used by `itb::cli` only, P8.1) |
@@ -1533,9 +1533,9 @@ folder only when it runs. `itb_build` takes it like every option (`{"font-dir": 
 
 | Platform | State |
 |---|---|
-| Linux (GCC, Clang; x86_64 and arm64) | built and tested, in CI with clang-tidy, sanitizers and coverage (x86_64); arm64 with Clang, Release and Debug |
+| Linux (GCC, Clang; x86_64 and arm64) | built and tested, in CI with clang-tidy, sanitizers and coverage (x86_64); arm64 with Clang, Release |
 | Windows (MSVC) | built and tested by the user, in CI |
-| macOS (arm64, x86_64) | in CI on x86_64 (`macos-15-intel`); the arm64 job stays off (no GitHub runners; tried at Gate P8, cancelled) |
+| macOS (arm64, x86_64) | in CI on x86_64 (`macos-15-intel`); the arm64 job stays off (no GitHub runners; tried at Gate P8, cancelled); arm64 checked on the user's Mac (P10.1, 2027-01-02: ctest green, 3002 metrics in tolerance, 13 of 13 builds equal) |
 | Android (arm64-v8a, x86_64) | in CI; tests run on the x86_64 emulator; the test app built the robot on a real phone (P9.4) |
 | iOS (device arm64, simulator) | in CI; tests run on the x86_64 simulator only; no real iOS device (PLAN.md section 1) |
 

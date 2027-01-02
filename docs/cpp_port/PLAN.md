@@ -78,7 +78,8 @@ in the same commit as the step.
 | P9.2c | done | #112, `main` `444cce9`; branch `cpp/p9-2c-android-look` (one PR, user's request 2027-01-01) | Sonnet (Sonnet 5.5) | Android test app after the first run on the Nothing Phone (2): dark brick-coloured theme, app icon, the warning text, four drawn and four flat views instead of the first layer map, a line of help under every option, a Stand switch, the Pieces / Layers counts apart (mock-up approved first) |
 | P9.4 | done | no commit (the user's run; steps in ARCHITECTURE.md "Android app on a real phone") | user | robot built on a Nothing Phone (2), 2027-01-01: 1.8 s, 392 pieces, 46 layers; Reel R6 (the bear) still to film |
 | Gate P9 | done | branch `cpp/gate-p9` (docs only) | Opus (Opus 5.5) | both test apps build in CI (`cpp_android.yml` `assembleDebug` + test APKs, `cpp_ios.yml` job `swift`); instrumentation (`connectedCheck`, robot fingerprint) and XCTest (package and app, robot fingerprint) green in the CI of #111 and #112 (user's word); the user ran the robot on a real Android phone (P9.4); the model rule caught a Sonnet start (user switched to Opus) |
-| P10 | done (P10.1 open) | branch `cpp/p10-finish` (docs, one PR, user's request 2027-01-01) | Sonnet (Sonnet 5.5) | README "C++ version" (short) + `docs/BUILD_CPP.md` (build and run per platform), ARCHITECTURE final (diagram with the C API and apps, data flow, parity levels), `THIRD_PARTY_NOTICES.md` (CLI11, stb, nanoflann, Qhull, ported algorithms), SPDX + origin line on 33 ported files, CLAUDE.md; `cpp-passed` needs checked; P10.1 macOS arm64 on a local Mac stays with the user |
+| P10 | done | #114, `main` `b82ba2f`; #115 (build guide, macOS fixes), `main` `3a0c7a3`; branch `cpp/p10-finish` (docs, one PR, user's request 2027-01-01) | Sonnet (Sonnet 5.5) | README "C++ version" (short) + `docs/BUILD_CPP.md` (build and run per platform), ARCHITECTURE final (diagram with the C API and apps, data flow, parity levels), `THIRD_PARTY_NOTICES.md` (CLI11, stb, nanoflann, Qhull, ported algorithms), SPDX + origin line on 33 ported files, CLAUDE.md; `cpp-passed` needs checked; P10.1 on the user's Mac (2027-01-02): ctest 1032 of 1032, 3002 metrics in tolerance, 13 of 13 builds equal |
+| Gate P10 | done | branch `cpp/gate-p10` (docs only) | Opus (Opus 5.5) | CI green on `main` `3a0c7a3` (user's word); cloud linux-gcc 1032 of 1032 tests, 3002 metrics in tolerance; `cpp-passed` needs all six C++ workflows; docs fixed to match the code (nanoflann 2.1.1, nlohmann/json compiled in, `licenses/` complete, macOS universal preset, desktop CI Release only, CLAUDE.md push rule); Reel R8 material in REEL_LOG.md |
 | P11 | not started | after Gate P10, only on the user's go | Sonnet (P11.1-P11.3), Opus (Gate P11) | Python removal: one engine (`itb` and the C API), see section 6 |
 | M0.1 | not started | | Opus | Part B, tracked in MODEL_PLAN.md |
 
@@ -886,14 +887,15 @@ A full CI run sometimes takes about 20 minutes. Not part of any gate; it must no
 - `THIRD_PARTY_NOTICES.md` complete; licence headers on ported algorithm files.
 - CI: every C++ workflow is in the `needs` of `cpp-passed`, which is a required check (since P0.4).
 - Update `CLAUDE.md` (C++ layout, commands, checks) and `docs/cpp_port/STATUS.md`.
-- **Done in P10 (2027-01-01):** all items above except P10.1. Licence headers (user's choice): ported files only, a two-line
+- **Done in P10 (2027-01-01):** all items above and P10.1. Licence headers (user's choice): ported files only, a two-line
   comment (`SPDX-License-Identifier: GPL-3.0-or-later` and the origin with its licence); `cpp-passed` already needed
   `changes, desktop, quality, android, ios, parity`.
-- **P10.1** macOS arm64 on a local Mac (user, 2026-12-31; after everything else of Part A, because the CI job stays
+- **P10.1 (done 2027-01-02, result in STATUS.md)** macOS arm64 on a local Mac (user, 2026-12-31; after everything else of Part A, because the CI job stays
   off for lack of GitHub runners, user's decision at Gate P8): build with the `macos` preset (arm64), run ctest, `report.py --require`
   and `compare_builds.py --itb`, write the result to STATUS.md. Repeat from time to time (after a toolchain or
   dependency update, before a release) and whenever GitHub has arm64 runners again, turn the CI job back on.
 - **Gate P10:** everything is on `main`, CI green on all platforms. **Reel R8** (the whole journey).
+- **Done (2027-01-02):** P10.1 on the user's Mac (in #115); Gate P10 passed (STATUS.md "Gate P10 review").
 
 ### P11 Python removal (last step of the port; user, 2026-12-31)
 Goal: one engine. After Gate P10 the brick step runs only in C++; Python calls it through the C API
